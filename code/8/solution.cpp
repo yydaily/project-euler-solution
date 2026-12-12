@@ -1,14 +1,28 @@
+#include <algorithm>
 #include <iostream>
+#include <string>
 using namespace std;
-long long cal(string buf) {
-    long long ret = 1;
-    for (int i = 0; i < buf.size(); i++) {
-        ret = ret * (long long)(buf[i] - '0');
-        if (ret == 0)
-            return 0;
+
+long long largestProduct(const string &digits, size_t width) {
+    long long best = 0, product = 1;
+    size_t left = 0;
+    for (size_t right = 0; right < digits.size(); ++right) {
+        // Every window containing a zero has product zero.
+        if (digits[right] == '0') {
+            product = 1;
+            left = right + 1;
+            continue;
+        }
+        product *= digits[right] - '0';
+        if (right - left + 1 == width) {
+            best = max(best, product);
+            product /= digits[left] - '0';
+            ++left;
+        }
     }
-    return ret;
+    return best;
 }
+
 int main() {
     string origin = "7316717653133062491922511967442657474235534919493496983520312774506326239578318016984801869478851843858615607891129494954595017379583319528532088055111254069874715852386305071569"
                     "3290963295227443043557668966489504452445231617318564030987111217223831136222989342338030813533627661428280644448664523874930358907296290491560440772390713810515859307960866701724"
@@ -16,9 +30,6 @@ int main() {
                     "9321978468622482839722413756570560574902614079729686524145351004748216637048440319989000889524345065854122758866688116427171479924442928230863465674813919123162824586178664583591"
                     "2456652947654568284891288314260769004224219022671055626321111109370544217506941658960408071984038509624554443629812309878799272442849091888458015616609791913387549920052406368991"
                     "25607176060588611646710940507754100225698315520005593572972571636269561882670428252483600823257530420752963450";
-    long long ret = 0;
-    for (int i = 0; i <= origin.length() - 13; i++)
-        ret = max(ret, cal(origin.substr(i, 13)));
-    cout << ret << endl;
+    cout << largestProduct(origin, 13) << '\n';
     return 0;
 }
