@@ -1,15 +1,9 @@
-def gcd(a, b):
-    if a == 0:
-        return b
-    return gcd(b % a, a)
+from math import gcd
 
-
-def lcm(a, b):
-    return a / gcd(a, b) * b
-
-
-ans = 1
-for i in range(2, 21):
-    ans = lcm(ans, i)
+limit = 20
+# Every number in the lower half has a multiple in the upper half.
+ans = limit
+for i in range(limit - 1, limit // 2, -1):
+    ans = ans // gcd(ans, i) * i
 
 print(ans)
