@@ -1,12 +1,22 @@
-#include <bits/stdc++.h>
+#include <iostream>
 using namespace std;
-int main() {
-    long long a = 600851475143;
-    for (long long i = 2; i <= a; i++) {
-        while (a % i == 0) {
-            cout << i << endl;
-            a /= i;
+
+long long largestPrimeFactor(long long n) {
+    long long largest = 2;
+    while (n % 2 == 0)
+        n /= 2;
+
+    for (long long d = 3; d <= n / d; d += 2) {
+        while (n % d == 0) {
+            largest = d;
+            n /= d;
         }
     }
+    // Any remaining factor greater than 1 must be prime.
+    return n > 1 ? n : largest;
+}
+
+int main() {
+    cout << largestPrimeFactor(600851475143) << '\n';
     return 0;
 }

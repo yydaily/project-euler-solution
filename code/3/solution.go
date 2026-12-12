@@ -2,12 +2,25 @@ package main
 
 import "fmt"
 
-func main() {
-	a := int64(600851475143)
-	for i := int64(2); i <= a; i++ {
-		for a%i == 0 {
-			fmt.Printf("%d\n", i)
-			a /= i
+func largestPrimeFactor(n int64) int64 {
+	largest := int64(2)
+	for n%2 == 0 {
+		n /= 2
+	}
+
+	for d := int64(3); d <= n/d; d += 2 {
+		for n%d == 0 {
+			largest = d
+			n /= d
 		}
 	}
+	// Any remaining factor greater than 1 must be prime.
+	if n > 1 {
+		return n
+	}
+	return largest
+}
+
+func main() {
+	fmt.Println(largestPrimeFactor(600851475143))
 }
