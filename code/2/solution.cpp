@@ -1,14 +1,16 @@
-#include <bits/stdc++.h>
+#include <iostream>
 using namespace std;
+
 int main() {
-    int a = 1, b = 2;
+    // Every third Fibonacci number is even: F(n+6) = 4*F(n+3) + F(n).
+    int previous = 0, even = 2;
     int sum = 0;
-    while (b < 4 * 1000 * 1000) {
-        if (b % 2 == 0)
-            sum += b;
-        swap(a, b);
-        b += a;
+    while (even <= 4000000) {
+        sum += even;
+        int next = 4 * even + previous;
+        previous = even;
+        even = next;
     }
-    cout << sum << endl;
+    cout << sum << '\n';
     return 0;
 }
