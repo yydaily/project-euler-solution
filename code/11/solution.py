@@ -1,6 +1,3 @@
-from random import random
-from math import *
-
 num = [
     [8, 2, 22, 97, 38, 15, 0, 40, 0, 75, 4, 5, 7, 78, 52, 12, 50, 77, 91, 8],
     [49, 49, 99, 40, 17, 81, 18, 57, 60, 87, 17, 40, 98, 43, 69, 48, 4, 56, 62, 0],
@@ -23,23 +20,22 @@ num = [
     [20, 73, 35, 29, 78, 31, 90, 1, 74, 31, 49, 71, 48, 86, 81, 16, 23, 57, 5, 54],
     [1, 70, 54, 71, 83, 51, 54, 69, 16, 92, 33, 48, 61, 43, 52, 1, 89, 19, 67, 48],
 ]
-dirx = [1, 1, 0, 1]
-diry = [1, 0, 1, -1]
 
 
-def cal(x, y, dir, ind):
-    if x < 0 or x >= 20 or y < 0 or y >= 20:
-        return 0
-    if ind == 3:
-        return num[x][y]
-    return num[x][y] * cal(x + dirx[dir], y + diry[dir], dir, ind + 1)
+def largest_product(grid):
+    best = 0
+    for dr, dc in ((0, 1), (1, 0), (1, 1), (1, -1)):
+        # The fourth cell is three steps from the start.
+        first_col = max(0, -3 * dc)
+        end_col = len(grid[0]) - max(0, 3 * dc)
+        for row in range(len(grid) - 3 * dr):
+            for col in range(first_col, end_col):
+                product = grid[row][col]
+                for step in range(1, 4):
+                    product *= grid[row + step * dr][col + step * dc]
+                best = max(best, product)
+    return best
 
 
 if __name__ == "__main__":
-    ans = 0
-    for dir in range(4):
-        for i in range(20):
-            for j in range(20):
-                value = cal(i, j, dir, 0)
-                ans = max(ans, value)
-    print(ans)
+    print(largest_product(num))

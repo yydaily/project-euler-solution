@@ -24,30 +24,34 @@ var num = [20][20]int{
 	{20, 73, 35, 29, 78, 31, 90, 1, 74, 31, 49, 71, 48, 86, 81, 16, 23, 57, 5, 54},
 	{1, 70, 54, 71, 83, 51, 54, 69, 16, 92, 33, 48, 61, 43, 52, 1, 89, 19, 67, 48},
 }
-var dirx = [4]int{1, 1, 0, 1}
-var diry = [4]int{1, 0, 1, -1}
 
-func cal(x, y, dir, ind int) int {
-	if x < 0 || x >= 20 || y < 0 || y >= 20 {
-		return 0
-	}
-	if ind == 3 {
-		return num[x][y]
-	}
-	return num[x][y] * cal(x+dirx[dir], y+diry[dir], dir, ind+1)
-}
-
-func main() {
-	ans := 0
-	for dir := 0; dir < 4; dir++ {
-		for i := 0; i < 20; i++ {
-			for j := 0; j < 20; j++ {
-				value := cal(i, j, dir, 0)
-				if value > ans {
-					ans = value
+func largestProduct(grid *[20][20]int) int {
+	directions := [][2]int{{0, 1}, {1, 0}, {1, 1}, {1, -1}}
+	best := 0
+	for _, direction := range directions {
+		dr, dc := direction[0], direction[1]
+		// The fourth cell is three steps from the start.
+		firstCol, endCol := 0, len(grid[0])
+		if dc < 0 {
+			firstCol = 3
+		} else if dc > 0 {
+			endCol -= 3
+		}
+		for row := 0; row < len(grid)-3*dr; row++ {
+			for col := firstCol; col < endCol; col++ {
+				product := grid[row][col]
+				for step := 1; step < 4; step++ {
+					product *= grid[row+step*dr][col+step*dc]
+				}
+				if product > best {
+					best = product
 				}
 			}
 		}
 	}
-	fmt.Printf("%d\n", ans)
+	return best
+}
+
+func main() {
+	fmt.Println(largestProduct(&num))
 }
