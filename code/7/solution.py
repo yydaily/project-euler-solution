@@ -1,11 +1,21 @@
-Len = int(1e6)
-prime = [False for i in range(Len)]
+from math import ceil, isqrt, log
 
-cnt = 0
-for i in range(2, Len):
-    if not prime[i]:
-        cnt += 1
-        if cnt == 10001:
-            print(i)
-        for j in range(i << 1, Len, i):
-            prime[j] = True
+n = 10001
+# Rosser and Schoenfeld's upper bound for the nth prime (n >= 6).
+log_n = log(n)
+limit = ceil(n * (log_n + log(log_n)))
+root = isqrt(limit)
+
+# Index i represents the odd number 2*i + 1.
+composite = bytearray((limit + 1) // 2)
+count = 1  # Count 2 separately.
+for p in range(3, limit + 1, 2):
+    if composite[p // 2]:
+        continue
+    count += 1
+    if count == n:
+        print(p)
+        break
+    if p <= root:
+        for multiple in range(p * p, limit + 1, 2 * p):
+            composite[multiple // 2] = 1
