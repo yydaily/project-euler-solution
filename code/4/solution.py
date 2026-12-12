@@ -1,14 +1,17 @@
-def cal(a):
-    ret = 0
-    while a > 0:
-        ret = ret * 10 + a % 10
-        a = int(a / 10)
-    return ret
+def largest_palindrome_product():
+    # 143 * 707 = 101101, so the largest palindrome has six digits.
+    for half in range(999, 99, -1):
+        digits = str(half)
+        palindrome = int(digits + digits[::-1])
+
+        # Every even-length palindrome is divisible by 11.
+        # One factor must be a multiple of 11, and the other is at most 999.
+        for factor in range(990, 99, -11):
+            if factor * 999 < palindrome:
+                break
+            if palindrome % factor == 0:
+                return palindrome
 
 
-ans = 0
-for i in range(100, 1000):
-    for j in range(100, 1000):
-        if cal(i * j) == i * j:
-            ans = max(ans, i * j)
-print(ans)
+if __name__ == "__main__":
+    print(largest_palindrome_product())
