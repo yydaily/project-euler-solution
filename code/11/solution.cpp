@@ -5,18 +5,20 @@ using namespace std;
 
 constexpr int side = 20;
 
-int largestProduct(const int (&grid)[side][side]) {
+int largestProduct(const int grid[][side]) {
     const int directions[][2] = {{0, 1}, {1, 0}, {1, 1}, {1, -1}};
     int best = 0;
     for (const auto &direction : directions) {
         const int dr = direction[0], dc = direction[1];
-        // The fourth cell is three steps from the start.
-        const int firstCol = max(0, -3 * dc);
-        const int endCol   = side - max(0, 3 * dc);
-        for (int row = 0; row < side - 3 * dr; ++row) {
-            for (int col = firstCol; col < endCol; ++col) {
-                int product = grid[row][col];
-                for (int step = 1; step < 4; ++step)
+        for (int row = 0; row < side; ++row) {
+            for (int col = 0; col < side; ++col) {
+                const int endRow = row + 3 * dr;
+                const int endCol = col + 3 * dc;
+                if (endRow < 0 || endRow >= side || endCol < 0 || endCol >= side)
+                    continue;
+
+                int product = 1;
+                for (int step = 0; step < 4; ++step)
                     product *= grid[row + step * dr][col + step * dc];
                 best = max(best, product);
             }

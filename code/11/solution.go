@@ -30,17 +30,16 @@ func largestProduct(grid *[20][20]int) int {
 	best := 0
 	for _, direction := range directions {
 		dr, dc := direction[0], direction[1]
-		// The fourth cell is three steps from the start.
-		firstCol, endCol := 0, len(grid[0])
-		if dc < 0 {
-			firstCol = 3
-		} else if dc > 0 {
-			endCol -= 3
-		}
-		for row := 0; row < len(grid)-3*dr; row++ {
-			for col := firstCol; col < endCol; col++ {
-				product := grid[row][col]
-				for step := 1; step < 4; step++ {
+		for row := range grid {
+			for col := range grid[row] {
+				endRow := row + 3*dr
+				endCol := col + 3*dc
+				if endRow < 0 || endRow >= len(grid) || endCol < 0 || endCol >= len(grid[0]) {
+					continue
+				}
+
+				product := 1
+				for step := 0; step < 4; step++ {
 					product *= grid[row+step*dr][col+step*dc]
 				}
 				if product > best {

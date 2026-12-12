@@ -23,15 +23,18 @@ num = [
 
 
 def largest_product(grid):
+    rows, cols = len(grid), len(grid[0])
     best = 0
     for dr, dc in ((0, 1), (1, 0), (1, 1), (1, -1)):
-        # The fourth cell is three steps from the start.
-        first_col = max(0, -3 * dc)
-        end_col = len(grid[0]) - max(0, 3 * dc)
-        for row in range(len(grid) - 3 * dr):
-            for col in range(first_col, end_col):
-                product = grid[row][col]
-                for step in range(1, 4):
+        for row in range(rows):
+            for col in range(cols):
+                end_row = row + 3 * dr
+                end_col = col + 3 * dc
+                if not (0 <= end_row < rows and 0 <= end_col < cols):
+                    continue
+
+                product = 1
+                for step in range(4):
                     product *= grid[row + step * dr][col + step * dc]
                 best = max(best, product)
     return best
