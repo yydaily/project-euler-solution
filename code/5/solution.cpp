@@ -1,15 +1,21 @@
 #include <iostream>
 using namespace std;
+
 int gcd(int a, int b) {
-    if (a == 0)
-        return b;
-    return gcd(b % a, a);
+    while (b != 0) {
+        int remainder = a % b;
+        a = b;
+        b = remainder;
+    }
+    return a;
 }
-int lcm(int a, int b) { return a / gcd(a, b) * b; }
+
 int main() {
-    int ans = 1;
-    for (int i = 2; i <= 20; i++)
-        ans = lcm(ans, i);
-    cout << ans << endl;
+    const int limit = 20;
+    // Every number in the lower half has a multiple in the upper half.
+    int ans = limit;
+    for (int i = limit - 1; i > limit / 2; --i)
+        ans = ans / gcd(ans, i) * i;
+    cout << ans << '\n';
     return 0;
 }

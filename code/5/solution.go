@@ -3,20 +3,18 @@ package main
 import "fmt"
 
 func gcd(a, b int) int {
-	if a == 0 {
-		return b
+	for b != 0 {
+		a, b = b, a%b
 	}
-	return gcd(b%a, a)
-}
-
-func lcm(a, b int) int {
-	return a / gcd(a, b) * b
+	return a
 }
 
 func main() {
-	ans := 1
-	for i := 2; i <= 20; i++ {
-		ans = lcm(ans, i)
+	const limit = 20
+	// Every number in the lower half has a multiple in the upper half.
+	ans := limit
+	for i := limit - 1; i > limit/2; i-- {
+		ans = ans / gcd(ans, i) * i
 	}
-	fmt.Printf("%d\n", ans)
+	fmt.Println(ans)
 }
