@@ -4,12 +4,11 @@ import "fmt"
 
 func main() {
 	sumOfEven := 0
-	a, b := 1, 2
-	for b < 4*1000*1000 {
-		if b%2 == 0 {
-			sumOfEven += b
-		}
-		a, b = b, a+b
+	// Every third Fibonacci number is even: F(n+6) = 4*F(n+3) + F(n).
+	previous, even := 0, 2
+	for even <= 4000000 {
+		sumOfEven += even
+		previous, even = even, 4*even+previous
 	}
 	fmt.Printf("%d\n", sumOfEven)
 }
