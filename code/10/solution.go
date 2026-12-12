@@ -2,20 +2,31 @@ package main
 
 import "fmt"
 
-const upper = 2000000
+func sumPrimesBelow(limit int) int64 {
+	if limit <= 2 {
+		return 0
+	}
 
-var p = [upper]bool{}
-
-func main() {
-	sum := int64(0)
-	for i := int64(2); i < upper; i++ {
-		if p[i] {
+	// Index i represents the odd number 2*i + 1.
+	composite := make([]bool, limit/2)
+	for p := 3; p <= (limit-1)/p; p += 2 {
+		if composite[p/2] {
 			continue
 		}
-		sum += i
-		for j := i << 1; j < upper; j += i {
-			p[j] = true
+		for multiple := p * p; multiple < limit; multiple += 2 * p {
+			composite[multiple/2] = true
 		}
 	}
-	fmt.Printf("%d\n", sum)
+
+	sum := int64(2) // The only even prime.
+	for p := 3; p < limit; p += 2 {
+		if !composite[p/2] {
+			sum += int64(p)
+		}
+	}
+	return sum
+}
+
+func main() {
+	fmt.Println(sumPrimesBelow(2000000))
 }
