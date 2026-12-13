@@ -1,22 +1,25 @@
-from random import random
-from math import *
+from math import isqrt
 
 
-def cal(a):
-    cnt = 0
-    for i in range(1, int(sqrt(a)) + 1):
-        if i * i > a:
-            return cnt
-        if a % i == 0:
-            cnt += 2
-            if a / i == i:
-                cnt -= 1
-    return cnt
+def divisor_count(n):
+    count = 0
+    for d in range(1, isqrt(n) + 1):
+        if n % d == 0:
+            count += 1 if d * d == n else 2
+    return count
 
 
 if __name__ == "__main__":
-    i, val = 1, 1
-    while cal(val) <= 500:
-        i += 1
-        val += i
-    print(val)
+    n = 1
+    while True:
+        a, b = n, n + 1
+        if a % 2 == 0:
+            a //= 2
+        else:
+            b //= 2
+
+        # The two factors are coprime, so their divisor counts multiply.
+        if divisor_count(a) * divisor_count(b) > 500:
+            print(a * b)
+            break
+        n += 1

@@ -2,24 +2,32 @@ package main
 
 import "fmt"
 
-func cal(a int) int {
-	cnt := 0
-	for i := 1; i*i <= a; i++ {
-		if a%i == 0 {
-			cnt += 2
-			if a/i == i {
-				cnt--
+func divisorCount(n int) int {
+	count := 0
+	for d := 1; d*d <= n; d++ {
+		if n%d == 0 {
+			count += 2
+			if d*d == n {
+				count--
 			}
 		}
 	}
-	return cnt
+	return count
 }
 
 func main() {
-	val := 1
-	for i := 1; cal(val) <= 500; {
-		i++
-		val += i
+	for n := 1; ; n++ {
+		a, b := n, n+1
+		if a%2 == 0 {
+			a /= 2
+		} else {
+			b /= 2
+		}
+
+		// The two factors are coprime, so their divisor counts multiply.
+		if divisorCount(a)*divisorCount(b) > 500 {
+			fmt.Println(a * b)
+			return
+		}
 	}
-	fmt.Println(val)
 }
