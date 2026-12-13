@@ -1,29 +1,24 @@
-from random import random
-from math import *
+def longest_collatz_start(limit):
+    lengths = [0] * limit
+    lengths[1] = 1
+    best = 1
 
-upper = int(1e7)
-val = [0 for i in range(upper)]
+    for start in range(2, limit):
+        n = start
+        steps = 0
+        # All smaller starting numbers already have a known chain length.
+        while n >= start:
+            if n % 2 == 0:
+                n //= 2
+            else:
+                n = 3 * n + 1
+            steps += 1
 
-
-def get(a):
-    if a < upper and val[a] > 0:
-        return val[a]
-    if a == 1:
-        return 1
-    b = a >> 1
-    if (a & 1) > 0:
-        b = a * 3 + 1
-    v = get(b) + 1
-    if a < upper:
-        val[a] = v
-    return v
+        lengths[start] = steps + lengths[n]
+        if lengths[start] > lengths[best]:
+            best = start
+    return best
 
 
 if __name__ == "__main__":
-    ans, ind = 0, 0
-    for i in range(1, 1000000):
-        v = get(i)
-        if v > ans:
-            ans = v
-            ind = i
-    print(ind)
+    print(longest_collatz_start(1_000_000))

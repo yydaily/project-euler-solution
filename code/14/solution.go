@@ -2,37 +2,29 @@ package main
 
 import "fmt"
 
-const upper = int64(1e7)
-
-var val = [upper]int{}
-
-func get(a int64) int {
-	if a < upper && val[a] > 0 {
-		return val[a]
-	}
-	if a == 1 {
-		return 1
-	}
-	b := a >> 1
-	if (a & 1) > 0 {
-		b = a*3 + 1
-	}
-
-	v := get(b) + 1
-	if a < upper {
-		val[a] = v
-	}
-	return v
-}
-
 func main() {
-	ans, ind := 0, 0
-	for i := 1; i < 1000000; i++ {
-		v := get(int64(i))
-		if v > ans {
-			ans = v
-			ind = i
+	const limit = 1000000
+	lengths := make([]int, limit)
+	lengths[1] = 1
+	best := int64(1)
+
+	for start := int64(2); start < limit; start++ {
+		n := start
+		steps := 0
+		// All smaller starting numbers already have a known chain length.
+		for n >= start {
+			if n%2 == 0 {
+				n /= 2
+			} else {
+				n = 3*n + 1
+			}
+			steps++
+		}
+
+		lengths[start] = steps + lengths[n]
+		if lengths[start] > lengths[best] {
+			best = start
 		}
 	}
-	fmt.Printf("%d\n", ind)
+	fmt.Println(best)
 }
