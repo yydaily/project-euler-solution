@@ -1,22 +1,6 @@
-ans = [0 for i in range(101)]
+from pathlib import Path
 
-with open("./in", "r") as f:
-    strs = f.readlines()
+with Path(__file__).with_name("in").open() as numbers:
+    total = sum(map(int, numbers))
 
-for s in strs:
-    s = s[: len(s) - 1]
-    for i in range(len(s)):
-        ans[i] += int(s[len(s) - i - 1])
-
-for i in range(100):
-    ans[i + 1] += ans[i] // 10
-    ans[i] %= 10
-
-ind = 0
-for i in range(99, -1, -1):
-    if ans[i] != 0:
-        ind = i
-        break
-
-for i in range(ind, ind - 10, -1):
-    print(ans[i], end="")
+print(str(total)[:10])
