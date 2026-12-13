@@ -1,25 +1,22 @@
-#include "../templete/bigint.cpp"
 #include <iostream>
-#include <map>
-#include <set>
+#include <numeric>
 #include <vector>
 using namespace std;
 
-int cal(BigInteger a) {
-    int ret = 0;
-    while (a > 0) {
-        ret += a.num[0] % 10;
-        a /= 10;
-    }
-    return ret;
-}
-
 int main() {
-    auto two = BigInteger(2);
-    auto val = BigInteger(1);
-    for (int i = 0; i < 1000; i++) {
-        val *= two;
+    // Store the units digit first so carries move to the next digit.
+    vector<int> digits{1};
+    for (int i = 0; i < 1000; ++i) {
+        int carry = 0;
+        for (int &digit : digits) {
+            int value = 2 * digit + carry;
+            digit     = value % 10;
+            carry     = value / 10;
+        }
+        if (carry)
+            digits.push_back(carry);
     }
-    cout << cal(val) << endl;
+
+    cout << reduce(digits.begin(), digits.end(), 0) << '\n';
     return 0;
 }
