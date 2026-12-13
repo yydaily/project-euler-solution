@@ -1,21 +1,13 @@
-from random import random
-from math import *
+from pathlib import Path
 
-num = [[0 for i in range(100)] for j in range(100)]
+with Path(__file__).with_name("in").open() as data:
+    rows = int(data.readline())
+    triangle = [list(map(int, data.readline().split())) for _ in range(rows)]
 
-nums = []
-with open("./in", "r") as f:
-    for line in f.readlines():
-        line = line[: len(line) - 1]  # trim \n
-        nums.append(line)
+# Each entry becomes the best path sum from that position to the bottom.
+for row in range(rows - 2, -1, -1):
+    below = triangle[row + 1]
+    for col in range(row + 1):
+        triangle[row][col] += max(below[col], below[col + 1])
 
-ans = 0
-length = int(nums[0])
-for i in range(length):
-    number = nums[i + 1].split(" ")
-    for j in range(0, i + 1):
-        num[i][j] = int(number[j])
-        if i > 0:
-            num[i][j] += max(num[i - 1][j], num[i - 1][j - 1] if j > 0 else 0)
-        ans = max(ans, num[i][j])
-print(ans)
+print(triangle[0][0])
