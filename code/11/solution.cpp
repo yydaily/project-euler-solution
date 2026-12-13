@@ -1,29 +1,43 @@
+#include <algorithm>
+#include <fstream>
 #include <iostream>
 using namespace std;
-int num[20][20];
-int dirx[4] = {1, 1, 0, 1};
-int diry[4] = {1, 0, 1, -1};
-int cal(int x, int y, int dir, int ind) {
-    if (x < 0 || x >= 20 || y < 0 || y >= 20)
-        return 0;
-    if (ind == 3)
-        return num[x][y];
-    return num[x][y] * cal(x + dirx[dir], y + diry[dir], dir, ind + 1);
-}
-int main() {
-    freopen("./in", "r", stdin);
-    for (int i = 0; i < 20; i++)
-        for (int j = 0; j < 20; j++)
-            cin >> num[i][j];
-    int ans = 0;
-    for (int dir = 0; dir < 4; dir++) {
-        for (int i = 0; i < 20; i++) {
-            for (int j = 0; j < 20; j++) {
-                int value = cal(i, j, dir, 0);
-                ans       = max(ans, value);
+
+constexpr int side = 20;
+
+int largestProduct(const int grid[][side]) {
+    const int directions[][2] = {{0, 1}, {1, 0}, {1, 1}, {1, -1}};
+    int best = 0;
+    for (const auto &direction : directions) {
+        const int dr = direction[0], dc = direction[1];
+        for (int row = 0; row < side; ++row) {
+            for (int col = 0; col < side; ++col) {
+                const int endRow = row + 3 * dr;
+                const int endCol = col + 3 * dc;
+                if (endRow < 0 || endRow >= side || endCol < 0 || endCol >= side)
+                    continue;
+
+                int product = 1;
+                for (int step = 0; step < 4; ++step)
+                    product *= grid[row + step * dr][col + step * dc];
+                best = max(best, product);
             }
         }
     }
-    cout << ans << endl;
+    return best;
+}
+
+int main() {
+    ifstream input("in");
+    if (!input)
+        input.open("code/11/in");
+
+    int grid[side][side];
+    for (auto &row : grid)
+        for (int &value : row)
+            if (!(input >> value))
+                return 1;
+
+    cout << largestProduct(grid) << '\n';
     return 0;
 }
