@@ -1,61 +1,26 @@
-from random import random
-from math import *
+BELOW_TWENTY = (
+    "", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
+    "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen",
+)
+TENS = ("", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety")
 
 
-num = [
-    "",
-    "One",
-    "Two",
-    "Three",
-    "Four",
-    "Five",
-    "Six",
-    "Seven",
-    "Eight",
-    "Nine",
-    "Ten",
-    "Eleven",
-    "Twelve",
-    "Thirteen",
-    "Fourteen",
-    "Fifteen",
-    "Sixteen",
-    "Seventeen",
-    "Eighteen",
-    "Nineteen",
-    "Twenty",
-]
-num2 = [
-    "",
-    "",
-    "Twenty",
-    "Thirty",
-    "Forty",
-    "Fifty",
-    "Sixty",
-    "Seventy",
-    "Eighty",
-    "Ninety",
-]
+def letter_count(n):
+    if n == 1000:
+        return len("one") + len("thousand")
 
+    hundreds, remainder = divmod(n, 100)
+    count = 0
+    if hundreds:
+        count = len(BELOW_TWENTY[hundreds]) + len("hundred")
+        if remainder:
+            count += len("and")
 
-def cal(a):
-    hundred = a // 100
-    ten = a // 10 - hundred * 10
-    single = a % 10
-
-    ret = ""
-    if hundred > 0:
-        ret += num[hundred] + "Hundred"
-        if ten + single > 0:
-            ret += "And"
-    if a % 100 <= 20:
-        return ret + num[a % 100]
-    return ret + num2[ten] + num[single]
+    if remainder < 20:
+        return count + len(BELOW_TWENTY[remainder])
+    tens, ones = divmod(remainder, 10)
+    return count + len(TENS[tens]) + len(BELOW_TWENTY[ones])
 
 
 if __name__ == "__main__":
-    ans = 11
-    for i in range(1, 1000):
-        ans += len(cal(i))
-    print(ans)
+    print(sum(letter_count(n) for n in range(1, 1001)))
