@@ -1,23 +1,27 @@
 #include <iostream>
-#include <map>
-#include <set>
-#include <vector>
 using namespace std;
-int cal(int a) {
-    int cnt = 0;
-    for (int i = 1; i * i <= a; i++) {
-        if (a % i == 0) {
-            cnt += 2;
-            if (a / i == i)
-                cnt--;
+
+int divisorCount(int n) {
+    int count = 0;
+    for (int d = 1; d * d <= n; ++d) {
+        if (n % d == 0)
+            count += (d * d == n) ? 1 : 2;
+    }
+    return count;
+}
+
+int main() {
+    for (int n = 1; ; ++n) {
+        int a = n, b = n + 1;
+        if (a % 2 == 0)
+            a /= 2;
+        else
+            b /= 2;
+
+        // The two factors are coprime, so their divisor counts multiply.
+        if (divisorCount(a) * divisorCount(b) > 500) {
+            cout << a * b << '\n';
+            return 0;
         }
     }
-    return cnt;
-}
-int main() {
-    int val = 1;
-    for (int i = 1; cal(val) <= 500; i++, val += i)
-        ;
-    cout << val << endl;
-    return 0;
 }
