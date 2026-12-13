@@ -17,6 +17,6 @@ int main() {
             digits.push_back(carry);
     }
 
-    cout << accumulate(digits.begin(), digits.end(), 0) << '\n';
+    cout << reduce(digits.begin(), digits.end(), 0) << '\n';
     return 0;
 }
