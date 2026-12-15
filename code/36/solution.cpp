@@ -1,86 +1,28 @@
-#include "../template/bigint.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
-#include <vector>
-const long long e2  = 100;
-const long long e3  = e2 * 10;
-const long long e4  = e3 * 10;
-const long long e5  = e4 * 10;
-const long long e6  = e4 * e2;
-const long long e7  = e6 * 10;
-const long long e8  = e7 * 10;
-const long long mod = 1e9 + 7;
-using namespace std; /*}}}*/
+#include <iostream>
 
-/*add{{{*/
-long long base_add(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    return (a + b) % mod;
-}
-long long add(long long a, long long b) { return base_add(a, b); }
-long long add(initializer_list<long long> args) {
-    long long ret = 0;
-    for (auto i : args)
-        ret = base_add(ret, i);
-    return ret;
-}
-/*}}}*/
+bool isBinaryPalindrome(int n) {
+    // The leading bit is 1, so the last bit must also be 1.
+    if (n % 2 == 0)
+        return false;
 
-/*{{{mul*/
-long long base_mul(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    long long ret = 0;
-    while (b) {
-        if (b & 1)
-            ret = (ret + a) % mod;
-        b >>= 1;
-        a = (a + a) % mod;
-    }
-    return ret;
+    int reversed = 0;
+    for (int bits = n; bits > 0; bits >>= 1)
+        reversed = (reversed << 1) | (bits & 1);
+    return reversed == n;
 }
-long long mul(long long a, long long b) { return base_mul(a, b); }
-long long mul(initializer_list<long long> args) {
-    long long ret = 1;
-    for (auto i : args)
-        ret = base_mul(ret, i);
-    return ret;
-} /*}}}*/
 
-/*{{{qpow*/
-long long qpow(long long a, long long b) {
-    long long ret = 1;
-    while (b) {
-        if (b & 1)
-            ret = mul({ret, a});
-        a = mul({a, a});
-        b >>= 1;
-    }
-    return ret;
-} /*}}}*/
-int num[100];
-bool check(int a, int base) {
-    num[0] = 0;
-    while (a) {
-        num[++num[0]] = a % base;
-        a /= base;
-    }
-    for (int i = 1; i <= num[0]; i++) {
-        if (num[i] != num[num[0] - i + 1])
-            return false;
-    }
-    return true;
-}
 int main() {
-    int ans = 0;
-    for (int i = 1; i < 1000000; i++) {
-        if (check(i, 10) && check(i, 2))
-            ans += i;
+    int total = 0;
+    // Up to six digits need at most three digits in the left half.
+    for (int prefix = 1; prefix < 1000; ++prefix) {
+        // Skip the middle digit for odd lengths, e.g. 58 gives 585 and 5885.
+        for (int suffix : {prefix / 10, prefix}) {
+            int n = prefix;
+            for (; suffix > 0; suffix /= 10)
+                n = n * 10 + suffix % 10;
+            if (isBinaryPalindrome(n))
+                total += n;
+        }
     }
-    cout << ans << endl;
-    return 0;
+    std::cout << total << '\n';
 }
