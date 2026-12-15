@@ -1,9 +1,9 @@
-from random import random
-from math import *
+from math import ceil, log10, sqrt
 
-a, b = 1, 1
-for i in range(3, 10000):
-    a, b = b, a + b
-    if b >= 10**999:
-        print(i)
-        break
+digits = 1000
+sqrt5 = sqrt(5)
+phi = (1 + sqrt5) / 2
+
+# F(n) is the nearest integer to phi^n / sqrt(5). The smallest 1000-digit number is 10^999.
+index = (digits - 1 + log10(sqrt5)) / log10(phi)
+print(ceil(index))
