@@ -1,94 +1,44 @@
-#include "../template/bigint.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
+#include <iostream>
 #include <vector>
-const long long e2  = 100;
-const long long e3  = e2 * 10;
-const long long e4  = e3 * 10;
-const long long e5  = e4 * 10;
-const long long e6  = e4 * e2;
-const long long e7  = e6 * 10;
-const long long e8  = e7 * 10;
-const long long mod = 1e9 + 7;
-using namespace std; /*}}}*/
+using namespace std;
 
-/*add{{{*/
-long long base_add(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    return (a + b) % mod;
+bool isPrime(int value) {
+    if (value < 2)
+        return false;
+    if (value % 2 == 0)
+        return value == 2;
+    for (int d = 3; d * d <= value; d += 2)
+        if (value % d == 0)
+            return false;
+    return true;
 }
-long long add(long long a, long long b) { return base_add(a, b); }
-long long add(initializer_list<long long> args) {
-    long long ret = 0;
-    for (auto i : args)
-        ret = base_add(ret, i);
-    return ret;
-}
-/*}}}*/
 
-/*{{{mul*/
-long long base_mul(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    long long ret = 0;
-    while (b) {
-        if (b & 1)
-            ret = (ret + a) % mod;
-        b >>= 1;
-        a = (a + a) % mod;
-    }
-    return ret;
-}
-long long mul(long long a, long long b) { return base_mul(a, b); }
-long long mul(initializer_list<long long> args) {
-    long long ret = 1;
-    for (auto i : args)
-        ret = base_mul(ret, i);
-    return ret;
-} /*}}}*/
-
-/*{{{qpow*/
-long long qpow(long long a, long long b) {
-    long long ret = 1;
-    while (b) {
-        if (b & 1)
-            ret = mul({ret, a});
-        a = mul({a, a});
-        b >>= 1;
-    }
-    return ret;
-} /*}}}*/
-
-int p[e7];
-int cal(int a, int b) {
-    for (int n = 0;; n++) {
-        if (n * n + a * n + b < 0)
-            return n - 1;
-        if (p[n * n + a * n + b])
-            return n - 1;
-    }
-}
 int main() {
-    for (int i = 2; i < e7; i++)
-        if (!p[i])
-            for (int j = i << 1; j < e7; j += i)
-                p[j] = true;
-    int max_len = 0;
-    int ans     = 0;
-    for (int b = 2; b < 1000; b++) {
-        if (p[b])
-            continue;
-        for (int a = -999; a < 1000; a++) {
-            if (cal(a, b) > max_len) {
-                max_len = cal(a, b);
-                ans     = a * b;
+    constexpr int limit = 1000;
+    // The first two values are b and 1 + a + b, both at most 2 * limit.
+    vector<int> primes;
+    for (int value = 2; value <= 2 * limit; ++value)
+        if (isPrime(value))
+            primes.push_back(value);
+
+    int longest = 0, product = 0;
+    for (int b : primes) {
+        if (b > limit)
+            break;
+        for (int second : primes) {
+            int a = second - b - 1;
+            if (a >= limit)
+                break;
+
+            int n = 2; // Both f(0) and f(1) are prime.
+            while (isPrime(n * n + a * n + b))
+                ++n;
+            if (n > longest) {
+                longest = n;
+                product = a * b;
             }
         }
     }
-    cout << ans << endl;
+    cout << product << '\n';
     return 0;
 }
