@@ -1,101 +1,27 @@
-#include "../template/bigint.cpp"
-#include "../template/china_reminder.cpp"
-#include "../template/euler.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
-#include <vector>
-const long long e2  = 100;
-const long long e3  = e2 * 10;
-const long long e4  = e3 * 10;
-const long long e5  = e4 * 10;
-const long long e6  = e4 * e2;
-const long long e7  = e6 * 10;
-const long long e8  = e7 * 10;
-const long long mod = 1e9 + 7;
-using namespace std; /*}}}*/
+#include <iostream>
 
-/*add{{{*/
-long long base_add(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    return (a + b) % mod;
+bool hasDistinctNonzeroDigits(int n) {
+    bool seen[10] = {};
+    while (n > 0) {
+        int digit = n % 10;
+        if (digit == 0 || seen[digit])
+            return false;
+        seen[digit] = true;
+        n /= 10;
+    }
+    return true;
 }
-long long add(long long a, long long b) { return base_add(a, b); }
-long long add(initializer_list<long long> args) {
-    long long ret = 0;
-    for (auto i : args)
-        ret = base_add(ret, i);
-    return ret;
-}
-/*}}}*/
 
-/*{{{mul*/
-long long base_mul(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    long long ret = 0;
-    while (b) {
-        if (b & 1)
-            ret = (ret + a) % mod;
-        b >>= 1;
-        a = (a + a) % mod;
-    }
-    return ret;
-}
-long long mul(long long a, long long b) { return base_mul(a, b); }
-long long mul(initializer_list<long long> args) {
-    long long ret = 1;
-    for (auto i : args)
-        ret = base_mul(ret, i);
-    return ret;
-} /*}}}*/
-
-/*{{{qpow*/
-long long qpow(long long a, long long b) {
-    long long ret = 1;
-    while (b) {
-        if (b & 1)
-            ret = mul({ret, a});
-        a = mul({a, a});
-        b >>= 1;
-    }
-    return ret;
-} /*}}}*/
-int vis[10];
-int cal(int a) {
-    memset(vis, 0, sizeof(vis));
-    for (int i = 1;; i++) {
-        int copy = a * i;
-        while (copy) {
-            vis[copy % 10]++;
-            copy /= 10;
-        }
-        if (vis[0])
-            return 0;
-        bool all_one = true;
-        for (int j = 1; j <= 9; j++) {
-            if (vis[j] > 1)
-                return 0;
-            if (vis[j] != 1)
-                all_one = false;
-        }
-        if (all_one && i > 1) {
-            string ret = "";
-            for (int j = 1; j <= i; j++) {
-                ret += to_string(j * a);
-            }
-            return stoi(ret);
-        }
-    }
-}
 int main() {
-    int ans = 0;
-    for (int i = 1; i < 123456; i++) {
-        ans = max(ans, cal(i));
+    // To beat 918273645, x must start with 9. Five digits already make x and 2x too long.
+    // Two- and three-digit values skip length 9 (8 -> 11 and 7 -> 11).
+    // For four digits, 2x must start with 18 since 19 repeats 9, so x < 9500.
+    // 90xx contains zero and 91xx repeats the 1 in 2x.
+    for (int x = 9499; x >= 9200; --x) {
+        int candidate = x * 100000 + 2 * x;
+        if (hasDistinctNonzeroDigits(candidate)) {
+            std::cout << candidate << '\n';
+            break;
+        }
     }
-    cout << ans << endl;
-    return 0;
 }
