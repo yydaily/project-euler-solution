@@ -1,87 +1,26 @@
-#include "../template/bigint.cpp"
-#include "../template/china_reminder.cpp"
-#include "../template/euler.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
-#include <vector>
-const long long e2  = 100;
-const long long e3  = e2 * 10;
-const long long e4  = e3 * 10;
-const long long e5  = e4 * 10;
-const long long e6  = e4 * e2;
-const long long e7  = e6 * 10;
-const long long e8  = e7 * 10;
-const long long mod = 1e9 + 7;
-using namespace std; /*}}}*/
+#include <algorithm>
+#include <iostream>
+#include <string>
 
-/*add{{{*/
-long long base_add(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    return (a + b) % mod;
-}
-long long add(long long a, long long b) { return base_add(a, b); }
-long long add(initializer_list<long long> args) {
-    long long ret = 0;
-    for (auto i : args)
-        ret = base_add(ret, i);
-    return ret;
-}
-/*}}}*/
-
-/*{{{mul*/
-long long base_mul(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    long long ret = 0;
-    while (b) {
-        if (b & 1)
-            ret = (ret + a) % mod;
-        b >>= 1;
-        a = (a + a) % mod;
-    }
-    return ret;
-}
-long long mul(long long a, long long b) { return base_mul(a, b); }
-long long mul(initializer_list<long long> args) {
-    long long ret = 1;
-    for (auto i : args)
-        ret = base_mul(ret, i);
-    return ret;
-} /*}}}*/
-
-/*{{{qpow*/
-long long qpow(long long a, long long b) {
-    long long ret = 1;
-    while (b) {
-        if (b & 1)
-            ret = mul({ret, a});
-        a = mul({a, a});
-        b >>= 1;
-    }
-    return ret;
-} /*}}}*/
-bool is_prime(int a) {
-    for (int i = 2; i * i <= a; i++)
-        if (a % i == 0)
+bool isPrime(int n) {
+    if (n < 2 || n % 2 == 0)
+        return n == 2;
+    for (int d = 3; d * d <= n; d += 2)
+        if (n % d == 0)
             return false;
     return true;
 }
-int num[10];
+
 int main() {
-    for (int i = 2; i < 10; i++) {
-        for (int j = 0; j < i; j++)
-            num[j] = j + 1;
+    // For 2 <= k <= 9, only k = 7 and 4 have digit sums not divisible by 3.
+    // Descending permutations give the largest prime first.
+    for (std::string digits : {"7654321", "4321"}) {
         do {
-            int now = 0;
-            for (int j = 0; j < i; j++)
-                now = now * 10 + num[j];
-            if (is_prime(now))
-                cout << now << endl;
-        } while (next_permutation(num, num + i));
+            int candidate = std::stoi(digits);
+            if (isPrime(candidate)) {
+                std::cout << candidate << '\n';
+                return 0;
+            }
+        } while (std::prev_permutation(digits.begin(), digits.end()));
     }
-    return 0;
 }
