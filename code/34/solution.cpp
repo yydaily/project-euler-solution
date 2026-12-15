@@ -1,87 +1,29 @@
-#include "../template/bigint.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
-#include <vector>
-const long long e2  = 100;
-const long long e3  = e2 * 10;
-const long long e4  = e3 * 10;
-const long long e5  = e4 * 10;
-const long long e6  = e4 * e2;
-const long long e7  = e6 * 10;
-const long long e8  = e7 * 10;
-const long long mod = 1e9 + 7;
-using namespace std; /*}}}*/
+#include <algorithm>
+#include <iostream>
+#include <string>
 
-/*add{{{*/
-long long base_add(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    return (a + b) % mod;
-}
-long long add(long long a, long long b) { return base_add(a, b); }
-long long add(initializer_list<long long> args) {
-    long long ret = 0;
-    for (auto i : args)
-        ret = base_add(ret, i);
-    return ret;
-}
-/*}}}*/
+constexpr int factorial[] = {1, 1, 2, 6, 24, 120, 720, 5040, 40320, 362880};
 
-/*{{{mul*/
-long long base_mul(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    long long ret = 0;
-    while (b) {
-        if (b & 1)
-            ret = (ret + a) % mod;
-        b >>= 1;
-        a = (a + a) % mod;
+int search(const std::string& digits, int sum) {
+    int total = 0;
+    if (digits.size() >= 2) {
+        // The factorial sum is the only possible solution for this group of digits.
+        std::string candidate = std::to_string(sum);
+        std::sort(candidate.begin(), candidate.end());
+        if (candidate == digits)
+            total = sum;
     }
-    return ret;
-}
-long long mul(long long a, long long b) { return base_mul(a, b); }
-long long mul(initializer_list<long long> args) {
-    long long ret = 1;
-    for (auto i : args)
-        ret = base_mul(ret, i);
-    return ret;
-} /*}}}*/
 
-/*{{{qpow*/
-long long qpow(long long a, long long b) {
-    long long ret = 1;
-    while (b) {
-        if (b & 1)
-            ret = mul({ret, a});
-        a = mul({a, a});
-        b >>= 1;
-    }
-    return ret;
-} /*}}}*/
-int fac[10];
-bool check(int a) {
-    int ret = a;
-    while (a) {
-        ret -= fac[a % 10];
-        a /= 10;
-    }
-    return ret == 0;
+    // 8 * 9! < 10^7, and the smallest number grows tenfold with each extra digit.
+    if (digits.size() == 7)
+        return total;
+
+    // Nondecreasing digits visit each combination exactly once.
+    for (char digit = digits.empty() ? '0' : digits.back(); digit <= '9'; ++digit)
+        total += search(digits + digit, sum + factorial[digit - '0']);
+    return total;
 }
+
 int main() {
-    fac[0] = 1;
-    for (int i = 1; i < 10; i++)
-        fac[i] = fac[i - 1] * i;
-    int ans = 0;
-    for (int i = 3; i <= fac[9]; i++) {
-        if (check(i)) {
-            cout << i << endl;
-            ans += i;
-        }
-    }
-    cout << ans << endl;
-    return 0;
+    std::cout << search("", 0) << '\n';
 }
