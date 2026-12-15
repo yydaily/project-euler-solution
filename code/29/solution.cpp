@@ -1,77 +1,32 @@
-#include "../template/bigint.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
+#include <iostream>
+#include <unordered_set>
 #include <vector>
-const long long e2  = 100;
-const long long e3  = e2 * 10;
-const long long e4  = e3 * 10;
-const long long e5  = e4 * 10;
-const long long e6  = e4 * e2;
-const long long e7  = e6 * 10;
-const long long e8  = e7 * 10;
-const long long mod = 1e9 + 7;
-using namespace std; /*}}}*/
+using namespace std;
 
-/*add{{{*/
-long long base_add(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    return (a + b) % mod;
-}
-long long add(long long a, long long b) { return base_add(a, b); }
-long long add(initializer_list<long long> args) {
-    long long ret = 0;
-    for (auto i : args)
-        ret = base_add(ret, i);
-    return ret;
-}
-/*}}}*/
-
-/*{{{mul*/
-long long base_mul(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    long long ret = 0;
-    while (b) {
-        if (b & 1)
-            ret = (ret + a) % mod;
-        b >>= 1;
-        a = (a + a) % mod;
-    }
-    return ret;
-}
-long long mul(long long a, long long b) { return base_mul(a, b); }
-long long mul(initializer_list<long long> args) {
-    long long ret = 1;
-    for (auto i : args)
-        ret = base_mul(ret, i);
-    return ret;
-} /*}}}*/
-
-/*{{{qpow*/
-long long qpow(long long a, long long b) {
-    long long ret = 1;
-    while (b) {
-        if (b & 1)
-            ret = mul({ret, a});
-        a = mul({a, a});
-        b >>= 1;
-    }
-    return ret;
-} /*}}}*/
-
-map<BigInteger, bool> m;
 int main() {
-    for (int i = 2; i <= 100; i++) {
-        BigInteger x = i;
-        for (int j = 2; j <= 100; j++) {
-            x *= i;
-            m[x] = true;
+    constexpr int limit = 100;
+    vector<bool> grouped(limit + 1);
+    int total = 0;
+
+    for (int base = 2; base <= limit; ++base) {
+        if (grouped[base])
+            continue;
+        if (base * base > limit) {
+            total += limit - 1;
+            continue;
         }
+
+        // For a = base^k, only the exponent k*b matters within this group.
+        unordered_set<int> exponents;
+        int k = 1;
+        for (int a = base; a <= limit; a *= base) {
+            grouped[a] = true;
+            for (int b = 2; b <= limit; ++b)
+                exponents.insert(k * b);
+            ++k;
+        }
+        total += exponents.size();
     }
-    cout << m.size() << endl;
+    cout << total << '\n';
     return 0;
 }
