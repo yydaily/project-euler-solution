@@ -1,101 +1,87 @@
-#include "../template/bigint.cpp"
-#include "../template/china_reminder.cpp"
-#include "../template/euler.cpp"
-#include "../template/prime.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
+#include <algorithm>
+#include <cmath>
+#include <iostream>
+#include <stdexcept>
 #include <vector>
-const long long e2  = 100;
-const long long e3  = e2 * 10;
-const long long e4  = e3 * 10;
-const long long e5  = e4 * 10;
-const long long e6  = e4 * e2;
-const long long e7  = e6 * 10;
-const long long e8  = e7 * 10;
-const long long mod = 1e9 + 7;
-using namespace std; /*}}}*/
 
-/*add{{{*/
-long long base_add(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    return (a + b) % mod;
+int scale(int p) {
+    int factor = 10;
+    while (factor <= p)
+        factor *= 10;
+    return factor;
 }
-long long add(long long a, long long b) { return base_add(a, b); }
-long long add(initializer_list<long long> args) {
-    long long ret = 0;
-    for (auto i : args)
-        ret = base_add(ret, i);
-    return ret;
-}
-/*}}}*/
 
-/*{{{mul*/
-long long base_mul(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    long long ret = 0;
-    while (b) {
-        if (b & 1)
-            ret = (ret + a) % mod;
-        b >>= 1;
-        a = (a + a) % mod;
+std::vector<int> sieve(int limit) {
+    std::vector<bool> composite(limit + 1);
+    for (int p = 2; p * p <= limit; ++p)
+        if (!composite[p])
+            for (int m = p * p; m <= limit; m += p)
+                composite[m] = true;
+
+    std::vector<int> primes;
+    for (int p = 2; p <= limit; ++p)
+        if (!composite[p])
+            primes.push_back(p);
+    return primes;
+}
+
+int minimumSum(int size, int bound) {
+    // Every member is below bound. Cover the square root of every concatenation.
+    auto primes = sieve(static_cast<int>(std::sqrt(1LL * bound * scale(bound - 1))));
+    std::vector<int> candidates, factors(bound);
+    for (int p : primes) {
+        if (p < bound && p != 2 && p != 5) {
+            candidates.push_back(p);
+            factors[p] = scale(p);
+        }
     }
-    return ret;
-}
-long long mul(long long a, long long b) { return base_mul(a, b); }
-long long mul(initializer_list<long long> args) {
-    long long ret = 1;
-    for (auto i : args)
-        ret = base_mul(ret, i);
-    return ret;
-} /*}}}*/
 
-/*{{{qpow*/
-long long qpow(long long a, long long b) {
-    long long ret = 1;
-    while (b) {
-        if (b & 1)
-            ret = mul({ret, a});
-        a = mul({a, a});
-        b >>= 1;
-    }
-    return ret;
-} /*}}}*/
-
-bool ok(int a, int b) {
-    string c = to_string(a) + to_string(b);
-    return Prime::is_prime(stoi(c));
-}
-int num[10];
-void dfs(int cnt, int start) {
-    if (cnt == 5) {
-        int sum = 0;
-        for (int i = 0; i < 5; i++)
-            sum += num[i];
-        cout << sum << endl;
-        exit(0);
-    }
-    for (int i = start; i < 1200; i++) {
-        bool can = true;
-        for (int j = 0; j < cnt; j++) {
-            if (!ok(Prime::prime[i], num[j]) || !ok(num[j], Prime::prime[i])) {
-                can = false;
+    auto compatible = [&](int a, int b) {
+        if ((a + b) % 3 == 0)
+            return false;
+        long long ab = 1LL * a * factors[b] + b;
+        long long ba = 1LL * b * factors[a] + a;
+        // Both have the same digit count, so each exceeds sqrt(max(ab, ba)).
+        // At bound 30000 each is below 3e9 and their product fits in 64 bits.
+        long long product = ab * ba;
+        for (int p : primes) {
+            if (1LL * p * p > std::max(ab, ba))
                 break;
-            }
+            if (product % p == 0)
+                return false;
         }
-        if (can) {
-            num[cnt] = Prime::prime[i];
-            dfs(cnt + 1, i + 1);
-            num[cnt] = 0;
+        return true;
+    };
+
+    int best = bound;
+    auto search = [&](auto& self, const std::vector<int>& options, int need, int total) -> void {
+        int n = static_cast<int>(options.size());
+        if (n < need)
+            return;
+        if (need == 1) {
+            best = std::min(best, total + options.front());
+            return;
         }
-    }
+
+        for (int i = 0; i <= n - need; ++i) {
+            int p = options[i];
+            if (total + need * p >= best)
+                break;
+            // Any later q needs room for p and another need - 2 primes above p.
+            int cutoff = best - total - (need - 1) * p;
+            std::vector<int> remaining;
+            for (int j = i + 1; j < n && options[j] < cutoff; ++j)
+                if (compatible(p, options[j]))
+                    remaining.push_back(options[j]);
+            self(self, remaining, need - 1, total + p);
+        }
+    };
+    search(search, candidates, size, 0);
+    if (best == bound)
+        throw std::runtime_error("No set found below the sum bound");
+    return best;
 }
+
 int main() {
-    Prime::init(e6);
-    dfs(0, 0);
-    return 0;
+    std::cout << minimumSum(5, 30'000) << '\n';
 }
