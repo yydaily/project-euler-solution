@@ -1,33 +1,34 @@
-from random import random
-from math import *
-
-sqr = {}
+from math import gcd, isqrt
 
 
-def init(m):
-    for i in range(1, m + 1):
-        sqr[i * i] = i
+def counts(limit):
+    by_longest = [0] * (limit + 1)
+    # The hypotenuse is at most sqrt(5) * limit, hence m^2 < 3 * limit.
+    for m in range(2, isqrt(3 * limit) + 1):
+        for n in range(1 + m % 2, m, 2):
+            if gcd(m, n) != 1:
+                continue
+            x, y = m * m - n * n, 2 * m * n
+            for longest, pair_sum in ((x, y), (y, x)):
+                if pair_sum > 2 * longest:
+                    continue
+                for scale in range(1, limit // longest + 1):
+                    c, s = longest * scale, pair_sum * scale
+                    # a + b = s and 1 <= a <= b <= c.
+                    by_longest[c] += s // 2 - max(1, s - c) + 1
+    return by_longest
 
 
-def cal(a, b_and_c):
-    lower = b_and_c / 2 + b_and_c % 2
-    upper = min(b_and_c - 1, a)
-    return max(0, upper - lower + 1)
-
-
-def count(a):
-    ret = 0
-    for b_and_c in range(1, a << 1 | 1):
-        if a * a + b_and_c * b_and_c in sqr:
-            ret += cal(a, b_and_c)
-    return ret
+def first_over(target):
+    limit = 1
+    while True:
+        total = 0
+        for c, count in enumerate(counts(limit)):
+            total += count
+            if total > target:
+                return c
+        limit *= 2
 
 
 if __name__ == "__main__":
-    init(10000)
-    ans = 0
-    for i in range(1, 10000):
-        ans += count(i)
-        if ans >= 1000000:
-            print(i)
-            break
+    print(first_over(1_000_000))
