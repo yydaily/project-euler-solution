@@ -1,93 +1,49 @@
-#include "../template/bigint.cpp"
-#include "../template/china_reminder.cpp"
-#include "../template/euler.cpp"
-#include "../template/prime.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
-#include <vector>
-const long long e2  = 100;
-const long long e3  = e2 * 10;
-const long long e4  = e3 * 10;
-const long long e5  = e4 * 10;
-const long long e6  = e4 * e2;
-const long long e7  = e6 * 10;
-const long long e8  = e7 * 10;
-const long long mod = 1e9 + 7;
-using namespace std; /*}}}*/
+#include <algorithm>
+#include <array>
+#include <iostream>
+#include <string>
 
-/*add{{{*/
-long long base_add(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    return (a + b) % mod;
+// Add mirrored digits from right to left, without a fixed integer width.
+std::string reverseAndAdd(const std::string& digits) {
+    std::string sum;
+    int carry = 0;
+    for (std::size_t i = 0; i < digits.size(); ++i) {
+        int total = (digits[i] - '0') + (digits[digits.size() - 1 - i] - '0') + carry;
+        sum.push_back('0' + total % 10);
+        carry = total / 10;
+    }
+    if (carry)
+        sum.push_back('1');
+    std::reverse(sum.begin(), sum.end());
+    return sum;
 }
-long long add(long long a, long long b) { return base_add(a, b); }
-long long add(initializer_list<long long> args) {
-    long long ret = 0;
-    for (auto i : args)
-        ret = base_add(ret, i);
-    return ret;
-}
-/*}}}*/
 
-/*{{{mul*/
-long long base_mul(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    long long ret = 0;
-    while (b) {
-        if (b & 1)
-            ret = (ret + a) % mod;
-        b >>= 1;
-        a = (a + a) % mod;
-    }
-    return ret;
-}
-long long mul(long long a, long long b) { return base_mul(a, b); }
-long long mul(initializer_list<long long> args) {
-    long long ret = 1;
-    for (auto i : args)
-        ret = base_mul(ret, i);
-    return ret;
-} /*}}}*/
-
-/*{{{qpow*/
-long long qpow(long long a, long long b) {
-    long long ret = 1;
-    while (b) {
-        if (b & 1)
-            ret = mul({ret, a});
-        a = mul({a, a});
-        b >>= 1;
-    }
-    return ret;
-} /*}}}*/
-BigInteger reverse(BigInteger a) {
-    BigInteger rev = 0;
-    while (a > 0) {
-        rev = rev * 10 + a % 10;
-        a /= 10;
-    }
-    return rev;
-}
-bool check(BigInteger a) {
-    for (int i = 0; i < 50; i++) {
-        a += reverse(a);
-        if (a == reverse(a))
+bool isCandidate(int firstSum) {
+    std::string digits = std::to_string(firstSum);
+    // The first addition has already happened. Check sums 1 through 50.
+    for (int step = 1; step <= 50; ++step) {
+        if (std::equal(digits.begin(), digits.begin() + digits.size() / 2, digits.rbegin()))
             return false;
+        if (step < 50)
+            digits = reverseAndAdd(digits);
     }
     return true;
 }
+
 int main() {
-    int ans = 0;
-    for (BigInteger a = 1; a < 10000; a++) {
-        if (check(a)) {
-            ans++;
-        }
+    constexpr int limit = 10'000;
+    // Equal first sums have identical remaining steps. Count every starting number.
+    std::array<int, 2 * limit> frequency{};
+    for (int n = 1; n < limit; ++n) {
+        int reversed = 0;
+        for (int x = n; x > 0; x /= 10)
+            reversed = reversed * 10 + x % 10;
+        ++frequency[n + reversed];
     }
-    cout << ans << endl;
-    return 0;
+
+    int count = 0;
+    for (int sum = 1; sum < 2 * limit; ++sum)
+        if (frequency[sum] && isCandidate(sum))
+            count += frequency[sum];
+    std::cout << count << '\n';
 }
