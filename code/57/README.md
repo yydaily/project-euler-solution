@@ -19,8 +19,6 @@ $$
 \end{aligned}
 $$
 
-The next three expansions are $\frac{90}{70}$, $\frac{239}{169}$, and $\frac{577}{408}$, but the eighth expansion, $\frac{1393}{985}$
-
-, is the first example where the number of digits in the numerator exceeds the number of digits in the denominator.
+The next three expansions are $\frac{99}{70}$, $\frac{239}{169}$, and $\frac{577}{408}$, but the eighth expansion, $\frac{1393}{985}$, is the first example where the number of digits in the numerator exceeds the number of digits in the denominator.
 
 In the first one-thousand expansions, how many fractions contain a numerator with more digits than the denominator?
