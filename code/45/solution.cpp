@@ -1,84 +1,17 @@
-#include "../template/bigint.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
-#include <vector>
-const long long e2  = 100;
-const long long e3  = e2 * 10;
-const long long e4  = e3 * 10;
-const long long e5  = e4 * 10;
-const long long e6  = e4 * e2;
-const long long e7  = e6 * 10;
-const long long e8  = e7 * 10;
-const long long mod = 1e9 + 7;
-using namespace std; /*}}}*/
+#include <iostream>
 
-/*add{{{*/
-long long base_add(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    return (a + b) % mod;
-}
-long long add(long long a, long long b) { return base_add(a, b); }
-long long add(initializer_list<long long> args) {
-    long long ret = 0;
-    for (auto i : args)
-        ret = base_add(ret, i);
-    return ret;
-}
-/*}}}*/
-
-/*{{{mul*/
-long long base_mul(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    long long ret = 0;
-    while (b) {
-        if (b & 1)
-            ret = (ret + a) % mod;
-        b >>= 1;
-        a = (a + a) % mod;
-    }
-    return ret;
-}
-long long mul(long long a, long long b) { return base_mul(a, b); }
-long long mul(initializer_list<long long> args) {
-    long long ret = 1;
-    for (auto i : args)
-        ret = base_mul(ret, i);
-    return ret;
-} /*}}}*/
-
-/*{{{qpow*/
-long long qpow(long long a, long long b) {
-    long long ret = 1;
-    while (b) {
-        if (b & 1)
-            ret = mul({ret, a});
-        a = mul({a, a});
-        b >>= 1;
-    }
-    return ret;
-} /*}}}*/
 int main() {
-    for (long long i = 144;; i++) {
-        long long v = i * (2 * i - 1);
+    // H(h) = T(2h - 1). For P(p) = H(h), x = 6p - 1 and y = 4h - 1
+    // satisfy x^2 - 3y^2 = -2. Start at the given match, 40755.
+    long long x = 6 * 165 - 1;
+    long long y = 4 * 143 - 1;
+    do {
+        // Multiplication by 2 + sqrt(3) generates consecutive solutions.
+        long long next_x = 2 * x + 3 * y;
+        y = x + 2 * y;
+        x = next_x;
+    } while (x % 6 != 5 || y % 4 != 3);
 
-        long long a = sqrt(v * 2);
-        while (a * (a + 1) > v * 2)
-            a--;
-        if (a * (a + 1) != v * 2)
-            continue;
-
-        long long b = sqrt(v * 2 / 3);
-        while (b * (3 * b - 1) < v * 2)
-            b++;
-        if (b * (3 * b - 1) != v * 2)
-            continue;
-        cout << v << endl;
-        return 0;
-    }
-    return 0;
+    long long h = (y + 1) / 4;
+    std::cout << h * (2 * h - 1) << '\n';
 }
