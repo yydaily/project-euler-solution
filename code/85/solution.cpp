@@ -1,87 +1,36 @@
-#include "../template/bigint.cpp"
-#include "../template/china_reminder.cpp"
-#include "../template/euler.cpp"
-#include "../template/prime.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
-#include <vector>
-const long long e2 = 100;
-const long long e3 = e2 * 10;
-const long long e4 = e3 * 10;
-const long long e5 = e4 * 10;
-const long long e6 = e4 * e2;
-const long long e7 = e6 * 10;
-const long long e8 = e7 * 10;
-long long mod      = 1e9 + 7;
-using namespace std; /*}}}*/
+#include <algorithm>
+#include <cstdlib>
+#include <iostream>
 
-/*add{{{*/
-long long base_add(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    return (a + b) % mod;
+long long triangular(long long n) {
+    return n * (n + 1) / 2;
 }
-long long add(long long a, long long b) { return base_add(a, b); }
-long long add(initializer_list<long long> args) {
-    long long ret = 0;
-    for (auto i : args)
-        ret = base_add(ret, i);
-    return ret;
-}
-/*}}}*/
 
-/*{{{mul*/
-long long base_mul(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    long long ret = 0;
-    while (b) {
-        if (b & 1)
-            ret = (ret + a) % mod;
-        b >>= 1;
-        a = (a + a) % mod;
-    }
-    return ret;
-}
-long long mul(long long a, long long b) { return base_mul(a, b); }
-long long mul(initializer_list<long long> args) {
-    long long ret = 1;
-    for (auto i : args)
-        ret = base_mul(ret, i);
-    return ret;
-} /*}}}*/
-
-/*{{{qpow*/
-long long qpow(long long a, long long b) {
-    long long ret = 1;
-    while (b) {
-        if (b & 1)
-            ret = mul({ret, a});
-        a = mul({a, a});
-        b >>= 1;
-    }
-    return ret;
-} /*}}}*/
-
-long long upper = 2e6;
 int main() {
-    long long ans = 0;
-    int area      = 0;
-    for (long long i = 1; i * (i + 1) / 2 <= upper; i++) {
-        for (long long j = 1;; j++) {
-            long long now = i * (i + 1) / 2 * j * (j + 1) / 2;
-            if (abs(upper - ans) > abs(upper - now)) {
-                cout << i << ' ' << j << ' ' << now << endl;
-                area = i * j;
-                ans  = now;
+    constexpr long long target = 2'000'000;
+    long long area = 0, best = target;
+    for (int width = 1;; ++width) {
+        long long factor = triangular(width);
+        if (factor * factor >= target + best)
+            break;
+        // Find the first height whose rectangle count reaches the target.
+        int low = width, high = width;
+        while (factor * triangular(high) < target)
+            high *= 2;
+        while (low < high) {
+            int mid = (low + high) / 2;
+            if (factor * triangular(mid) < target)
+                low = mid + 1;
+            else
+                high = mid;
+        }
+        for (int height = std::max(width, low - 1); height <= low; ++height) {
+            long long error = std::abs(factor * triangular(height) - target);
+            if (error < best) {
+                best = error;
+                area = width * height;
             }
-            if (now > upper)
-                break;
         }
     }
-    cout << area << endl;
-    return 0;
+    std::cout << area << '\n';
 }
