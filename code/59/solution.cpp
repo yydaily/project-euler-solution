@@ -1,124 +1,70 @@
-#include "../template/bigint.cpp"
-#include "../template/china_reminder.cpp"
-#include "../template/euler.cpp"
-#include "../template/prime.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
-#include <vector>
-const long long e2  = 100;
-const long long e3  = e2 * 10;
-const long long e4  = e3 * 10;
-const long long e5  = e4 * 10;
-const long long e6  = e4 * e2;
-const long long e7  = e6 * 10;
-const long long e8  = e7 * 10;
-const long long mod = 1e9 + 7;
-using namespace std; /*}}}*/
+#include <array>
+#include <cctype>
+#include <fstream>
+#include <iostream>
+#include <string_view>
 
-/*add{{{*/
-long long base_add(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    return (a + b) % mod;
-}
-long long add(long long a, long long b) { return base_add(a, b); }
-long long add(initializer_list<long long> args) {
-    long long ret = 0;
-    for (auto i : args)
-        ret = base_add(ret, i);
-    return ret;
-}
-/*}}}*/
+using Counts = std::array<int, 128>;
 
-/*{{{mul*/
-long long base_mul(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    long long ret = 0;
-    while (b) {
-        if (b & 1)
-            ret = (ret + a) % mod;
-        b >>= 1;
-        a = (a + a) % mod;
-    }
-    return ret;
+bool allowed(int c) {
+    constexpr std::string_view punctuation = " ,.()[]?!;:-+*/'\"";
+    return std::isalnum(c) || punctuation.find(static_cast<char>(c)) != std::string_view::npos;
 }
-long long mul(long long a, long long b) { return base_mul(a, b); }
-long long mul(initializer_list<long long> args) {
-    long long ret = 1;
-    for (auto i : args)
-        ret = base_mul(ret, i);
-    return ret;
-} /*}}}*/
 
-/*{{{qpow*/
-long long qpow(long long a, long long b) {
-    long long ret = 1;
-    while (b) {
-        if (b & 1)
-            ret = mul({ret, a});
-        a = mul({a, a});
-        b >>= 1;
-    }
-    return ret;
-} /*}}}*/
-int len = 0;
-int num[100000];
-int base[3];
-bool check(char a) {
-    if ('0' <= a && a <= '9')
-        return true;
-    if ('a' <= a && a <= 'z')
-        return true;
-    if ('A' <= a && a <= 'Z')
-        return true;
-    if (a == ' ' || a == ',' || a == '.')
-        return true;
-    if (a == '(' || a == ')' || a == '[' || a == ']')
-        return true;
-    if (a == '?' || a == '!' || a == ';' || a == ':')
-        return true;
-    if (a == '-' || a == '+' || a == '*' || a == '/')
-        return true;
-    if (a == '\'' || a == '\"')
-        return true;
-    return false;
-}
-bool check() {
-    for (int i = 0; i < len; i++) {
-        int now = num[i] ^ base[i % 3];
-        if (!check(now)) {
-            return false;
-        }
-    }
-    return true;
-}
-int cal() {
-    int ans = 0;
-    for (int i = 0; i < len; i++) {
-        ans += num[i] ^ base[i % 3];
-    }
-    return ans;
-}
-int main() {
-    freopen("./in", "r", stdin);
-    int a;
-    while (cin >> a) {
-        num[len++] = a;
-    }
-    for (char a = 'a'; a <= 'z'; a++) {
-        base[0] = a;
-        for (char b = 'a'; b <= 'z'; b++) {
-            base[1] = b;
-            for (char c = 'a'; c <= 'z'; c++) {
-                base[2] = c;
-                if (check())
-                    cout << cal() << endl;
+// Each column uses one key letter. Require a unique match for this text.
+int columnSum(const Counts& counts) {
+    int result = -1;
+    for (int key = 'a'; key <= 'z'; ++key) {
+        int sum = 0;
+        bool valid = true;
+        for (int code = 0; code < 128; ++code) {
+            if (!counts[code])
+                continue;
+            int plain = code ^ key;
+            if (!allowed(plain)) {
+                valid = false;
+                break;
             }
+            sum += counts[code] * plain;
+        }
+        if (valid) {
+            if (result != -1)
+                return -1;
+            result = sum;
         }
     }
-    return 0;
+    return result;
+}
+
+int main() {
+    std::ifstream input("in");
+    if (!input)
+        input.open("code/59/in");
+    if (!input) {
+        std::cerr << "Cannot open in or code/59/in\n";
+        return 1;
+    }
+
+    std::array<Counts, 3> columns{};
+    int index = 0, code;
+    while (input >> code) {
+        if (code < 0 || code >= 128)
+            return 1;
+        ++columns[index++ % 3][code];
+        if (input.peek() == ',')
+            input.get();
+    }
+    if (!input.eof() || input.bad())
+        return 1;
+
+    int total = 0;
+    for (const auto& column : columns) {
+        int sum = columnSum(column);
+        if (sum < 0) {
+            std::cerr << "Expected one matching key letter per column\n";
+            return 1;
+        }
+        total += sum;
+    }
+    std::cout << total << '\n';
 }
