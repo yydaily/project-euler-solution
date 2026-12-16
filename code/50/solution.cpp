@@ -1,86 +1,38 @@
-#include "../template/bigint.cpp"
-#include "../template/china_reminder.cpp"
-#include "../template/euler.cpp"
-#include "../template/prime.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
+#include <iostream>
 #include <vector>
-const long long e2  = 100;
-const long long e3  = e2 * 10;
-const long long e4  = e3 * 10;
-const long long e5  = e4 * 10;
-const long long e6  = e4 * e2;
-const long long e7  = e6 * 10;
-const long long e8  = e7 * 10;
-const long long mod = 1e9 + 7;
-using namespace std; /*}}}*/
 
-/*add{{{*/
-long long base_add(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    return (a + b) % mod;
-}
-long long add(long long a, long long b) { return base_add(a, b); }
-long long add(initializer_list<long long> args) {
-    long long ret = 0;
-    for (auto i : args)
-        ret = base_add(ret, i);
-    return ret;
-}
-/*}}}*/
-
-/*{{{mul*/
-long long base_mul(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    long long ret = 0;
-    while (b) {
-        if (b & 1)
-            ret = (ret + a) % mod;
-        b >>= 1;
-        a = (a + a) % mod;
-    }
-    return ret;
-}
-long long mul(long long a, long long b) { return base_mul(a, b); }
-long long mul(initializer_list<long long> args) {
-    long long ret = 1;
-    for (auto i : args)
-        ret = base_mul(ret, i);
-    return ret;
-} /*}}}*/
-
-/*{{{qpow*/
-long long qpow(long long a, long long b) {
-    long long ret = 1;
-    while (b) {
-        if (b & 1)
-            ret = mul({ret, a});
-        a = mul({a, a});
-        b >>= 1;
-    }
-    return ret;
-} /*}}}*/
-long long sum[e6];
-int main() {
-    Prime::init(e6);
-    int ans     = 0;
-    int max_len = 21;
-    for (int i = 0; i < Prime::prime.size(); i++) {
-        sum[i + 1] = sum[i] + Prime::prime[i];
-        for (int j = 0; i - j > max_len; j++) {
-            if (sum[i] - sum[j] > e6)
-                continue;
-            if (Prime::is_prime(sum[i] - sum[j])) {
-                ans     = sum[i] - sum[j];
-                max_len = i - j + 1;
-            }
+int longestPrimeSum(int limit) {
+    std::vector<bool> composite(limit);
+    for (int p = 2; p * p < limit; ++p) {
+        if (!composite[p]) {
+            for (int m = p * p; m < limit; m += p)
+                composite[m] = true;
         }
     }
-    cout << ans << endl;
+
+    // The first k primes give the smallest possible sum of length k.
+    std::vector<long long> prefix{0};
+    int maxLength = 0;
+    for (int p = 2; p < limit; ++p) {
+        if (!composite[p]) {
+            prefix.push_back(prefix.back() + p);
+            if (prefix.back() < limit)
+                ++maxLength;
+        }
+    }
+
+    for (int length = maxLength; length > 0; --length) {
+        for (std::size_t end = length; end < prefix.size(); ++end) {
+            long long sum = prefix[end] - prefix[end - length];
+            if (sum >= limit)
+                break;  // Moving a fixed-length window right only increases its sum.
+            if (!composite[sum])
+                return static_cast<int>(sum);
+        }
+    }
     return 0;
+}
+
+int main() {
+    std::cout << longestPrimeSum(1'000'000) << '\n';
 }
