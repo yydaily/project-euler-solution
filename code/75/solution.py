@@ -1,32 +1,23 @@
-from random import random
-from math import *
+from math import gcd
 
 
-def gcd(a, b):
-    if a == 0:
-        return b
-    return gcd(b % a, a)
+def singular_perimeters(limit):
+    count = bytearray(limit + 1)
+    m = 2
+    while 2 * m * (m + 1) <= limit:
+        # Opposite parity and coprimality generate each primitive triple once.
+        for n in range(1 + m % 2, m, 2):
+            perimeter = 2 * m * (m + n)
+            if perimeter > limit:
+                break
+            if gcd(m, n) != 1:
+                continue
+            for length in range(perimeter, limit + 1, perimeter):
+                if count[length] < 2:
+                    count[length] += 1
+        m += 1
+    return count.count(1)
 
 
-upper = 1500000
-cnt = {}
-
-for m in range(int(sqrt(upper))):
-    for n in range(1, m):
-        a = m * m - n * n
-        b = 2 * m * n
-        c = m * m + n * n
-        if a + b + c > upper:
-            break
-        if gcd(a, gcd(b, c)) != 1:
-            continue
-        for i in range(a + b + c, upper + 1, a + b + c):
-            if i not in cnt:
-                cnt[i] = 1
-            else:
-                cnt[i] = cnt[i] + 1
-ans = 0
-for k in cnt:
-    if cnt[k] == 1:
-        ans += 1
-print(ans)
+if __name__ == "__main__":
+    print(singular_perimeters(1_500_000))

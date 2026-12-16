@@ -1,91 +1,30 @@
-#include "../template/bigint.cpp"
-#include "../template/china_reminder.cpp"
-#include "../template/euler.cpp"
-#include "../template/prime.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
-#include <vector>
-const long long e2 = 100;
-const long long e3 = e2 * 10;
-const long long e4 = e3 * 10;
-const long long e5 = e4 * 10;
-const long long e6 = e4 * e2;
-const long long e7 = e6 * 10;
-const long long e8 = e7 * 10;
-long long mod      = 1e9 + 7;
-using namespace std; /*}}}*/
+#include <iostream>
+#include <unordered_map>
 
-/*add{{{*/
-long long base_add(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    return (a + b) % mod;
-}
-long long add(long long a, long long b) { return base_add(a, b); }
-long long add(initializer_list<long long> args) {
-    long long ret = 0;
-    for (auto i : args)
-        ret = base_add(ret, i);
-    return ret;
-}
-/*}}}*/
+std::unordered_map<int, long long> memo;
 
-/*{{{mul*/
-long long base_mul(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    long long ret = 0;
-    while (b) {
-        if (b & 1)
-            ret = (ret + a) % mod;
-        b >>= 1;
-        a = (a + a) % mod;
+// Sum floor(i / divisor) for i from 0 through n.
+long long floorSum(int n, int divisor) {
+    long long q = n / divisor;
+    return divisor * q * (q - 1) / 2 + q * (n % divisor + 1);
+}
+
+long long countFractions(int limit) {
+    auto it = memo.find(limit);
+    if (it != memo.end())
+        return it->second;
+
+    long long total = floorSum(limit - 1, 2) - floorSum(limit, 3);
+    // Subtract pairs with gcd >= 2, grouping equal quotients.
+    for (int first = 2; first <= limit; ) {
+        int quotient = limit / first;
+        int last = limit / quotient;
+        total -= (last - first + 1) * countFractions(quotient);
+        first = last + 1;
     }
-    return ret;
+    return memo[limit] = total;
 }
-long long mul(long long a, long long b) { return base_mul(a, b); }
-long long mul(initializer_list<long long> args) {
-    long long ret = 1;
-    for (auto i : args)
-        ret = base_mul(ret, i);
-    return ret;
-} /*}}}*/
 
-/*{{{qpow*/
-long long qpow(long long a, long long b) {
-    long long ret = 1;
-    while (b) {
-        if (b & 1)
-            ret = mul({ret, a});
-        a = mul({a, a});
-        b >>= 1;
-    }
-    return ret;
-} /*}}}*/
-int gcd(int a, int b) {
-    if (a == 0)
-        return b;
-    return gcd(b % a, a);
-}
 int main() {
-    int ans = 0;
-    for (int i = 5; i <= 12000; i++) {
-        int lower = i / 3;
-        while (lower * 3 <= i)
-            lower++;
-
-        int upper = i / 2;
-        while (upper * 2 >= i)
-            upper--;
-
-        for (int j = lower; j <= upper; j++) {
-            if (gcd(i, j) == 1)
-                ans++;
-        }
-    }
-    cout << ans << endl;
-    return 0;
+    std::cout << countFractions(12000) << '\n';
 }
