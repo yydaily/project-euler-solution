@@ -1,129 +1,76 @@
-package main /*{{{*/
+package main
 
 import (
 	"fmt"
-	"reflect"
+	"math/bits"
 )
 
-const (
-	e4  = int64(10000)
-	e5  = int64(100000)
-	e6  = int64(1000000)
-	e7  = int64(10000000)
-	e8  = e4 * e4
-	mod = int64(1e9 + 7)
-)
+type fraction struct{ num, den int }
 
-func add(list ...interface{}) int64 { /*{{{*/
-	if len(list) == 0 {
-		return 0
+func reduce(num, den int) fraction {
+	if den < 0 {
+		num, den = -num, -den
 	}
-	ret := int64(0)
-	for _, i := range list {
-		buf := int64(0)
-		switch reflect.TypeOf(i).String() {
-		case "int":
-			buf = int64(i.(int))
-		case "int64":
-			buf = i.(int64)
-		}
-		ret = (ret + buf) % mod
+	a, b := num, den
+	if a < 0 {
+		a = -a
 	}
-	return ret
-} /*}}}*/
-func mul(list ...interface{}) int64 { /*{{{*/
-	if len(list) == 0 {
-		return 0
+	for b != 0 {
+		a, b = b, a%b
 	}
-	ret := int64(1)
-	for _, i := range list {
-		buf := int64(0)
-		switch reflect.TypeOf(i).String() {
-		case "int":
-			buf = int64(i.(int))
-		case "int64":
-			buf = i.(int64)
-		}
-		buf %= mod
-		base := ret
-		ret = 0
-		for buf > 0 {
-			if (buf & 1) == 1 {
-				ret = add(ret, base)
-			}
-			base = add(base, base)
-			buf >>= 1
-		}
-	}
-	return ret
-} /*}}}*/
-func qpow(a, b int64) int64 { /*{{{*/
-	ret := int64(1)
-	for b > 0 {
-		if (b & 1) == 1 {
-			ret = mul(ret, a)
-		}
-		a = mul(a, a)
-		b >>= 1
-	}
-	return ret
-} /*}}}*/
-/*}}}*/
+	return fraction{num / a, den / a}
+}
 
-func gen(v []float64) []float64 { /*{{{*/
-	ret := []float64{}
-	if len(v) == 1 {
-		ret = append(ret, v[0])
-		return ret
+func main() {
+	results := make([]map[fraction]bool, 1<<10)
+	for d := 0; d < 10; d++ {
+		results[1<<d] = map[fraction]bool{{d, 1}: true}
 	}
-	for _, i := range v {
-		buf := []float64{}
-		for _, j := range v {
-			if j == i {
+
+	longest, best := 0, 0
+	for mask := 1; mask < 1<<10; mask++ {
+		size := bits.OnesCount(uint(mask))
+		if size < 2 || size > 4 {
+			continue
+		}
+		values := make(map[fraction]bool)
+		results[mask] = values
+		// Split at the last operation, including the two-pair grouping.
+		for left := (mask - 1) & mask; left != 0; left = (left - 1) & mask {
+			right := mask ^ left
+			if left > right {
 				continue
 			}
-			buf = append(buf, j)
-		}
-		now := gen(buf)
-		for _, j := range now {
-			ret = append(ret, i+j)
-			ret = append(ret, i*j)
-
-			ret = append(ret, i-j)
-			ret = append(ret, j-i)
-			ret = append(ret, i/j)
-			ret = append(ret, j/i)
-		}
-	}
-	return ret
-} /*}}}*/
-func cal(x []float64) int { /*{{{*/
-	m := map[int]bool{}
-	for _, i := range x {
-		if float64(int(i)) == i {
-			m[int(i)] = true
-		}
-	}
-	for i := 1; ; i++ {
-		if !m[i] {
-			return i - 1
-		}
-	}
-} /*}}}*/
-func main() {
-	ans := 0
-	for i := 1.0; i <= 20; i++ {
-		for j := i + 1; j <= 20; j++ {
-			for k := j + 1; k <= 20; k++ {
-				for l := k + 1; l <= 20; l++ {
-					v := []float64{i, j, k, l}
-					now := cal(gen(v))
-					if now > ans {
-						ans = now
-						fmt.Printf("%.0f%.0f%.0f%.0f\n", i, j, k, l)
+			for x := range results[left] {
+				for y := range results[right] {
+					a, b, c, d := x.num, x.den, y.num, y.den
+					values[reduce(a*d+b*c, b*d)] = true
+					values[reduce(a*c, b*d)] = true
+					values[reduce(a*d-b*c, b*d)] = true
+					values[reduce(b*c-a*d, b*d)] = true
+					if c != 0 {
+						values[reduce(a*d, b*c)] = true
+					}
+					if a != 0 {
+						values[reduce(b*c, a*d)] = true
 					}
 				}
 			}
 		}
+		if size == 4 {
+			n := 0
+			for values[fraction{n + 1, 1}] {
+				n++
+			}
+			if n > longest {
+				longest, best = n, mask
+			}
+		}
 	}
+	for d := 0; d < 10; d++ {
+		if best&(1<<d) != 0 {
+			fmt.Print(d)
+		}
+	}
+	fmt.Println()
 }

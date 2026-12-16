@@ -1,101 +1,39 @@
-#include "../template/bigint.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
+#include <algorithm>
+#include <iostream>
 #include <vector>
-const int e4  = 10000;
-const int e8  = e4 * e4;
-const int e6  = e4 * 100;
-const int mod = 1e9 + 7;
-using namespace std; /*}}}*/
-
-/*add{{{*/
-template <typename T> T base_add(T a, T b) {
-    a %= mod;
-    b %= mod;
-    return (a + b) % mod;
-}
-template <typename T> T add(const T &t) { return t; }
-template <typename T, typename... Args> T add(const T &t, const Args &...args) { return base_add(t, add(args...)); }
-/*}}}*/
-
-/*{{{mul*/
-template <typename T> T base_mul(T a, T b) {
-    a %= mod;
-    b %= mod;
-    T ret(0);
-    while (b) {
-        if (b & 1)
-            ret = (ret + a) % mod;
-        b >>= 1;
-        a = (a + a) % mod;
-    }
-    return ret;
-}
-template <typename T> T mul(const T &t) { return t; }
-template <typename T, typename... Args> T mul(const T &t, const Args &...args) { return base_mul(t, mul(args...)); }
-/*}}}*/
-
-/*{{{qpow*/
-template <typename T> T qpow(T a, T b) {
-    T ret(1);
-    while (b) {
-        if (b & 1)
-            ret = mul(ret, a);
-        a = mul(a, a);
-        b >>= 1;
-    }
-    return ret;
-}
-/*}}}*/
-
-int num[e6 + 10];
-bool vis[e6 + 10];
-int cal_next(int a) {
-    int ret = 1;
-    for (int i = 2; i * i <= a; i++)
-        if (a % i == 0) {
-            ret += i;
-            if (a / i != i)
-                ret += a / i;
-        }
-    return ret;
-}
-int cal_len(int i, int origin, bool show = false) {
-    if (i <= 2 || i > e6)
-        return -100;
-    if (vis[i] && i == origin)
-        return 0;
-    if (vis[i])
-        return -100;
-
-    if (show)
-        cout << i << ' ';
-
-    int ret = 1;
-    vis[i]  = true;
-    ret += cal_len(num[i], origin, show);
-    vis[i] = false;
-    return ret;
-}
 
 int main() {
-    for (int i = 2; i <= e6; i++)
-        num[i] = cal_next(i);
-    int max_len = 0;
-    int index   = 0;
-    for (int i = 2; i <= e6; i++) {
-        int len = cal_len(i, i);
-        if (len > 0) {
-            cal_len(i, i, true);
-            cout << ": " << len << endl;
+    constexpr int limit = 1'000'000;
+    std::vector<int> successor(limit + 1);
+    for (int d = 1; d <= limit / 2; ++d)
+        for (int m = 2 * d; m <= limit; m += d)
+            successor[m] += d;
+
+    // 0 = unseen, -1 = finished, positive = 1-based position on this path.
+    std::vector<int> position(limit + 1), path;
+    int best_length = 0, best_member = 0;
+    for (int start = 1; start <= limit; ++start) {
+        if (position[start] != 0)
+            continue;
+        path.clear();
+        int value = start;
+        while (value > 0 && value <= limit && position[value] == 0) {
+            path.push_back(value);
+            position[value] = static_cast<int>(path.size());
+            value = successor[value];
         }
-        if (len > max_len) {
-            max_len = len;
-            index   = i;
+
+        if (value > 0 && value <= limit && position[value] > 0) {
+            int first = position[value] - 1;
+            int length = static_cast<int>(path.size()) - first;
+            int member = *std::min_element(path.begin() + first, path.end());
+            if (length > best_length || (length == best_length && member < best_member)) {
+                best_length = length;
+                best_member = member;
+            }
         }
+        for (int node : path)
+            position[node] = -1;
     }
-    cout << max_len << ' ' << index << endl;
-    return 0;
+    std::cout << best_member << '\n';
 }

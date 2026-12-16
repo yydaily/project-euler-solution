@@ -1,48 +1,38 @@
-from random import random
-from math import *
+from fractions import Fraction
+from functools import cache
+from itertools import combinations
 
 
-def gen(v):
-    if len(v) == 1:
-        return [v[0]]
-    ret = []
-    for i in v:
-        buf = []
-        for j in v:
-            if j == i:
-                continue
-            buf.append(j)
-        now = gen(buf)
-        for j in now:
-            ret.append(i + j)
-            ret.append(i * j)
+@cache
+def results(mask):
+    if mask & (mask - 1) == 0:
+        return {Fraction(mask.bit_length() - 1)}
 
-            ret.append(i - j)
-            ret.append(j - i)
-            if j > 0:
-                ret.append(i / j)
-            if i > 0:
-                ret.append(j / i)
-    return ret
+    values = set()
+    left = (mask - 1) & mask
+    while left:
+        right = mask ^ left
+        # Split at the last operation, including the two-pair grouping.
+        if left < right:
+            for a in results(left):
+                for b in results(right):
+                    values.update((a + b, a * b, a - b, b - a))
+                    if b:
+                        values.add(a / b)
+                    if a:
+                        values.add(b / a)
+        left = (left - 1) & mask
+    return values
 
 
-def cal(x):
-    m = {}
-    for i in x:
-        if int(i) == i and int(i) not in m:
-            m[int(i)] = True
-    for i in range(1, 10000):
-        if i not in m:
-            return i - 1
+def run_length(digits):
+    values = results(sum(1 << d for d in digits))
+    n = 0
+    while n + 1 in values:
+        n += 1
+    return n
 
 
 if __name__ == "__main__":
-    ans = 0
-    for i in range(1, 20):
-        for j in range(i + 1, 20):
-            for k in range(j + 1, 20):
-                for l in range(k + 1, 20):
-                    now = cal(gen([i, j, k, l]))
-                    if now > ans:
-                        ans = now
-                        print(str(i) + str(j) + str(k) + str(l))
+    best = max(combinations(range(10), 4), key=run_length)
+    print("".join(map(str, best)))
