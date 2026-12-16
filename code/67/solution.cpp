@@ -1,77 +1,29 @@
-#include "../template/bigint.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
+#include <algorithm>
+#include <fstream>
+#include <iostream>
 #include <vector>
-const long long e2  = 100;
-const long long e3  = e2 * 10;
-const long long e4  = e3 * 10;
-const long long e5  = e4 * 10;
-const long long e6  = e4 * e2;
-const long long e7  = e6 * 10;
-const long long e8  = e7 * 10;
-const long long mod = 1e9 + 7;
-using namespace std; /*}}}*/
 
-/*add{{{*/
-long long base_add(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    return (a + b) % mod;
-}
-long long add(initializer_list<long long> args) {
-    long long ret = 0;
-    for (auto i : args)
-        ret = base_add(ret, i);
-    return ret;
-}
-/*}}}*/
-
-/*{{{mul*/
-long long base_mul(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    long long ret = 0;
-    while (b) {
-        if (b & 1)
-            ret = (ret + a) % mod;
-        b >>= 1;
-        a = (a + a) % mod;
-    }
-    return ret;
-}
-long long mul(initializer_list<long long> args) {
-    long long ret = 1;
-    for (auto i : args)
-        ret = base_mul(ret, i);
-    return ret;
-} /*}}}*/
-
-/*{{{qpow*/
-long long qpow(long long a, long long b) {
-    long long ret = 1;
-    while (b) {
-        if (b & 1)
-            ret = mul({ret, a});
-        a = mul({a, a});
-        b >>= 1;
-    }
-    return ret;
-} /*}}}*/
-int num[100][100];
 int main() {
-    freopen("./in", "r", stdin);
-    int len, ans = 0;
-    cin >> len;
-    for (int i = 0; i < len; i++) {
-        for (int j = 0; j <= i; j++) {
-            cin >> num[i][j];
-            if (i > 0)
-                num[i][j] += max(j > 0 ? num[i - 1][j - 1] : 0, num[i - 1][j]);
-            ans = max(ans, num[i][j]);
+    std::ifstream input("in");
+    if (!input)
+        input.open("code/67/in");
+
+    int rows;
+    if (!(input >> rows) || rows <= 0)
+        return 1;
+    std::vector<int> best(rows);
+    for (int row = 0; row < rows; ++row) {
+        int left = 0;
+        for (int col = 0; col <= row; ++col) {
+            int value;
+            if (!(input >> value))
+                return 1;
+            // Save the previous row's entry before overwriting it.
+            int above = best[col];
+            int parent = col == 0 ? above : (col == row ? left : std::max(left, above));
+            best[col] = parent + value;
+            left = above;
         }
     }
-    cout << ans << endl;
-    return 0;
+    std::cout << *std::max_element(best.begin(), best.end()) << '\n';
 }
