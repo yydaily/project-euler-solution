@@ -1,0 +1,103 @@
+package main
+
+import (
+	"fmt"
+	"math"
+)
+
+func scale(p int) int {
+	factor := 10
+	for factor <= p {
+		factor *= 10
+	}
+	return factor
+}
+
+func sieve(limit int) []int {
+	composite := make([]bool, limit+1)
+	for p := 2; p*p <= limit; p++ {
+		if !composite[p] {
+			for m := p * p; m <= limit; m += p {
+				composite[m] = true
+			}
+		}
+	}
+	var primes []int
+	for p := 2; p <= limit; p++ {
+		if !composite[p] {
+			primes = append(primes, p)
+		}
+	}
+	return primes
+}
+
+func minimumSum(size, bound int) int {
+	// Every member is below bound. Cover the square root of every concatenation.
+	primes := sieve(int(math.Sqrt(float64(bound) * float64(scale(bound-1)))))
+	var candidates []int
+	factors := make([]int64, bound)
+	for _, p := range primes {
+		if p < bound && p != 2 && p != 5 {
+			candidates = append(candidates, p)
+			factors[p] = int64(scale(p))
+		}
+	}
+
+	compatible := func(a, b int) bool {
+		if (a+b)%3 == 0 {
+			return false
+		}
+		ab := int64(a)*factors[b] + int64(b)
+		ba := int64(b)*factors[a] + int64(a)
+		// Both have the same digit count, so each exceeds sqrt(max(ab, ba)).
+		// At bound 30000 each is below 3e9 and their product fits in 64 bits.
+		product := ab * ba
+		for _, p := range primes {
+			if int64(p)*int64(p) > max(ab, ba) {
+				break
+			}
+			if product%int64(p) == 0 {
+				return false
+			}
+		}
+		return true
+	}
+
+	best := bound
+	var search func([]int, int, int)
+	search = func(options []int, need, total int) {
+		if len(options) < need {
+			return
+		}
+		if need == 1 {
+			best = min(best, total+options[0])
+			return
+		}
+		for i, p := range options {
+			if len(options)-i < need || total+need*p >= best {
+				break
+			}
+			// Any later q needs room for p and another need - 2 primes above p.
+			cutoff := best - total - (need-1)*p
+			var remaining []int
+			for _, q := range options[i+1:] {
+				if q >= cutoff {
+					break
+				}
+				if compatible(p, q) {
+					remaining = append(remaining, q)
+				}
+			}
+			search(remaining, need-1, total+p)
+		}
+	}
+	search(candidates, size, 0)
+	if best == bound {
+		panic("No set found below the sum bound")
+	}
+	return best
+}
+
+func main() {
+	fmt.Println(minimumSum(5, 30_000))
+}
