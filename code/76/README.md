@@ -1,14 +1,14 @@
-## Counting summations
+## Counting Summations
 
 It is possible to write five as a sum in exactly six different ways:
 
 $$
 \begin{aligned}
-&4 + 1
-&3 + 2
-&3 + 1 + 1
-&2 + 2 + 1
-&2 + 1 + 1 + 1
+&4 + 1\\
+&3 + 2\\
+&3 + 1 + 1\\
+&2 + 2 + 1\\
+&2 + 1 + 1 + 1\\
 &1 + 1 + 1 + 1 + 1
 \end{aligned}
 $$

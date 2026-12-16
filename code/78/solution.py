@@ -1,24 +1,25 @@
-mod = int(1e6)
-length = int(1e5)
-pp = [0] * length
-asist = [0] * (length * 2)
+def first_divisible(modulus):
+    partitions = [1]  # p(0) = 1
+    offsets = []
+    k = 1
+    while True:
+        n = len(partitions)
+        # Store each pair when its smaller offset is first needed.
+        if k * (3 * k - 1) // 2 == n:
+            offsets.append((n, n + k, 1 if k % 2 else -1))
+            k += 1
 
-for i in range(length):
-    asist[i << 1] = int(i * (i * 3 - 1) / 2)
-    asist[i << 1 | 1] = int(i * (i * 3 + 1) / 2)
+        total = 0
+        for first, second, sign in offsets:
+            pair = partitions[n - first]
+            if second <= n:
+                pair += partitions[n - second]
+            total += sign * pair
+        residue = total % modulus
+        if residue == 0:
+            return n
+        partitions.append(residue)
 
-pp[0], pp[1], pp[2] = 1, 1, 2
-for i in range(3, length):
-    k, flags, j = 0, 0, 2
-    while asist[j] <= i:
-        flags = k & 2
-        if flags == 0:
-            pp[i] = (pp[i] + pp[i - asist[j]] + mod) % mod
-        else:
-            pp[i] = (pp[i] - pp[i - asist[j]] + mod) % mod
-        k = (k + 1) & 7
-        j += 1
-for i in range(1, length):
-    print(i, pp[i])
-    if pp[i] == 0:
-        break
+
+if __name__ == "__main__":
+    print(first_divisible(1_000_000))
