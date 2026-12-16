@@ -1,112 +1,60 @@
-#include "../template/bigint.cpp"
-#include "../template/china_reminder.cpp"
-#include "../template/euler.cpp"
-#include "../template/prime.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
+#include <iostream>
 #include <vector>
-const long long e2  = 100;
-const long long e3  = e2 * 10;
-const long long e4  = e3 * 10;
-const long long e5  = e4 * 10;
-const long long e6  = e4 * e2;
-const long long e7  = e6 * 10;
-const long long e8  = e7 * 10;
-const long long mod = 1e9 + 7;
-using namespace std; /*}}}*/
 
-/*add{{{*/
-long long base_add(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    return (a + b) % mod;
-}
-long long add(long long a, long long b) { return base_add(a, b); }
-long long add(initializer_list<long long> args) {
-    long long ret = 0;
-    for (auto i : args)
-        ret = base_add(ret, i);
-    return ret;
-}
-/*}}}*/
+struct Candidate {
+    int value;
+    int bit;
+};
 
-/*{{{mul*/
-long long base_mul(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    long long ret = 0;
-    while (b) {
-        if (b & 1)
-            ret = (ret + a) % mod;
-        b >>= 1;
-        a = (a + a) % mod;
-    }
-    return ret;
-}
-long long mul(long long a, long long b) { return base_mul(a, b); }
-long long mul(initializer_list<long long> args) {
-    long long ret = 1;
-    for (auto i : args)
-        ret = base_mul(ret, i);
-    return ret;
-} /*}}}*/
+struct Search {
+    std::vector<Candidate> byPrefix[100];
+    bool usedValue[10000]{};
 
-/*{{{qpow*/
-long long qpow(long long a, long long b) {
-    long long ret = 1;
-    while (b) {
-        if (b & 1)
-            ret = mul({ret, a});
-        a = mul({a, a});
-        b >>= 1;
-    }
-    return ret;
-} /*}}}*/
-vector<int> num;
-void gen(int add, int ind) { /*{{{*/
-    int base = 1;
-    int now  = 1;
-    while (now < e4) {
-        base += add;
-        now += base;
-        if (now >= e3)
-            num.push_back(now * 10 + ind);
-    }
-} /*}}}*/
-int vis[6];
-int start;
-void dfs(int ind, int last = -1) {
-    // cout<<"dfs("<<ind<<", "<<last<<")"<<endl;
-    if (ind == 6 && vis[start] / 100 == last % 100) {
-        int sum = 0;
-        for (int i = 0; i < 6; i++) {
-            cout << vis[i] << ' ';
-            sum += vis[i];
+    int extend(int prefix, int target, int remaining, int sum) {
+        if (remaining == 0)
+            return prefix == target ? sum : 0;
+
+        for (auto [value, bit] : byPrefix[prefix]) {
+            // A value such as 8128 can belong to more than one type.
+            if (!(remaining & bit) || usedValue[value])
+                continue;
+            usedValue[value] = true;
+            int result = extend(value % 100, target, remaining ^ bit, sum + value);
+            usedValue[value] = false;
+            if (result)
+                return result;
         }
-        cout << endl << sum << endl;
-        exit(0);
+        return 0;
     }
-    if (ind == 6)
-        return;
-    for (auto i : num) {
-        if (vis[i % 10])
-            continue;
-        if (last == -1 || last % 100 == i / 1000) {
-            vis[i % 10] = i / 10;
-            if (last == -1)
-                start = i % 10;
-            dfs(ind + 1, i / 10);
-            vis[i % 10] = 0;
-        }
-    }
-}
+};
+
 int main() {
-    // so ugly code, it sucks me
-    for (int i = 0; i < 6; i++)
-        gen(i + 1, i);
-    dfs(0);
-    return 0;
+    Search search;
+    std::vector<int> starts;
+    for (int sides = 3; sides <= 8; ++sides) {
+        for (int n = 1; ; ++n) {
+            int value = n * ((sides - 2) * n - (sides - 4)) / 2;
+            if (value >= 10000)
+                break;
+            if (value < 1000 || value % 100 < 10)
+                continue;
+            if (sides == 8)
+                starts.push_back(value);
+            else
+                search.byPrefix[value / 100].push_back({value, 1 << (sides - 3)});
+        }
+    }
+
+    // Rotate the cycle to start with its octagonal number.
+    constexpr int remaining = (1 << 5) - 1; // Types 3 through 7.
+    for (int start : starts) {
+        search.usedValue[start] = true;
+        int result = search.extend(start % 100, start / 100, remaining, start);
+        search.usedValue[start] = false;
+        if (result) {
+            std::cout << result << '\n';
+            return 0;
+        }
+    }
+    return 1;
 }
