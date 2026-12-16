@@ -1,15 +1,10 @@
-from random import random
-from math import *
-
-mod = 10**10
+MOD = 10**10
 
 
-def cal(a):
-    ret = 0
-    for i in range(1, a + 1):
-        ret += (i**i) % mod
-    return ret % mod
+def last_ten_digits(limit):
+    # Multiples of 10 contribute at least ten trailing zeros.
+    return sum(pow(n, n, MOD) for n in range(1, limit + 1) if n % 10) % MOD
 
 
-print(cal(10))
-print(cal(1000))
+if __name__ == "__main__":
+    print(f"{last_ten_digits(1000):010d}")
