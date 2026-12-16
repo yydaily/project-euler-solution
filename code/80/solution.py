@@ -1,34 +1,17 @@
-from random import random
-from math import *
-from decimal import *
-
-getcontext().prec = 1000
+from math import isqrt
 
 
-def cal(a):
-    l = Decimal(1)
-    r = Decimal(a)
-    while r - l >= 1e-200:
-        mid = (l + r) / 2
-        if mid * mid < a:
-            l = mid
-        else:
-            r = mid
-    ret = 0
-    for i in range(100):
-        ret += int(l)
-        l -= int(l)
-        l *= 10
-    return ret
+def solve():
+    # Each non-square in 1..100 has exactly one integer digit.
+    scale = 10 ** (2 * 99)
+    total = 0
+    for n in range(1, 101):
+        if isqrt(n) ** 2 == n:
+            continue
+        digits = isqrt(n * scale)
+        total += sum(map(int, str(digits)))
+    return total
 
 
-ans = 0
-for i in range(1, 100):
-    x = int(sqrt(i))
-    if x * x == i:
-        continue
-    x = cal(Decimal(i))
-    print(i, x)
-    ans += x
-
-print(ans)
+if __name__ == "__main__":
+    print(solve())
