@@ -1,21 +1,21 @@
-from random import random
-from math import *
+from pathlib import Path
 
-num = [[0 for i in range(100)] for j in range(100)]
 
-nums = []
-with open("./in", "r") as f:
-    for line in f.readlines():
-        line = line[: len(line) - 1]  # trim \n
-        nums.append(line)
+def max_path(data):
+    rows = int(next(data))
+    best = [0] * rows
+    for row in range(rows):
+        values = list(map(int, next(data).split()))
+        if len(values) != row + 1:
+            raise ValueError("Invalid triangle row")
+        # Moving right to left keeps both parents in the previous row.
+        for col in range(row, 0, -1):
+            parent = best[col - 1] if col == row else max(best[col - 1], best[col])
+            best[col] = parent + values[col]
+        best[0] += values[0]
+    return max(best)
 
-ans = 0
-length = int(nums[0])
-for i in range(length):
-    number = nums[i + 1].split(" ")
-    for j in range(0, i + 1):
-        num[i][j] = int(number[j])
-        if i > 0:
-            num[i][j] += max(num[i - 1][j], num[i - 1][j - 1] if j > 0 else 0)
-        ans = max(ans, num[i][j])
-print(ans)
+
+if __name__ == "__main__":
+    with Path(__file__).with_name("in").open() as data:
+        print(max_path(data))
