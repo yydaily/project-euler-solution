@@ -1,88 +1,32 @@
-#include "../template/bigint.cpp"
-#include "../template/china_reminder.cpp"
-#include "../template/euler.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
-#include <vector>
-const long long e2  = 100;
-const long long e3  = e2 * 10;
-const long long e4  = e3 * 10;
-const long long e5  = e4 * 10;
-const long long e6  = e4 * e2;
-const long long e7  = e6 * 10;
-const long long e8  = e7 * 10;
-const long long mod = 1e9 + 7;
-using namespace std; /*}}}*/
+#include <cmath>
+#include <iostream>
 
-/*add{{{*/
-long long base_add(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    return (a + b) % mod;
+long long pentagonal(long long n) {
+    return n * (3 * n - 1) / 2;
 }
-long long add(long long a, long long b) { return base_add(a, b); }
-long long add(initializer_list<long long> args) {
-    long long ret = 0;
-    for (auto i : args)
-        ret = base_add(ret, i);
-    return ret;
-}
-/*}}}*/
 
-/*{{{mul*/
-long long base_mul(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    long long ret = 0;
-    while (b) {
-        if (b & 1)
-            ret = (ret + a) % mod;
-        b >>= 1;
-        a = (a + a) % mod;
-    }
-    return ret;
-}
-long long mul(long long a, long long b) { return base_mul(a, b); }
-long long mul(initializer_list<long long> args) {
-    long long ret = 1;
-    for (auto i : args)
-        ret = base_mul(ret, i);
-    return ret;
-} /*}}}*/
-
-/*{{{qpow*/
-long long qpow(long long a, long long b) {
-    long long ret = 1;
-    while (b) {
-        if (b & 1)
-            ret = mul({ret, a});
-        a = mul({a, a});
-        b >>= 1;
-    }
-    return ret;
-} /*}}}*/
-
-bool check(long long a) {
-    // check if a = n*(3n-1)/2
-    a           = 24 * a + 1;
-    long long x = sqrt(a);
-    return x * x == a && x % 6 == 5;
+bool is_pentagonal(long long value) {
+    long long discriminant = 24 * value + 1;
+    long long root = static_cast<long long>(std::sqrt(discriminant));
+    return root * root == discriminant && root % 6 == 5;
 }
 
 int main() {
-    for (long long i = 1;; i++) {
-        long long a = i * (3 * i - 1) / 2;
-        for (long long j = 1; j < i; j++) {
-            long long b = j * (3 * j - 1) / 2;
-            if (check(a + b) && check(a - b)) {
-                cout << a << ' ' << b << ' ' << a + b << ' ' << a - b << endl;
-                cout << a - b << endl;
+    // Search differences in increasing order, so the first match is minimal.
+    for (long long n = 1;; ++n) {
+        long long difference = pentagonal(n);
+        // For gap = k - j, P(n) = P(k) - P(j) = P(gap) + 3 * gap * j.
+        // Thus gap < n and gap = n (mod 3), since P(i) = i (mod 3).
+        for (long long gap = n - 3; gap > 0; gap -= 3) {
+            long long remaining = difference - pentagonal(gap);
+            if (remaining % (3 * gap) != 0)
+                continue;
+
+            long long j = remaining / (3 * gap);
+            if (is_pentagonal(2 * pentagonal(j) + difference)) {
+                std::cout << difference << '\n';
                 return 0;
             }
         }
     }
-    return 0;
 }
