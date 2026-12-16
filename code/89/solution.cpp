@@ -1,88 +1,36 @@
-#include "../template/bigint.cpp"
-#include "../template/china_reminder.cpp"
-#include "../template/euler.cpp"
-#include "../template/prime.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
-#include <vector>
-const long long e2 = 100;
-const long long e3 = e2 * 10;
-const long long e4 = e3 * 10;
-const long long e5 = e4 * 10;
-const long long e6 = e4 * e2;
-const long long e7 = e6 * 10;
-const long long e8 = e7 * 10;
-long long mod      = 1e9 + 7;
-using namespace std; /*}}}*/
+#include <array>
+#include <fstream>
+#include <iostream>
+#include <string>
 
-int to_int(string &roman) {
-    int result    = 0;
-    int last      = 0;
-    bool subtract = false;
-    for (auto i = roman.rbegin(); i != roman.rend(); i++) {
-        int current = 0;
-        switch (*i) {
-        case 'M':
-            current = 1000;
-            break;
-        case 'D':
-            current = 500;
-            break;
-        case 'C':
-            current = 100;
-            break;
-        case 'L':
-            current = 50;
-            break;
-        case 'X':
-            current = 10;
-            break;
-        case 'V':
-            current = 5;
-            break;
-        case 'I':
-            current = 1;
-            break;
-        }
-        if (current < last) {
-            subtract = true;
-            last     = current;
-        } else if (current > last) {
-            subtract = false;
-            last     = current;
-        }
-        if (subtract)
-            result -= current;
-        else
-            result += current;
+int savings(const std::string& roman) {
+    static const std::string symbols = "IVXLCDM";
+    constexpr std::array<int, 7> values = {1, 5, 10, 50, 100, 500, 1000};
+    constexpr int lengths[] = {0, 1, 2, 3, 2, 1, 2, 3, 4, 2};
+
+    int number = 0, right = 0;
+    for (auto it = roman.rbegin(); it != roman.rend(); ++it) {
+        int value = values.at(symbols.find(*it));
+        number += value < right ? -value : value;
+        right = value;
     }
-    return result;
+    int shortest = number / 1000;
+    for (int place = 1; place <= 100; place *= 10)
+        shortest += lengths[number / place % 10];
+    return static_cast<int>(roman.size()) - shortest;
 }
 
-int to_str(int number) {
-    const int NumRules   = 13;
-    int rules[NumRules]  = {1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1};
-    int action[NumRules] = {1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 2, 1};
-    int ret              = 0;
-    for (int i = 0; i < NumRules; i++)
-        while (number >= rules[i]) {
-            number -= rules[i];
-            ret += action[i];
-        }
-    return ret;
-}
-
-int main() {
-    int saved = 0;
-    string roman;
-    while (cin >> roman) {
-        auto number    = to_int(roman);
-        auto optimized = to_str(number);
-        saved += roman.length() - optimized;
-    }
-    cout << saved << endl;
-    return 0;
+int main(int argc, char** argv) {
+    std::ifstream file("in");
+    if (!file)
+        file.open("code/89/in");
+    // Pass "-" to read a different list from standard input.
+    std::istream& input = (argc > 1 && std::string(argv[1]) == "-") ? std::cin : file;
+    if (!input)
+        return 1;
+    int total = 0;
+    std::string roman;
+    while (input >> roman)
+        total += savings(roman);
+    std::cout << total << '\n';
 }
