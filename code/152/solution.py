@@ -1,70 +1,47 @@
-target = 309086668800
-val = [
-    154543334400,
-    68685926400,
-    38635833600,
-    24726933504,
-    17171481600,
-    12615782400,
-    9658958400,
-    7631769600,
-    6181733376,
-    4292870400,
-    3657830400,
-    3153945600,
-    2747437056,
-    2414739600,
-    1907942400,
-    1545433344,
-    1401753600,
-    1073217600,
-    847974400,
-    788486400,
-    686859264,
-    603684900,
-    504631296,
-    476985600,
-    406425600,
-    386358336,
-    350438400,
-    305270784,
-    268304400,
-    228614400,
-    211993600,
-    197121600,
-    171714816,
-    155750400,
-    150921225,
-    146313216,
-    126157824,
-    119246400,
-    96589584,
-]
-m = {}
-left_maxm, right_maxm = 1 << 20, 1 << 19
-ans = 0
+from collections import Counter
+from math import lcm
 
-for i in range(left_maxm):
-    now = 0
-    for j in range(20):
-        if (i & (1 << j)) > 0:
-            now += val[j]
-            if now >= target:
+
+def subset_sums(values):
+    sums = [0]
+    for value in values:
+        sums += [s + value for s in sums]
+    return sums
+
+
+def candidates(limit):
+    keep = set(range(2, limit + 1))
+    for p in range(2, limit + 1):
+        if any(p % d == 0 for d in range(2, p)):
+            continue
+        q = p
+        while q * p <= limit:
+            q *= p
+        # Inspect only the highest remaining power of p, with at most 13 multiples.
+        while q >= 6:
+            group = sorted(d for d in keep if d % q == 0)
+            residues = [pow(d // q, -2, p * p) for d in group]
+            possible = 0
+            for mask, value in enumerate(subset_sums(residues)):
+                if value % (p * p) == 0:
+                    possible |= mask
+            for i, d in enumerate(group):
+                if not (possible >> i & 1):
+                    keep.remove(d)
+            if possible:
                 break
-    if now == target:
-        ans += 1
-    elif now < target:
-        if now not in m:
-            m[now] = 1
-        else:
-            m[now] = m[now] + 1
+            q //= p
+    return sorted(keep)
 
-for i in range(right_maxm):
-    need = target
-    for j in range(19):
-        if (i & (1 << j)) > 0:
-            need -= val[j + 20]
-    if need in m:
-        ans += m[need]
 
-print(ans)
+def solve(limit):
+    numbers = candidates(limit)
+    scale = lcm(*numbers) ** 2
+    values = [scale // (d * d) for d in numbers]
+    mid = len(values) // 2
+    left = Counter(subset_sums(values[:mid]))
+    return sum(left[scale // 2 - s] for s in subset_sums(values[mid:]))
+
+
+if __name__ == "__main__":
+    print(solve(80))

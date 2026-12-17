@@ -1,36 +1,73 @@
 #include <iostream>
-#include <map>
-using namespace std;
-long long target = 309086668800LL;
-long long val[]  = {154543334400, 68685926400, 38635833600, 24726933504, 17171481600, 12615782400, 9658958400, 7631769600, 6181733376, 4292870400, 3657830400, 3153945600, 2747437056,
-                    2414739600,   1907942400,  1545433344,  1401753600,  1073217600,  847974400,   788486400,  686859264,  603684900,  504631296,  476985600,  406425600,  386358336,
-                    350438400,    305270784,   268304400,   228614400,   211993600,   197121600,   171714816,  155750400,  150921225,  146313216,  126157824,  119246400,  96589584};
-map<long long, int> m;
-int left_maxm = 1 << 20, right_maxm = 1 << 19;
-int main() {
-    int ans = 0;
-    for (int i = 0; i < left_maxm; i++) {
-        long long now = 0;
-        for (int j = 0; j < 20; j++) {
-            if (i & (1 << j)) {
-                now += val[j];
-                if (now >= target)
-                    break;
-            }
+#include <numeric>
+#include <unordered_map>
+#include <vector>
+
+using i64 = long long;
+
+std::vector<i64> subset_sums(const std::vector<i64>& values) {
+    std::vector<i64> sums{0};
+    for (i64 value : values) {
+        int size = sums.size();
+        for (int i = 0; i < size; ++i) sums.push_back(sums[i] + value);
+    }
+    return sums;
+}
+
+std::vector<int> candidates(int limit) {
+    std::vector<bool> keep(limit + 1, true);
+    for (int p = 2; p <= limit; ++p) {
+        bool prime = true;
+        for (int d = 2; d * d <= p; ++d) {
+            if (p % d == 0) prime = false;
         }
-        if (now == target)
-            ans++;
-        else if (now < target)
-            m[now]++;
+        if (!prime) continue;
+        int q = p;
+        while (q * p <= limit) q *= p;
+        // Inspect only the highest remaining power of p, with at most 13 multiples.
+        for (; q >= 6; q /= p) {
+            std::vector<int> group;
+            std::vector<i64> residues;
+            for (int d = q; d <= limit; d += q) {
+                if (!keep[d]) continue;
+                group.push_back(d);
+                int u = d / q, inv = 1;
+                while (u * u * inv % (p * p) != 1) ++inv;
+                residues.push_back(inv);
+            }
+            auto sums = subset_sums(residues);
+            unsigned possible = 0;
+            for (unsigned mask = 0; mask < sums.size(); ++mask) {
+                if (sums[mask] % (p * p) == 0) possible |= mask;
+            }
+            for (unsigned i = 0; i < group.size(); ++i) {
+                if (!(possible & (1u << i))) keep[group[i]] = false;
+            }
+            if (possible) break;
+        }
     }
-    // 22~38
-    for (int i = 0; i < right_maxm; i++) {
-        long long need = target;
-        for (int j = 0; j < 19; j++)
-            if (i & (1 << j))
-                need -= val[j + 20];
-        ans += m[need];
+    std::vector<int> numbers;
+    for (int d = 2; d <= limit; ++d) {
+        if (keep[d]) numbers.push_back(d);
     }
-    cout << ans << endl;
-    return 0;
+    return numbers;
+}
+
+int main() {
+    auto numbers = candidates(80);
+    i64 scale = 1;
+    for (int d : numbers) scale = std::lcm(scale, d * d);
+    std::vector<i64> left, right;
+    for (unsigned i = 0; i < numbers.size(); ++i) {
+        int d = numbers[i];
+        (i < numbers.size() / 2 ? left : right).push_back(scale / (d * d));
+    }
+    std::unordered_map<i64, int> counts;
+    for (i64 s : subset_sums(left)) ++counts[s];
+    int answer = 0;
+    for (i64 s : subset_sums(right)) {
+        auto it = counts.find(scale / 2 - s);
+        if (it != counts.end()) answer += it->second;
+    }
+    std::cout << answer << '\n';
 }

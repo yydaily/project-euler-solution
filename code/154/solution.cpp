@@ -1,40 +1,48 @@
-#include <iostream>  /*{{{*/
-using namespace std; /*}}}*/
-const int len = 2e5 + 10;
-int fac2[len], fac5[len];
-int cal(int a, int base) {
-    int ret = 0;
-    while (a % base == 0) {
-        ret++;
-        a /= base;
-    }
-    return ret;
-}
-void init() {
-    for (int i = 2; i < len; i++) {
-        fac2[i] = fac2[i - 1] + cal(i, 2);
-        fac5[i] = fac5[i - 1] + cal(i, 5);
-    }
+#include <algorithm>
+#include <array>
+#include <iostream>
+#include <map>
+#include <vector>
+
+constexpr int n = 200000, block = 625;  // Four base-5 digits.
+
+std::vector<int> digit_sums(int base) {
+    std::vector<int> sums(n + 1);
+    for (int i = 1; i <= n; ++i) sums[i] = sums[i / base] + i % base;
+    return sums;
 }
 
-int C(int a, int b, int *fac) { return fac[a] - fac[b] - fac[a - b]; }
-long long solve(int upper, int need2, int need5) {
-    long long ans = 0;
-    for (int i = 0; i <= upper; i++) {
-        int cnt2 = C(upper, i, fac2);
-        int cnt5 = C(upper, i, fac5);
-        for (int j = 0; i + j <= upper; j++) {
-            int cnt22 = cnt2 + C(upper - i, j, fac2);
-            int cnt55 = cnt5 + C(upper - i, j, fac5);
-            if (cnt22 >= need2 && cnt55 >= need5) {
-                ans++;
+int main() {
+    auto binary = digit_sums(2), five = digit_sums(5);
+    int need2 = binary[n] + 12, need5 = five[n] + 48;
+    long long total = 0;
+    for (int carry = 0; carry <= 2; ++carry) {
+        int low = n % block + carry * block, high = n / block - carry;
+        std::map<int, std::vector<std::array<int, 3>>> groups;
+        for (int a = 0; a < block; ++a) {
+            for (int b = std::max(0, low - a - block + 1); b <= std::min(block - 1, low - a); ++b) {
+                int c = low - a - b;
+                groups[five[a] + five[b] + five[c]].push_back({a, b, c});
+            }
+        }
+
+        // Only the high parts are sorted. Low triples are ordered.
+        for (int x = 0; 3 * x <= high; ++x) {
+            for (int y = x; 2 * y <= high - x; ++y) {
+                int z = high - x - y;
+                int threshold = need5 - five[x] - five[y] - five[z];
+                int count = 0;
+                for (const auto& [weight, triples] : groups) {
+                    if (weight < threshold) continue;
+                    for (auto [a, b, c] : triples) {
+                        count += binary[x * block + a] + binary[y * block + b]
+                               + binary[z * block + c] >= need2;
+                    }
+                }
+                int ways = x == z ? 1 : (x == y || y == z ? 3 : 6);
+                total += count * ways;
             }
         }
     }
-    return ans;
-}
-int main() {
-    init();
-    cout << solve(200000, 12, 12) << endl;
-    return 0;
+    std::cout << total << '\n';
 }

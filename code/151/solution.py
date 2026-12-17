@@ -1,26 +1,23 @@
-from random import random
-from math import *
-
-length = 4
-a = [1, 1, 1, 1]
+from functools import cache
 
 
-def cal(a):
-    sum_cnt = sum(a[i] for i in range(length))
-    ret = 0
-    if sum_cnt == 1:
-        if a[length - 1] == 1:
-            return 0
-        ret = 1
-    for i in range(length):
-        if a[i] == 0:
+@cache
+def expected(sheets):
+    # Counts of A2, A3, A4 and A5.
+    if sheets == (0, 0, 0, 1):
+        return 0.0  # Exclude the last batch.
+    total = sum(sheets)
+    result = 1.0 if total == 1 else 0.0
+    for i, count in enumerate(sheets):
+        if not count:
             continue
-        x = [a[j] for j in range(length)]
-        x[i] -= 1
-        for j in range(i + 1, length):
-            x[j] += 1
-        ret += a[i] / sum_cnt * cal(x)
-    return ret
+        remaining = list(sheets)
+        remaining[i] -= 1
+        for j in range(i + 1, 4):
+            remaining[j] += 1
+        result += count / total * expected(tuple(remaining))
+    return result
 
 
-print("%.6f" % cal(a))
+if __name__ == "__main__":
+    print(f"{expected((1, 1, 1, 1)):.6f}")
