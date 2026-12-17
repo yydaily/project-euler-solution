@@ -1,115 +1,67 @@
-#include "../template/bigint.cpp"
-#include "../template/china_reminder.cpp"
-#include "../template/euler.cpp"
-#include "../template/pell.cpp"
-#include "../template/prime.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
+#include <algorithm>
+#include <cmath>
+#include <fstream>
+#include <iomanip>
+#include <iostream>
 #include <map>
-#include <math.h>
-#include <set>
+#include <string>
 #include <vector>
-const long long e2 = 100;
-const long long e3 = e2 * 10;
-const long long e4 = e3 * 10;
-const long long e5 = e4 * 10;
-const long long e6 = e4 * e2;
-const long long e7 = e6 * 10;
-const long long e8 = e7 * 10;
-const long long e9 = e8 * 10;
-long long _mod     = e9 + 7;
-using namespace std; /*}}}*/
-vector<string> s[50];
-bool match(string a, string b) { /*{{{*/
-    sort(a.begin(), a.end());
-    sort(b.begin(), b.end());
-    return a == b;
-} /*}}}*/
-int cal(string a, long long v) { /*{{{*/
-    map<char, int> m;
-    bool match = true;
-    bool vis[10];
-    memset(vis, false, sizeof(vis));
-    for (int i = a.length() - 1; i >= 0; i--) {
-        if (v == 0) {
-            return 0;
-        }
-        if (m[a[i]]) {
-            if (v % 10 + 100 != m[a[i]])
-                match = false;
-            v /= 10;
-            continue;
-        }
-        if (vis[v % 10]) {
-            return 0;
-        }
-        vis[v % 10] = true;
-        m[a[i]]     = v % 10 + 100;
-        v /= 10;
-    }
-    if (v)
-        return -1;
-    if (match)
+
+using Order = std::vector<int>;
+
+// Each character is represented by its first position in the source.
+Order positions(const std::string& source, const std::string& target) {
+    Order order;
+    for (char ch : target)
+        order.push_back(source.find(ch));
+    return order;
+}
+
+int main() {
+    std::ifstream input("in");
+    if (!input)
+        input.open("code/98/in");
+    if (!input)
         return 1;
-    return 0;
-} /*}}}*/
-long long cal(string a, string b, long long v) { /*{{{*/
-    map<char, int> m;
-    for (int i = a.length() - 1; i >= 0; i--) {
-        m[a[i]] = v % 10;
-        v /= 10;
-    }
-    if (m[b[0]] == 0)
-        return 2; // 排除前导0
-    long long ret = 0;
-    for (int i = 0; i < b.length(); i++) {
-        ret = ret * 10 + m[b[i]];
-    }
-    return ret;
-} /*}}}*/
-long long cal(string a, string b) { /*{{{*/
-    long long ret = 0;
-    for (long long i = 1;; i++) {
-        int v = cal(a, i * i);
-        if (v == 0)
-            continue;
-        if (v == -1)
-            return ret;
-        if (v == 1) {
-            long long vv  = cal(a, b, i * i);
-            long long vvv = sqrt(vv);
-            if (vvv * vvv == vv) {
-                cout << a << ' ' << b << ' ' << i * i << ' ' << vv << endl;
-                ret = max(ret, max(i * i, vv));
+
+    std::map<std::string, std::vector<std::string>> groups;
+    std::map<Order, std::vector<Order>> orders;
+    std::size_t longest = 0;
+    std::string word;
+    while (input >> std::quoted(word)) {
+        std::string key = word;
+        std::sort(key.begin(), key.end());
+        auto& group = groups[key];
+        for (const auto& first : group) {
+            if (first != word) {
+                orders[positions(first, first)].push_back(positions(first, word));
+                longest = std::max(longest, word.size());
             }
         }
+        group.push_back(word);
+        if (input.peek() == ',')
+            input.get();
     }
-    return ret;
-} /*}}}*/
-long long cal(int length) { /*{{{*/
-    long long ans = 0;
-    for (int i = 0; i < s[length].size(); i++) {
-        for (int j = i + 1; j < s[length].size(); j++) {
-            if (!match(s[length][i], s[length][j]))
+
+    long long limit = 1, best = 0;
+    for (std::size_t i = 0; i < longest; ++i)
+        limit *= 10;
+    for (long long root = 1; root * root < limit; ++root) {
+        long long square = root * root;
+        std::string digits = std::to_string(square);
+        auto it = orders.find(positions(digits, digits));
+        if (it == orders.end())
+            continue;
+        for (const auto& order : it->second) {
+            if (digits[order.front()] == '0')
                 continue;
-            long long v = cal(s[length][i], s[length][j]);
-            // cout<<s[length][i]<<' '<<s[length][j]<<' '<<v<<endl;
-            ans = max(ans, v);
+            long long other = 0;
+            for (int i : order)
+                other = 10 * other + (digits[i] - '0');
+            long long r = std::sqrt(other);
+            if (r * r == other)
+                best = std::max({best, square, other});
         }
     }
-    return ans;
-} /*}}}*/
-int main() { /*{{{*/
-    freopen("./in", "r", stdin);
-    string a;
-    while (cin >> a)
-        s[a.length()].push_back(a);
-    long long ans = 0;
-    for (int i = 1; i < 50; i++) {
-        if (s[i].size() < 2)
-            continue;
-        ans = max(ans, cal(i));
-    }
-    cout << ans << endl;
-    return 0;
-} /*}}}*/
+    std::cout << best << '\n';
+}
