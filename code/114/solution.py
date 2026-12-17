@@ -1,18 +1,16 @@
-from random import random
-from math import *
-
-num = [0 for i in range(1000)]
-num1 = [0 for i in range(1000)]
+from collections import deque
 
 
-def cal(n, m):
-    num[0] = 1
-    for i in range(1, n + 1):
-        num[i] = num[i - 1] + num1[i - 1]
-        if i >= m:
-            for j in range(i - m, -1, -1):
-                num1[i] += num[j]
-    return num[n] + num1[n]
+def fillings(length, minimum=3):
+    recent = deque([1] * minimum)
+    ways = red = 1
+    for n in range(minimum, length + 1):
+        ways += red
+        # Add endings with a new minimum-length block for the next row.
+        red += recent.popleft()
+        recent.append(ways)
+    return ways
 
 
-print(cal(50, 3))
+if __name__ == "__main__":
+    print(fillings(50))

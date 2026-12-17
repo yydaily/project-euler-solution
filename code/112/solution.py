@@ -1,28 +1,29 @@
-def check(a):
-    while a > 100 and a % 10 == (a // 10) % 10:
-        a //= 10
-    if a <= 100:
-        return 0
-    if a % 10 > (a // 10) % 10:
-        last = a % 10
-        while a > 0:
-            if a % 10 > last:
-                return 1
-            last = a % 10
-            a //= 10
-    else:
-        last = a % 10
-        while a > 0:
-            if a % 10 < last:
-                return 1
-            last = a % 10
-            a //= 10
+def bouncy_end(n):
+    digits = str(n)
+    up = down = False
+    for i in range(1, len(digits)):
+        up |= digits[i] > digits[i - 1]
+        down |= digits[i] < digits[i - 1]
+        if up and down:
+            # Every suffix after this prefix is bouncy.
+            place = 10 ** (len(digits) - i - 1)
+            return n - n % place + place - 1
     return 0
 
 
-cnt = 0
-for i in range(1, 10000000):
-    cnt += check(i)
-    if cnt * 100 == 99 * i:
-        print(i)
-        break
+def first_match(factor):
+    n, non_bouncy = 1, 0
+    while True:
+        end = bouncy_end(n)
+        if not end:
+            non_bouncy += 1
+            n += 1
+            continue
+        target = factor * non_bouncy
+        if n <= target <= end:
+            return target
+        n = end + 1
+
+
+if __name__ == "__main__":
+    print(first_match(100))

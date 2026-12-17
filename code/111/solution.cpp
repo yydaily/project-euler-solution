@@ -1,113 +1,61 @@
-#include "../template/bigint.cpp"
-#include "../template/china_reminder.cpp"
-#include "../template/euler.cpp"
-#include "../template/prime.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
+#include <iostream>
 #include <vector>
-const long long e2 = 100;
-const long long e3 = e2 * 10;
-const long long e4 = e3 * 10;
-const long long e5 = e4 * 10;
-const long long e6 = e4 * e2;
-const long long e7 = e6 * 10;
-const long long e8 = e7 * 10;
-long long mod      = 1e9 + 7;
-using namespace std; /*}}}*/
 
-/*add{{{*/
-long long base_add(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    return (a + b) % mod;
-}
-long long add(long long a, long long b) { return base_add(a, b); }
-long long add(initializer_list<long long> args) {
-    long long ret = 0;
-    for (auto i : args)
-        ret = base_add(ret, i);
-    return ret;
-}
-/*}}}*/
-
-/*{{{mul*/
-long long base_mul(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    long long ret = 0;
-    while (b) {
-        if (b & 1)
-            ret = (ret + a) % mod;
-        b >>= 1;
-        a = (a + a) % mod;
+std::vector<int> primes_up_to(int limit) {
+    std::vector<bool> composite(limit + 1);
+    std::vector<int> primes;
+    for (int p = 2; p <= limit; ++p) {
+        if (composite[p])
+            continue;
+        primes.push_back(p);
+        if (p <= limit / p)
+            for (int i = p * p; i <= limit; i += p)
+                composite[i] = true;
     }
-    return ret;
+    return primes;
 }
-long long mul(long long a, long long b) { return base_mul(a, b); }
-long long mul(initializer_list<long long> args) {
-    long long ret = 1;
-    for (auto i : args)
-        ret = base_mul(ret, i);
-    return ret;
-} /*}}}*/
 
-/*{{{qpow*/
-long long qpow(long long a, long long b) {
-    long long ret = 1;
-    while (b) {
-        if (b & 1)
-            ret = mul({ret, a});
-        a = mul({a, a});
-        b >>= 1;
+const auto primes = primes_up_to(100000);
+
+bool is_prime(long long n) {
+    if (n < 2)
+        return false;
+    for (int p : primes) {
+        if (1LL * p * p > n)
+            break;
+        if (n % p == 0)
+            return false;
     }
-    return ret;
-} /*}}}*/
-const int upper = 10;
-const int e9    = e4 * e5;
-int num[upper];
-long long cal(long long a, long long b) {
-    memset(num, -1, sizeof(num));
-    for (int i = upper - 1; i >= upper - b; i--)
-        num[i] = a;
-    long long ret = 0;
-    do {
-        for (long long add = 1;; add++) {
-            long long now  = 0;
-            long long copy = add;
-            for (int i = 0; i < upper; i++) {
-                if (num[i] != -1)
-                    now = now * 10 + num[i];
-                else {
-                    now = now * 10 + copy % 10;
-                    copy /= 10;
-                }
-            }
-            if (copy)
-                break;
-            if (now / e9 == 0)
-                continue;
-            if (Prime::is_prime(now))
-                ret += now;
-        }
-    } while (next_permutation(num, num + upper));
-    return ret;
+    return true;
 }
+
+// Fill the remaining places with exactly 'changes' digits different from d.
+long long search(int d, int left, int changes, long long prefix) {
+    if (left == 0)
+        return is_prime(prefix) ? prefix : 0;
+
+    long long sum = 0;
+    for (int digit = prefix == 0 ? 1 : 0; digit <= 9; ++digit) {
+        if (left == 1 && (digit % 2 == 0 || digit == 5))
+            continue;
+        int remaining = changes - (digit != d);
+        if (remaining >= 0 && remaining < left)
+            sum += search(d, left - 1, remaining, 10 * prefix + digit);
+    }
+    return sum;
+}
+
 int main() {
-    Prime::init(e5);
-    long long ans = 0;
-    for (int i = 0; i <= 9; i++) {
-        for (int j = upper; j >= 1; j--) {
-            long long v = cal(i, j);
-            if (v) {
-                cout << i << ' ' << j << ' ' << v << endl;
-                ans += v;
+    constexpr int length = 10;
+    long long total = 0;
+    for (int d = 0; d <= 9; ++d) {
+        for (int changes = 0; changes <= length; ++changes) {
+            long long sum = search(d, length, changes, 0);
+            if (sum) {
+                total += sum;
                 break;
             }
         }
     }
-    cout << ans << endl;
-    return 0;
+    std::cout << total << '\n';
 }
