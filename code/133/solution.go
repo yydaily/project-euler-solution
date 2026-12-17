@@ -2,60 +2,46 @@ package main
 
 import "fmt"
 
-var (
-	remind = int64(0)
-	base   = int64(0)
-	mod    = int64(0)
-	flag   = [123456]bool{}
-	prime  = [123456]bool{}
-)
-
-func Init(mod_ int64) {
-	remind = 1
-	base = 10
-	mod = mod_
-}
-
-func gen() int64 {
-	basic := remind
-	for i := 1; i < 10; i++ {
-		remind = (remind*base + basic) % mod
-	}
-	basic = base
-	for i := 1; i < 10; i++ {
-		base = base * basic % mod
-	}
-	return remind
-}
-
-func handle(a int64) bool {
-	Init(a)
-	for i := int64(0); i < a; i++ {
-		flag[i] = false
-	}
-	for i := 0; ; i++ {
-		if remind == 0 {
-			return true
+func powerOfTen(exponent int, modulus int64) int64 {
+	result, base := int64(1), int64(10)
+	for exponent > 0 {
+		if exponent%2 != 0 {
+			result = result * base % modulus
 		}
-		if flag[remind] {
-			return false
-		}
-		flag[remind] = true
-		gen()
+		base = base * base % modulus
+		exponent /= 2
 	}
+	return result
 }
 
 func main() {
-	sum := int64(0)
-	for i := int64(2); i < 100000; i++ {
-		if !prime[i] {
-			if !handle(i) {
-				sum += i
-			}
-			for j := i << 1; j < 100000; j += i {
-				prime[j] = true
+	const limit = 100_000
+	composite := make([]bool, limit)
+	for p := 2; p*p < limit; p++ {
+		if !composite[p] {
+			for n := p * p; n < limit; n += p {
+				composite[n] = true
 			}
 		}
 	}
-	fmt.Printf("%d\n", sum)
+
+	total := 2 + 3 + 5 // These primes never divide R(10^n).
+	for p := 7; p < limit; p++ {
+		if composite[p] {
+			continue
+		}
+		// Keep only the powers of 2 and 5 in p - 1.
+		rest := p - 1
+		for rest%2 == 0 {
+			rest /= 2
+		}
+		for rest%5 == 0 {
+			rest /= 5
+		}
+		exponent := (p - 1) / rest
+		if powerOfTen(exponent, int64(p)) != 1 {
+			total += p
+		}
+	}
+	fmt.Println(total)
 }

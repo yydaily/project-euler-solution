@@ -1,92 +1,35 @@
-#include "../template/bigint.cpp"
-#include "../template/china_reminder.cpp"
-#include "../template/euler.cpp"
-#include "../template/prime.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
+#include <iostream>
 #include <vector>
-const long long e2 = 100;
-const long long e3 = e2 * 10;
-const long long e4 = e3 * 10;
-const long long e5 = e4 * 10;
-const long long e6 = e4 * e2;
-const long long e7 = e6 * 10;
-const long long e8 = e7 * 10;
-long long mod      = 1e9 + 7;
-using namespace std; /*}}}*/
 
-/*add{{{*/
-long long base_add(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    return (a + b) % mod;
-}
-long long add(long long a, long long b) { return base_add(a, b); }
-long long add(initializer_list<long long> args) {
-    long long ret = 0;
-    for (auto i : args)
-        ret = base_add(ret, i);
-    return ret;
-}
-/*}}}*/
-
-/*{{{mul*/
-long long base_mul(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    return a * b % mod;
-    long long ret = 0;
-    while (b) {
-        if (b & 1)
-            ret = (ret + a) % mod;
-        b >>= 1;
-        a = (a + a) % mod;
+long long powerOfTen(int exponent, int modulus) {
+    long long result = 1, base = 10;
+    while (exponent > 0) {
+        if (exponent % 2)
+            result = result * base % modulus;
+        base = base * base % modulus;
+        exponent /= 2;
     }
-    return ret;
+    return result;
 }
-long long mul(long long a, long long b) { return base_mul(a, b); }
-long long mul(initializer_list<long long> args) {
-    long long ret = 1;
-    for (auto i : args)
-        ret = base_mul(ret, i);
-    return ret;
-} /*}}}*/
 
-/*{{{qpow*/
-long long qpow(long long a, long long b) {
-    long long ret = 1;
-    while (b) {
-        if (b & 1)
-            ret = mul(ret, a);
-        a = mul(a, a);
-        b >>= 1;
-    }
-    return ret;
-} /*}}}*/
-
-int upper = 1e9;
-bool ok(int a) {
-    mod = a;
-    return mul(add(mod - 1, qpow(10, upper)), qpow(9, mod - 2)) == 0;
-}
 int main() {
-    Prime::init(e6);
-    int cnt = 0;
-    int ans = 0;
-    for (auto i : Prime::prime) {
-        if (i < 10)
+    constexpr int limit = 200000;
+    std::vector<bool> composite(limit);
+    for (int p = 2; p * p < limit; ++p)
+        if (!composite[p])
+            for (int n = p * p; n < limit; n += p)
+                composite[n] = true;
+
+    int total = 0, count = 0;
+    for (int p = 2; p < limit; ++p) {
+        // p divides R(k) exactly when 9p divides 10^k - 1.
+        if (composite[p] || powerOfTen(1000000000, 9 * p) != 1)
             continue;
-        if (ok(i)) {
-            cout << i << endl;
-            ans += i;
-            cnt++;
-            if (cnt == 40)
-                break;
+        total += p;
+        if (++count == 40) {
+            std::cout << total << '\n';
+            return 0;
         }
     }
-    cout << ans << endl;
-    return 0;
+    return 1;
 }
