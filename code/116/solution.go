@@ -2,27 +2,19 @@ package main
 
 import "fmt"
 
-var num = [51]int64{}
-
-func cal(count int64, step ...int64) int64 {
-	for i := 1; i <= 50; i++ {
-		num[i] = 0
+func singleColor(length, tile int) int64 {
+	recent := make([]int64, tile)
+	for i := range recent {
+		recent[i] = 1
 	}
-	num[0] = 1
-	for i := int64(1); i <= 50; i++ {
-		for _, s := range step {
-			if i-s >= 0 {
-				num[i] += num[i-s]
-			}
-		}
+	ways := int64(1)
+	for n := tile; n <= length; n++ {
+		ways += recent[n%tile]
+		recent[n%tile] = ways
 	}
-	return num[50]
+	return ways - 1 // Exclude the all-grey row.
 }
 
 func main() {
-	ans := int64(0)
-	for i := int64(2); i <= 4; i++ {
-		ans += cal(2, 1, i) - 1
-	}
-	fmt.Printf("%d\n", ans)
+	fmt.Println(singleColor(50, 2) + singleColor(50, 3) + singleColor(50, 4))
 }

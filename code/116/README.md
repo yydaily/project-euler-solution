@@ -1,18 +1,18 @@
-## Red, green or blue tiles
+## Red, Green or Blue Tiles
 
 A row of five grey square tiles is to have a number of its tiles replaced with coloured oblong tiles chosen from red (length two), green (length three), or blue (length four).
 
 If red tiles are chosen there are exactly seven ways this can be done.
 
-![png1161png](https://projecteuler.net/project/images/p116_1.png)
+![Seven tilings using red tiles](https://projecteuler.net/resources/images/0116_1.png)
 
 If green tiles are chosen there are three ways.
 
-![png1162png](https://projecteuler.net/project/images/p116_2.png)
+![Three tilings using green tiles](https://projecteuler.net/resources/images/0116_2.png)
 
 And if blue tiles are chosen there are two ways.
 
-![png1163png](https://projecteuler.net/project/images/p116_3.png)
+![Two tilings using blue tiles](https://projecteuler.net/resources/images/0116_3.png)
 
 Assuming that colours cannot be mixed there are $7 + 3 + 2 = 12$ ways of replacing the grey tiles in a row measuring five units in length.
 

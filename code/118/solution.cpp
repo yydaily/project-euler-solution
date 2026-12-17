@@ -1,95 +1,62 @@
-#include "../template/bigint.cpp"
-#include "../template/china_reminder.cpp"
-#include "../template/euler.cpp"
-#include "../template/pell.cpp"
-#include "../template/prime.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
+#include <array>
+#include <iostream>
 #include <vector>
-const long long e2 = 100;
-const long long e3 = e2 * 10;
-const long long e4 = e3 * 10;
-const long long e5 = e4 * 10;
-const long long e6 = e4 * e2;
-const long long e7 = e6 * 10;
-const long long e8 = e7 * 10;
-long long mod      = 1e9 + 7;
-using namespace std; /*}}}*/
 
-/*add{{{*/
-long long base_add(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    return (a + b) % mod;
-}
-long long add(long long a, long long b) { return base_add(a, b); }
-long long add(initializer_list<long long> args) {
-    long long ret = 0;
-    for (auto i : args)
-        ret = base_add(ret, i);
-    return ret;
-}
-/*}}}*/
+constexpr int full = (1 << 9) - 1;
+using Counts = std::array<int, full + 1>;
 
-/*{{{mul*/
-long long base_mul(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    long long ret = 0;
-    while (b) {
-        if (b & 1)
-            ret = (ret + a) % mod;
-        b >>= 1;
-        a = (a + a) % mod;
+std::vector<int> primes_up_to(int limit) {
+    std::vector<bool> composite(limit + 1);
+    std::vector<int> primes;
+    for (int p = 2; p <= limit; ++p) {
+        if (composite[p])
+            continue;
+        primes.push_back(p);
+        for (int i = p * p; i <= limit; i += p)
+            composite[i] = true;
     }
-    return ret;
+    return primes;
 }
-long long mul(long long a, long long b) { return base_mul(a, b); }
-long long mul(initializer_list<long long> args) {
-    long long ret = 1;
-    for (auto i : args)
-        ret = base_mul(ret, i);
-    return ret;
-} /*}}}*/
 
-/*{{{qpow*/
-long long qpow(long long a, long long b) {
-    long long ret = 1;
-    while (b) {
-        if (b & 1)
-            ret = mul({ret, a});
-        a = mul({a, a});
-        b >>= 1;
+// All nine digits sum to 45, so every possible prime has at most eight digits.
+const auto primes = primes_up_to(10000);
+
+bool is_prime(int n) {
+    if (n < 10)
+        return n == 2 || n == 3 || n == 5 || n == 7;
+    if (n % 2 == 0 || n % 5 == 0 || n % 3 == 0)
+        return false;
+    for (int p : primes) {
+        if (p * p > n)
+            break;
+        if (n % p == 0)
+            return false;
     }
-    return ret;
-} /*}}}*/
+    return true;
+}
 
-int num[9] = {1, 2, 3, 4, 5, 6, 7, 8, 9};
-map<set<int>, bool> m;
-void dfs(int ind, set<int> v) {
-    if (ind == 9) {
-        m[v] = true;
+void visit(int value, int used, Counts& counts) {
+    if (is_prime(value))
+        ++counts[used];
+    if (value >= 10'000'000)
         return;
-    }
-    int now = 0;
-    for (int i = ind; i < 9; i++) {
-        now = now * 10 + num[i];
-        if (Prime::is_prime(now)) {
-            auto x = v;
-            x.insert(now);
-            dfs(i + 1, x);
-        }
+    for (int digit = 1; digit <= 9; ++digit) {
+        int bit = 1 << (digit - 1);
+        if (!(used & bit))
+            visit(value * 10 + digit, used | bit, counts);
     }
 }
+
 int main() {
-    Prime::init(e5);
-    set<int> x;
-    do {
-        dfs(0, x);
-    } while (next_permutation(num, num + 9));
-    cout << m.size() << endl;
-    return 0;
+    Counts counts{}, ways{};
+    visit(0, 0, counts);
+    ways[0] = 1;
+    for (int mask = 1; mask <= full; ++mask) {
+        // Only one prime in the set contains the smallest remaining digit.
+        int first = mask & -mask;
+        for (int part = mask; part; part = (part - 1) & mask)
+            if (part & first)
+                ways[mask] += counts[part] * ways[mask ^ part];
+    }
+    std::cout << ways[full] << '\n';
 }

@@ -2,23 +2,15 @@ package main
 
 import "fmt"
 
-var num = [51]int64{}
-
-func cal(count int64, step ...int64) int64 {
-	for i := 1; i <= 50; i++ {
-		num[i] = 0
+func tilings(length int) int64 {
+	// F(-3), F(-2), F(-1), F(0). Only the empty row has one tiling.
+	var a, b, c, d int64 = 0, 0, 0, 1
+	for n := 1; n <= length; n++ {
+		a, b, c, d = b, c, d, a+b+c+d
 	}
-	num[0] = 1
-	for i := int64(1); i <= 50; i++ {
-		for _, s := range step {
-			if i-s >= 0 {
-				num[i] += num[i-s]
-			}
-		}
-	}
-	return num[50]
+	return d
 }
 
 func main() {
-	fmt.Printf("%d\n", cal(4, 1, 2, 3, 4))
+	fmt.Println(tilings(50))
 }

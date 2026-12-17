@@ -1,15 +1,14 @@
-from random import random
-from math import *
+from collections import deque
 
 
-def cal(*args):
-    num = [0 for i in range(51)]
-    num[0] = 1
-    for i in range(1, 51):
-        for s in args[0]:
-            if i - s >= 0:
-                num[i] += num[i - s]
-    return num[50]
+def single_color(length, tile):
+    recent = deque([1] * tile)
+    ways = 1
+    for _ in range(tile, length + 1):
+        ways += recent.popleft()
+        recent.append(ways)
+    return ways - 1  # Exclude the all-grey row.
 
 
-print(cal([1, 2]) + cal([1, 3]) + cal([1, 4]) - 3)
+if __name__ == "__main__":
+    print(sum(single_color(50, tile) for tile in (2, 3, 4)))
