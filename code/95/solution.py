@@ -1,53 +1,31 @@
-from random import random
-from math import *
+def longest_chain(limit):
+    successor = [0] * (limit + 1)
+    for divisor in range(1, limit // 2 + 1):
+        for multiple in range(2 * divisor, limit + 1, divisor):
+            successor[multiple] += divisor
 
-true = True
-false = False
+    # 0 = unseen, -1 = finished, positive = 1-based position on this path.
+    position = [0] * (limit + 1)
+    best_length = best_member = 0
+    for start in range(1, limit + 1):
+        if position[start]:
+            continue
+        path = []
+        value = start
+        while 0 < value <= limit and position[value] == 0:
+            path.append(value)
+            position[value] = len(path)
+            value = successor[value]
 
-e6 = 1000000
-num = [0 for i in range(e6 + 10)]
-vis = [false for i in range(e6 + 10)]
-
-
-def cal_next(a):
-    ret = 1
-    for i in range(2, a):
-        if i * i > a:
-            break
-        if a % i == 0:
-            ret += i
-            if a // i != i:
-                ret += a // i
-    return ret
-
-
-def cal_len(i, origin, show):
-    if i <= 2 or i > e6:
-        return -100
-    if vis[i] and i == origin:
-        return 0
-    if vis[i]:
-        return -100
-    if show:
-        print(i, " ")
-    ret = 1
-    vis[i] = true
-    ret += cal_len(num[i], origin, show)
-    vis[i] = false
-    return ret
+        if 0 < value <= limit and position[value] > 0:
+            cycle = path[position[value] - 1:]
+            length, member = len(cycle), min(cycle)
+            if length > best_length or (length == best_length and member < best_member):
+                best_length, best_member = length, member
+        for node in path:
+            position[node] = -1
+    return best_member
 
 
 if __name__ == "__main__":
-    for i in range(2, e6):
-        num[i] = cal_next(i)
-    print("gen success")
-    max_len, index = 0, 0
-    for i in range(2, e6):
-        len = cal_len(i, i, false)
-        if len > 0:
-            cal_len(i, i, true)
-            print(": ", len)
-        if len > max_len:
-            max_len = len
-            index = i
-    print(max_len, index)
+    print(longest_chain(1_000_000))

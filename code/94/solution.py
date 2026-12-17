@@ -1,28 +1,15 @@
-from random import random
-from math import *
+def perimeter_sum(limit):
+    # x^2 - 3y^2 = 4. The first nondegenerate solution gives sides 5, 5, 6.
+    x, y = 14, 8
+    total = 0
+    while True:
+        delta = 1 if x % 3 == 2 else -1
+        perimeter = x + 2 * delta
+        if perimeter > limit:
+            return total
+        total += perimeter
+        x, y = 2 * x + 3 * y, x + 2 * y
 
-ans1 = 0
-k, t = 8, 15
-while True:
-    n = k * 2 + 1
-    S = n * 3 - 1
-    if S > 1e9:
-        break
-    if S > 0:
-        ans1 += S
-        print(n, n, n - 1)
-    k, t = -2 * k - t - 2, -3 * k - 2 * t - 2
 
-ans2 = 0
-k, t = 2, 4
-while True:
-    n = k * 2 + 1
-    S = n * 3 + 1
-    if S > 1e9:
-        break
-    if S > 0:
-        ans2 += S
-        print(n, n, n + 1)
-    k, t = -2 * k - t - 1, -3 * k - 2 * t - 1
-
-print(ans1 + ans2)
+if __name__ == "__main__":
+    print(perimeter_sum(1_000_000_000))
