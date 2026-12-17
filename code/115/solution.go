@@ -2,30 +2,21 @@ package main
 
 import "fmt"
 
-var num, num1 = [1000]int64{}, [1000]int64{}
-
-func cal(n, m int64) int64 {
-	for i := 0; i < 1000; i++ {
-		num[i], num1[i] = 0, 0
-	}
-	num[0] = 1
-	for i := int64(1); i <= n; i++ {
-		num[i] = num[i-1] + num1[i-1]
-		if i >= m {
-			for j := i - m; j >= 0; j-- {
-				num1[i] += num[j]
-			}
-		}
-	}
-	return num[n] + num1[n]
-}
-
 func main() {
-	for i := int64(10); ; i++ {
-		value := cal(i, 50)
-		fmt.Printf("%d %d\n", i, value)
-		if value >= 1000000 {
-			break
+	const minimum, limit = 50, 1_000_000
+	var recent [minimum]int64
+	for i := range recent {
+		recent[i] = 1
+	}
+	ways, red := int64(1), int64(1)
+	for n := minimum; ; n++ {
+		ways += red
+		if ways > limit {
+			fmt.Println(n)
+			return
 		}
+		// Read F(n - minimum) before replacing it with F(n).
+		red += recent[n%minimum]
+		recent[n%minimum] = ways
 	}
 }
