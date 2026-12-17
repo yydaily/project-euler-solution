@@ -1,19 +1,17 @@
 #include <iostream>
-using namespace std;
-long long cal(long long a) {
-    if (a <= 7)
-        return a * (a + 1) / 2;
-    long long base = 1;
-    long long row  = 1;
-    while (a > row * 7) {
-        row *= 7;
-        base *= 28;
-    }
-    long long cnt = a / row;
-    long long ret = cnt * (cnt + 1) / 2 * base;
-    return ret + (cnt + 1) * cal(a - cnt * row);
-}
+
 int main() {
-    cout << cal(1000 * 1000 * 1000) << endl;
-    return 0;
+    constexpr int rows = 1000000000;
+    int place = 1;
+    while (place <= rows / 7)
+        place *= 7;
+
+    // total covers smaller prefixes, weight tracks the equal prefix.
+    long long total = 0, weight = 1;
+    for (; place > 0; place /= 7) {
+        int digit = rows / place % 7;
+        total = total * 28 + weight * digit * (digit + 1) / 2;
+        weight *= digit + 1;
+    }
+    std::cout << total << '\n';
 }

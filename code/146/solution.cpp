@@ -1,80 +1,79 @@
+#include <cstdint>
 #include <iostream>
-using namespace std;
-typedef long long LL;
-LL prime[6] = {2, 3, 5, 233, 331}; /*{{{*/
-LL qmul(LL x, LL y, LL mod) { return (x * y - (long long)(x / (long double)mod * y + 1e-3) * mod + mod) % mod; }
-LL qpow(LL a, LL n, LL mod) {
-    LL ret = 1;
-    while (n) {
-        if (n & 1)
-            ret = qmul(ret, a, mod);
-        a = qmul(a, a, mod);
-        n >>= 1;
-    }
-    return ret;
+#include <vector>
+
+using U64 = std::uint64_t;
+constexpr int required[] = {1, 3, 7, 9, 13, 27};
+constexpr int gaps[] = {5, 11, 15, 17, 19, 21, 23, 25};
+constexpr int primes[] = {2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37,
+                          41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97};
+
+U64 multiplyMod(U64 a, U64 b, U64 mod) {
+    return static_cast<__uint128_t>(a) * b % mod;
 }
-bool IsPrime(LL p) {
-    if (p < 2)
-        return 0;
-    if (p != 2 && p % 2 == 0)
-        return 0;
-    LL s = p - 1;
-    while (!(s & 1))
-        s >>= 1;
-    for (int i = 0; i < 5; ++i) {
-        if (p == prime[i])
-            return 1;
-        LL t = s, m = qpow(prime[i], s, p);
-        while (t != p - 1 && m != 1 && m != p - 1) {
-            m = qmul(m, m, p);
-            t <<= 1;
-        }
-        if (m != p - 1 && !(t & 1))
-            return 0;
+
+U64 powerMod(U64 base, U64 exponent, U64 mod) {
+    U64 result = 1;
+    while (exponent > 0) {
+        if (exponent % 2)
+            result = multiplyMod(result, base, mod);
+        base = multiplyMod(base, base, mod);
+        exponent /= 2;
     }
-    return 1;
-} /*}}}*/
-bool check(long long a) {
-    if (a % 3 == 0)
-        return false;
-    if (a % 7 == 0)
-        return false;
-    if (a % 13 == 0)
-        return false;
-    a *= a;
-    if (!IsPrime(a + 1))
-        return false;
-    if (!IsPrime(a + 3))
-        return false;
-    if (!IsPrime(a + 7))
-        return false;
-    if (!IsPrime(a + 9))
-        return false;
-    if (IsPrime(a + 11))
-        return false;
-    if (!IsPrime(a + 13))
-        return false;
-    if (IsPrime(a + 17))
-        return false;
-    if (IsPrime(a + 19))
-        return false;
-    if (IsPrime(a + 21))
-        return false;
-    if (IsPrime(a + 23))
-        return false;
-    if (!IsPrime(a + 27))
-        return false;
+    return result;
+}
+
+bool isPrime(U64 n) {
+    // All inputs are odd and >= 101. The first 12 prime bases cover 64 bits.
+    U64 d = n - 1;
+    int s = 0;
+    while (d % 2 == 0) {
+        d /= 2;
+        ++s;
+    }
+    for (int i = 0; i < 12; ++i) {
+        U64 x = powerMod(primes[i], d, n);
+        if (x == 1 || x == n - 1)
+            continue;
+        for (int j = 1; j < s && x != n - 1; ++j)
+            x = multiplyMod(x, x, n);
+        if (x != n - 1)
+            return false;
+    }
     return true;
 }
+
+bool matches(U64 square) {
+    for (int offset : required)
+        if (!isPrime(square + offset))
+            return false;
+    for (int offset : gaps)
+        if (isPrime(square + offset))
+            return false;
+    return true;
+}
+
 int main() {
-    long long ans = 0;
-    for (long long i = 1; i < 1.5e7; i++) {
-        // if(i%1000==0) cout<<"handle "<<i*10<<endl;
-        if (check(i * 10)) {
-            ans += i * 10;
-            cout << i * 10 << endl;
+    // n = 10k. Sieve k by the forbidden residues of each required offset.
+    constexpr int size = 150000000 / 10;
+    std::vector<bool> blocked(size);
+    for (int p : primes) {
+        for (int r = 0; r < p; ++r) {
+            for (int offset : required) {
+                if ((100 * r * r + offset) % p != 0)
+                    continue;
+                for (int k = r; k < size; k += p)
+                    blocked[k] = true;
+                break;
+            }
         }
     }
-    cout << ans << endl;
-    return 0;
+
+    U64 total = 0;
+    for (int k = 1; k < size; ++k) {
+        U64 n = 10 * k;
+        if (!blocked[k] && matches(n * n))
+            total += n;
+    }
+    std::cout << total << '\n';
 }

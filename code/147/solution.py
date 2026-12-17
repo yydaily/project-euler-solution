@@ -1,24 +1,10 @@
-def cal(a, b):
-    if a > b:
-        a, b = b, a
-    a <<= 1
-    b <<= 1
-
-    ret = 0
-    for i in range(0, a, 2):
-        for j in range(0, b, 2):
-            for l in range(i + 1, a + 1, 2):
-                ret += (b - j) // 2
-    for i in range(a):
-        for j in range(i & 1, b, 2):
-            for l in range(min(j, a - i), 0, -1):
-                ret += min(a - i - l + 1, b - j + 1) - max(1, l - j)
-    return ret
+def rectangles(width, height):
+    count = width * (width + 1) * height * (height + 1) // 4
+    # In doubled coordinates a tilted rectangle has a square bounding box.
+    for s in range(2, 2 * min(width, height) + 1):
+        positions = (2 * width - s + 1) * (2 * height - s + 1)
+        count += (s - 1) * positions // 2
+    return count
 
 
-if __name__ == "__main__":
-    ans = 0
-    for i in range(1, 48):
-        for j in range(1, 44):
-            ans += cal(i, j)
-    print(ans)
+print(sum(rectangles(w, h) for w in range(1, 48) for h in range(1, 44)))
