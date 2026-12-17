@@ -1,96 +1,22 @@
-package main /*{{{*/
+package main
 
-import (
-	"fmt"
-	"reflect"
-)
-
-const (
-	e4  = int64(10000)
-	e5  = int64(100000)
-	e6  = int64(1000000)
-	e7  = int64(10000000)
-	e8  = e4 * e4
-	mod = int64(1e9 + 7)
-)
-
-func add(list ...interface{}) int64 { /*{{{*/
-	if len(list) == 0 {
-		return 0
-	}
-	ret := int64(0)
-	for _, i := range list {
-		buf := int64(0)
-		switch reflect.TypeOf(i).String() {
-		case "int":
-			buf = int64(i.(int))
-		case "int64":
-			buf = i.(int64)
-		}
-		ret = (ret + buf) % mod
-	}
-	return ret
-} /*}}}*/
-func mul(list ...interface{}) int64 { /*{{{*/
-	if len(list) == 0 {
-		return 0
-	}
-	ret := int64(1)
-	for _, i := range list {
-		buf := int64(0)
-		switch reflect.TypeOf(i).String() {
-		case "int":
-			buf = int64(i.(int))
-		case "int64":
-			buf = i.(int64)
-		}
-		buf %= mod
-		base := ret
-		ret = 0
-		for buf > 0 {
-			if (buf & 1) == 1 {
-				ret = add(ret, base)
-			}
-			base = add(base, base)
-			buf >>= 1
-		}
-	}
-	return ret
-} /*}}}*/
-func qpow(a, b int64) int64 { /*{{{*/
-	ret := int64(1)
-	for b > 0 {
-		if (b & 1) == 1 {
-			ret = mul(ret, a)
-		}
-		a = mul(a, a)
-		b >>= 1
-	}
-	return ret
-} /*}}}*/
-/*}}}*/
+import "fmt"
 
 func main() {
-	l := int64(15)
-	gain, total := int64(0), int64(1)
-	for i := int64(1); i <= l; i++ {
-		total *= i + 1
-	}
-	for i := int64(0); i < (1 << l); i++ {
-		b, r := int64(0), int64(0)
-		now := int64(1)
-		for j := int64(0); j < l; j++ {
-			if (i & (1 << j)) != 0 {
-				r++
-				now *= j + 1
-			} else {
-				b++
-			}
-		}
-		if b > r {
-			gain += now
+	const turns = 15
+	const maxRed = (turns - 1) / 2
+	weights := [maxRed + 1]int64{1}
+	denominator := int64(1)
+	for t := 1; t <= turns; t++ {
+		denominator *= int64(t + 1)
+		// Descending order keeps weights[r-1] from the previous turn.
+		for r := min(t, maxRed); r > 0; r-- {
+			weights[r] += int64(t) * weights[r-1]
 		}
 	}
-	fmt.Println(total, gain)
-	fmt.Println(total / gain)
+	var winning int64
+	for _, w := range weights {
+		winning += w
+	}
+	fmt.Println(denominator / winning)
 }
