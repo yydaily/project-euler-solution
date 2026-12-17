@@ -1,14 +1,10 @@
-from random import random
-from math import *
-
-num = [[-4, 5], [-4, -5], [0, -1], [0, 1], [-3, 2], [-3, -2]]
-
-v = []
-for i in num:
-    n, t = i[0], i[1]
-    while abs(n) < 3197021343560:
-        n, t = -9 * n - 4 * t - 14, -20 * n - 9 * t - 28
-        if n > 0:
-            v.append(n)
-v.sort()
-print(sum(v[:30]))
+# The two sequences alternate, with denominators b^2 - ab - a^2 of 11 and 1.
+a, b = 2, 5
+c, d = 1, 2
+total = 0
+for pair in range(15):
+    total += a * (b + 3 * a) // 11
+    total += c * (d + 3 * c)
+    a, b = a + b, a + 2 * b
+    c, d = c + d, c + 2 * d
+print(total)

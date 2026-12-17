@@ -1,95 +1,33 @@
-package main /*{{{*/
+package main
 
-import (
-	"fmt"
-	"reflect"
-)
-
-const (
-	e4  = int64(10000)
-	e5  = int64(100000)
-	e6  = int64(1000000)
-	e7  = int64(10000000)
-	e8  = e4 * e4
-	mod = int64(1e9 + 7)
-)
-
-func add(list ...interface{}) int64 { /*{{{*/
-	if len(list) == 0 {
-		return 0
-	}
-	ret := int64(0)
-	for _, i := range list {
-		buf := int64(0)
-		switch reflect.TypeOf(i).String() {
-		case "int":
-			buf = int64(i.(int))
-		case "int64":
-			buf = i.(int64)
-		}
-		ret = (ret + buf) % mod
-	}
-	return ret
-} /*}}}*/
-func mul(list ...interface{}) int64 { /*{{{*/
-	if len(list) == 0 {
-		return 0
-	}
-	ret := int64(1)
-	for _, i := range list {
-		buf := int64(0)
-		switch reflect.TypeOf(i).String() {
-		case "int":
-			buf = int64(i.(int))
-		case "int64":
-			buf = i.(int64)
-		}
-		buf %= mod
-		base := ret
-		ret = 0
-		for buf > 0 {
-			if (buf & 1) == 1 {
-				ret = add(ret, base)
-			}
-			base = add(base, base)
-			buf >>= 1
-		}
-	}
-	return ret
-} /*}}}*/
-func qpow(a, b int64) int64 { /*{{{*/
-	ret := int64(1)
-	for b > 0 {
-		if (b & 1) == 1 {
-			ret = mul(ret, a)
-		}
-		a = mul(a, a)
-		b >>= 1
-	}
-	return ret
-} /*}}}*/
-/*}}}*/
-
-const upper = 100
-
-var cnt = [upper]int{}
+import "fmt"
 
 func main() {
-	for z := int64(1); z <= upper; z++ {
-		for d := z/3 + 1; ; d++ {
-			now := 2*z*d + 3*d*d - z*z
-			if now >= upper {
-				break
+	const limit = 50_000_000
+	// Index i represents the odd number 2i + 1.
+	composite := make([]bool, limit/2)
+	for p := 3; p*p < limit; p += 2 {
+		if !composite[p/2] {
+			for i := p * p / 2; i < limit/2; i += p {
+				composite[i] = true
 			}
-			cnt[now]++
 		}
 	}
-	ans := 0
-	for _, i := range cnt {
-		fmt.Println(i)
-		if i == 1 {
-			ans++
+
+	count := 2 // 4 and 16
+	for p := 3; p < limit; p += 2 {
+		if composite[p/2] {
+			continue
+		}
+		if p%4 == 3 {
+			count++
+		}
+		if 4*p < limit {
+			count++
+		}
+		if 16*p < limit {
+			count++
 		}
 	}
-	fmt.Println(ans)
+	fmt.Println(count)
 }
