@@ -1,30 +1,15 @@
-from random import random
-from math import *
-from numpy import unique
-
-
-def check(base):
-    copy = base
-    x = 0
-    while base > 0:
-        x += base % 10
-        base //= 10
-    if x == 1:
-        return False
-    while copy % x == 0:
-        copy //= x
-    return copy == 1
+def terms_up_to_digits(digits):
+    limit = 10**digits
+    terms = []
+    for base in range(2, 9 * digits + 1):
+        power = base * base
+        while power < limit:
+            if power >= 10 and sum(map(int, str(power))) == base:
+                terms.append(power)
+            power *= base
+    return sorted(terms)
 
 
 if __name__ == "__main__":
-    a = []
-    for i in range(2, 90):
-        base = i
-        while base <= 10:
-            base *= i
-        while base <= 1e18:
-            if check(base):
-                a.append(base)
-            base *= i
-    a = unique(a)
-    print(a[29])
+    terms = terms_up_to_digits(18)
+    print(terms[29])

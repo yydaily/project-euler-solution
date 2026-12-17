@@ -1,14 +1,8 @@
-from random import random
-from math import *
+def sum_maxima(n):
+    # Sum a(a-1) and subtract a once more for every even a.
+    half = n // 2
+    return n * (n - 1) * (n + 1) // 3 - half * (half + 1)
 
 
-def cal(a):
-    if (a & 1) == 1:
-        return a - 1
-    return a - 2
-
-
-ans = 0
-for i in range(3, 1001):
-    ans += cal(i) * i
-print(ans)
+if __name__ == "__main__":
+    print(sum_maxima(1000))

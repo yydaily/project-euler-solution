@@ -1,32 +1,17 @@
 #include <iostream>
 #include <vector>
-using namespace std;
-const int upper = 50;
-long long num[upper + 1];
 
-long long cal(int count, ...) {
-    va_list arg_ptr;
-    va_start(arg_ptr, count);
-    vector<int> step;
-    for (int i = 0; i < count; i++)
-        step.emplace_back(va_arg(arg_ptr, int));
-    va_end(arg_ptr);
-
-    memset(num, 0, sizeof(num));
-    num[0] = 1;
-    for (int i = 1; i <= upper; i++)
-        for (auto s : step) {
-            if (i - s >= 0)
-                num[i] += num[i - s];
-        }
-    return num[upper];
+long long single_color(int length, int tile) {
+    std::vector<long long> recent(tile, 1);
+    long long ways = 1;
+    for (int n = tile; n <= length; ++n) {
+        // The last tile is either grey or a colored tile of length tile.
+        ways += recent[n % tile];
+        recent[n % tile] = ways;
+    }
+    return ways - 1; // Exclude the all-grey row.
 }
 
 int main() {
-    long long ans = 0;
-    for (int i = 2; i <= 4; i++) {
-        ans += cal(2, 1, i) - 1;
-    }
-    cout << ans << endl;
-    return 0;
+    std::cout << single_color(50, 2) + single_color(50, 3) + single_color(50, 4) << '\n';
 }

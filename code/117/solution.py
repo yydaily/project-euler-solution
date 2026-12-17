@@ -1,15 +1,10 @@
-from random import random
-from math import *
+def tilings(length):
+    # F(-3), F(-2), F(-1), F(0). Only the empty row has one tiling.
+    a, b, c, d = 0, 0, 0, 1
+    for _ in range(length):
+        a, b, c, d = b, c, d, a + b + c + d
+    return d
 
 
-def cal(*args):
-    num = [0 for i in range(51)]
-    num[0] = 1
-    for i in range(1, 51):
-        for s in args[0]:
-            if i - s >= 0:
-                num[i] += num[i - s]
-    return num[50]
-
-
-print(cal([1, 2, 3, 4]))
+if __name__ == "__main__":
+    print(tilings(50))

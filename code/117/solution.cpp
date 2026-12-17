@@ -1,28 +1,18 @@
 #include <iostream>
-#include <vector>
-using namespace std;
-const int upper = 50;
-long long num[upper + 1];
 
-long long cal(int count, ...) {
-    va_list arg_ptr;
-    va_start(arg_ptr, count);
-    vector<int> step;
-    for (int i = 0; i < count; i++)
-        step.emplace_back(va_arg(arg_ptr, int));
-    va_end(arg_ptr);
-
-    memset(num, 0, sizeof(num));
-    num[0] = 1;
-    for (int i = 1; i <= upper; i++)
-        for (auto s : step) {
-            if (i - s >= 0)
-                num[i] += num[i - s];
-        }
-    return num[upper];
+long long tilings(int length) {
+    // F(-3), F(-2), F(-1), F(0). Only the empty row has one tiling.
+    long long a = 0, b = 0, c = 0, d = 1;
+    for (int n = 1; n <= length; ++n) {
+        long long next = a + b + c + d;
+        a = b;
+        b = c;
+        c = d;
+        d = next;
+    }
+    return d;
 }
 
 int main() {
-    cout << cal(4, 1, 2, 3, 4) << endl;
-    return 0;
+    std::cout << tilings(50) << '\n';
 }
