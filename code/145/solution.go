@@ -2,36 +2,20 @@ package main
 
 import "fmt"
 
-func rev(a int) int {
-	ret := 0
-	for a > 0 {
-		ret = ret*10 + a%10
-		a /= 10
-	}
-	return ret
-}
-
-func check(a int) int {
-	if a%10 == 0 {
-		return 0
-	}
-	a += rev(a)
-	for a > 0 {
-		if a%2 == 0 {
-			return 0
-		}
-		a /= 10
-	}
-	return 1
-}
-
 func main() {
-	upper := 1000 * 1000 * 100
-	ans := 0
-	for i := 1; i <= upper; i += 2 {
-		if check(i) == 1 {
-			ans++
-		}
+	const maxDigits = 9
+	total := 0
+	// Even lengths: 20 outer pairs, then 30 choices per inner pair.
+	ways := 20
+	for length := 2; length <= maxDigits; length += 2 {
+		total += ways
+		ways *= 30
 	}
-	fmt.Printf("%d\n", (ans << 1))
+	// Lengths 4k+3: 5 center digits and alternating carries.
+	ways = 20 * 5
+	for length := 3; length <= maxDigits; length += 4 {
+		total += ways
+		ways *= 20 * 25
+	}
+	fmt.Println(total)
 }
