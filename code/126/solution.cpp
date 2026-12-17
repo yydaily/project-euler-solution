@@ -1,43 +1,29 @@
-#include "../template/bigint.cpp"
-#include "../template/china_reminder.cpp"
-#include "../template/euler.cpp"
-#include "../template/pell.cpp"
-#include "../template/prime.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
+#include <iostream>
 #include <vector>
-const long long e2 = 100;
-const long long e3 = e2 * 10;
-const long long e4 = e3 * 10;
-const long long e5 = e4 * 10;
-const long long e6 = e4 * e2;
-const long long e7 = e6 * 10;
-const long long e8 = e7 * 10;
-const long long e9 = e8 * 10;
-long long _mod     = e9 + 7;
-using namespace std; /*}}}*/
 
-int gen(int a, int b, int c, int layer) { return 2 * a * c + 2 * b * c + 2 * a * b + 4 * (layer - 1) * (a + b + c + layer - 2); }
-const int upper = 20000;
-int cnt[upper];
 int main() {
-    for (int i = 1; gen(i, i + 1, i + 2, 1) < upper; i++) {
-        for (int j = i; gen(i, j, j + 1, 1) < upper; j++) {
-            for (int k = j; gen(i, j, k, 1) < upper; k++) {
-                for (int layer = 1; gen(i, j, k, layer) < upper; layer++) {
-                    cnt[gen(i, j, k, layer)]++;
+    constexpr int limit = 20000;
+    std::vector<int> count(limit + 1);
+    for (int a = 1; 6 * a * a <= limit; ++a) {
+        for (int b = a; 2 * b * (2 * a + b) <= limit; ++b) {
+            int maxC = (limit / 2 - a * b) / (a + b);
+            for (int c = b; c <= maxC; ++c) {
+                int size = 2 * (a * b + (a + b) * c);
+                // The difference between consecutive layers grows by eight.
+                int delta = 4 * (a + b + c);
+                while (size <= limit) {
+                    ++count[size];
+                    size += delta;
+                    delta += 8;
                 }
             }
         }
     }
-    for (int i = 1; i < upper; i++) {
-        if (cnt[i] == 1000) {
-            cout << i << endl;
-            break;
+    for (int n = 2; n <= limit; n += 2) {
+        if (count[n] == 1000) {
+            std::cout << n << '\n';
+            return 0;
         }
     }
-    return 0;
+    return 1;
 }

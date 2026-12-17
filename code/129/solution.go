@@ -1,95 +1,55 @@
-package main /*{{{*/
+package main
 
-import (
-	"fmt"
-	"reflect"
-)
+import "fmt"
 
-const (
-	e4  = int64(10000)
-	e5  = int64(100000)
-	e6  = int64(1000000)
-	e7  = int64(10000000)
-	e8  = e4 * e4
-	mod = int64(1e9 + 7)
-)
-
-func add(list ...interface{}) int64 { /*{{{*/
-	if len(list) == 0 {
-		return 0
-	}
-	ret := int64(0)
-	for _, i := range list {
-		buf := int64(0)
-		switch reflect.TypeOf(i).String() {
-		case "int":
-			buf = int64(i.(int))
-		case "int64":
-			buf = i.(int64)
-		}
-		ret = (ret + buf) % mod
-	}
-	return ret
-} /*}}}*/
-func mul(list ...interface{}) int64 { /*{{{*/
-	if len(list) == 0 {
-		return 0
-	}
-	ret := int64(1)
-	for _, i := range list {
-		buf := int64(0)
-		switch reflect.TypeOf(i).String() {
-		case "int":
-			buf = int64(i.(int))
-		case "int64":
-			buf = i.(int64)
-		}
-		buf %= mod
-		base := ret
-		ret = 0
-		for buf > 0 {
-			if (buf & 1) == 1 {
-				ret = add(ret, base)
+func primeFactors(n int) []int {
+	var factors []int
+	for p := 2; p*p <= n; p++ {
+		if n%p == 0 {
+			factors = append(factors, p)
+			for n%p == 0 {
+				n /= p
 			}
-			base = add(base, base)
-			buf >>= 1
 		}
 	}
-	return ret
-} /*}}}*/
-func qpow(a, b int64) int64 { /*{{{*/
-	ret := int64(1)
-	for b > 0 {
-		if (b & 1) == 1 {
-			ret = mul(ret, a)
-		}
-		a = mul(a, a)
-		b >>= 1
+	if n > 1 {
+		factors = append(factors, n)
 	}
-	return ret
-} /*}}}*/
-/*}}}*/
+	return factors
+}
 
-func cal(a int) int {
-	now, ret := 0, 0
-	for true {
-		now = (now*10 + 1) % a
-		ret++
-		if now == 0 {
-			return ret
+func powerOfTen(exponent int, modulus int64) int64 {
+	result, base := int64(1), int64(10)
+	for exponent > 0 {
+		if exponent%2 != 0 {
+			result = result * base % modulus
+		}
+		base = base * base % modulus
+		exponent /= 2
+	}
+	return result
+}
+
+func repunitLength(n int) int {
+	// The order of 10 modulo 9n divides phi(9n).
+	modulus := 9 * n
+	order := modulus
+	for _, p := range primeFactors(modulus) {
+		order -= order / p
+	}
+	for _, p := range primeFactors(order) {
+		for order%p == 0 && powerOfTen(order/p, int64(modulus)) == 1 {
+			order /= p
 		}
 	}
-	return 0
+	return order
 }
 
 func main() {
-	for i := int(e6) + 1; ; i += 2 {
-		if i%10 == 5 {
-			continue
-		}
-		v := cal(i)
-		fmt.Println(i, v)
-		if v >= int(e6) {
+	const threshold = 1_000_000
+	for n := threshold + 1; ; n += 2 {
+		if n%5 != 0 && repunitLength(n) > threshold {
+			fmt.Println(n)
 			break
 		}
 	}
