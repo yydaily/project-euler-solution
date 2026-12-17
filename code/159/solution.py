@@ -1,17 +1,15 @@
-from random import random
-from math import *
-
-ans = [0] * (10**6)
-
-
-def cal(a):
-    ret = (a - 1) % 9 + 1
-    for i in range(2, int(sqrt(a)) + 1):
-        if a % i == 0:
-            ret = max(ret, ans[i] + ans[a // i])
-    ans[a] = ret
-    return ret
+def solve(limit):
+    best = [0, 0] + [(n - 1) % 9 + 1 for n in range(2, limit)]
+    # The larger factor b is already optimal when its turn arrives.
+    for b in range(2, (limit - 1) // 2 + 1):
+        score = best[b]
+        for a in range(2, min(b, (limit - 1) // b) + 1):
+            product = a * b
+            candidate = best[a] + score
+            if candidate > best[product]:
+                best[product] = candidate
+    return sum(best)
 
 
-ans = sum(cal(i) for i in range(2, 10**6))
-print(ans)
+if __name__ == "__main__":
+    print(solve(1_000_000))

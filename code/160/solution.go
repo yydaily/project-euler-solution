@@ -1,68 +1,45 @@
-package main /*{{{*/
+package main
 
-import (
-	"fmt"
-	"math"
-)
+import "fmt"
 
-const (
-	e4  = int64(10000)
-	e5  = int64(100000)
-	e6  = int64(1000000)
-	e7  = int64(10000000)
-	e8  = e4 * e4
-	mod = int64(1e9 + 7)
-)
+const mod = 3125 // 5^5
 
-func sqrt(a int64) int64 {
-	x := math.Sqrt(float64(a))
-	return int64(x)
+func power(base int, exponent int64) int {
+	result := 1
+	for exponent > 0 {
+		if exponent&1 != 0 {
+			result = result * base % mod
+		}
+		base = base * base % mod
+		exponent /= 2
+	}
+	return result
 }
 
-/*}}}*/
-
-const upper = int64(1e12)
-
-func qpow(a, b int64) int64 { /*{{{*/
-	ret := int64(1)
-	for b > 0 {
-		if (b & 1) > 0 {
-			ret = ret * a % e5
-		}
-		a = a * a % e5
-		b >>= 1
-	}
-	return ret
-} /*}}}*/
-func count(a, base int64) int64 { /*{{{*/
-	ret := int64(0)
-	for a > 0 {
-		a /= base
-		ret += a
-	}
-	return ret
-} /*}}}*/
-var cnt = [e5]int64{}
-
 func main() {
-	ans := int64(1)
-	for a := int64(1); a <= upper; a <<= 1 {
-		for b := int64(1); a*b <= upper; b *= 5 {
-			x := upper / (a * b)
-			for y := int64(1); y < e5; y += 2 {
-				if y%5 == 0 {
-					continue
-				}
-				cnt[y] += x / e5
-				if x%e5 >= y {
-					cnt[y]++
-				}
-			}
+	var prefix [mod + 1]int
+	prefix[0] = 1
+	for i := 1; i <= mod; i++ {
+		factor := i
+		if i%5 == 0 {
+			factor = 1
 		}
+		prefix[i] = prefix[i-1] * factor % mod
 	}
-	for y := int64(1); y < e5; y++ {
-		ans = ans * qpow(y, cnt[y]) % e5
+
+	unit := 1
+	var fives int64
+	for n := int64(1000000000000); n > 0; n /= 5 {
+		// Each complete block has product -1 modulo 5^5.
+		if n/mod%2 != 0 {
+			unit = mod - unit
+		}
+		unit = unit * prefix[n%mod] % mod
+		fives += n / 5
 	}
-	ans = ans * qpow(2, count(upper, 2)-count(upper, 5)) % e5
-	fmt.Println(ans)
+
+	// The result is divisible by 32. Solve for its quotient modulo 3125.
+	inverseTwo := (mod + 1) / 2
+	k := unit * power(inverseTwo, fives+5) % mod
+	fmt.Printf("%05d\n", 32*k)
 }

@@ -1,46 +1,26 @@
-from random import random
-from math import *
+def solve(n):
+    """Return the five digits for n with at least five excess twos in n!."""
+    modulus = 5**5
+    prefix = [1] * (modulus + 1)
+    for i in range(1, modulus + 1):
+        factor = i if i % 5 else 1
+        prefix[i] = prefix[i - 1] * factor % modulus
 
-upper = int(1e12)
-e5 = int(1e5)
+    # Each complete block has product -1 modulo 5^5.
+    unit = 1
+    fives = 0
+    while n:
+        blocks, tail = divmod(n, modulus)
+        if blocks % 2:
+            unit = -unit
+        unit = unit * prefix[tail] % modulus
+        n //= 5
+        fives += n
 
+    # After cancelling the fives, at least five extra twos remain for 10^12.
+    # Write the answer as 32*k and solve for k modulo 3125.
+    return 32 * (unit * pow(2, -fives - 5, modulus) % modulus)
 
-def qpow(a, b):
-    ret = 1
-    while b > 0:
-        if (b & 1) > 0:
-            ret = ret * a % e5
-        a = a * a % e5
-        b >>= 1
-    return ret
-
-
-def count(a, base):
-    ret = 0
-    while a > 0:
-        a = int(a // base)
-        ret += a
-    return ret
-
-
-cnt = [0] * e5
 
 if __name__ == "__main__":
-    ans = 1
-    a = 1
-    while a <= upper:
-        b = 1
-        while a * b <= upper:
-            x = upper // (a * b)
-            for y in range(1, e5, 2):
-                if y % 5 == 0:
-                    continue
-                cnt[y] += x // e5
-                if x % e5 >= y:
-                    cnt[y] += 1
-            b *= 5
-        a <<= 1
-    for y in range(1, e5):
-        ans = ans * qpow(y, cnt[y]) % e5
-    ans = ans * qpow(2, count(upper, 2) - count(upper, 5)) % e5
-    print(ans)
+    print(f"{solve(10**12):05d}")
