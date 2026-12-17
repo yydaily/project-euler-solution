@@ -1,28 +1,17 @@
-from random import random
-from math import *
-
-m = {}
-
-
-def check(a):
-    if a in m:
-        return False
-    m[a] = True
-    checker = 0
-    copy = a
-    while copy > 0:
-        checker = checker * 10 + copy % 10
-        copy //= 10
-    return checker == a
-
-
-ans = 0
-for i in range(1, 10001):
-    now = i * i
-    for add in range(1, 10001):
-        now += (i + add) * (i + add)
-        if now >= 100000000:
+limit = 10**8
+palindromes = set()
+i = 1
+while i * i + (i + 1) ** 2 < limit:
+    total = i * i
+    j = i + 1
+    while True:
+        total += j * j
+        if total >= limit:
             break
-        if check(now):
-            ans += now
-print(ans)
+        digits = str(total)
+        if digits == digits[::-1]:
+            palindromes.add(total)
+        j += 1
+    i += 1
+
+print(sum(palindromes))

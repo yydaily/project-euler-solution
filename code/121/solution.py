@@ -1,19 +1,11 @@
-from random import random
-from math import *
+turns = 15
+max_red = (turns - 1) // 2
+weights = [1] + [0] * max_red
+denominator = 1
+for t in range(1, turns + 1):
+    denominator *= t + 1
+    # Descending order keeps weights[r - 1] from the previous turn.
+    for r in range(min(t, max_red), 0, -1):
+        weights[r] += t * weights[r - 1]
 
-len = 15
-gain, total = 0, 1
-for i in range(1, len + 1):
-    total *= i + 1
-for i in range(1 << len):
-    b, r, now = 0, 0, 1
-    for j in range(len):
-        if (i & (1 << j)) != 0:
-            r += 1
-            now *= j + 1
-        else:
-            b += 1
-    if b > r:
-        gain += now
-print(total, gain)
-print(total // gain)
+print(denominator // sum(weights))
