@@ -1,8 +1,5 @@
-from random import random
-from math import *
-
+# At index k the pair is (F[2k], F[2k+1]).
 a, b = 1, 2
-for i in range(15):
-    print(i + 1, a * b)
-    a, b = b, a + b
-    a, b = b, a + b
+for k in range(1, 15):
+    a, b = a + b, a + 2 * b
+print(a * b)

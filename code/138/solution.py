@@ -1,18 +1,7 @@
-from random import random
-from math import *
-
-v = []
-k, l = 0, 1
-for i in range(14):
-    k, l = -9 * k - 4 * l - 4, -20 * k - 9 * l - 8
-    if l > 0:
-        v.append(l)
-
-k, l = 0, -1
-for i in range(14):
-    k, l = -9 * k - 4 * l + 4, -20 * k - 9 * l + 8
-    if l > 0:
-        v.append(l)
-
-v.sort()
-print(sum(v[i] for i in range(12)))
+# L = 1 has zero base, so start the sum at L = 17.
+previous, current = 1, 17
+total = current
+for i in range(2, 13):
+    previous, current = current, 18 * current - previous
+    total += current
+print(total)
