@@ -1,121 +1,44 @@
-#include "../template/bigint.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
-#include <vector>
-const int e2  = 100;
-const int e3  = e2 * 10;
-const int e4  = e3 * 10;
-const int e5  = e4 * 10;
-const int e6  = e4 * e2;
-const int e7  = e6 * 10;
-const int e8  = e7 * 10;
-const int mod = 1e9 + 7;
-using namespace std; /*}}}*/
+#include <array>
+#include <bitset>
+#include <iostream>
+#include <numeric>
 
-/*add{{{*/
-template <typename T> T base_add(T a, T b) {
-    a %= mod;
-    b %= mod;
-    return (a + b) % mod;
-}
-template <typename T> T add(const T &t) { return t; }
-template <typename T, typename... Args> T add(const T &t, const Args &...args) { return base_add(t, add(args...)); }
-/*}}}*/
+// The six-element optimum has sum 115 and middle element 20.
+constexpr int ceiling_sum = 115 + 7 * 20;
+using Sums = std::bitset<ceiling_sum + 1>;
 
-/*{{{mul*/
-template <typename T> T base_mul(T a, T b) {
-    a %= mod;
-    b %= mod;
-    T ret(0);
-    while (b) {
-        if (b & 1)
-            ret = (ret + a) % mod;
-        b >>= 1;
-        a = (a + a) % mod;
-    }
-    return ret;
-}
-template <typename T> T mul(const T &t) { return t; }
-template <typename T, typename... Args> T mul(const T &t, const Args &...args) { return base_mul(t, mul(args...)); }
-/*}}}*/
+struct Search {
+    std::array<int, 7> a{}, best{};
+    int best_sum = ceiling_sum + 1;
 
-/*{{{qpow*/
-template <typename T> T qpow(T a, T b) {
-    T ret(1);
-    while (b) {
-        if (b & 1)
-            ret = mul(ret, a);
-        a = mul(a, a);
-        b >>= 1;
-    }
-    return ret;
-}
-/*}}}*/
-
-const int len = 7;
-vector<int> num;
-map<vector<int>, int> checker;
-bool check() { /*{{{*/
-    if (checker[num] == 1)
-        return true;
-    if (checker[num] == -1)
-        return false;
-    map<int, int> m;
-    vector<int> val;
-    for (int i = 1; i < (1 << num.size()); i++) {
-        int sum = 0;
-        int cnt = 0;
-        for (int j = 0; j < num.size(); j++) {
-            if (i & (1 << j)) {
-                sum += num[j];
-                cnt++;
+    void visit(int i, int start, int total, Sums sums) {
+        if (i == 7) {
+            best_sum = total;
+            best = a;
+            return;
+        }
+        int left = 7 - i;
+        for (int x = start; total + left * x + left * (left - 1) / 2 < best_sum; ++x) {
+            // Complete the prefix as cheaply as possible: x, x+1, ...
+            std::iota(a.begin() + i, a.end(), x);
+            int small = a[0], large = 0;
+            for (int k = 1; k <= i && k <= 3; ++k) {
+                small += a[k];
+                large += a[7 - k];
+                if (small <= large)
+                    return;
             }
+            Sums shifted = sums << x;
+            if ((sums & shifted).none())
+                visit(i + 1, x + 1, total + x, sums | shifted);
         }
-        if (m[sum]) {
-            checker[num] = -1;
-            return false;
-        }
-        val.push_back(sum);
-        m[sum] = cnt;
     }
-    sort(val.begin(), val.end());
-    for (int i = 1; i < val.size(); i++)
-        if (m[val[i]] < m[val[i - 1]]) {
-            checker[num] = -1;
-            return false;
-        }
-    checker[num] = 1;
-    return true;
-} /*}}}*/
-void dfs(int l, int remain, int minm) {
-    int maxm = remain / l;
-    if (l == 1) {
-        num.push_back(remain);
-        if (check()) {
-            for (int i = 0; i < len; i++)
-                cout << num[i];
-            cout << endl;
-            exit(0);
-        }
-        num.pop_back();
-        return;
-    }
-    for (int i = maxm; i >= minm; i--) {
-        num.push_back(i);
-        if (!check()) {
-            num.pop_back();
-            continue;
-        }
-        dfs(l - 1, remain - i, i);
-        num.pop_back();
-    }
-}
+};
+
 int main() {
-    for (int i = 115;; i++) {
-        cout << "dfs " << i << endl;
-        dfs(len, i, 1);
-    }
-    return 0;
+    Search search;
+    search.visit(0, 1, 0, Sums(1));
+    for (int x : search.best)
+        std::cout << x;
+    std::cout << '\n';
 }

@@ -1,128 +1,70 @@
-package main /*{{{*/
+package main
 
 import (
+	"bufio"
 	"fmt"
-	"io/ioutil"
+	"math/big"
 	"os"
-	"reflect"
 	"sort"
 	"strconv"
 	"strings"
 )
 
-const (
-	e4  = int64(10000)
-	e5  = int64(100000)
-	e6  = int64(1000000)
-	e7  = int64(10000000)
-	e8  = e4 * e4
-	mod = int64(1e9 + 7)
-)
-
-func add(list ...interface{}) int64 { /*{{{*/
-	if len(list) == 0 {
-		return 0
-	}
-	ret := int64(0)
-	for _, i := range list {
-		buf := int64(0)
-		switch reflect.TypeOf(i).String() {
-		case "int":
-			buf = int64(i.(int))
-		case "int64":
-			buf = i.(int64)
-		}
-		ret = (ret + buf) % mod
-	}
-	return ret
-} /*}}}*/
-func mul(list ...interface{}) int64 { /*{{{*/
-	if len(list) == 0 {
-		return 0
-	}
-	ret := int64(1)
-	for _, i := range list {
-		buf := int64(0)
-		switch reflect.TypeOf(i).String() {
-		case "int":
-			buf = int64(i.(int))
-		case "int64":
-			buf = i.(int64)
-		}
-		ret = (buf % mod * ret) % mod
-	}
-	return ret
-} /*}}}*/
-func qpow(a, b int64) int64 { /*{{{*/
-	ret := int64(1)
-	for b > 0 {
-		if (b & 1) == 1 {
-			ret = mul(ret, a)
-		}
-		a = mul(a, a)
-		b >>= 1
-	}
-	return ret
-} /*}}}*/
-/*}}}*/
-
-func check(num []int64) bool {
-	m := map[int64]int64{}
-	val := []int64{}
-	for i := int64(0); i < (1 << len(num)); i++ {
-		sum, cnt := int64(0), int64(0)
-		for j := int64(0); j < int64(len(num)); j++ {
-			if (i & (1 << j)) != 0 {
-				sum += num[j]
-				cnt++
-			}
-		}
-		if m[sum] > 0 {
+func special(a []int) bool {
+	sort.Ints(a)
+	small, large := a[0], 0
+	for k := 1; 2*k < len(a); k++ {
+		small += a[k]
+		large += a[len(a)-k]
+		if small <= large {
 			return false
 		}
-		val = append(val, sum)
-		m[sum] = cnt
 	}
-	sort.Slice(val, func(i, j int) bool {
-		return val[i] < val[j]
-	})
-	for i := 1; i < len(val); i++ {
-		if m[val[i]] < m[val[i-1]] {
+
+	sums := big.NewInt(1) // Only the empty subset has been seen.
+	var shifted, overlap big.Int
+	for _, x := range a {
+		shifted.Lsh(sums, uint(x))
+		if overlap.And(sums, &shifted).Sign() != 0 {
 			return false
 		}
+		sums.Or(sums, &shifted)
 	}
 	return true
 }
+
 func main() {
-	file, err := os.Open("./in")
+	input, err := os.Open("in")
+	if err != nil {
+		input, err = os.Open("code/105/in")
+	}
 	if err != nil {
 		panic(err)
 	}
-	defer file.Close()
-	content, err := ioutil.ReadAll(file)
-	if err != nil {
-		panic(err)
-	}
-	queries := strings.Split(string(content), "\n")
-	ans := int64(0)
-	for _, query := range queries {
-		if len(query) <= 1 {
+	defer input.Close()
+
+	answer := 0
+	rows := bufio.NewScanner(input)
+	for rows.Scan() {
+		if rows.Text() == "" {
 			continue
 		}
-		num := strings.Split(query, ",")
-		ints := []int64{}
-		for _, n := range num {
-			x, err := strconv.ParseInt(n, 10, 64)
+		var a []int
+		total := 0
+		for _, field := range strings.Split(rows.Text(), ",") {
+			x, err := strconv.Atoi(field)
 			if err != nil {
 				panic(err)
 			}
-			ints = append(ints, x)
+			a = append(a, x)
+			total += x
 		}
-		if check(ints) {
-			for _, i := range ints {
-				ans += i
-			}
+		if special(a) {
+			answer += total
 		}
 	}
-	fmt.Println(ans)
+	if err := rows.Err(); err != nil {
+		panic(err)
+	}
+	fmt.Println(answer)
 }
