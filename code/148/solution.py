@@ -1,14 +1,16 @@
-def cal(a):
-    if a <= 7:
-        return int(a * (a + 1) / 2)
-    base = 1
-    row = 1
-    while a > row * 7:
-        row *= 7
-        base *= 28
-    cnt = int(a / row)
-    ret = int(cnt * (cnt + 1) / 2) * base
-    return ret + (cnt + 1) * cal(a - cnt * row)
+def count_entries(rows):
+    place = 1
+    while place <= rows // 7:
+        place *= 7
+
+    # total covers smaller prefixes, weight tracks the equal prefix.
+    total, weight = 0, 1
+    while place:
+        digit = rows // place % 7
+        total = total * 28 + weight * digit * (digit + 1) // 2
+        weight *= digit + 1
+        place //= 7
+    return total
 
 
-print(cal(1000 * 1000 * 1000))
+print(count_entries(10**9))

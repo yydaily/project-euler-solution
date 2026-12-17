@@ -1,27 +1,28 @@
-from random import random
-from math import *
+def maximum_sum(size):
+    history = [0] * 55
+    column = [0] * size
+    diagonal = [0] * (2 * size - 1)
+    anti = [0] * (2 * size - 1)
+    best = -500_000
+    for r in range(size):
+        horizontal = 0
+        for c in range(size):
+            k = r * size + c + 1
+            slot = (k - 1) % 55
+            if k <= 55:
+                value = (100003 - 200003 * k + 300007 * k**3) % 1_000_000 - 500_000
+            else:
+                # The slot holds s[k-55], 31 slots ahead is s[k-24].
+                value = (history[slot] + history[(slot + 31) % 55]) % 1_000_000 - 500_000
+            history[slot] = value
 
-mod = 10**6
-nouse = [0] * 4000006
-num = [[0 for i in range(2010)] for j in range(2010)]
-ans = [[[0 for i in range(2010)] for j in range(2010)] for k in range(4)]
+            d, a = c - r + size - 1, c + r
+            horizontal = max(0, horizontal) + value
+            column[c] = max(0, column[c]) + value
+            diagonal[d] = max(0, diagonal[d]) + value
+            anti[a] = max(0, anti[a]) + value
+            best = max(best, horizontal, column[c], diagonal[d], anti[a])
+    return best
 
-for i in range(1, 4000001):
-    if i <= 55:
-        nouse[i] = (100003 - 200003 * i + 300007 * i * i * i) % mod - 500000
-        num[(i - 1) // 2000 + 1][(i - 1) % 2000 + 1] = nouse[i]
-    else:
-        nouse[i] = (nouse[i - 24] + nouse[i - 55] + 1000000) % mod - 500000
-        num[(i - 1) // 2000 + 1][(i - 1) % 2000 + 1] = nouse[i]
 
-rans = 0
-for i in range(1, 2001):
-    for j in range(1, 2001):
-        ans[0][i][j] = max(ans[0][i - 1][j], 0) + num[i][j]
-        ans[1][i][j] = max(ans[1][i][j - 1], 0) + num[i][j]
-        ans[2][i][j] = max(ans[2][i - 1][j - 1], 0) + num[i][j]
-        rans = max(max(rans, ans[0][i][j]), max(ans[1][i][j], ans[2][i][j]))
-    for j in range(2000, 0, -1):
-        ans[3][i][j] = max(ans[3][i - 1][j + 1], 0) + num[i][j]
-        rans = max(rans, ans[3][i][j])
-print(rans)
+print(maximum_sum(2000))

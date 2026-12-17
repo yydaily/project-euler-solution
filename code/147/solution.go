@@ -2,47 +2,22 @@ package main
 
 import "fmt"
 
-func max(a, b int) int {
-	if a > b {
-		return a
+func rectangles(width, height int) int {
+	count := width * (width + 1) * height * (height + 1) / 4
+	// In doubled coordinates a tilted rectangle has a square bounding box.
+	for s := 2; s <= 2*min(width, height); s++ {
+		positions := (2*width - s + 1) * (2*height - s + 1)
+		count += (s - 1) * positions / 2
 	}
-	return b
-}
-
-func min(a, b int) int {
-	return a + b - max(a, b)
-}
-
-func cal(a, b int) int {
-	if a > b {
-		a, b = b, a
-	}
-	a <<= 1
-	b <<= 1
-	ret := 0
-	for i := 0; i < a; i += 2 {
-		for j := 0; j < b; j += 2 {
-			for l := i + 1; l <= a; l += 2 {
-				ret += (b - j) / 2
-			}
-		}
-	}
-	for i := 0; i < a; i++ {
-		for j := i & 1; j < b; j += 2 {
-			for l := min(j, a-i); l >= 1; l-- {
-				ret += min(a-i-l+1, b-j+1) - max(1, l-j)
-			}
-		}
-	}
-	return ret
+	return count
 }
 
 func main() {
-	ans := 0
-	for i := 1; i <= 47; i++ {
-		for j := 1; j <= 43; j++ {
-			ans += cal(i, j)
+	total := 0
+	for w := 1; w <= 47; w++ {
+		for h := 1; h <= 43; h++ {
+			total += rectangles(w, h)
 		}
 	}
-	fmt.Printf("%d\n", ans)
+	fmt.Println(total)
 }

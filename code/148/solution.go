@@ -2,21 +2,19 @@ package main
 
 import "fmt"
 
-func cal(a int64) int64 {
-	if a <= 7 {
-		return a * (a + 1) / 2
-	}
-	base := int64(1)
-	row := int64(1)
-	for a > row*7 {
-		row *= 7
-		base *= 28
-	}
-	cnt := int64(a / row)
-	ret := cnt * (cnt + 1) / 2 * base
-	return ret + (cnt+1)*cal(a-cnt*row)
-}
-
 func main() {
-	fmt.Printf("%d\n", cal(1000*1000*1000))
+	const rows = 1_000_000_000
+	place := 1
+	for place <= rows/7 {
+		place *= 7
+	}
+
+	// total covers smaller prefixes, weight tracks the equal prefix.
+	var total, weight int64 = 0, 1
+	for ; place > 0; place /= 7 {
+		digit := int64(rows / place % 7)
+		total = total*28 + weight*digit*(digit+1)/2
+		weight *= digit + 1
+	}
+	fmt.Println(total)
 }
