@@ -1,52 +1,38 @@
 #include <iostream>
-using namespace std;
-int remind;
-int base;
-int mod;
-void init(int mod_) {
-    remind = 1;
-    base   = 10;
-    mod    = mod_;
-}
-int gen() {
-    int basic = remind;
-    for (int i = 1; i < 10; i++)
-        remind = (1LL * remind * base + basic) % mod;
-    basic = base;
-    for (int i = 1; i < 10; i++)
-        base = (1LL * base * basic) % mod;
-    return remind;
-}
+#include <vector>
 
-bool flag[123456];
-
-bool handle(int a) {
-    init(a);
-    for (int i = 0; i < a; i++)
-        flag[i] = false;
-    for (int i = 0;; i++) {
-        if (remind == 0) {
-            return true;
-        }
-        if (flag[remind])
-            return false;
-        flag[remind] = true;
-        gen();
+long long powerOfTen(int exponent, int modulus) {
+    long long result = 1, base = 10;
+    while (exponent > 0) {
+        if (exponent % 2)
+            result = result * base % modulus;
+        base = base * base % modulus;
+        exponent /= 2;
     }
+    return result;
 }
-
-bool prime[123456];
 
 int main() {
-    long long sum = 0;
-    for (int i = 2; i < 100000; i++) {
-        if (!prime[i]) {
-            if (!handle(i))
-                sum += i;
-            for (int j = i << 1; j < 100000; j += i)
-                prime[j] = true;
-        }
+    constexpr int limit = 100000;
+    std::vector<bool> composite(limit);
+    for (int p = 2; p * p < limit; ++p)
+        if (!composite[p])
+            for (int n = p * p; n < limit; n += p)
+                composite[n] = true;
+
+    int total = 2 + 3 + 5; // These primes never divide R(10^n).
+    for (int p = 7; p < limit; ++p) {
+        if (composite[p])
+            continue;
+        // Keep only the powers of 2 and 5 in p - 1.
+        int rest = p - 1;
+        while (rest % 2 == 0)
+            rest /= 2;
+        while (rest % 5 == 0)
+            rest /= 5;
+        int exponent = (p - 1) / rest;
+        if (powerOfTen(exponent, p) != 1)
+            total += p;
     }
-    cout << sum << endl;
-    return 0;
+    std::cout << total << '\n';
 }
