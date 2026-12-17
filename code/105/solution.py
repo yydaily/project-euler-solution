@@ -1,40 +1,24 @@
-from random import random
-from math import *
+from pathlib import Path
 
 
-def check(num):
-    m = {}
-    val = []
-    for i in range(0, 1 << len(num)):
-        sum, cnt = 0, 0
-        for j in range(0, len(num)):
-            if (i & (1 << j)) > 0:
-                sum += num[j]
-                cnt += 1
-        if sum in m:
+def special(a):
+    a.sort()
+    small, large = a[0], 0
+    for k in range(1, (len(a) + 1) // 2):
+        small += a[k]
+        large += a[-k]
+        if small <= large:
             return False
-        val.append(sum)
-        m[sum] = cnt
-    val.sort()
-    for i in range(1, len(val)):
-        if m[val[i]] < m[val[i - 1]]:
+
+    sums = 1  # Only the empty subset has been seen.
+    for x in a:
+        shifted = sums << x
+        if sums & shifted:
             return False
+        sums |= shifted
     return True
 
 
-if __name__ == "__main__":
-    ans = 0
-    with open("./in") as f:
-        lines = f.readlines()
-        for line in lines:
-            if len(line) <= 1:
-                continue
-            val = line[: len(line) - 1].split(",")
-            ints = []
-            sum = 0
-            for v in val:
-                ints.append(int(v))
-                sum += int(v)
-            if check(ints):
-                ans += sum
-    print(ans)
+with Path(__file__).with_name("in").open() as data:
+    sets = (list(map(int, line.split(","))) for line in data if line.strip())
+    print(sum(sum(a) for a in sets if special(a)))
