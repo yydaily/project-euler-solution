@@ -1,20 +1,29 @@
-from random import random
-from math import *
+def prime_factors(n):
+    p = 2
+    while p * p <= n:
+        if n % p == 0:
+            yield p
+            while n % p == 0:
+                n //= p
+        p += 1
+    if n > 1:
+        yield n
 
 
-def cal(a):
-    now, ret = 0, 0
-    while True:
-        now = (now * 10 + 1) % a
-        ret += 1
-        if now == 0:
-            return ret
+def repunit_length(n):
+    # The order of 10 modulo 9n divides phi(9n).
+    modulus = 9 * n
+    order = modulus
+    for p in prime_factors(modulus):
+        order -= order // p
+    for p in prime_factors(order):
+        while order % p == 0 and pow(10, order // p, modulus) == 1:
+            order //= p
+    return order
 
 
-for i in range(10**6 + 1, 10**7, 2):
-    if i % 10 == 5:
-        continue
-    v = cal(i)
-    print(i, v)
-    if v >= 10**6:
-        break
+threshold = 1_000_000
+n = threshold + 1
+while n % 5 == 0 or repunit_length(n) <= threshold:
+    n += 2
+print(n)

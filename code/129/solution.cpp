@@ -1,90 +1,49 @@
-#include "../template/bigint.cpp"
-#include "../template/china_reminder.cpp"
-#include "../template/euler.cpp"
-#include "../template/pell.cpp"
-#include "../template/prime.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
+#include <iostream>
 #include <vector>
-const long long e2 = 100;
-const long long e3 = e2 * 10;
-const long long e4 = e3 * 10;
-const long long e5 = e4 * 10;
-const long long e6 = e4 * e2;
-const long long e7 = e6 * 10;
-const long long e8 = e7 * 10;
-long long mod      = 1e9 + 7;
-using namespace std; /*}}}*/
 
-/*add{{{*/
-long long base_add(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    return (a + b) % mod;
-}
-long long add(long long a, long long b) { return base_add(a, b); }
-long long add(initializer_list<long long> args) {
-    long long ret = 0;
-    for (auto i : args)
-        ret = base_add(ret, i);
-    return ret;
-}
-/*}}}*/
-
-/*{{{mul*/
-long long base_mul(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    long long ret = 0;
-    while (b) {
-        if (b & 1)
-            ret = (ret + a) % mod;
-        b >>= 1;
-        a = (a + a) % mod;
+std::vector<int> primeFactors(int n) {
+    std::vector<int> factors;
+    for (int p = 2; p * p <= n; ++p) {
+        if (n % p == 0) {
+            factors.push_back(p);
+            while (n % p == 0)
+                n /= p;
+        }
     }
-    return ret;
+    if (n > 1)
+        factors.push_back(n);
+    return factors;
 }
-long long mul(long long a, long long b) { return base_mul(a, b); }
-long long mul(initializer_list<long long> args) {
-    long long ret = 1;
-    for (auto i : args)
-        ret = base_mul(ret, i);
-    return ret;
-} /*}}}*/
 
-/*{{{qpow*/
-long long qpow(long long a, long long b) {
-    long long ret = 1;
-    while (b) {
-        if (b & 1)
-            ret = mul({ret, a});
-        a = mul({a, a});
-        b >>= 1;
+long long powerOfTen(int exponent, int modulus) {
+    long long result = 1, base = 10;
+    while (exponent > 0) {
+        if (exponent % 2)
+            result = result * base % modulus;
+        base = base * base % modulus;
+        exponent /= 2;
     }
-    return ret;
-} /*}}}*/
-
-int cal(int a) {
-    int now = 0;
-    int ret = 0;
-    while (true) {
-        now = (now * 10 + 1) % a;
-        ret++;
-        if (now == 0)
-            return ret;
-    }
+    return result;
 }
+
+int repunitLength(int n) {
+    // The order of 10 modulo 9n divides phi(9n).
+    int modulus = 9 * n;
+    int order = modulus;
+    for (int p : primeFactors(modulus))
+        order -= order / p;
+    for (int p : primeFactors(order))
+        while (order % p == 0 && powerOfTen(order / p, modulus) == 1)
+            order /= p;
+    return order;
+}
+
 int main() {
-    for (int i = e6 + 1;; i += 2) {
-        if (i % 10 == 5)
-            continue;
-        int v = cal(i);
-        cout << i << ' ' << v << endl;
-        if (v >= e6)
+    constexpr int threshold = 1000000;
+    for (int n = threshold + 1; ; n += 2) {
+        if (n % 5 != 0 && repunitLength(n) > threshold) {
+            std::cout << n << '\n';
             break;
+        }
     }
-    return 0;
 }
