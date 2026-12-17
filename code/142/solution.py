@@ -1,19 +1,21 @@
-from random import random
-from math import *
+from math import isqrt
 
-sqr = [False] * 10000000
-for i in range(1, int(sqrt(10000000))):
-    sqr[i * i] = True
-for x in range(6, 10000000):
-    v = []
-    for j in range(int(sqrt(x)) + 1, int(sqrt(10000000))):
-        if j * j >= x * 2:
-            break
-        if sqr[x * 2 - j * j]:
-            v.append(j * j - x)
-    for i in range(len(v)):
-        for j in range(i + 1, len(v)):
-            if sqr[v[i] + v[j]] and sqr[v[j] - v[i]]:
-                print(x, v[j], v[i])
-                print(x + v[i] + v[j])
-                exit(0)
+# Both x+z and x-z are squares with square complements in A = x+y.
+best = None
+h = 1
+while best is None or h * h < best:
+    a = h * h
+    legs = []
+    for i in range(1, h):
+        c = i * i
+        if isqrt(a - c)**2 != a - c:
+            continue
+        for d in legs:
+            b = c + d - a  # x-y
+            if b > 0 and (c - d) % 2 == 0 and isqrt(b)**2 == b:
+                total = a + (c - d) // 2
+                if best is None or total < best:
+                    best = total
+        legs.append(c)
+    h += 1
+print(best)

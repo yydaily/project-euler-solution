@@ -1,32 +1,19 @@
 #include <iostream>
-using namespace std;
-int rev(unsigned int a) {
-    unsigned int ret = 0;
-    while (a > 0) {
-        ret = ret * 10 + a % 10;
-        a /= 10;
-    }
-    return ret;
-}
-
-int check(unsigned int a) {
-    if (a % 10 == 0)
-        return 0;
-    a += rev(a);
-    while (a > 0) {
-        if (a % 2 == 0)
-            return 0;
-        a /= 10;
-    }
-    return 1;
-}
 
 int main() {
-    int upper = 1000 * 1000 * 100;
-    int ans   = 0;
-    for (int i = 1; i <= upper; i += 2)
-        if (check(i))
-            ans++;
-    cout << (ans << 1) << endl;
-    return 0;
+    constexpr int maxDigits = 9;
+    int total = 0;
+    // Even lengths: 20 outer pairs, then 30 choices per inner pair.
+    int ways = 20;
+    for (int length = 2; length <= maxDigits; length += 2) {
+        total += ways;
+        ways *= 30;
+    }
+    // Lengths 4k+3: 5 center digits and alternating carries.
+    ways = 20 * 5;
+    for (int length = 3; length <= maxDigits; length += 4) {
+        total += ways;
+        ways *= 20 * 25;
+    }
+    std::cout << total << '\n';
 }
