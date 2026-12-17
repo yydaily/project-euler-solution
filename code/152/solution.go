@@ -2,36 +2,99 @@ package main
 
 import "fmt"
 
-func main() {
-	target := int64(309086668800)
-	val := []int64{154543334400, 68685926400, 38635833600, 24726933504, 17171481600, 12615782400, 9658958400, 7631769600, 6181733376, 4292870400, 3657830400, 3153945600, 2747437056, 2414739600, 1907942400, 1545433344, 1401753600, 1073217600, 847974400, 788486400, 686859264, 603684900, 504631296, 476985600, 406425600, 386358336, 350438400, 305270784, 268304400, 228614400, 211993600, 197121600, 171714816, 155750400, 150921225, 146313216, 126157824, 119246400, 96589584}
-	m := map[int64]int{}
-	left_maxm, right_maxm := 1<<20, 1<<19
-	ans := 0
-	for i := 0; i < left_maxm; i++ {
-		now := int64(0)
-		for j := 0; j < 20; j++ {
-			if (i & (1 << j)) > 0 {
-				now += val[j]
-				if now >= target {
-					break
+func subsetSums(values []int64) []int64 {
+	sums := []int64{0}
+	for _, value := range values {
+		for _, s := range sums {
+			sums = append(sums, s+value)
+		}
+	}
+	return sums
+}
+
+func candidates(limit int) []int {
+	removed := make([]bool, limit+1)
+	for p := 2; p <= limit; p++ {
+		prime := true
+		for d := 2; d*d <= p; d++ {
+			if p%d == 0 {
+				prime = false
+				break
+			}
+		}
+		if !prime {
+			continue
+		}
+		q := p
+		for q*p <= limit {
+			q *= p
+		}
+		// Inspect only the highest remaining power of p, with at most 13 multiples.
+		for ; q >= 6; q /= p {
+			var group []int
+			var residues []int64
+			for d := q; d <= limit; d += q {
+				if removed[d] {
+					continue
+				}
+				group = append(group, d)
+				u, inv := d/q, 1
+				for u*u*inv%(p*p) != 1 {
+					inv++
+				}
+				residues = append(residues, int64(inv))
+			}
+			possible := 0
+			for mask, s := range subsetSums(residues) {
+				if s%int64(p*p) == 0 {
+					possible |= mask
 				}
 			}
-		}
-		if now == target {
-			ans++
-		} else if now < target {
-			m[now] = m[now] + 1
-		}
-	}
-	for i := 0; i < right_maxm; i++ {
-		need := target
-		for j := 0; j < 19; j++ {
-			if (i & (1 << j)) > 0 {
-				need -= val[j+20]
+			for i, d := range group {
+				if possible&(1<<i) == 0 {
+					removed[d] = true
+				}
+			}
+			if possible != 0 {
+				break
 			}
 		}
-		ans += m[need]
 	}
-	fmt.Printf("%d\n", ans)
+	var numbers []int
+	for d := 2; d <= limit; d++ {
+		if !removed[d] {
+			numbers = append(numbers, d)
+		}
+	}
+	return numbers
+}
+
+func gcd(a, b int64) int64 {
+	for b != 0 {
+		a, b = b, a%b
+	}
+	return a
+}
+
+func main() {
+	numbers := candidates(80)
+	scale := int64(1)
+	for _, d := range numbers {
+		square := int64(d * d)
+		scale = scale / gcd(scale, square) * square
+	}
+	values := make([]int64, len(numbers))
+	for i, d := range numbers {
+		values[i] = scale / int64(d*d)
+	}
+	mid := len(values) / 2
+	counts := make(map[int64]int)
+	for _, s := range subsetSums(values[:mid]) {
+		counts[s]++
+	}
+	answer := 0
+	for _, s := range subsetSums(values[mid:]) {
+		answer += counts[scale/2-s]
+	}
+	fmt.Println(answer)
 }

@@ -1,4 +1,4 @@
-## Paper sheets of standard sizes: an expected-value problem
+## A Preference for A5
 
 A printing shop runs 16 batches (jobs) every week and each batch requires a sheet of special colour-proofing paper of size A5.
 
@@ -8,7 +8,7 @@ The supervisor proceeds to cut it in half, thus getting two sheets of size A2. T
 
 All the unused sheets are placed back in the envelope.
 
-![](https://projecteuler.net/project/images/p151.png)
+![Cutting one A1 sheet down to A5](https://projecteuler.net/resources/images/0151.png)
 
 At the beginning of each subsequent batch, the supervisor takes from the envelope one sheet of paper at random. If it is of size A5, then it is used. If it is larger, then the 'cut-in-half' procedure is repeated until an A5-size sheet is obtained, and any remaining sheets are always placed back in the envelope.
 

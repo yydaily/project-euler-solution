@@ -1,43 +1,48 @@
-# -*- coding: UTF-8 -*-
-from random import random
-from math import *
-
-len = int(2e5 + 10)
-fac2 = [0 for i in range(len)]
-fac5 = [0 for i in range(len)]
+N = 200_000
+BLOCK = 5**4
 
 
-def cal(a, base):
-    ret = 0
-    while a % base == 0:
-        a //= base
-        ret += 1
-    return ret
+def digit_sums(base):
+    sums = [0] * (N + 1)
+    for i in range(1, N + 1):
+        sums[i] = sums[i // base] + i % base
+    return sums
 
 
-def init():
-    for i in range(2, len):
-        fac2[i] = fac2[i - 1] + cal(i, 2)
-        fac5[i] = fac5[i - 1] + cal(i, 5)
+def solve():
+    binary = digit_sums(2)
+    five = digit_sums(5)
+    need2 = binary[N] + 12
+    need5 = five[N] + 48
+    total = 0
 
+    # Split each exponent into a high part and four base-5 digits.
+    for carry in range(3):
+        low_sum = N % BLOCK + carry * BLOCK
+        high_sum = N // BLOCK - carry
+        groups = {}
+        for a in range(BLOCK):
+            for b in range(max(0, low_sum - a - BLOCK + 1), min(BLOCK, low_sum - a + 1)):
+                c = low_sum - a - b
+                weight = five[a] + five[b] + five[c]
+                groups.setdefault(weight, []).append((a, b, c))
 
-def C(a, b, fac):
-    return fac[a] - fac[b] - fac[a - b]
-
-
-def solve(upper, need2, need5):
-    ans = 0
-    for i in range(0, upper + 1):
-        cnt2 = C(upper, i, fac2)
-        cnt5 = C(upper, i, fac5)
-        for j in range(0, upper - i + 1):
-            if (
-                cnt2 + C(upper - i, j, fac2) >= need2
-                and cnt5 + C(upper - i, j, fac5) >= need5
-            ):
-                ans += 1
-    return ans
+        for x in range(high_sum // 3 + 1):
+            for y in range(x, (high_sum - x) // 2 + 1):
+                z = high_sum - x - y
+                threshold = need5 - five[x] - five[y] - five[z]
+                u, v, w = x * BLOCK, y * BLOCK, z * BLOCK
+                count = 0
+                for weight, triples in groups.items():
+                    if weight < threshold:
+                        continue
+                    for a, b, c in triples:
+                        if binary[u + a] + binary[v + b] + binary[w + c] >= need2:
+                            count += 1
+                # Only the high parts were sorted. Low triples are ordered.
+                total += count * (1 if x == z else 3 if x == y or y == z else 6)
+    return total
 
 
 if __name__ == "__main__":
-    print(solve(200000, 12, 12))
+    print(solve())
