@@ -1,34 +1,34 @@
-#include "../template/bigint.cpp"
-#include "../template/china_reminder.cpp"
-#include "../template/euler.cpp"
-#include "../template/pell.cpp"
-#include "../template/prime.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
+#include <iostream>
+#include <unordered_map>
 #include <vector>
-const long long e2 = 100;
-const long long e3 = e2 * 10;
-const long long e4 = e3 * 10;
-const long long e5 = e4 * 10;
-const long long e6 = e4 * e2;
-const long long e7 = e6 * 10;
-const long long e8 = e7 * 10;
-const long long e9 = e8 * 10;
-long long _mod     = e9 + 7;
-using namespace std; /*}}}*/
 
 int main() {
-    /* BF first five f(9, n) where:
-            f(9, 1) = 1
-            f(9, 2) = 41
-            f(9, 3) = 3127
-            f(9, 4) = 41813
-            f(9, 5) = 1269900
-            Then, the OEIS gives the answer, here is the link: https://oeis.org/A215826/list
-    */
-    cout << 20574308184277971 << endl;
-    return 0;
+    constexpr int w = 9, h = 12;
+    std::unordered_map<int, long long> states{{0, 1}};
+    for (int pos = 0; pos < w * h; ++pos) {
+        int row = pos / w, col = pos % w;
+        // Bit zero is the current cell. Store the two other squares.
+        std::vector<int> pieces;
+        if (col + 2 < w) pieces.push_back((1 << 1) | (1 << 2));
+        if (row + 2 < h) pieces.push_back((1 << w) | (1 << (2 * w)));
+        if (row + 1 < h && col + 1 < w) {
+            pieces.push_back((1 << 1) | (1 << w));
+            pieces.push_back((1 << 1) | (1 << (w + 1)));
+            pieces.push_back((1 << w) | (1 << (w + 1)));
+        }
+        if (row + 1 < h && col > 0) pieces.push_back((1 << (w - 1)) | (1 << w));
+
+        std::unordered_map<int, long long> next;
+        for (auto [mask, ways] : states) {
+            if (mask & 1) {
+                next[mask >> 1] += ways;
+                continue;
+            }
+            for (int piece : pieces) {
+                if (!(mask & piece)) next[(mask | piece) >> 1] += ways;
+            }
+        }
+        states.swap(next);
+    }
+    std::cout << states.at(0) << '\n';
 }
