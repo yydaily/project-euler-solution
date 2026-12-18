@@ -1,68 +1,53 @@
-#include <iostream>/*{{{*/
-#include <map>
-using namespace std; /*}}}*/
-long long gcd(long long a, long long b) {
-    if (a == 0)
-        return b;
-    return gcd(b % a, a);
-}
+#include <cstdint>
+#include <iostream>
+#include <numeric>
+#include <string>
+#include <unordered_set>
 
-void add(map<pair<long long, long long>, bool> &x, long long fir, long long sec) {
-    long long g = gcd(abs(fir), abs(sec));
-    if (abs(sec) != 1)
-        fir /= g, sec /= g;
-    if (sec < 0)
-        fir = -fir, sec = -sec;
-    x[make_pair(fir, sec)] = true;
-}
-
-map<pair<long long, long long>, bool> handle(string s) {
-    map<pair<long long, long long>, bool> ret;
-    ret[make_pair(stoi(s), 1)] = true;
-    if (s.length() == 1) {
-        return ret;
+struct Fraction {
+    long long p, q;
+    bool operator==(const Fraction& other) const {
+        return p == other.p && q == other.q;
     }
+};
 
-    for (int i = 1; i < s.length(); i++) {
-        auto l = handle(s.substr(0, i));
-        auto r = handle(s.substr(i));
-
-        for (auto a : l)
-            for (auto b : r) {
-                // +
-                long long fir = a.first.first * b.first.second + a.first.second * b.first.first;
-                long long sec = a.first.second * b.first.second;
-                if (fir || sec)
-                    add(ret, fir, sec);
-
-                // -
-                fir = a.first.first * b.first.second - a.first.second * b.first.first;
-                if (fir || sec)
-                    add(ret, fir, sec);
-
-                // *
-                fir = a.first.first * b.first.first;
-                if (fir || sec)
-                    add(ret, fir, sec);
-
-                // /
-                fir = a.first.first * b.first.second;
-                sec = a.first.second * b.first.first;
-                if (fir || sec)
-                    add(ret, fir, sec);
-            }
+struct Hash {
+    std::size_t operator()(Fraction f) const {
+        return std::uint64_t(f.p) * 0x9e3779b97f4a7c15ULL + f.q;
     }
+};
 
-    return ret;
-}
 int main() {
-    string req    = "123456789";
-    long long ans = 0;
-    for (auto i : handle(req)) {
-        if (i.first.second == 1 && i.first.first > 0) {
-            ans += i.first.first;
+    const std::string digits = "123456789";
+    std::unordered_set<Fraction, Hash> dp[9][10];
+    for (int len = 1; len <= 9; ++len) {
+        for (int l = 0; l + len <= 9; ++l) {
+            int r = l + len;
+            auto& values = dp[l][r];
+            values.insert({std::stoll(digits.substr(l, len)), 1});
+            auto add = [&](long long p, long long q) {
+                // Only the complete expression must be a positive integer.
+                if (len == 9) {
+                    if (p % q == 0 && p / q > 0) values.insert({p / q, 1});
+                    return;
+                }
+                long long g = std::gcd(p, q);
+                if (q < 0) g = -g;
+                values.insert({p / g, q / g});
+            };
+            for (int k = l + 1; k < r; ++k) {
+                for (auto [a, b] : dp[l][k]) {
+                    for (auto [c, d] : dp[k][r]) {
+                        add(a * d + b * c, b * d);
+                        add(a * d - b * c, b * d);
+                        add(a * c, b * d);
+                        if (c != 0) add(a * d, b * c);
+                    }
+                }
+            }
         }
     }
-    cout << ans << endl;
-    return 0;
+    long long total = 0;
+    for (auto f : dp[0][9]) total += f.p;
+    std::cout << total << '\n';
 }
