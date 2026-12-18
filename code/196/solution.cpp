@@ -1,82 +1,67 @@
-#include "../template/bigint.cpp"
-#include "../template/china_reminder.cpp"
-#include "../template/euler.cpp"
-#include "../template/fibonacci.cpp"
-#include "../template/pell.cpp"
-#include "../template/prime.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
+#include <algorithm>
+#include <cmath>
+#include <iostream>
 #include <vector>
-const long long e2 = 100;
-const long long e3 = e2 * 10;
-const long long e4 = e3 * 10;
-const long long e5 = e4 * 10;
-const long long e6 = e4 * e2;
-const long long e7 = e6 * 10;
-const long long e8 = e7 * 10;
-const long long e9 = e8 * 10;
-long long _mod     = e9 + 7;
-using namespace std; /*}}}*/
-long long cal(long long a, long long b) {
-    // the index in rows a, columns b
-    assert(b <= a);
-    long long ret = a * (a - 1) / 2 + b;
-    return ret;
+
+long long first(int row) {
+    return 1LL * row * (row - 1) / 2 + 1;
 }
-bool check(long long a, long long b, long long v) {
-    // check v is in prime center
-    if (!Prime::miller_rabin(v))
-        return false;
-    // if v is prime, then v-1, v+1 can't be prime
-    int cnt = 0;
-    for (long long i = max(b - 1, 1LL); i <= b + 1; i++) {
-        if (Prime::miller_rabin(cal(a + 1, i)))
-            cnt++;
-        if (i <= a - 1 && Prime::miller_rabin(cal(a - 1, i)))
-            cnt++;
-    }
-    return cnt >= 2;
-}
-bool check2(long long a, long long b, long long v) {
-    if (!Prime::miller_rabin(v))
-        return false;
-    // check if v is in Prime triplets
-    for (long long i = max(1LL, a - 1); i <= a + 1; i++) {
-        for (int j = max(1LL, b - 1); j <= min(b + 1, i); j++) {
-            if (check(i, j, cal(i, j)))
-                return true;
+
+std::vector<int> sieve(int limit) {
+    std::vector<bool> composite(limit + 1);
+    std::vector<int> primes;
+    for (int p = 2; p <= limit; ++p) {
+        if (composite[p]) continue;
+        primes.push_back(p);
+        if (p <= limit / p) {
+            for (int i = p * p; i <= limit; i += p) composite[i] = true;
         }
     }
-    return false;
+    return primes;
 }
-long long solve(int a) {
-    long long ans = 0;
-    long long v   = cal(a, 0);
-    int last      = 0;
-    for (int i = (v & 1) ^ 1; i <= a; i += 2) { // even number can't be prime, except 2, but I return in advance when a == 2.
-        if (i * 100 / a != last) {
-            cout << i * 100 / a << endl;
-            last = i * 100 / a;
-        }
-        // cout<<"check("<<a<<", "<<i<<", "<<v+i<<")"<<endl;
-        if (check2(a, i, v + i)) {
-            ans += v + i;
-            // cout<<v+i<<endl;
-        }
+
+long long rowSum(int n, const std::vector<int>& primes) {
+    // A triplet touching row n can span at most rows n-2 through n+2.
+    long long low = first(std::max(1, n - 2)), high = first(n + 3);
+    std::vector<unsigned char> prime(high - low, 1);
+    if (low == 1) prime[0] = 0;
+    for (long long p : primes) {
+        if (p * p >= high) break;
+        long long start = std::max(p * p, (low + p - 1) / p * p);
+        for (long long v = start; v < high; v += p) prime[v - low] = 0;
     }
-    cout << "solve(" << a << ") = ";
-    return ans;
+
+    auto isCentre = [&](int row, int col) {
+        if (!prime[first(row) + col - low]) return false;
+        int count = 0;
+        for (int r = row - 1; r <= row + 1; ++r) {
+            long long offset = first(r) - low;
+            for (int c = std::max(0, col - 1); c <= std::min(r - 1, col + 1); ++c) {
+                count += prime[offset + c];
+            }
+        }
+        return count >= 3;  // The centre itself and two prime neighbours.
+    };
+
+    long long total = 0;
+    for (int col = 0; col < n; ++col) {
+        long long value = first(n) + col;
+        if (!prime[value - low]) continue;
+        bool member = false;
+        for (int r = n - 1; r <= n + 1 && !member; ++r) {
+            for (int c = std::max(0, col - 1); c <= std::min(r - 1, col + 1); ++c) {
+                if (isCentre(r, c)) {
+                    member = true;
+                    break;
+                }
+            }
+        }
+        if (member) total += value;
+    }
+    return total;
 }
+
 int main() {
-    // it cost about 20min to solve it.
-    // TODO: use interval sieve to faster this code.
-    cout << solve(8) << endl;
-    cout << solve(9) << endl;
-    cout << solve(10000) << endl;
-    cout << solve(5678027) << endl;
-    cout << solve(7208785) << endl;
-    return 0;
+    auto primes = sieve(static_cast<int>(std::sqrt(first(7208785 + 3) - 1)));
+    std::cout << rowSum(5678027, primes) + rowSum(7208785, primes) << '\n';
 }

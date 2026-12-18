@@ -1,94 +1,66 @@
-#include "../template/bigint.cpp"
-#include "../template/china_reminder.cpp"
-#include "../template/euler.cpp"
-#include "../template/fibonacci.cpp"
-#include "../template/pell.cpp"
-#include "../template/prime.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
+#include <algorithm>
+#include <iostream>
+#include <string>
 #include <vector>
-const long long e2    = 100;
-const long long e3    = e2 * 10;
-const long long e4    = e3 * 10;
-const long long e5    = e4 * 10;
-const long long e6    = e4 * e2;
-const long long e7    = e6 * 10;
-const long long e8    = e7 * 10;
-const long long e9    = e8 * 10;
-const long long upper = e9 * e3;
-long long _mod        = e9 + 7;
-using namespace std; /*}}}*/
-bool check(long long a) {
-    vector<int> num;
-    long long cc = a;
-    while (cc) {
-        num.push_back(cc % 10);
-        cc /= 10;
-    }
-    bool exist_200 = false;
-    for (int i = 2; i < num.size(); i++) {
-        if (num[i] == 2 && num[i - 1] == 0 && num[i - 2] == 0) {
-            exist_200 = true;
+
+constexpr long long limit = 1000000000000LL;
+
+std::vector<int> sieve(int maximum) {
+    std::vector<bool> composite(maximum + 1);
+    std::vector<int> primes;
+    for (int p = 2; p <= maximum; ++p) {
+        if (composite[p]) continue;
+        primes.push_back(p);
+        if (p <= maximum / p) {
+            for (int k = p * p; k <= maximum; k += p) composite[k] = true;
         }
     }
-    if (!exist_200)
-        return false;
+    return primes;
+}
 
-    long long base = 1;
-    for (int i = 0; i < num.size(); i++) {
-        for (int j = (i == num.size() - 1 ? 1 : 0); j < 10; j++) {
-            if (Prime::is_prime(a - num[i] * base + j * base)) {
-                return false;
-            }
-        }
-        base = base * 10;
+bool isPrime(long long n, const std::vector<int>& primes) {
+    for (long long p : primes) {
+        if (p * p > n) break;
+        if (n % p == 0) return false;
     }
+    return n > 1;
+}
 
+bool primeProof(long long n, const std::vector<int>& primes) {
+    for (long long place = 1; place <= n; place *= 10) {
+        int digit = n / place % 10;
+        for (int replacement = 0; replacement < 10; ++replacement) {
+            if (replacement == digit) continue;
+            if (isPrime(n + (replacement - digit) * place, primes)) return false;
+        }
+        // Other positions cannot remove the factor 2 or 5.
+        if (n % 2 == 0 || n % 5 == 0) break;
+    }
     return true;
 }
-vector<long long> a;
-void gen() {
-    for (int i = 0; i < Prime::prime.size(); i++) {
-        long long p1      = Prime::prime[i];
-        long long p2      = p1 * p1;
-        long long upper_j = upper / p2;
-        for (int j = i + 1; j < Prime::prime.size(); j++) {
-            long long q1 = Prime::prime[j];
-            long long q2 = q1 * q1;
-            if (q2 > upper_j)
-                break;
 
-            q2 *= p2;
-
-            bool exit = true;
-            if (upper / q2 >= p1) {
-                a.push_back(q2 * p1);
-                exit = false;
-            }
-            if (upper / q2 >= q1) {
-                a.push_back(q2 * q1);
-                exit = false;
-            }
-            if (exit)
-                break;
+int main() {
+    // A digit change still leaves the number below 10^12.
+    auto primes = sieve(1000000);
+    std::vector<long long> candidates;
+    for (long long q : primes) {
+        long long cube = q * q * q;
+        if (4 * cube >= limit) break;
+        long long maxSquare = (limit - 1) / cube;
+        for (long long p : primes) {
+            if (p * p > maxSquare) break;
+            if (p == q) continue;
+            long long n = p * p * cube;
+            if (std::to_string(n).find("200") != std::string::npos) candidates.push_back(n);
         }
     }
-    sort(a.begin(), a.end());
-}
-int main() {
-    Prime::init(e7);
-    gen();
-    int cnt = 0;
-    for (auto i : a) {
-        if (check(i))
-            cnt++;
-        if (cnt == 200) {
-            cout << i << endl;
+    std::sort(candidates.begin(), candidates.end());
+    int count = 0;
+    for (long long n : candidates) {
+        if (primeProof(n, primes) && ++count == 200) {
+            std::cout << n << '\n';
             return 0;
         }
     }
-    return 0;
+    return 1;  // The search bound must contain at least 200 matches.
 }

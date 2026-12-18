@@ -1,14 +1,24 @@
-from random import random
-from math import *
+from math import floor
+
+SCALE = 10**9
 
 
-def f(x):
-    return int(2 ** (30.403243784 - x * x)) * 1e-9
+def step(value):
+    x = value / SCALE
+    return floor(2 ** (30.403243784 - x * x))
 
 
-now = -1
-for i in range(1, int(1e12)):
-    now = f(now)
-    if abs(now - f(f(now))) < 1e-10:
-        print(i, now + f(now))
-        break
+def solve():
+    # Store u_n in billionths, so equality of states is exact.
+    previous = -SCALE
+    current = step(previous)
+    while True:
+        following = step(current)
+        if following == previous:
+            return previous + current
+        previous, current = current, following
+
+
+if __name__ == "__main__":
+    whole, fraction = divmod(solve(), SCALE)
+    print(f"{whole}.{fraction:09d}")

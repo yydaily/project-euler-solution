@@ -1,92 +1,32 @@
-package main /*{{{*/
+package main
 
 import (
 	"fmt"
 	"math"
-	"reflect"
 )
 
-const (
-	e4  = int64(10000)
-	e5  = int64(100000)
-	e6  = int64(1000000)
-	e7  = int64(10000000)
-	e8  = e4 * e4
-	e9  = e8 * 10
-	mod = int64(1e9 + 7)
-)
-
-func sqrt(a int64) int64 {
-	x := math.Sqrt(float64(a))
-	return int64(x)
-}
-
-func add(list ...interface{}) int64 { /*{{{*/
-	if len(list) == 0 {
-		return 0
-	}
-	ret := int64(0)
-	for _, i := range list {
-		buf := int64(0)
-		switch reflect.TypeOf(i).String() {
-		case "int":
-			buf = int64(i.(int))
-		case "int64":
-			buf = i.(int64)
-		}
-		ret = (ret + buf) % mod
-	}
-	return ret
-} /*}}}*/
-func mul(list ...interface{}) int64 { /*{{{*/
-	if len(list) == 0 {
-		return 0
-	}
-	ret := int64(1)
-	for _, i := range list {
-		buf := int64(0)
-		switch reflect.TypeOf(i).String() {
-		case "int":
-			buf = int64(i.(int))
-		case "int64":
-			buf = i.(int64)
-		}
-		buf %= mod
-		base := ret
-		ret = 0
-		for buf > 0 {
-			if (buf & 1) == 1 {
-				ret = add(ret, base)
-			}
-			base = add(base, base)
-			buf >>= 1
-		}
-	}
-	return ret
-} /*}}}*/
-func qpow(a, b int64) int64 { /*{{{*/
-	ret := int64(1)
-	for b > 0 {
-		if (b & 1) == 1 {
-			ret = mul(ret, a)
-		}
-		a = mul(a, a)
-		b >>= 1
-	}
-	return ret
-} /*}}}*/
-/*}}}*/
-
-func cal(a, b, c float64, depth int) float64 {
-	k := a + b + c + 2*math.Sqrt(a*b+b*c+a*c)
+func fill(a, b, c, opposite float64, depth int) float64 {
+	// The two curvatures tangent to a, b and c sum to 2*(a+b+c).
+	k := 2*(a+b+c) - opposite
+	area := 1 / (k * k)
 	if depth == 1 {
-		return 1.0 / k / k
+		return area
 	}
-	return 1.0/k/k + cal(a, b, k, depth-1) + cal(a, c, k, depth-1) + cal(b, c, k, depth-1)
+	first := fill(a, b, k, c, depth-1)
+	if a == b && b == c {
+		return area + 3*first
+	}
+	second := fill(a, c, k, b, depth-1)
+	if a == b {
+		return area + first + 2*second
+	}
+	return area + first + second + fill(b, c, k, a, depth-1)
 }
 
 func main() {
-	init := 1.0 / (2*math.Sqrt(3) - 3)
-	ans := 3 + 3*cal(-1/init, 1, 1, 10) + cal(1, 1, 1, 10)
-	fmt.Printf("%.8f\n", 1-ans/init/init)
+	outer := 3 - 2*math.Sqrt(3)
+	centre := fill(1, 1, 1, outer, 10)
+	edge := fill(1, 1, outer, 1, 10)
+	uncovered := 1 - (3+centre+3*edge)*outer*outer
+	fmt.Printf("%.8f\n", uncovered)
 }
