@@ -1,42 +1,42 @@
-#include "../template/bigint.cpp"
-#include "../template/china_reminder.cpp"
-#include "../template/euler.cpp"
-#include "../template/pell.cpp"
-#include "../template/prime.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
+#include <iostream>
 #include <vector>
-const long long e2 = 100;
-const long long e3 = e2 * 10;
-const long long e4 = e3 * 10;
-const long long e5 = e4 * 10;
-const long long e6 = e4 * e2;
-const long long e7 = e6 * 10;
-const long long e8 = e7 * 10;
-const long long e9 = e8 * 10;
-long long _mod     = e9 + 7;
-using namespace std; /*}}}*/
 
-double cal(int a) {
-    // a*(a+1)/2
-    double ret = 1.0;
-    for (int i = 1; i <= a; i++) {
-        double now = 2.0 * i / (a + 1);
-        ret *= pow(now, i);
+// Store a nonnegative integer in base 10^9, least significant block first.
+using Integer = std::vector<long long>;
+constexpr long long base = 1000000000;
+
+void multiply(Integer& value, int factor) {
+    long long carry = 0;
+    for (auto& block : value) {
+        long long product = block * factor + carry;
+        block = product % base;
+        carry = product / base;
     }
-    return ret;
+    if (carry) value.push_back(carry);
+}
+
+void divide(Integer& value, int divisor) {
+    long long remainder = 0;
+    for (auto it = value.rbegin(); it != value.rend(); ++it) {
+        long long current = remainder * base + *it;
+        *it = current / divisor;
+        remainder = current % divisor;
+    }
+    while (value.size() > 1 && value.back() == 0) value.pop_back();
 }
 
 int main() {
-    long long ret = 0;
-    for (int i = 2; i <= 15; i++) {
-        long long now = cal(i);
-        cout << i << ' ' << now << endl;
-        ret += now;
+    Integer numerator{1};
+    long long total = 0;
+    for (int m = 1; m <= 15; ++m) {
+        // At the maximum x_i = 2*i/(m+1). Reuse the numerator for the next m.
+        for (int i = 0; i < m; ++i) multiply(numerator, 2 * m);
+        if (m == 1) continue;
+        Integer term = numerator;
+        for (int i = 0; i < m * (m + 1) / 2; ++i) divide(term, m + 1);
+        long long value = 0;
+        for (auto it = term.rbegin(); it != term.rend(); ++it) value = value * base + *it;
+        total += value;
     }
-    cout << ret << endl;
-    return 0;
+    std::cout << total << '\n';
 }

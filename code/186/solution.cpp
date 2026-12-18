@@ -1,70 +1,47 @@
-#include "../template/bigint.cpp"
-#include "../template/china_reminder.cpp"
-#include "../template/euler.cpp"
-#include "../template/pell.cpp"
-#include "../template/prime.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
+#include <array>
+#include <iostream>
 #include <vector>
-const long long e2 = 100;
-const long long e3 = e2 * 10;
-const long long e4 = e3 * 10;
-const long long e5 = e4 * 10;
-const long long e6 = e4 * e2;
-const long long e7 = e6 * 10;
-const long long e8 = e7 * 10;
-const long long e9 = e8 * 10;
-long long _mod     = e9 + 7;
-using namespace std; /*}}}*/
-const int root = 524287;
-const int mod  = e6;
-int pre[mod];
-int cnt[mod];
-int val[e4];
-int find(int a) { /*{{{*/
-    if (pre[a] == a)
-        return a;
-    pre[a] = find(pre[a]);
-    return pre[a];
-} /*}}}*/
-bool merge(int a, int b) { /*{{{*/
-    if (a == b)
-        return true;
-    int aa = find(a);
-    int bb = find(b);
-    if (aa == bb)
-        return false;
-    pre[bb] = aa;
-    cnt[aa] += cnt[bb];
-    return false;
-} /*}}}*/
-long long get(long long index) {
-    if (index <= 55) {
-        val[index] = (100003 - 200003 * index + 300007 * index * index * index) % mod;
+
+constexpr int users = 1000000;
+
+int nextNumber() {
+    static std::array<int, 55> window{};
+    static int index = 0;
+    int i = index % 55;
+    long long k = ++index;
+    if (k <= 55) {
+        window[i] = (100003 - 200003 * k + 300007 * k * k * k) % users;
     } else {
-        val[index % e4] = (val[(index + e4 - 24) % e4] + val[(index - 55 + e4) % e4]) % mod;
+        // Slot i holds S(k-55), and i+31 holds S(k-24).
+        window[i] = (window[i] + window[(i + 31) % 55]) % users;
     }
-    return val[index % e4];
+    return window[i];
 }
+
 int main() {
-    for (int i = 0; i < mod; i++) {
-        pre[i] = i;
-        cnt[i] = 1;
-    }
-    int ans = 0;
-    for (int i = 1;; i++) {
-        int a = get((i << 1) - 1);
-        int b = get(i << 1);
-        if (merge(a, b)) {
-            ans--;
+    // Each root stores the negative size of its component.
+    std::vector<int> parent(users, -1);
+    auto find = [&](int x) {
+        while (parent[x] >= 0) {
+            if (parent[parent[x]] >= 0) parent[x] = parent[parent[x]];
+            x = parent[x];
         }
-        if (cnt[find(root)] >= mod / 100 * 99) {
-            cout << i + ans << endl;
-            break;
-        }
+        return x;
+    };
+
+    int pm = 524287, calls = 0;
+    while (-parent[pm] < 990000) {
+        int a = nextNumber();
+        int b = nextNumber();
+        if (a == b) continue;
+        ++calls;
+        a = find(a);
+        b = find(b);
+        if (a == b) continue;
+        if (parent[a] > parent[b]) std::swap(a, b);
+        parent[a] += parent[b];
+        parent[b] = a;
+        if (pm == b) pm = a;
     }
-    return 0;
+    std::cout << calls << '\n';
 }
