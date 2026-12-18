@@ -2,35 +2,22 @@ package main
 
 import "fmt"
 
-func cal(a, b int64) int64 {
-	if a >= b {
-		return b
+func cards(capacity int64, rooms int) int64 {
+	need := int64(1) // Last door to the exit.
+	for i := 0; i < rooms; i++ {
+		trips := (need - 2) / (capacity - 2)
+		if need == 1 {
+			trips = 0
+		}
+		need += 2*trips + 1
 	}
-	base := cal(a, b-1)
-	cnt := base/(a-2) - 4
-	ans := cnt * a
-	base -= cnt * (a - 2)
-	if cnt < 0 {
-		cnt = 0
-	}
-	if base <= a-1 {
-		return ans + base + 1
-	}
-	ans += a
-	base -= a - 1
-	for base >= a-2 {
-		ans += a
-		base -= a - 2
-	}
-	if base > 0 {
-		ans += base + 2
-	}
-	return ans
+	return need
 }
+
 func main() {
-	ans := int64(0)
-	for i := int64(3); i <= 40; i++ {
-		ans += cal(i, 31)
+	var total int64
+	for c := int64(3); c <= 40; c++ {
+		total += cards(c, 30)
 	}
-	fmt.Printf("%d\n", ans)
+	fmt.Println(total)
 }

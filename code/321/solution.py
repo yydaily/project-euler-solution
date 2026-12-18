@@ -1,18 +1,13 @@
-# -*- coding: UTF-8 -*-
-from random import random
-from math import *
+def solve(pairs):
+    # x = n+1. Both increasing Pell orbits have predecessor x=1.
+    a, b, prev_a, prev_b = 2, 4, 1, 1
+    total = 0
+    for _ in range(pairs):
+        total += a + b - 2
+        prev_a, a = a, 6 * a - prev_a
+        prev_b, b = b, 6 * b - prev_b
+    return total
 
-n = [0] * 50
-k = [0] * 50
 
-n[0] = 1
-k[0] = 2
-n[1] = 3
-k[1] = 5
-
-ans = 0
-for i in range(40):
-    n[i + 2] = 3 * n[i] + 2 * k[i] + 3
-    k[i + 2] = 4 * n[i] + 3 * k[i] + 5
-    ans += n[i]
-print(ans)
+if __name__ == "__main__":
+    print(solve(20))

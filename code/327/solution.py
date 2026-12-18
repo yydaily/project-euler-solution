@@ -1,23 +1,10 @@
-def cal(a, b):
-    if a >= b:
-        return b
-    base = cal(a, b - 1)
-    cnt = max(0, int(base / (a - 2)) - 4)
-    ans = cnt * a
-    base -= cnt * (a - 2)
-    if base <= a - 1:
-        return ans + base + 1
-    ans += a
-    base -= a - 1
-    while base >= a - 2:
-        ans += a
-        base -= a - 2
-    if base > 0:
-        ans += base + 2
-    return ans
+def cards(capacity, rooms):
+    need = 1  # Last door to the exit.
+    for _ in range(rooms):
+        trips = (need - 2) // (capacity - 2) if need > 1 else 0
+        need += 2 * trips + 1
+    return need
 
 
-ans = 0
-for i in range(3, 41):
-    ans += cal(i, 31)
-print(ans)
+if __name__ == "__main__":
+    print(sum(cards(c, 30) for c in range(3, 41)))
