@@ -1,136 +1,47 @@
-package main /*{{{*/
+package main
 
-import (
-	"fmt"
-	"math"
-	"reflect"
-)
+import "fmt"
 
-const (
-	e4  = int64(10000)
-	e5  = int64(100000)
-	e6  = int64(1000000)
-	e7  = int64(10000000)
-	e8  = e4 * e4
-	e9  = e8 * 10
-	mod = int64(1e9 + 7)
-)
+const dice, sides, top, target = 20, 12, 10, 70
 
-func sqrt(a int64) int64 {
-	x := math.Sqrt(float64(a))
-	return int64(x)
-}
+var choose [dice + 1][dice + 1]int64
+var memo [sides + 1][top + 1][target + 1]int64
+var seen [sides + 1][top + 1][target + 1]bool
 
-func add(list ...interface{}) int64 { /*{{{*/
-	if len(list) == 0 {
+func count(face, need, total int) int64 {
+	if total < need || total > face*need {
 		return 0
 	}
-	ret := int64(0)
-	for _, i := range list {
-		buf := int64(0)
-		switch reflect.TypeOf(i).String() {
-		case "int":
-			buf = int64(i.(int))
-		case "int64":
-			buf = i.(int64)
-		}
-		ret = (ret + buf) % mod
+	if seen[face][need][total] {
+		return memo[face][need][total]
 	}
-	return ret
-} /*}}}*/
-func mul(list ...interface{}) int64 { /*{{{*/
-	if len(list) == 0 {
-		return 0
-	}
-	ret := int64(1)
-	for _, i := range list {
-		buf := int64(0)
-		switch reflect.TypeOf(i).String() {
-		case "int":
-			buf = int64(i.(int))
-		case "int64":
-			buf = i.(int64)
-		}
-		buf %= mod
-		base := ret
-		ret = 0
-		for buf > 0 {
-			if (buf & 1) == 1 {
-				ret = add(ret, base)
+	left := dice - top + need
+	var ways int64
+	for copies := 0; copies <= left; copies++ {
+		if copies < need {
+			ways += choose[left][copies] * count(face-1, need-copies, total-copies*face)
+		} else if total == face*need {
+			// All ties at the cutoff are assigned. Other dice are strictly smaller.
+			rest := int64(1)
+			for i := copies; i < left; i++ {
+				rest *= int64(face - 1)
 			}
-			base = add(base, base)
-			buf >>= 1
+			ways += choose[left][copies] * rest
+		} else {
+			break
 		}
 	}
-	return ret
-} /*}}}*/
-func qpow(a, b int64) int64 { /*{{{*/
-	ret := int64(1)
-	for b > 0 {
-		if (b & 1) == 1 {
-			ret = mul(ret, a)
-		}
-		a = mul(a, a)
-		b >>= 1
-	}
-	return ret
-} /*}}}*/
-/*}}}*/
-
-var (
-	num        = [100]int64{}
-	C          = [100][100]int64{}
-	ans        = int64(0)
-	a, b, c, d int64
-)
-
-func init() {
-	for i := 0; i < 100; i++ {
-		for j := 0; j <= i; j++ {
-			if j == 0 {
-				C[i][j] = 1
-				continue
-			}
-			C[i][j] = C[i-1][j-1] + C[i-1][j]
-		}
-	}
-}
-
-func check() int64 {
-	total, need_cnt, last, buf_ans := int64(0), c, a, int64(1)
-	for i := b; i >= 1; i-- {
-		total += i * min(need_cnt, num[i])
-		need_cnt -= min(need_cnt, num[i])
-		buf_ans *= C[last][num[i]]
-		last -= num[i]
-	}
-	if total != d {
-		return 0
-	}
-	return buf_ans
-}
-
-func dfs(a, b int64) {
-	if b == 1 {
-		num[b] = a
-		ans += check()
-		return
-	}
-	for i := int64(0); i <= a; i++ {
-		num[b] = i
-		dfs(a-i, b-1)
-	}
+	seen[face][need][total] = true
+	memo[face][need][total] = ways
+	return ways
 }
 
 func main() {
-	a, b, c, d = 20, 12, 10, 70
-	dfs(a, b)
-	fmt.Println(ans)
-}
-
-func min(a, b int64) int64 {
-	if a < b {
-		return a
+	for n := 0; n <= dice; n++ {
+		choose[n][0], choose[n][n] = 1, 1
+		for k := 1; k < n; k++ {
+			choose[n][k] = choose[n-1][k-1] + choose[n-1][k]
+		}
 	}
-	return b
+	fmt.Println(count(sides, top, target))
 }
