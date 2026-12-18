@@ -1,19 +1,27 @@
-from random import random
-from math import *
+from math import sqrt
 
 
-def cal(a, b, c, depth):
-    k = a + b + c + 2 * sqrt(a * b + b * c + a * c)
+def fill(a, b, c, opposite, depth):
+    # The two curvatures tangent to a, b and c sum to 2*(a+b+c).
+    k = 2 * (a + b + c) - opposite
+    area = 1 / (k * k)
     if depth == 1:
-        return 1 / k / k
-    return (
-        1 / k / k
-        + cal(a, b, k, depth - 1)
-        + cal(a, c, k, depth - 1)
-        + cal(b, c, k, depth - 1)
-    )
+        return area
+    first = fill(a, b, k, c, depth - 1)
+    if a == b == c:
+        return area + 3 * first
+    second = fill(a, c, k, b, depth - 1)
+    if a == b:
+        return area + first + 2 * second
+    return area + first + second + fill(b, c, k, a, depth - 1)
 
 
-init = 1 / (2 * sqrt(3) - 3)
-ans = 3 + 3 * cal(-1 / init, 1, 1, 10) + cal(1, 1, 1, 10)
-print("%.8f" % (1 - ans / init / init))
+def uncovered(depth):
+    outer = 3 - 2 * sqrt(3)
+    centre = fill(1, 1, 1, outer, depth)
+    edge = fill(1, 1, outer, 1, depth)
+    return 1 - (3 + centre + 3 * edge) * outer**2
+
+
+if __name__ == "__main__":
+    print(f"{uncovered(10):.8f}")
