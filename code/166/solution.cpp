@@ -1,53 +1,39 @@
 #include <iostream>
-using namespace std;
-long long ans = 0;
-int d[20];
-void check_and_sum() {
-    int x0 = d[0], x1 = d[1], x2 = d[2], x3 = d[3];
-    int x4 = d[4], x5 = d[5], x6 = d[6], x8 = d[7];
-    int x10 = d[8];
+#include <unordered_map>
+#include <vector>
 
-    int sum = x0 + x1 + x2 + x3;
-    int x7  = sum - x4 - x5 - x6;
-    if (x7 < 0 || x7 > 9)
-        return;
-    int x12 = sum - x0 - x4 - x8;
-    if (x12 < 0 || x12 > 9)
-        return;
-    int x14 = sum - x2 - x6 - x10;
-    if (x14 < 0 || x14 > 9)
-        return;
-    int x15 = sum - x0 - x5 - x10;
-    if (x15 < 0 || x15 > 9)
-        return;
-    int x11 = sum - x3 - x7 - x15;
-    if (x11 < 0 || x11 > 9)
-        return;
-    int x9 = sum - x3 - x6 - x12;
-    if (x9 < 0 || x9 > 9)
-        return;
-    int x13 = sum - x1 - x5 - x9;
-    if (x13 < 0 || x13 > 9)
-        return;
-    if (x12 + x13 + x14 + x15 != sum)
-        return;
-    if (x8 + x9 + x10 + x11 != sum)
-        return;
-    ans++;
-}
-void dfs(int index = 0) {
-    if (index == 9) {
-        check_and_sum();
-        return;
+int grids(int s) {
+    // Three columns suffice. The final two fields are the diagonals.
+    std::vector<int> outer, inner;
+    for (int a = 0; a <= 9; ++a) {
+        for (int b = 0; b <= 9; ++b) {
+            for (int c = 0; c <= 9; ++c) {
+                int d = s - a - b - c;
+                if (d < 0 || d > 9) continue;
+                int columns = (a << 24) | (b << 18) | (c << 12);
+                outer.push_back(columns | (a << 6) | d);
+                inner.push_back(columns | (b << 6) | c);
+            }
+        }
     }
 
-    for (int i = 0; i < 10; i++) {
-        d[index] = i;
-        dfs(index + 1);
+    std::unordered_map<int, int> counts;
+    for (int x : outer) {
+        for (int y : inner) ++counts[x + y];
     }
+    int target = 0, total = 0;
+    for (int i = 0; i < 5; ++i) target = target * 64 + s;
+    for (auto [key, ways] : counts) {
+        // Reflect the lower half vertically, swapping diagonal contributions.
+        int flipped = (key & ~4095) | ((key & 63) << 6) | ((key >> 6) & 63);
+        auto it = counts.find(target - flipped);
+        if (it != counts.end()) total += ways * it->second;
+    }
+    return total;
 }
+
 int main() {
-    dfs();
-    cout << ans << endl;
-    return 0;
+    int total = grids(18);
+    for (int s = 0; s < 18; ++s) total += 2 * grids(s);
+    std::cout << total << '\n';
 }
