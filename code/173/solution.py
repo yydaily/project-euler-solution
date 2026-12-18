@@ -1,13 +1,11 @@
-from random import random
-from math import *
+from math import isqrt
 
-upper = int(10**6)
-ans = 0
-for i in range(upper // 4 + 1, 2, -1):
-    for j in range(i - 2, 0, -2):
-        now = i * i - j * j
-        if now <= upper:
-            ans += 1
-        else:
-            break
-print(ans)
+
+def count(limit):
+    # For thickness a and hole side h, the tile count is 4*a*(a+h).
+    bound = limit // 4
+    return sum(bound // a - a for a in range(1, isqrt(bound) + 1))
+
+
+if __name__ == "__main__":
+    print(count(1_000_000))

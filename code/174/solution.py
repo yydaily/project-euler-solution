@@ -1,17 +1,15 @@
-from random import random
-from math import *
+def count(limit):
+    bound = limit // 4
+    ways = bytearray(bound + 1)
+    a = 1
+    while a * (a + 1) <= bound:
+        # Each pair a < b gives one frame with 4*a*b tiles.
+        for product in range(a * (a + 1), bound + 1, a):
+            if ways[product] < 11:
+                ways[product] += 1
+        a += 1
+    return sum(1 <= value <= 10 for value in ways)
 
-cnt = [0] * 1000001
 
-for i in range(3, 1000000):
-    for j in range(i - 2, 0, -2):
-        v = (i + j) * (i - j)
-        if v > 1000000:
-            break
-        cnt[v] += 1
-
-ans = 0
-for i in range(1, 1000001):
-    if 0 < cnt[i] <= 10:
-        ans += 1
-print(ans)
+if __name__ == "__main__":
+    print(count(1_000_000))
