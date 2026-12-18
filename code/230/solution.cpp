@@ -1,53 +1,39 @@
-#include "../template/bigint.cpp"
-#include "../template/china_reminder.cpp"
-#include "../template/euler.cpp"
-#include "../template/pell.cpp"
-#include "../template/prime.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
+#include <algorithm>
+#include <iostream>
+#include <string>
 #include <vector>
-const long long e2 = 100;
-const long long e3 = e2 * 10;
-const long long e4 = e3 * 10;
-const long long e5 = e4 * 10;
-const long long e6 = e4 * e2;
-const long long e7 = e6 * 10;
-const long long e8 = e7 * 10;
-const long long e9 = e8 * 10;
-long long _mod     = e9 + 7;
-using namespace std; /*}}}*/
-string a = "1415926535897932384626433832795028841971693993751058209749445923078164062862089986280348253421170679";
-string b = "8214808651328230664709384460955058223172535940812848111745028410270193852110555964462294895493038196";
-long long len[1000];
-char D(long long index) {
-    len[0]  = a.length();
-    len[1]  = b.length();
-    int ind = 1;
-    while (len[ind] < index) {
-        len[ind + 1] = len[ind] + len[ind - 1];
-        ind++;
-    }
-    while (ind > 1) {
-        if (len[ind - 2] >= index)
-            ind -= 2;
-        else {
-            index -= len[ind - 2];
-            ind--;
+
+const std::string A = "1415926535897932384626433832795028841971693993751058209749445923078164062862089986280348253421170679";
+const std::string B = "8214808651328230664709384460955058223172535940812848111745028410270193852110555964462294895493038196";
+
+char digit(long long position, const std::vector<long long>& lengths) {
+    auto term = std::lower_bound(lengths.begin(), lengths.end(), position) - lengths.begin();
+    while (term >= 2) {
+        // Positions are one-based, including the last digit of the left word.
+        long long left = lengths[term - 2];
+        if (position <= left) {
+            term -= 2;
+        } else {
+            position -= left;
+            --term;
         }
     }
-    return ind == 1 ? b[index] : a[index];
+    return (term == 0 ? A : B)[position - 1];
 }
+
 int main() {
-    long long base = 1;
-    string ans     = "";
-    for (long long i = 0; i <= 17; i++) {
-        ans += D((127 + 19 * i) * base - 1);
-        base *= 7;
+    std::vector<long long> positions;
+    long long power = 1;
+    for (int n = 0; n < 18; ++n) {
+        positions.push_back((127 + 19 * n) * power);
+        power *= 7;
     }
-    reverse(ans.begin(), ans.end());
-    cout << ans << endl;
-    return 0;
+    std::vector<long long> lengths = {static_cast<long long>(A.size()), static_cast<long long>(B.size())};
+    while (lengths.back() < positions.back()) {
+        lengths.push_back(lengths[lengths.size() - 2] + lengths.back());
+    }
+    for (auto it = positions.rbegin(); it != positions.rend(); ++it) {
+        std::cout << digit(*it, lengths);
+    }
+    std::cout << '\n';
 }

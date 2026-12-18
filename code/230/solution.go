@@ -1,54 +1,45 @@
-package main /*{{{*/
+package main
 
 import (
 	"fmt"
+	"sort"
 )
 
-const (
-	e4  = int64(10000)
-	e5  = int64(100000)
-	e6  = int64(1000000)
-	e7  = int64(10000000)
-	e8  = e4 * e4
-	e9  = e8 * 10
-	mod = int64(1e9 + 7)
-)
+const a = "1415926535897932384626433832795028841971693993751058209749445923078164062862089986280348253421170679"
+const b = "8214808651328230664709384460955058223172535940812848111745028410270193852110555964462294895493038196"
 
-/*}}}*/
-
-var a = "1415926535897932384626433832795028841971693993751058209749445923078164062862089986280348253421170679"
-var b = "8214808651328230664709384460955058223172535940812848111745028410270193852110555964462294895493038196"
-var length = [1000]int64{}
-
-func D(index int64) byte {
-	length[0] = int64(len(a))
-	length[1] = int64(len(b))
-	ind := 1
-	for length[ind] < index {
-		length[ind+1] = length[ind] + length[ind-1]
-		ind++
-	}
-	for ind > 1 {
-		if length[ind-2] >= index {
-			ind -= 2
+func digit(position int64, lengths []int64) byte {
+	term := sort.Search(len(lengths), func(i int) bool { return lengths[i] >= position })
+	for term >= 2 {
+		// Positions are one-based, including the last digit of the left word.
+		left := lengths[term-2]
+		if position <= left {
+			term -= 2
 		} else {
-			index -= length[ind-2]
-			ind--
+			position -= left
+			term--
 		}
 	}
-	if ind == 1 {
-		return b[index]
+	if term == 0 {
+		return a[position-1]
 	}
-	return a[index]
+	return b[position-1]
 }
 
 func main() {
-	base := int64(1)
-	ans := []byte{}
-	for i := int64(0); i <= 17; i++ {
-		ans = append([]byte{D((127+19*i)*base - 1)}, ans...)
-		//ans += D((127+19*i)*base-1)
-		base *= 7
+	var positions [18]int64
+	power := int64(1)
+	for n := range positions {
+		positions[n] = int64(127+19*n) * power
+		power *= 7
 	}
-	fmt.Println(string(ans))
+	lengths := []int64{int64(len(a)), int64(len(b))}
+	for lengths[len(lengths)-1] < positions[len(positions)-1] {
+		n := len(lengths)
+		lengths = append(lengths, lengths[n-2]+lengths[n-1])
+	}
+	for n := len(positions) - 1; n >= 0; n-- {
+		fmt.Printf("%c", digit(positions[n], lengths))
+	}
+	fmt.Println()
 }
