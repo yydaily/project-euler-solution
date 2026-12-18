@@ -1,74 +1,63 @@
 #include <iostream>
-#include <map>
-#include <vector>
+#include <algorithm>
+#include <iomanip>
+
 using namespace std;
-const int len = 13;
-int mat[len << 1][len << 1];
-int dirx[4] = {0, 0, 1, -1};
-int diry[4] = {1, -1, 0, 0};
 
-bool need_cal[1 << len];
-vector<int> need;
-map<int, int> v;
+const int N = 15;
+const int STRIDE = 2 * N + 1;
+const int steps[] = {1, -1, STRIDE, -STRIDE};
+int board[STRIDE * STRIDE], edges[2 * N], best[1 << N];
 
-void init() {
-    memset(mat, -1, sizeof(mat));
-    for (int i = 0; i < (1 << len); i++) {
-        need_cal[i] = __builtin_popcount(i) > 1;
-        need.emplace_back(i);
-    }
-}
-void cal() {
-    int x = len, y = len;
-    int xx, yy;
-    vector<int> inter;
-    for (int i = 0; i < len; i++) {
-        for (int j = 0; j < 4; j++) {
-            int index = mat[x + dirx[j]][y + diry[j]];
-            if (index > i)
-                inter.emplace_back((1 << i) | (1 << index));
-            if (index == i + 1)
-                xx = x + dirx[j], yy = y + diry[j];
-        }
-        x = xx;
-        y = yy;
-    }
-    for (auto i : need) {
-        int cnt = 0;
-        for (auto j : inter)
-            cnt += (i & j) == j;
-        v[i] = max(v[i], cnt);
-    }
-}
-int cnt = 0;
-void dfs(int x, int y, int len) {
-    if (len == 0) {
-        cal();
-        cnt++;
-        if (cnt % 6000 == 0) {
-            cout << cnt / 6000 << "%" << endl;
-        }
+void subsets(int size, int mask, int count) {
+    if (size == 0) {
+        best[mask] = max(best[mask], count);
         return;
     }
-    for (int i = 0; i < 4; i++) {
-        int xx = x + dirx[i];
-        int yy = y + diry[i];
-        if (mat[xx][yy] == -1) {
-            mat[xx][yy] = mat[x][y] + 1;
-            dfs(xx, yy, len - 1);
-            mat[xx][yy] = -1;
+    subsets(size - 1, mask, count);
+    subsets(size - 1, mask | edges[size - 1], count + 1);
+}
+
+void walk(int pos, int index, int size) {
+    if (index == N) {
+        subsets(size, 0, 0);
+        return;
+    }
+    for (int step : steps) {
+        int dest = pos + step;
+        if (board[dest] >= 0)
+            continue;
+        int next = size;
+        for (int delta : steps) {
+            int j = board[dest + delta];
+            if (j >= 0 && j < index - 1)
+                edges[next++] = (1 << j) | (1 << index);
         }
+        board[dest] = index;
+        walk(dest, index + 1, next);
+        board[dest] = -1;
     }
 }
+
+double average() {
+    fill(board, board + STRIDE * STRIDE, -1);
+    int start = STRIDE * STRIDE / 2;
+    board[start] = 0;
+    board[start + 1] = 1;
+    walk(start + 1, 2, 0);
+
+    // Propagate each feasible contact count to all supersets of its H mask.
+    for (int bit = 1; bit < (1 << N); bit *= 2)
+        for (int mask = 0; mask < (1 << N); ++mask)
+            if ((mask & bit) != 0)
+                best[mask] = max(best[mask], best[mask ^ bit]);
+
+    int sum = 0;
+    for (int value : best)
+        sum += value;
+    return (N - 1) / 4.0 + (double) sum / (1 << N);
+}
+
 int main() {
-    init();
-    mat[len][len]     = 0;
-    mat[len][len + 1] = 1;
-    dfs(len, len + 1, len - 2);
-    long long ans = 0;
-    for (auto i : need) {
-        ans += v[i];
-    }
-    cout << ans << endl;
-    return 0;
+    cout << fixed << setprecision(13) << average() << '\n';
 }
