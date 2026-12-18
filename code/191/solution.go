@@ -1,95 +1,27 @@
-package main /*{{{*/
+package main
 
-import (
-	"fmt"
-	"reflect"
-)
-
-const (
-	e4  = int64(10000)
-	e5  = int64(100000)
-	e6  = int64(1000000)
-	e7  = int64(10000000)
-	e8  = e4 * e4
-	mod = int64(1e9 + 7)
-)
-
-func add(list ...interface{}) int64 { /*{{{*/
-	if len(list) == 0 {
-		return 0
-	}
-	ret := int64(0)
-	for _, i := range list {
-		buf := int64(0)
-		switch reflect.TypeOf(i).String() {
-		case "int":
-			buf = int64(i.(int))
-		case "int64":
-			buf = i.(int64)
-		}
-		ret = (ret + buf) % mod
-	}
-	return ret
-} /*}}}*/
-func mul(list ...interface{}) int64 { /*{{{*/
-	if len(list) == 0 {
-		return 0
-	}
-	ret := int64(1)
-	for _, i := range list {
-		buf := int64(0)
-		switch reflect.TypeOf(i).String() {
-		case "int":
-			buf = int64(i.(int))
-		case "int64":
-			buf = i.(int64)
-		}
-		buf %= mod
-		base := ret
-		ret = 0
-		for buf > 0 {
-			if (buf & 1) == 1 {
-				ret = add(ret, base)
-			}
-			base = add(base, base)
-			buf >>= 1
-		}
-	}
-	return ret
-} /*}}}*/
-func qpow(a, b int64) int64 { /*{{{*/
-	ret := int64(1)
-	for b > 0 {
-		if (b & 1) == 1 {
-			ret = mul(ret, a)
-		}
-		a = mul(a, a)
-		b >>= 1
-	}
-	return ret
-} /*}}}*/
-/*}}}*/
-
-const length = 30
-
-var ans = [40][5][5]int64{}
+import "fmt"
 
 func main() {
-	ans[0][0][0] = 1
-	for i := 0; i < length; i++ {
-		for j := 0; j <= 2; j++ {
-			for k := 0; k <= 1; k++ {
-				ans[i+1][j+1][k] += ans[i][j][k]
-				ans[i+1][0][k] += ans[i][j][k]
-				ans[i+1][0][k+1] += ans[i][j][k]
-			}
+	// Index by days late (0 or 1) and trailing absences (0, 1 or 2).
+	var ways [2][3]int64
+	ways[0][0] = 1
+	for day := 0; day < 30; day++ {
+		var next [2][3]int64
+		for late, row := range ways {
+			sum := row[0] + row[1] + row[2]
+			next[late][0] += sum // On time
+			next[late][1] = row[0]
+			next[late][2] = row[1]
+			if late == 0 {
+				next[1][0] += sum
+			} // First late day
 		}
+		ways = next
 	}
-	rans := int64(0)
-	for j := 0; j <= 2; j++ {
-		for k := 0; k <= 1; k++ {
-			rans += ans[length][j][k]
-		}
+	var total int64
+	for _, row := range ways {
+		total += row[0] + row[1] + row[2]
 	}
-	fmt.Println(rans)
+	fmt.Println(total)
 }

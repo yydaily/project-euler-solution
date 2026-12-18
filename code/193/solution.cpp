@@ -1,57 +1,38 @@
-#include "../template/bigint.cpp"
-#include "../template/china_reminder.cpp"
-#include "../template/euler.cpp"
-#include "../template/pell.cpp"
-#include "../template/prime.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
+#include <cmath>
+#include <iostream>
 #include <vector>
-const long long e2 = 100;
-const long long e3 = e2 * 10;
-const long long e4 = e3 * 10;
-const long long e5 = e4 * 10;
-const long long e6 = e4 * e2;
-const long long e7 = e6 * 10;
-const long long e8 = e7 * 10;
-const long long e9 = e8 * 10;
-long long _mod     = e9 + 7;
-using namespace std; /*}}}*/
-const long long upper = (1LL << 50) - 1;
-const long long MAXN  = (1 << 25) - 1;
 
-bool check[MAXN + 10];
-int prime[MAXN + 10];
-int mu[MAXN + 10];
-void Moblus() { /*{{{*/
-    mu[1]   = 1;
-    int tot = 0;
-    for (int i = 2; i <= MAXN; i++) {
-        if (!check[i]) {
-            prime[tot++] = i;
-            mu[i]        = -1;
-        }
-        for (int j = 0; j < tot; j++) {
-            if (i * prime[j] > MAXN)
-                break;
-            check[i * prime[j]] = true;
-            if (i % prime[j] == 0) {
-                mu[i * prime[j]] = 0;
-                break;
-            } else {
-                mu[i * prime[j]] = -mu[i];
-            }
-        }
-    }
-} /*}}}*/
 int main() {
-    Moblus();
-    long long ans = 0;
-    for (int i = 1; i <= MAXN; i++) {
-        ans += mu[i] * (upper / i / i);
+    constexpr long long n = (1LL << 50) - 1;
+    constexpr int cutoff = 1 << 20;
+    std::vector<int> prefix(cutoff + 1);
+    prefix[1] = 1;
+    // Sum of mu over the divisors of any integer > 1 is zero.
+    for (int d = 1; d <= cutoff / 2; ++d) {
+        if (prefix[d] == 0) continue;
+        for (int k = 2 * d; k <= cutoff; k += d) prefix[k] -= prefix[d];
     }
-    cout << ans << endl;
-    return 0;
+
+    long long total = 0;
+    for (int d = 1; d <= cutoff; ++d) {
+        total += prefix[d] * (n / (1LL * d * d));
+        prefix[d] += prefix[d - 1];
+    }
+
+    // large[i] = M(floor(sqrt(n/i))), where M is the prefix sum of mu.
+    int last = n / (cutoff + 1) / (cutoff + 1);
+    std::vector<long long> large(last + 1);
+    for (int i = last; i >= 1; --i) {
+        int x = static_cast<int>(std::sqrt(n / i));
+        long long value = 1;
+        for (int j = 2; j <= x;) {
+            int q = x / j, end = x / q;
+            long long subtotal = q <= cutoff ? prefix[q] : large[i * j * j];
+            value -= (end - j + 1) * subtotal;
+            j = end + 1;
+        }
+        large[i] = value;
+        total += value - prefix[cutoff];
+    }
+    std::cout << total << '\n';
 }
