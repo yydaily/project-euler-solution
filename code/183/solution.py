@@ -1,30 +1,18 @@
-def gcd(a, b):
-    if a == 0:
-        return b
-    return gcd(b % a, a)
+from math import e, gcd, log, log1p
 
 
-def handle(a):
-    ind = 1
-    val = 1
-    for i in range(int(a / 2.71828) - 2, int(a / 2.71828) + 2):
-        if i < 0 or i >= a:
-            continue
-        if a ** (i - ind) * val >= i**i:
-            ind = i
-            val = i**i
-    ind //= gcd(a, ind)
-    while ind % 2 == 0:
-        ind //= 2
-    while ind % 5 == 0:
-        ind //= 5
-    if ind == 1:
-        return -a
-    return a
+def contribution(n):
+    k = int(n / e)
+    # Compare P(k+1) / P(k) with 1 using logarithms.
+    if log(n / (k + 1)) > k * log1p(1 / k):
+        k += 1
+
+    denominator = k // gcd(n, k)
+    for p in (2, 5):
+        while denominator % p == 0:
+            denominator //= p
+    return -n if denominator == 1 else n
 
 
-ans = 0
-for i in range(5, 10001):
-    a = handle(i)
-    ans += a
-print(ans)
+if __name__ == "__main__":
+    print(sum(contribution(n) for n in range(5, 10001)))
