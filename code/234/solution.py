@@ -1,42 +1,35 @@
-from random import random
-from math import *
-
-upper = 999966663333
-p = [False for i in range(1000010)]
-cnt = 0
-sum = 0
+from math import isqrt
 
 
-def handle(pi, pj):
-    global cnt, sum
-    l = pi * pi + 1
-    r = min(upper, pj * pj - 1)
-    if l > r:
-        return
-    r += 1
-    for i in range(l // pi * pi, r, pi):
-        if i < l or i % pj == 0:
+def multiples(d, low, high):
+    first = low // d + 1
+    last = high // d
+    return d * ((first + last) * (last - first + 1) // 2)
+
+
+def solve(limit):
+    # Bertrand's postulate guarantees a prime beyond sqrt(limit) in this sieve.
+    bound = 2 * isqrt(limit)
+    prime = bytearray([1]) * (bound + 1)
+    for p in range(2, isqrt(bound) + 1):
+        if prime[p]:
+            prime[p * p::p] = bytes((bound - p * p) // p + 1)
+
+    total = 0
+    p = 2
+    for q in range(3, bound + 1, 2):
+        if not prime[q]:
             continue
-        cnt += 1
-        sum += i
-    for i in range(l // pj * pj, r, pj):
-        if i < l or i % pi == 0:
-            continue
-        cnt += 1
-        sum += i
-
-
-def Handle():
-    last = -1
-    for i in range(2, 1000000):
-        if not p[i]:
-            if last != -1:
-                handle(last, i)
-            last = i
-        for j in range(i << 1, 1000000, i):
-            p[j] = True
+        low = p * p
+        high = min(limit, q * q - 1)
+        total += multiples(p, low, high) + multiples(q, low, high)
+        if p * q <= high:
+            total -= 2 * p * q
+        if q * q > limit:
+            break
+        p = q
+    return total
 
 
 if __name__ == "__main__":
-    Handle()
-    print(cnt, sum)
+    print(solve(999_966_663_333))

@@ -2,28 +2,31 @@ package main
 
 import "fmt"
 
-const upper = int64(2e7 + 10)
-
-var p = [upper]bool{}
-var minn = [upper]int64{}
-
-func init() {
-	for i := int64(2); i < upper; i++ {
-		if !p[i] {
-			for j := i; j < upper; j += i {
-				p[j] = true
-				minn[j] = i
-			}
+func factorSum(n, k int64) int64 {
+	// Index i represents the odd number 2*i + 1.
+	composite := make([]bool, (n+1)/2)
+	for p := int64(3); p*p <= n; p += 2 {
+		if composite[p/2] {
+			continue
 		}
-		minn[i] = minn[i/minn[i]] + minn[i]
+		for j := p * p; j <= n; j += 2 * p {
+			composite[j/2] = true
+		}
 	}
+	contribution := func(p int64) int64 {
+		var sum int64
+		for power := p; power <= n; power *= p {
+			sum += p * (n/power - k/power - (n-k)/power)
+		}
+		return sum
+	}
+	total := contribution(2)
+	for p := int64(3); p <= n; p += 2 {
+		if !composite[p/2] {
+			total += contribution(p)
+		}
+	}
+	return total
 }
 
-func main() {
-	lower, upper := 15000000, 20000000
-	ans := int64(0)
-	for i := 1; i <= upper-lower; i++ {
-		ans += minn[lower+i] - minn[i]
-	}
-	fmt.Printf("%d\n", ans)
-}
+func main() { fmt.Println(factorSum(20_000_000, 15_000_000)) }

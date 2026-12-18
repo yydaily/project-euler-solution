@@ -1,56 +1,51 @@
 package main
 
-import "fmt"
-
-const upper = int64(999966663333)
-
-var (
-	p   = [1000010]bool{}
-	cnt = int64(0)
-	sum = int64(0)
+import (
+	"fmt"
+	"math"
 )
 
-func handle(pi, pj int64) {
-	l := pi*pi + 1
-	r := pj*pj - 1
-	if r > upper {
-		r = upper
-	}
-	if l > r {
-		return
-	}
-	for i := l / pi * pi; i <= r; i += pi {
-		if i < l || i%pj == 0 {
-			continue
-		}
-		cnt++
-		sum += i
-	}
-	for i := l / pj * pj; i <= r; i += pj {
-		if i < l || i%pi == 0 {
-			continue
-		}
-		cnt++
-		sum += i
-	}
+// Sum multiples of d in (low, high].
+func multiples(d, low, high int64) int64 {
+	first := low/d + 1
+	last := high / d
+	return d * ((first + last) * (last - first + 1) / 2)
 }
 
-func Handle() {
-	last := int64(-1)
-	for i := int64(2); i < 1000000; i++ {
-		if !p[i] {
-			if last != -1 {
-				handle(last, i)
-			}
-			last = i
-			for j := i << 1; j < 1000000; j += i {
-				p[j] = true
-			}
+func solve(limit int64) int64 {
+	// Bertrand's postulate guarantees a prime beyond sqrt(limit) in this sieve.
+	bound := 2 * int64(math.Sqrt(float64(limit)))
+	composite := make([]bool, bound+1)
+	for p := int64(2); p*p <= bound; p++ {
+		if composite[p] {
+			continue
+		}
+		for j := p * p; j <= bound; j += p {
+			composite[j] = true
 		}
 	}
+
+	var total int64
+	p := int64(2)
+	for q := int64(3); q <= bound; q += 2 {
+		if composite[q] {
+			continue
+		}
+		low := p * p
+		high := q*q - 1
+		if high > limit {
+			high = limit
+		}
+		total += multiples(p, low, high) + multiples(q, low, high)
+		if p*q <= high {
+			total -= 2 * p * q
+		}
+		if q*q > limit {
+			break
+		}
+		p = q
+	}
+	return total
 }
 
-func main() {
-	Handle()
-	fmt.Printf("%d %d\n", cnt, sum)
-}
+func main() { fmt.Println(solve(999_966_663_333)) }
