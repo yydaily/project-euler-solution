@@ -1,14 +1,12 @@
-from random import random
-from math import *
+def solve():
+    perfect = 1
+    while True:
+        # Exactly p perfect partitions for 2^p - 1 <= count <= 2^(p+1) - 2.
+        count = max((1 << perfect) - 1, 12345 * perfect + 1)
+        if count <= (1 << (perfect + 1)) - 2:
+            return count * (count + 1)
+        perfect += 1
 
-a, b = 0, 0
-for k in range(3, 10**9, 2):
-    b += 1
-    now = k + 1
-    while (now & 1) == 0:
-        now >>= 1
-    if now == 1:
-        a += 1
-    if a * 12345 < b:
-        print((k * k - 1) // 4)
-        break
+
+if __name__ == "__main__":
+    print(solve())
