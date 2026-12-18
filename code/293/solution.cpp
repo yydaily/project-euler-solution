@@ -1,49 +1,48 @@
-#include "../template/bigint.cpp"
-#include "../template/china_reminder.cpp"
-#include "../template/euler.cpp"
-#include "../template/pell.cpp"
-#include "../template/prime.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
+#include <iostream>
 #include <vector>
-const long long e2 = 100;
-const long long e3 = e2 * 10;
-const long long e4 = e3 * 10;
-const long long e5 = e4 * 10;
-const long long e6 = e4 * e2;
-const long long e7 = e6 * 10;
-const long long e8 = e7 * 10;
-const long long e9 = e8 * 10;
-long long _mod     = e9 + 7;
-using namespace std; /*}}}*/
+#include <set>
 
-vector<int> v;
-void gen(int ind = 0, long long now = 1) {
-    while (now * Prime::prime[ind] <= e9) {
-        now *= Prime::prime[ind];
-        v.push_back(now);
-        gen(ind + 1, now);
+using namespace std;
+using i64 = long long;
+
+const int LIMIT = 1000000000;
+vector<int> primes;
+set<int> offsets;
+
+bool prime(int n) {
+    for (int p : primes) {
+        if (p > n / p)
+            break;
+        if (n % p == 0)
+            return false;
+    }
+    return true;
+}
+
+void visit(i64 value, int index) {
+    int p = primes[index];
+    while (value * p < LIMIT) {
+        value *= p;
+        int offset = 3;
+        while (!prime((int) value + offset))
+            offset += 2;
+        offsets.insert(offset);
+        visit(value, index + 1);
     }
 }
-set<int> s;
+
+int solve() {
+    // The next prime after value + 1 lies below 2 * LIMIT.
+    for (int n = 2; n * n <= 2 * LIMIT; ++n)
+        if (prime(n))
+            primes.push_back(n);
+    visit(1, 0);
+    int total = 0;
+    for (int offset : offsets)
+        total += offset;
+    return total;
+}
+
 int main() {
-    Prime::init(e5);
-    gen();
-    sort(v.begin(), v.end());
-    long long ans = 0;
-    for (auto i : v) {
-        for (int add = 2;; add++) {
-            if (Prime::is_prime(i + add)) {
-                s.insert(add);
-                break;
-            }
-        }
-    }
-    for (auto i : s)
-        ans += i;
-    cout << ans << endl;
-    return 0;
+    cout << solve() << '\n';
 }
