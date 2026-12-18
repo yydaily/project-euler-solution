@@ -1,32 +1,37 @@
 #include <iostream>
-#include <map>
-#include <math.h>
-#include <set>
 #include <vector>
-using namespace std;
-int num[8];
-bool check() {
-    long long now = 1;
-    for (int i = 0; i < 8; i++) {
-        now = now * 100 + num[i] * 10 + i + 2;
-    }
-    long long x = sqrt(now);
-    if (x * x == now) {
-        cout << x * 10 << endl;
-        return true;
-    }
-    return false;
+
+bool matches(long long square) {
+    for (int digit = 9; digit >= 1; --digit, square /= 100)
+        if (square % 10 != digit) return false;
+    return true;
 }
+
 int main() {
-    while (true) {
-        num[0]++;
-        int ind = 0;
-        while (num[ind] >= 10) {
-            num[ind] -= 10;
-            num[++ind]++;
+    // After removing two trailing zeros, the square ends in 9.
+    std::vector<long long> roots{3, 7};
+    long long place = 10;
+    for (int digit : {8, 7, 6}) {
+        std::vector<long long> candidates;
+        for (auto suffix : roots) {
+            for (int pair = 0; pair < 100; ++pair) {
+                long long root = pair * place + suffix;
+                if (root * root / (10 * place) % 10 == digit)
+                    candidates.push_back(root);
+            }
         }
-        if (check())
-            break;
+        roots.swap(candidates);
+        place *= 100;
     }
-    return 0;
+
+    // The reduced square lies between 10^16 and 1.93 * 10^16.
+    for (int prefix = 10; prefix <= 13; ++prefix) {
+        for (auto suffix : roots) {
+            long long root = prefix * place + suffix;
+            if (matches(root * root)) {
+                std::cout << 10 * root << '\n';
+                return 0;
+            }
+        }
+    }
 }

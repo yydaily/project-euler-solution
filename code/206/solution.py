@@ -1,19 +1,24 @@
-from math import sqrt
+def solve():
+    # After removing two trailing zeros, the square ends in 9.
+    roots = [3, 7]
+    place = 10
+    for digit in (8, 7, 6):
+        candidates = []
+        for suffix in roots:
+            for pair in range(100):
+                root = pair * place + suffix
+                if root * root // (10 * place) % 10 == digit:
+                    candidates.append(root)
+        roots = candidates
+        place *= 100
 
-lower = int(sqrt(10203040506070809))
-while lower % 10 != 7:
-    lower += 1
+    # The reduced square lies between 10^16 and 1.93 * 10^16.
+    for prefix in range(10, 14):
+        for suffix in roots:
+            root = prefix * place + suffix
+            if str(root * root)[::2] == "123456789":
+                return 10 * root
 
-upper = int(sqrt(19300000000000000))
-# 138924439
-# 138901917
-for i in range(lower, upper, 10):
-    buf = i * i
-    find = True
-    for j in range(9, 0, -1):
-        if buf % 10 != j:
-            find = False
-            break
-        buf //= 100
-    if find:
-        print(i * 10)
+
+if __name__ == "__main__":
+    print(solve())
