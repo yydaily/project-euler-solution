@@ -1,35 +1,16 @@
-from random import random
-from math import *
-
-query = "UDDDUdddDDUDDddDdDddDDUDDdUUDd"
-
-
-def meet(a, index):
-    for i in range(index + 1):
-        if query[i] == "D":
-            if a % 3 != 0:
-                return False
-            a //= 3
-        elif query[i] == "d":
-            if a % 3 != 2:
-                return False
-            a = (a * 2 - 1) // 3
-        else:
-            if a % 3 != 1:
-                return False
-            a = (a * 4 + 2) // 3
-    return True
+def solve(prefix, limit):
+    start, step = 0, 1
+    value, stride = 0, 1
+    for op in prefix:
+        residue, scale, offset = {'D': (0, 1, 0), 'U': (1, 4, 2), 'd': (2, 2, -1)}[op]
+        # Among three lifts, exactly one has the required residue.
+        t = (residue - value) * (stride % 3) % 3
+        start += t * step
+        step *= 3
+        value = (scale * (value + t * stride) + offset) // 3
+        stride *= scale
+    return start + max(0, (limit - start) // step + 1) * step
 
 
-base = 1
-x1, x2 = 0, 0
-for i in range(len(query)):
-    while not meet(x1, i):
-        x1 += base
-    x2 = x1 + base
-    while not meet(x2, i):
-        x2 += base
-    base = x2 - x1
-while x2 < 1e15:
-    x2 += base
-print(x2)
+if __name__ == "__main__":
+    print(solve("UDDDUdddDDUDDddDdDddDDUDDdUUDd", 10**15))
