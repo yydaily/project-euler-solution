@@ -1,70 +1,46 @@
-#include "../template/bigint.cpp"
-#include "../template/china_reminder.cpp"
-#include "../template/euler.cpp"
-#include "../template/fibonacci.cpp"
-#include "../template/pell.cpp"
-#include "../template/prime.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
-#include <vector>
-const long long e2 = 100;
-const long long e3 = e2 * 10;
-const long long e4 = e3 * 10;
-const long long e5 = e4 * 10;
-const long long e6 = e4 * e2;
-const long long e7 = e6 * 10;
-const long long e8 = e7 * 10;
-const long long e9 = e8 * 10;
-long long _mod     = e9 + 7;
-using namespace std; /*}}}*/
-long long mod     = 1475789056;
-long long phi_mod = 632481024;
-long long qpow(long long base, long long upper, long long m) {
-    long long ret = 1;
-    while (upper) {
-        if (upper & 1)
-            ret = ret * base % m;
-        base = base * base % m;
-        upper >>= 1;
-    }
-    return ret;
+#include <iostream>
+
+using namespace std;
+using i64 = long long;
+
+const i64 MOD = 1475789056;  // 14^8
+
+i64 phi(i64 n) {
+    i64 result = n;
+    for (int p : {2, 3, 7})
+        if (n % p == 0)
+            result -= result / p;
+    return result;
 }
-long long cal(long long m, long long n) {
-    if (m == 0)
-        return n + 1;
-    if (m == 1)
-        return n + 2;
-    if (m == 2)
-        return n * 2 + 3;
-    if (m == 3)
-        return pow(2, n + 3) - 3;
-    if (m == 4) {
-        if (n == 0)
-            return 13;
-        if (n >= 7)
-            return 829575165;
-        long long now = 4;
-        while (n--)
-            now = qpow(2, now % phi_mod + phi_mod, phi_mod);
-        return qpow(2, now % phi_mod + phi_mod, mod) - 3;
+
+i64 tower(int height, i64 mod) {
+    if (mod == 1)
+        return 0;
+    if (height <= 3) {
+        const int small[] = {1, 2, 4, 16};
+        return small[height] % mod;
     }
-    if (m == 5) {
-        if (n == 0)
-            return 65533;
-        else
-            return 829575165;
+    // Lift the exponent so that the power vanishes modulo the 2-part.
+    i64 period = phi(mod);
+    i64 exponent = tower(height - 1, period) + period;
+    i64 base = 2, value = 1;
+    while (exponent > 0) {
+        if (exponent % 2 == 1)
+            value = value * base % mod;
+        base = base * base % mod;
+        exponent /= 2;
     }
-    return 829575165;
+    return value;
+}
+
+i64 solve() {
+    int height = 3;
+    for (i64 m = MOD; m > 1; m = phi(m))
+        ++height;
+    i64 stable = tower(height, MOD);
+    return (1 + 3 + 7 + 61 + tower(7, MOD) + 2 * stable - 9) % MOD;
 }
 
 int main() {
-    // 利用欧拉降幂可以发现，数列快速收敛
-    long long ans = 0;
-    for (int i = 0; i <= 6; i++)
-        ans = (ans + cal(i, i)) % mod;
-    cout << ans << endl;
-    return 0;
+    cout << solve() << '\n';
 }

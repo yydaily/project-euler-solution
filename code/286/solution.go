@@ -1,35 +1,28 @@
-package main /*{{{*/
+package main
 
 import "fmt"
 
-var dp = [51][51]float64{}
-
-func cal(a float64) float64 {
-	for i := range dp {
-		for j := range dp[i] {
-			dp[i][j] = 0
+func probability(q float64) float64 {
+	dp := [21]float64{1}
+	for x := 1; x <= 50; x++ {
+		miss := float64(x) / q
+		for hits := min(x, 20); hits > 0; hits-- {
+			dp[hits] = dp[hits]*miss + dp[hits-1]*(1-miss)
 		}
+		dp[0] *= miss
 	}
-	dp[0][0] = 1
-	for i := 1; i <= 50; i++ {
-		for j := 0; j < 50; j++ {
-			dp[i][j] += dp[i-1][j] * float64(i) / a
-			if j > 0 {
-				dp[i][j] += dp[i-1][j-1] * (1 - float64(i)/a)
-			}
-		}
-	}
-	return dp[50][20]
+	return dp[20]
 }
 
 func main() {
-	l, r := float64(50), float64(100)
-	for r-l >= 1e-12 {
-		if cal((l+r)/2) > 0.02 {
-			l = (l + r) / 2
+	low, high := 50.0, 100.0
+	for i := 0; i < 55; i++ {
+		mid := (low + high) / 2
+		if probability(mid) > 0.02 {
+			low = mid
 		} else {
-			r = (l + r) / 2
+			high = mid
 		}
 	}
-	fmt.Printf("%.10f\n", l)
+	fmt.Printf("%.10f\n", (low+high)/2)
 }

@@ -1,52 +1,24 @@
-from random import random
-from math import *
+def solve(length):
+    # Construct the root that is 0 modulo 7^length and 1 modulo 2^length.
+    power = 7**length
+    root = power * pow(power, -1, 1 << length)
+    total = 1  # The trivial positive root.
+    left = right = 0
+    for i in range(length):
+        root, digit = divmod(root, 14)
+        other = 8 if i == 0 else 13 - digit
+        left += digit
+        right += other
+        if digit:
+            total += left
+        if other:
+            total += right
+    result = ""
+    while total:
+        total, digit = divmod(total, 14)
+        result = "0123456789abcd"[digit] + result
+    return result
 
 
-def qpow(a, b, mod):
-    ret = 1
-    while b > 0:
-        if b % 2 == 1:
-            ret = ret * a % mod
-        a = a * a % mod
-        b >>= 1
-    return ret
-
-
-cache = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "a", "b", "c", "d", "e", "f"]
-
-
-def show(a, base=14):
-    ret = ""
-    while a > 0:
-        ret = cache[a % base] + ret
-        a //= base
-    return ret
-
-
-def ans(a):
-    ret = 0
-    cnt = 1
-    for i in range(len(a)):
-        ret += cnt * int(a[i], 16)
-        if a[i] != "0":
-            cnt += 1
-    return ret
-
-
-l = 10000
-base = 14  # if base is 10, set this field to 10
-a = 2
-b = base // a
-al = a**l
-bl = b**l
-
-t0 = qpow(bl, al // a * (a - 1) - 1, al)
-t1 = qpow(al, bl // b * (b - 1) - 1, bl)
-data = t1 * al
-data2 = t0 * bl
-
-if l <= 10:
-    print(show(data, base))
-    print(show(data2, base))
-
-print(show(1 + ans(show(data)) + ans(show(data2)), base))
+if __name__ == "__main__":
+    print(solve(10000))
