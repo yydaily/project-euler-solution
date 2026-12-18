@@ -1,48 +1,28 @@
-# -*- coding: UTF-8 -*-
-from random import random
-from math import *
-
-sg = [0] * 200000
-cnt = [0] * 100
+from math import isqrt
 
 
-def init_sg(upper):
-    global cnt, sg
-    for i in range(len(sg)):
-        sg[i] = 0
-    cnt = [0 for i in range(100)]
-    cnt[0] = 1
-    for i in range(1, upper + 1):
-        m = {}
-        for j in range(1, int(sqrt(i) + 5)):
-            if j * j > i:
+def losing(limit):
+    squares = [i*i for i in range(1, isqrt(limit) + 1)]
+    grundy = [0] * (limit + 1)
+    seen = [0] * (len(squares) + 1)
+    freq = [0] * len(seen)
+    freq[0] = 1
+    for n in range(1, limit + 1):
+        for square in squares:
+            if square > n:
                 break
-            m[sg[i - j * j]] = True
-        for j in range(0, 100):
-            if j in m:
-                continue
-            sg[i] = j
-            cnt[j] += 1
-            break
+            seen[grundy[n - square]] = n
+        value = 0
+        while seen[value] == n:
+            value += 1
+        grundy[n] = value
+        freq[value] += 1
 
-
-def S(upper):
-    init_sg(upper)
-    ans1, ans2, ans3, ans4 = 0, 0, 0, cnt[0]
-    for i in range(0, upper + 1):
-        if sg[i] == 0:
-            ans2 += upper - i
-            ans3 += i
-    buf = 0
-    for i in range(100):
-        for j in range(100):
-            for k in range(100):
-                if (i ^ j ^ k) == 0:
-                    buf += cnt[i] * cnt[j] * cnt[k]
-    ans1 = (buf - ans2 * 3 - ans3 * 3 - ans4) // 6
-    return ans1 + ans2 + ans3 + ans4
+    # Burnside's lemma for the six permutations of three heaps.
+    ordered = sum(a * b * freq[x ^ y] for x, a in enumerate(freq) if a
+                  for y, b in enumerate(freq) if b and x ^ y < len(freq))
+    return (ordered + (3 * (limit + 1) + 2) * freq[0]) // 6
 
 
 if __name__ == "__main__":
-    print(S(29))
-    print(S(100000))
+    print(losing(100000))
