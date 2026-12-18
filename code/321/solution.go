@@ -1,22 +1,17 @@
-package main /*{{{*/
+package main
 
-import (
-	"fmt"
-)
+import "fmt"
 
-var n, k = [50]int64{}, [50]int64{}
-
-func main() {
-	n[0] = 1
-	k[0] = 2
-	n[1] = 3
-	k[1] = 5
-
-	ans := int64(0)
-	for i := 0; i < 40; i++ {
-		n[i+2] = 3*n[i] + 2*k[i] + 3
-		k[i+2] = 4*n[i] + 3*k[i] + 5
-		ans += n[i]
+func solve(pairs int) int64 {
+	// x = n+1. Both increasing Pell orbits have predecessor x=1.
+	var a, b, prevA, prevB int64 = 2, 4, 1, 1
+	var total int64
+	for i := 0; i < pairs; i++ {
+		total += a + b - 2
+		prevA, a = a, 6*a-prevA
+		prevB, b = b, 6*b-prevB
 	}
-	fmt.Println(ans)
+	return total
 }
+
+func main() { fmt.Println(solve(20)) }
