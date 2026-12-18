@@ -3,63 +3,60 @@ package main
 import (
 	"fmt"
 	"math"
-	"sort"
 )
 
-var number = []int64{}
-
-func gen(a int64) {
-	len := int64(0)
-	digit := [5]int64{}
-	for a > 0 {
-		digit[len] = a % 10
-		len++
-		a /= 10
+func solve(wanted int) int {
+	const mod = 16 * 9 * 7
+	var square [mod]bool
+	var buckets [mod][]int
+	for i := range square {
+		square[i*i%mod] = true
 	}
-
-	v, v2 := int64(0), int64(0)
-	for i := len - 1; i >= 0; i-- {
-		v = v*10 + digit[i]
-		if i > 0 {
-			v2 = v2*10 + digit[i]
+	b, start, bound, total := 2, 1, 10, 0
+	for digits := 1; ; digits++ {
+		for ; b*b*b < bound; b++ {
+			cube := b * b * b
+			for r, ok := range square {
+				if ok {
+					idx := (cube + r) % mod
+					buckets[idx] = append(buckets[idx], cube)
+				}
+			}
 		}
+		if digits > 1 && digits%2 == 1 {
+			start *= 10
+		}
+		for half := start; half < 10*start; half++ {
+			x, tail := half, half
+			if digits%2 == 1 {
+				tail /= 10
+			}
+			for ; tail > 0; tail /= 10 {
+				x = x*10 + tail%10
+			}
+			ways := 0
+			for _, cube := range buckets[x%mod] {
+				diff := x - cube
+				if diff < 4 {
+					break
+				}
+				r := int(math.Sqrt(float64(diff)))
+				if r*r == diff {
+					ways++
+					if ways > 4 {
+						break
+					}
+				}
+			}
+			if ways == 4 {
+				total += x
+				wanted--
+				if wanted == 0 {
+					return total
+				}
+			}
+		}
+		bound *= 10
 	}
-	for i := int64(0); i < len; i++ {
-		v = v*10 + digit[i]
-		v2 = v2*10 + digit[i]
-	}
-	number = append(number, v)
-	number = append(number, v2)
 }
-
-func check(a int64) bool {
-	cnt := int64(0)
-	for i := int64(2); i*i*i <= a; i++ {
-		x := int64(math.Sqrt(float64(a - i*i*i)))
-		if x > 1 && x*x+i*i*i == a {
-			cnt++
-		}
-	}
-	return cnt == 4
-}
-
-func main() {
-	cnt := 0
-	sum := int64(0)
-	for i := int64(0); i < 100000; i++ {
-		gen(i)
-	}
-	sort.Slice(number, func(i, j int) bool {
-		return number[i] < number[j]
-	})
-	for _, i := range number {
-		if check(i) {
-			cnt++
-			sum += i
-		}
-		if cnt == 5 {
-			break
-		}
-	}
-	fmt.Printf("%d\n", sum)
-}
+func main() { fmt.Println(solve(5)) }

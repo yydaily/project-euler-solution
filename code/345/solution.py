@@ -1,5 +1,4 @@
-l = 15
-num = [
+MATRIX = [
     [7, 53, 183, 439, 863, 497, 383, 563, 79, 973, 287, 63, 343, 169, 583],
     [627, 343, 773, 959, 943, 767, 473, 103, 699, 303, 957, 703, 583, 639, 913],
     [447, 283, 463, 29, 23, 487, 463, 993, 119, 883, 327, 493, 423, 159, 743],
@@ -16,15 +15,42 @@ num = [
     [815, 559, 813, 459, 522, 788, 168, 586, 966, 232, 308, 833, 251, 631, 107],
     [813, 883, 451, 509, 615, 77, 281, 613, 459, 205, 380, 274, 302, 35, 805],
 ]
-ans = [[0 for i in range(1 << 15)] for j in range(100)]
-x = (1 << 15) - 1
-for i in range(l):
-    for j in range(l):
-        if i == 0:
-            ans[i][1 << j] = num[i][j]
-            continue
-        for k in range(x):
-            if (k & (1 << j)) != 0:
-                continue
-            ans[i][k | (1 << j)] = max(ans[i][k | (1 << j)], ans[i - 1][k] + num[i][j])
-print(ans[14][x])
+
+
+def solve(matrix):
+    # Hungarian algorithm on negated entries. Column zero starts each path.
+    n = len(matrix)
+    u, v, match = ([0] * (n + 1) for _ in range(3))
+    for row in range(1, n + 1):
+        match[0] = row
+        j = 0
+        used = [False] * (n + 1)
+        slack = [float("inf")] * (n + 1)
+        prev = [0] * (n + 1)
+        while match[j]:
+            used[j] = True
+            i = match[j]
+            delta = float("inf")
+            for k in range(1, n + 1):
+                if used[k]:
+                    continue
+                cost = -matrix[i - 1][k - 1] - u[i] - v[k]
+                if cost < slack[k]:
+                    slack[k], prev[k] = cost, j
+                if slack[k] < delta:
+                    delta, next_col = slack[k], k
+            for k in range(n + 1):
+                if used[k]:
+                    u[match[k]] += delta
+                    v[k] -= delta
+                else:
+                    slack[k] -= delta
+            j = next_col
+        while j:
+            match[j] = match[prev[j]]
+            j = prev[j]
+    return v[0]
+
+
+if __name__ == "__main__":
+    print(solve(MATRIX))
