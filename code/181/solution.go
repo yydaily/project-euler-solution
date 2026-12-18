@@ -1,40 +1,23 @@
-package main /*{{{*/
+package main
 
-import (
-	"fmt"
-)
-
-var cache = [61][41][61][41]int64{}
-
-func cal(b, w, b_cnt, w_cnt int) int64 {
-	if b*w_cnt > b_cnt*w {
-		return 0
-	}
-	if b == 0 && w == 0 {
-		return 1
-	}
-
-	if cache[b][w][b_cnt][w_cnt] > 0 {
-		return cache[b][w][b_cnt][w_cnt]
-	}
-
-	ret := int64(0)
-	for i := 0; i <= b; i++ {
-		for j := 0; j <= w; j++ {
-			if (i == 0 && j == 0) ||
-				i*w_cnt > b_cnt*j ||
-				(i*w_cnt == b_cnt*j && i > b_cnt) ||
-				(i*w_cnt == b_cnt*j && i == b_cnt && j > w_cnt) {
-				continue
-			}
-			ret += cal(b-i, w-j, i, j)
-		}
-	}
-	cache[b][w][b_cnt][w_cnt] = ret
-	return ret
-}
+import "fmt"
 
 func main() {
-	fmt.Println(cal(3, 1, 60, 0))
-	fmt.Println(cal(60, 40, 60, 0))
+	const black, white = 60, 40
+	var ways [black + 1][white + 1]int64
+	ways[0][0] = 1
+	// Process each nonempty group type once, allowing unlimited copies.
+	for i := 0; i <= black; i++ {
+		for j := 0; j <= white; j++ {
+			if i == 0 && j == 0 {
+				continue
+			}
+			for b := i; b <= black; b++ {
+				for w := j; w <= white; w++ {
+					ways[b][w] += ways[b-i][w-j]
+				}
+			}
+		}
+	}
+	fmt.Println(ways[black][white])
 }

@@ -1,35 +1,19 @@
-#include <iostream>  /*{{{*/
-using namespace std; /*}}}*/
-long long cache[61][41][61][41];
-long long cal(int b, int w, int b_cnt, int w_cnt) {
-    if (b * w_cnt > b_cnt * w)
-        return 0; // 总体浓度不能高于上界
-    if (b == 0 && w == 0)
-        return 1;
-    if (cache[b][w][b_cnt][w_cnt])
-        return cache[b][w][b_cnt][w_cnt];
+#include <iostream>
 
-    long long ret = 0;
-    for (int i = 0; i <= b; i++) {
-        for (int j = 0; j <= w; j++) {
-            if (i == 0 && j == 0)
-                continue;
-            if (i * w_cnt > b_cnt * j)
-                continue;
-            if (i * w_cnt == b_cnt * j && i > b_cnt)
-                continue;
-            if (i * w_cnt == b_cnt * j && i == b_cnt && j > w_cnt)
-                continue;
-            ret += cal(b - i, w - j, i, j);
+int main() {
+    constexpr int black = 60, white = 40;
+    long long ways[black + 1][white + 1] = {};
+    ways[0][0] = 1;
+    // Process each nonempty group type once, allowing unlimited copies.
+    for (int i = 0; i <= black; ++i) {
+        for (int j = 0; j <= white; ++j) {
+            if (i == 0 && j == 0) continue;
+            for (int b = i; b <= black; ++b) {
+                for (int w = j; w <= white; ++w) {
+                    ways[b][w] += ways[b - i][w - j];
+                }
+            }
         }
     }
-    cache[b][w][b_cnt][w_cnt] = ret;
-    return ret;
-}
-int main() {
-    // (BBBW), (B, BBW), (BB, BW), (BBB, W), (B, B, BW), (B, BB, W), (B, B, B, W);
-    // 60:40
-    cout << cal(3, 1, 60, 0) << endl;
-    cout << cal(60, 40, 60, 0) << endl;
-    return 0;
+    std::cout << ways[black][white] << '\n';
 }
