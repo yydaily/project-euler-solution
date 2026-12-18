@@ -1,57 +1,21 @@
-#include "../template/bigint.cpp"
-#include "../template/china_reminder.cpp"
-#include "../template/euler.cpp"
-#include "../template/pell.cpp"
-#include "../template/prime.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
-#include <vector>
-const long long e2 = 100;
-const long long e3 = e2 * 10;
-const long long e4 = e3 * 10;
-const long long e5 = e4 * 10;
-const long long e6 = e4 * e2;
-const long long e7 = e6 * 10;
-const long long e8 = e7 * 10;
-const long long e9 = e8 * 10;
-long long _mod     = e9 + 7;
-using namespace std; /*}}}*/
-string query = "UDDDUdddDDUDDddDdDddDDUDDdUUDd";
-bool meet(long long a, int index) {
-    for (int i = 0; i <= index; i++) {
-        if (query[i] == 'D') {
-            if (a % 3 != 0)
-                return false;
-            a /= 3;
-        } else if (query[i] == 'd') {
-            if (a % 3 != 2)
-                return false;
-            a = (a * 2 - 1) / 3;
-        } else {
-            if (a % 3 != 1)
-                return false;
-            a = (a * 4 + 2) / 3;
-        }
-    }
-    return true;
-}
-int main() {
-    long long base = 1;
-    long long x1 = 0, x2 = 0;
-    for (int i = 0; i < query.length(); i++) {
-        while (!meet(x1, i))
-            x1 += base;
-        x2 = x1 + base;
-        while (!meet(x2, i))
-            x2 += base;
+#include <iostream>
+#include <string>
 
-        base = x2 - x1;
+int main() {
+    std::string prefix = "UDDDUdddDDUDDddDdDddDDUDDdUUDd";
+    long long start = 0, step = 1, value = 0, stride = 1;
+    for (char op : prefix) {
+        int residue = op == 'D' ? 0 : op == 'U' ? 1 : 2;
+        int scale = op == 'D' ? 1 : op == 'U' ? 4 : 2;
+        int offset = op == 'D' ? 0 : op == 'U' ? 2 : -1;
+        // The inverse of a nonzero residue modulo 3 is itself.
+        long long t = (residue + 3 - value % 3) * (stride % 3) % 3;
+        start += t * step;
+        step *= 3;
+        value = (scale * (value + t * stride) + offset) / 3;
+        stride *= scale;
     }
-    while (x2 <= 1e15)
-        x2 += base;
-    cout << x2 << endl;
-    return 0;
+    long long limit = 1000000000000000L;
+    if (start <= limit) start += ((limit - start) / step + 1) * step;
+    std::cout << start << '\n';
 }

@@ -1,47 +1,31 @@
-#include "../template/china_reminder.cpp"
-#include "../template/prime.cpp"
-#include <iostream>/*{{{*/
-#include <map>
+#include <iostream>
 #include <vector>
-using namespace std; /*}}}*/
-// 13082761331670030 = 2*3*5*7*11*13*17*19*23*29*31*37*41*43
-vector<int> v[100];
-map<int, int> m;
 
-long long ans = 0;
-
-void dfs(int now = 2) {
-    for (auto i : v[now]) {
-        m[now] = i;
-
-        if (now == 43) {
-            ChinaReminder::clear();
-            for (auto p : Prime::prime) {
-                ChinaReminder::add(m[p], p);
-            }
-            ans += ChinaReminder::China() % 13082761331670030LL;
-            continue;
-        }
-
-        for (auto p : Prime::prime) {
-            if (p > now) {
-                dfs(p);
-                break;
-            }
-        }
-    }
-}
 int main() {
-    Prime::init(45);
-    for (auto i : Prime::prime) {
-        for (int j = 1; j < i; j++) {
-            if (j * j * j % i == 1) {
-                v[i].push_back(j);
+    int primes[] = {2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43};
+    std::vector<long long> roots = {0};
+    long long modulus = 1;
+    for (int p : primes) {
+        int inverse = 1;
+        while (modulus * inverse % p != 1) ++inverse;
+        int residues[3]{};
+        int count = 0;
+        for (int r = 1; r < p; ++r) {
+            if (r * r * r % p == 1) residues[count++] = r;
+        }
+        // Lift each existing root to the enlarged modulus.
+        std::vector<long long> next(roots.size() * count);
+        int j = 0;
+        for (long long x : roots) {
+            for (int i = 0; i < count; ++i) {
+                long long t = (residues[i] + p - x % p) * inverse % p;
+                next[j++] = x + t * modulus;
             }
         }
+        roots.swap(next);
+        modulus *= p;
     }
-
-    dfs();
-    cout << ans - 1 << endl;
-    return 0;
+    long long sum = -1;
+    for (long long x : roots) sum += x;
+    std::cout << sum << '\n';
 }
