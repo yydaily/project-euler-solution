@@ -1,37 +1,22 @@
-# -*- coding: UTF-8 -*-
-from random import random
-from math import *
+def phi(n):
+    result = n
+    for p in (2, 3, 13):
+        if n % p == 0:
+            result -= result // p
+    return result
 
 
-def power(a, b, mod):
-    res = 1
-    while b:
-        if b & 1:
-            res = res * a % mod
-        a = a * a % mod
-        b >>= 1
-    return res
+def cycles(depth, mod):
+    if depth == 0:
+        return 10000 % mod
+    period = phi(mod)
+    inner = phi(2 * period)
+    # Lift past the prime-power thresholds, including for non-coprime bases.
+    height = (cycles(depth - 1, inner) - 2) % inner + inner
+    # Retain an extra factor of two before dividing the exponent by two.
+    e = pow(3, height, 2 * period) + 4 * period
+    return pow(2, e, mod) * pow(3, (e - 3) // 2, mod) % mod
 
 
-mod = 815730721
-mod2 = 752982204
-mod3 = 231686832
-mod4 = 71288256
-mod5 = 21934848
-mod6 = 6749184
-
-
-def C(n, mod, mod2):
-    a = power(2, power(3, n - 2, mod2), mod)
-    b = power(3, (power(3, n - 3, mod2) - 1) // 2 * 3, mod)
-    return a * b % mod
-
-
-def C3(n):
-    a = C(n, mod5, mod6)
-    b = C(a, mod3, mod4)
-    return C(b, mod, mod2)
-
-
-print(C(10000, mod, mod2))
-print(C3(10000))
+if __name__ == "__main__":
+    print(cycles(3, 13**8))

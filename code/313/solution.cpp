@@ -1,27 +1,22 @@
-#include "../template/prime.cpp"
-#include <iostream>/*{{{*/
-const long long e2 = 100;
-const long long e3 = e2 * 10;
-const long long e4 = e3 * 10;
-const long long e5 = e4 * 10;
-const long long e6 = 1000 * 1000;
-using namespace std; /*}}}*/
-long long cal(long long a) {
-    long long ret = 0;
-    if (a % 2 == 0)
-        return ret;
-    long long x = (a + 13) / 2;
-    return ret + 2 * max(0LL, ((x - 3) / 4 - x % 3) / 3);
-}
-int main() {
-    Prime::init(e6);
-    long long ans = 0;
-    for (auto i : Prime::prime) {
-        if (i < e6)
-            ans += cal(1LL * i * i);
-        else
-            break;
+#include <iostream>
+#include <vector>
+
+using namespace std;
+using i64 = long long;
+
+i64 countGrids(int limit) {
+    vector<bool> composite(limit);
+    for (int p = 3; p * p < limit; p += 2) {
+        if (composite[p]) continue;
+        for (int j = p * p; j < limit; j += 2 * p) composite[j] = true;
     }
-    cout << ans + 2 << endl;
-    return 0;
+    i64 total = limit > 3 ? 2 : 0;  // 2 by 3 and 3 by 2
+    for (int p = 5; p < limit; p += 2) {
+        if (!composite[p]) total += (1LL * p * p - 1) / 12;
+    }
+    return total;
+}
+
+int main() {
+    cout << countGrids(1000000) << '\n';
 }

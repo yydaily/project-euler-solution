@@ -1,37 +1,37 @@
-#include <iostream>  /*{{{*/
-using namespace std; /*}}}*/
-long long pow(long long a, long long b, long long mod) {
-    long long ret = 1;
-    while (b) {
-        if (b & 1)
-            ret = ret * a % mod;
+#include <iostream>
+
+using namespace std;
+using i64 = long long;
+
+i64 power(i64 a, i64 n, i64 mod) {
+    i64 result = 1;
+    while (n > 0) {
+        if (n % 2 == 1) result = result * a % mod;
         a = a * a % mod;
-        b >>= 1;
+        n /= 2;
     }
-    return ret;
+    return result;
 }
 
-const long long mod  = 815730721;
-const long long mod2 = 752982204;
-const long long mod3 = 231686832;
-const long long mod4 = 71288256;
-const long long mod5 = 21934848;
-const long long mod6 = 6749184;
-long long C(long long n, long long mod, long long mod2) {
-    long long ans1 = pow(2, pow(3, n - 2, mod2), mod);
-    // cout<<pow(3, n-3, mod2)<<endl;
-    long long ans2 = pow(3, (pow(3, n - 3, mod2) - 1) / 2 * 3, mod);
-    return ans1 * ans2 % mod;
+i64 phi(i64 n) {
+    i64 result = n;
+    for (int p : {2, 3, 13}) {
+        if (n % p == 0) result -= result / p;
+    }
+    return result;
 }
 
-long long C3(long long n) {
-    long long a = C(n, mod5, mod6);
-    long long b = C(a, mod3, mod4);
-    return C(b, mod, mod2);
+i64 cycles(int depth, i64 mod) {
+    if (depth == 0) return 10000 % mod;
+    i64 period = phi(mod);
+    i64 inner = phi(2 * period);
+    // Lift reduced exponents past the non-coprime prime-power thresholds.
+    i64 h = (cycles(depth - 1, inner) + inner - 2) % inner + inner;
+    // Keep the extra factor of two for the division in the second exponent.
+    i64 e = power(3, h, 2 * period) + 4 * period;
+    return power(2, e, mod) * power(3, (e - 3) / 2, mod) % mod;
 }
 
 int main() {
-    cout << C(10000, mod, mod2) << endl;
-    cout << C3(10000) << endl;
-    return 0;
+    cout << cycles(3, 815730721) << '\n';  // 13^8
 }

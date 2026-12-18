@@ -1,11 +1,11 @@
-# -*- coding: UTF-8 -*-
-from random import random
-from math import *
+from math import pi
 
 
-def solve(hight, v, g):
-    upper = v * v / g / 2 + hight
-    return pi * upper * upper / g * v * v
+def volume(height, speed, gravity):
+    scale = speed * speed / gravity
+    peak = height + scale / 2
+    return pi * scale * peak * peak
 
 
-print("%.4f" % solve(100, 20, 9.81))
+if __name__ == "__main__":
+    print(f"{volume(100, 20, 9.81):.4f}")
