@@ -1,70 +1,58 @@
-package main /*{{{*/
+package main
 
-import (
-	"fmt"
-)
+import "fmt"
 
-const (
-	e4 = int64(10000)
-	e5 = int64(100000)
-	e6 = int64(1000000)
-	e7 = int64(10000000)
-	e8 = e4 * e4
-	e9 = e8 * 10
-)
+const users = 1000000
 
-/*}}}*/
-
-const root = 524287
-const mod = int(e6)
-
-var pre = [mod]int{}
-var cnt = [mod]int{}
-var val = [e4]int{}
-
-func find(a int) int {
-	if pre[a] == a {
-		return a
-	}
-	pre[a] = find(pre[a])
-	return pre[a]
-}
-func merge(a, b int) bool {
-	if a == b {
-		return true
-	}
-	aa := find(a)
-	bb := find(b)
-	if aa == bb {
-		return false
-	}
-	pre[bb] = aa
-	cnt[aa] += cnt[bb]
-	return false
-}
-func get(index int64) int {
-	if index <= 55 {
-		val[index] = int((100003 - 200003*index + 300007*index*index*index) % int64(mod))
-	} else {
-		val[index%e4] = (val[(index+e4-24)%e4] + val[(index-55+e4)%e4]) % mod
-	}
-	return val[index%e4]
-}
 func main() {
-	for i := 0; i < mod; i++ {
-		pre[i] = i
-		cnt[i] = 1
-	}
-	ans := 0
-	for i := 1; ; i++ {
-		a := get(int64(i<<1) - 1)
-		b := get(int64(i << 1))
-		if merge(a, b) {
-			ans--
+	var window [55]int
+	index := 0
+	nextNumber := func() int {
+		i := index % 55
+		index++
+		k := int64(index)
+		if k <= 55 {
+			window[i] = int((100003 - 200003*k + 300007*k*k*k) % users)
+		} else {
+			// Slot i holds S(k-55), and i+31 holds S(k-24).
+			window[i] = (window[i] + window[(i+31)%55]) % users
 		}
-		if cnt[find(root)] >= mod/100*99 {
-			fmt.Println(i + ans)
-			break
+		return window[i]
+	}
+
+	// Each root stores the negative size of its component.
+	parent := make([]int, users)
+	for i := range parent {
+		parent[i] = -1
+	}
+	find := func(x int) int {
+		for parent[x] >= 0 {
+			if parent[parent[x]] >= 0 {
+				parent[x] = parent[parent[x]]
+			}
+			x = parent[x]
+		}
+		return x
+	}
+	pm, calls := 524287, 0
+	for -parent[pm] < 990000 {
+		a, b := nextNumber(), nextNumber()
+		if a == b {
+			continue
+		}
+		calls++
+		a, b = find(a), find(b)
+		if a == b {
+			continue
+		}
+		if parent[a] > parent[b] {
+			a, b = b, a
+		}
+		parent[a] += parent[b]
+		parent[b] = a
+		if pm == b {
+			pm = a
 		}
 	}
+	fmt.Println(calls)
 }

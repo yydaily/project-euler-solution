@@ -1,53 +1,47 @@
-from random import random
-from math import *
-
-root = 524287
-mod = 10**6
-e4 = 10**4
-pre = [0] * mod
-cnt = [0] * mod
-val = [0] * (e4)
+USERS = 1_000_000
 
 
-def find(a):
-    if pre[a] == a:
-        return a
-    pre[a] = find(pre[a])
-    return pre[a]
+def numbers():
+    window = [(100003 - 200003 * k + 300007 * k**3) % USERS for k in range(1, 56)]
+    yield from window
+    i = 0
+    while True:
+        # Slot i still holds S(k-55), and i+31 holds S(k-24).
+        window[i] = (window[i] + window[(i + 31) % 55]) % USERS
+        yield window[i]
+        i = (i + 1) % 55
 
 
-def merge(a, b):
-    if a == b:
-        return True
-    aa, bb = find(a), find(b)
-    if aa == bb:
-        return False
-    pre[bb] = aa
-    cnt[aa] += cnt[bb]
-    return False
+def solve():
+    # Each root stores the negative size of its component.
+    parent = [-1] * USERS
 
+    def find(x):
+        while parent[x] >= 0:
+            if parent[parent[x]] >= 0:
+                parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
 
-def get(index):
-    if index <= 55:
-        val[index] = (100003 - 200003 * index + 300007 * index * index * index) % mod
-    else:
-        val[index % e4] = (
-            val[(index + e4 - 24) % e4] + val[(index - 55 + e4) % e4]
-        ) % mod
-    return val[index % e4]
+    pm = 524287
+    calls = 0
+    stream = numbers()
+    while -parent[pm] < 990000:
+        a, b = next(stream), next(stream)
+        if a == b:
+            continue
+        calls += 1
+        a, b = find(a), find(b)
+        if a == b:
+            continue
+        if parent[a] > parent[b]:
+            a, b = b, a
+        parent[a] += parent[b]
+        parent[b] = a
+        if pm == b:
+            pm = a
+    return calls
 
 
 if __name__ == "__main__":
-    for i in range(mod):
-        pre[i] = i
-        cnt[i] = 1
-
-    ans = 0
-    for i in range(1, mod * mod):
-        a = get(i * 2 - 1)
-        b = get(i * 2)
-        if merge(a, b):
-            ans -= 1
-        if cnt[find(root)] >= mod / 100 * 99:
-            print(i + ans)
-            break
+    print(solve())
