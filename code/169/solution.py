@@ -1,21 +1,13 @@
-from random import random
-from math import *
-
-cache = {}
-
-
-def solve(a):
-    if a <= 0:
-        return 1
-    if a in cache:
-        return cache[a]
-    ret = 0
-    if (a & 1) == 1:
-        ret = solve(a >> 1)
-    else:
-        ret = solve(a >> 1) + solve((a >> 1) - 1)
-    cache[a] = ret
-    return ret
+def representations(n):
+    # For the prefix m, keep f(m) and f(m-1), starting with f(-1) = 0.
+    current, previous = 1, 0
+    for bit in bin(n)[2:]:
+        if bit == "0":
+            current += previous
+        else:
+            previous += current
+    return current
 
 
-print(solve(10**25))
+if __name__ == "__main__":
+    print(representations(10**25))

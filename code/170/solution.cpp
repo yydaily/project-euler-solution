@@ -1,69 +1,56 @@
-#include <iostream>  /*{{{*/
-using namespace std; /*}}}*/
-const int len = 10;
-int d[len]    = {9, 8, 7, 6, 5, 4, 3, 2, 1, 0};
-////const int len = 9;
-////int d[len] = {7, 6, 3, 8, 5, 9, 1, 2, 4};
-long long cal(int *a, int l, int r) {
-    long long ret = 0;
-    for (int i = l; i <= r; i++) {
-        ret = ret * 10 + a[i];
-    }
-    return ret;
-}
-int gcd(int a, int b) {
-    if (a == 0)
-        return b;
-    return gcd(b % a, a);
-}
-void add(int *m, int &x) {
-    while (x) {
-        m[x % 10]++;
-        x /= 10;
-    }
-}
-bool check(int a, int b, int c) {
-    if (!(a && b && c))
-        return false;
-    int cache[10];
-    memset(cache, 0, sizeof(cache));
-    for (int i = 0; i < len; i++)
-        cache[d[i]]--;
-    add(cache, a);
-    add(cache, b);
-    add(cache, c);
-    for (int i = 0; i <= 9; i++)
-        if (cache[i] != 0) {
-            return false;
-        }
-    return true;
-}
-bool cal() {
-    for (int i = 1; i < len; i++) {
-        int l = cal(d, 0, i - 1);
-        int r = cal(d, i, len - 1);
-        int g = gcd(l, r);
+#include <algorithm>
+#include <iostream>
+#include <numeric>
+#include <string>
 
-        for (int x = 1; x * x <= g; x++) {
-            if (g % x != 0)
-                continue;
-            if (check(x, l / x, r / x)) {
-                return true;
-            }
-            int y = g / x;
-            if (check(y, l / y, r / y)) {
-                return true;
+int extend(int mask, int value) {
+    do {
+        int bit = 1 << (value % 10);
+        if (mask & bit) return -1;
+        mask |= bit;
+        value /= 10;
+    } while (value);
+    return mask;
+}
+
+bool finish(const std::string& text, int start, int factor, int mask) {
+    if (start == 10) return mask == 1023;
+    int product = 0;
+    for (int i = start; i < 10; ++i) {
+        if (i > start && text[start] == '0') break;
+        product = product * 10 + (text[i] - '0');
+        if (product % factor) continue;
+        int updated = extend(mask, product / factor);
+        if (updated >= 0 && finish(text, i + 1, factor, updated)) return true;
+    }
+    return false;
+}
+
+bool valid(const std::string& text) {
+    int first = 0;
+    for (int cut = 1; cut < 10; ++cut) {
+        first = first * 10 + (text[cut - 1] - '0');
+        if (first % 3) continue;
+        // The common factor divides every product, hence their concatenation.
+        int common = std::gcd(first, std::stoi(text.substr(cut)));
+        for (int d = 1; d * d <= common; ++d) {
+            if (common % d) continue;
+            for (int factor : {d, common / d}) {
+                if (factor % 3) continue;
+                int mask = extend(extend(0, factor), first / factor);
+                if (mask >= 0 && finish(text, cut, factor, mask)) return true;
             }
         }
     }
     return false;
 }
+
 int main() {
+    std::string text = "9876543210";
     do {
-        if (cal()) {
-            cout << cal(d, 0, len - 1) << endl;
-            break;
+        if (valid(text)) {
+            std::cout << text << '\n';
+            return 0;
         }
-    } while (prev_permutation(d, d + len));
-    return 0;
+    } while (std::prev_permutation(text.begin(), text.end()) && text[0] != '0');
 }
