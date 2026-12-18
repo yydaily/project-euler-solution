@@ -1,76 +1,37 @@
-package main /*{{{*/
+package main
 
-import (
-	"fmt"
-	"sort"
-)
+import "fmt"
 
-const e6 = 1000 * 1000
+func solve(limit int) int64 {
+	ways := make([]byte, limit)
+	ways[0] = 1
+	for three := 1; three < limit; three *= 3 {
+		next := append([]byte(nil), ways...)
+		for value, step := three, 2; value < limit; value, step = value*2, step*2 {
+			// Every remaining term has a strictly larger exponent of two.
+			for sum, i := value, 0; sum < limit; sum, i = sum+step, i+1 {
+				next[sum] = min(2, next[sum]+ways[i])
+			}
+		}
+		ways = next
+	}
 
-var (
-	ans   = [e6 + 10]int{}
-	num   = []int{}
-	cache = []int{}
-	p     = [e6 + 10]bool{}
-	prime = []int{}
-)
-
-func init() {
-	for i := 2; i < e6; i++ {
-		if !p[i] {
-			prime = append(prime, i)
-			for j := 2 * i; j < e6; j += i {
-				p[j] = true
+	composite := make([]bool, limit)
+	var total int64
+	for p := 2; p < limit; p++ {
+		if composite[p] {
+			continue
+		}
+		if ways[p] == 1 {
+			total += int64(p)
+		}
+		if p <= limit/p {
+			for j := p * p; j < limit; j += p {
+				composite[j] = true
 			}
 		}
 	}
-
-	a := 1
-	for a < e6 {
-		b := a
-		for b < e6 {
-			if b == 1 {
-				b = 3
-				continue
-			}
-			num = append(num, b)
-			b *= 3
-		}
-		a *= 2
-	}
-	sort.Slice(num, func(i, j int) bool {
-		return num[i] < num[j]
-	})
+	return total
 }
 
-func dfs(now int, index int) {
-	ans[now]++
-	for i := index; i < len(num); i++ {
-		if now+num[i] > e6 {
-			break
-		}
-		can_add := true
-		for _, j := range cache {
-			if num[i]%j == 0 {
-				can_add = false
-				break
-			}
-		}
-		if can_add {
-			cache = append(cache, num[i])
-			dfs(now+num[i], i+1)
-			cache = cache[:len(cache)-1]
-		}
-	}
-}
-
-func main() {
-	dfs(0, 0)
-	rans := 0
-	for _, i := range prime {
-		if ans[i] == 1 {
-			rans += i
-		}
-	}
-	fmt.Println(rans)
-}
+func main() { fmt.Println(solve(1000000)) }
