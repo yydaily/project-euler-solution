@@ -1,30 +1,23 @@
 #include <iostream>
-#include <map>
-#include <set>
 #include <vector>
-using namespace std;
-const int upper = 2e7 + 10;
-bool p[upper];
-long long minn[upper];
-void init() {
-    for (int i = 2; i < upper; i++) {
-        if (!p[i]) {
-            for (int j = i; j < upper; j += i) {
-                p[j]    = true;
-                minn[j] = i;
-            }
+
+long long factor_sum(int n, int k) {
+    // Index i represents the odd number 2*i + 1.
+    std::vector<bool> composite((n + 1) / 2);
+    for (int p = 3; p * p <= n; p += 2) {
+        if (composite[p / 2]) continue;
+        for (int j = p * p; j <= n; j += 2 * p) composite[j / 2] = true;
+    }
+    long long total = 0;
+    for (int p = 2; p <= n; p += (p == 2 ? 1 : 2)) {
+        if (p != 2 && composite[p / 2]) continue;
+        for (long long power = p; power <= n; power *= p) {
+            total += p * (n / power - k / power - (n - k) / power);
         }
-        minn[i] = minn[i / minn[i]] + minn[i];
     }
+    return total;
 }
+
 int main() {
-    init();
-    int lower = 15000000, upper = 20000000;
-    long long ans = 0;
-    for (int i = 1; i <= upper - lower; i++) {
-        ans += minn[lower + i] - minn[i];
-        assert(ans > 0);
-    }
-    cout << ans << endl;
-    return 0;
+    std::cout << factor_sum(20'000'000, 15'000'000) << '\n';
 }

@@ -1,25 +1,27 @@
-from random import random
-from math import *
-
-upper = int(2e7 + 10)
-p = [True for i in range(upper)]
-minn = [0 for i in range(upper)]
+from math import isqrt
 
 
-def init():
-    for i in range(2, upper):
-        if p[i]:
-            for j in range(i, upper, i):
-                p[j] = False
-                minn[j] = i
-        minn[i] = minn[i / minn[i]] + minn[i]
+def factor_sum(n, k):
+    # Index i represents the odd number 2*i + 1.
+    prime = bytearray([1]) * ((n + 1) // 2)
+    for p in range(3, isqrt(n) + 1, 2):
+        if prime[p // 2]:
+            start = p * p // 2
+            prime[start::p] = bytes((len(prime) - 1 - start) // p + 1)
+
+    total = 0
+    p = 2
+    while p <= n:
+        power = p
+        while power <= n:
+            total += p * (n // power - k // power - (n - k) // power)
+            power *= p
+        index = prime.find(b'\1', (p + 1) // 2)
+        if index < 0:
+            break
+        p = 2 * index + 1
+    return total
 
 
 if __name__ == "__main__":
-    init()
-    lower = 15000000
-    upper = 20000000
-    ans = 0
-    for i in range(1, upper - lower + 1):
-        ans += minn[lower + i] - minn[i]
-    print(ans)
+    print(factor_sum(20_000_000, 15_000_000))
