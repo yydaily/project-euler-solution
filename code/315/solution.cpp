@@ -1,79 +1,54 @@
 #include <iostream>
+#include <cmath>
+#include <vector>
 
 using namespace std;
-int trans[10][10];
 
-void init() { /*{{{*/
-    bool light[10][10];
-    memset(light, false, sizeof(light));
-    light[0][1] = light[0][2] = light[0][3] = light[0][5] = light[0][6] = light[0][7] = true;
-    light[1][3] = light[1][6] = true;
-    light[2][1] = light[2][3] = light[2][4] = light[2][5] = light[2][7] = true;
-    light[3][1] = light[3][3] = light[3][4] = light[3][6] = light[3][7] = true;
-    light[4][2] = light[4][3] = light[4][4] = light[4][6] = true;
-    light[5][1] = light[5][2] = light[5][4] = light[5][6] = light[5][7] = true;
-    light[6][1] = light[6][2] = light[6][4] = light[6][5] = light[6][6] = light[6][7] = true;
-    light[7][1] = light[7][2] = light[7][3] = light[7][6] = true;
-    light[8][1] = light[8][2] = light[8][3] = light[8][4] = light[8][5] = light[8][6] = light[8][7] = true;
-    light[9][1] = light[9][2] = light[9][3] = light[9][4] = light[9][6] = light[9][7] = true;
-    for (int i = 0; i < 10; i++)
-        for (int j = 0; j < 10; j++) {
-            trans[i][j] = 0;
-            for (int x = 1; x <= 7; x++) {
-                if (light[i][x] != light[j][x])
-                    trans[i][j]--;
-                if (light[i][x])
-                    trans[i][j]++;
-                if (light[j][x])
-                    trans[i][j]++;
-            }
-        }
-} /*}}}*/
-void cal(int a, int &len, int &sum) {
-    len = sum = 0;
-    while (a) {
-        len++;
-        sum += a % 10;
-        a /= 10;
-    }
+const int mask[] = {119, 36, 93, 109, 46, 107, 123, 39, 127, 111};
+
+int digitSum(int n) {
+    int sum = 0;
+    for (; n > 0; n /= 10) sum += n % 10;
+    return sum;
 }
-int cal(int a, int b) {
-    int ret = 0;
-    while (b) {
-        ret += trans[a % 10][b % 10];
+
+int saved(int a, int b) {
+    int total = 0;
+    while (b > 0) {
+        int common = mask[a % 10] & mask[b % 10];
+        for (; common > 0; common &= common - 1) total += 2;
         a /= 10;
         b /= 10;
     }
-    return ret;
+    return total;
 }
-int cal(int a) { /*{{{*/
-    int len, sum;
-    int ret = 0;
-    // cout<<a;
-    while (a) {
-        cal(a, len, sum);
-        if (a == sum)
-            return ret;
-        ret += cal(a, sum);
-        a = sum;
-        /// cout<<"->"<<a;
+
+int solve() {
+    const int first = 10000001, end = 20000000;
+    vector<bool> composite((end - first + 1) / 2);
+    int root = (int) sqrt(end);
+    vector<bool> small(root + 1);
+    for (int p = 3; p * p < end; p += 2) {
+        if (small[p]) continue;
+        for (int j = p * p; j <= root; j += 2 * p) small[j] = true;
+        int start = (((first + p - 1) / p) | 1) * p;
+        for (int j = start; j < end; j += 2 * p) composite[(j - first) / 2] = true;
     }
-    // cout<<endl;
-    return ret;
-} /*}}}*/
-bool p[20000007];
+    // An eight-digit input has digit sum at most 72.
+    int tail[73] = {};
+    for (int i = 10; i <= 72; ++i) {
+        int s = digitSum(i);
+        tail[i] = saved(i, s) + tail[s];
+    }
+    int total = 0;
+    for (int p = first; p < end; p += 2) {
+        if (composite[(p - first) / 2]) continue;
+        int s = digitSum(p);
+        total += saved(p, s) + tail[s];
+    }
+    return total;
+}
+
 int main() {
-    init();
-    memset(p, false, sizeof(p));
-    long long ans = 0;
-    for (int i = 2; i <= 20000000; i++) {
-        if (!p[i]) {
-            for (int j = i << 1; j <= 20000000; j += i)
-                p[j] = true;
-            if (i >= 10000000)
-                ans += cal(i);
-        }
-    }
-    cout << ans << endl;
-    return 0;
+    cout << solve() << '\n';
 }

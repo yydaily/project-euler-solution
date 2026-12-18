@@ -1,11 +1,15 @@
-#include <iostream>/*{{{*/
-#include <math.h>
-using namespace std; /*}}}*/
-long double solve(long double hight, long double v, long double g) {
-    long double upper = v * v / g / 2 + hight;
-    return acos(-1) * upper * upper / g * v * v;
+#include <iostream>
+#include <cmath>
+#include <iomanip>
+
+using namespace std;
+
+double volume(double height, double speed, double gravity) {
+    double scale = speed * speed / gravity;
+    double peak = height + scale / 2;
+    return acos(-1.0) * scale * peak * peak;
 }
+
 int main() {
-    printf("%.4Lf\n", solve(100, 20, 9.81));
-    return 0;
+    cout << fixed << setprecision(4) << volume(100, 20, 9.81) << '\n';
 }

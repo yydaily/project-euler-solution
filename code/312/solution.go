@@ -1,43 +1,40 @@
-package main /*{{{*/
+package main
 
-import (
-	"fmt"
-)
+import "fmt"
 
-func pow(a, b, mod int64) int64 {
-	var res int64 = 1
-	for b > 0 {
-		if b&1 == 1 {
-			res = res * a % mod
+func power(a, n, mod int64) int64 {
+	result := int64(1)
+	for n > 0 {
+		if n%2 == 1 {
+			result = result * a % mod
 		}
 		a = a * a % mod
-		b >>= 1
+		n /= 2
 	}
-	return res
+	return result
 }
 
-const (
-	mod  = int64(815730721)
-	mod2 = int64(752982204)
-	mod3 = int64(231686832)
-	mod4 = int64(71288256)
-	mod5 = int64(21934848)
-	mod6 = int64(6749184)
-)
-
-func C(n, mod, mod2 int64) int64 {
-	ans := pow(2, pow(3, n-2, mod2), mod)
-	ans2 := pow(3, (pow(3, n-3, mod2)-1)/2*3, mod)
-	return ans * ans2 % mod
+func phi(n int64) int64 {
+	result := n
+	for _, p := range []int64{2, 3, 13} {
+		if n%p == 0 {
+			result -= result / p
+		}
+	}
+	return result
 }
 
-func C3(n int64) int64 {
-	a := C(n, mod5, mod6)
-	b := C(a, mod3, mod4)
-	return C(b, mod, mod2)
+func cycles(depth int, mod int64) int64 {
+	if depth == 0 {
+		return 10000 % mod
+	}
+	period := phi(mod)
+	inner := phi(2 * period)
+	// Lift reduced exponents past the non-coprime prime-power thresholds.
+	h := (cycles(depth-1, inner)+inner-2)%inner + inner
+	// Keep an extra factor of two for division in the second exponent.
+	e := power(3, h, 2*period) + 4*period
+	return power(2, e, mod) * power(3, (e-3)/2, mod) % mod
 }
 
-func main() {
-	fmt.Println(C(10000, mod, mod2))
-	fmt.Println(C3(10000))
-}
+func main() { fmt.Println(cycles(3, 815730721)) } // 13^8

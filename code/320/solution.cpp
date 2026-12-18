@@ -1,71 +1,51 @@
-#include "../template/prime.cpp"
-#include <iostream>/*{{{*/
-const long long e3  = 1000;
-const long long e6  = e3 * e3;
-const long long e9  = e6 * e3;
-const long long e18 = e9 * e9;
-using namespace std; /*}}}*/
+#include <iostream>
+#include <vector>
+#include <algorithm>
 
-long long cnt[e6];
-long long real = 0;
-long long cal(long long a, long long b) {
-    long long ret = 0;
-    while (a > 0) {
-        ret += a / b;
-        a /= b;
+using namespace std;
+using i64 = long long;
+
+const i64 POWER = 1234567890;
+const i64 MOD = 1000000000000000000LL;
+
+i64 inverse(int p, i64 target) {
+    // A block of p^j contributes weight = 1 + p + ... + p^(j-1).
+    i64 weight = 1;
+    while (weight * p + 1 <= target) weight = weight * p + 1;
+    i64 result = 0;
+    while (target > 0) {
+        result += (target / weight) * (weight * (p - 1) + 1);
+        target %= weight;
+        weight /= p;
     }
-    return ret;
+    return result;
 }
-long long cal(int prime) {
-    long long c = cnt[prime];
-    // ret! has c prime
-    // ret/prime + ret/prime/prime + ... + ret/prime/.../prime >= c
-    long long l = 0, r = prime * c;
-    while (l + 5 <= r) {
-        auto mid = (l + r) >> 1;
-        if (cal(mid, prime) >= c)
-            r = mid;
-        else
-            l = mid;
+
+i64 solve(int limit) {
+    vector<int> divisor(limit + 1);
+    for (int p = 2; p <= limit; ++p) {
+        if (divisor[p] != 0) continue;
+        for (int j = p; j <= limit; j += p) divisor[j] = p;
     }
-    for (auto i = l; i <= r; i++) {
-        if (cal(i, prime) >= c)
-            return i;
-    }
-    return -1;
-}
-void add(int a) {
-    while (a != 1) {
-        int p = Prime::MinPrime(a);
-        while (a % p == 0) {
-            cnt[p] += 1234567890;
-            a /= p;
+
+    vector<i64> need(limit + 1);
+    i64 best = 0, total = 0;
+    for (int i = 2; i <= limit; ++i) {
+        int x = i;
+        while (x > 1) {
+            int p = divisor[x];
+            while (x % p == 0) {
+                need[p] += POWER;
+                x /= p;
+            }
+            // The base-p digit sum of best is at most 64*(p-1).
+            if ((need[p] + 64) * (p - 1) > best) best = max(best, inverse(p, need[p]));
         }
-        real = max(real, cal(p));
+        if (i >= 10) total = (total + best) % MOD;
     }
-}
-long long mul(long long a, long long b) {
-    long long ret = 0;
-    while (b) {
-        if (b & 1)
-            ret = (ret + a) % e18;
-        a = (a + a) % e18;
-        b >>= 1;
-    }
-    return ret;
+    return total;
 }
 
-long long S(long long a) {
-    long long ret = 0;
-    for (int i = 2; i <= a; i++) {
-        add(i);
-        if (i >= 10)
-            ret = (ret + real) % e18;
-    }
-    return ret;
-}
 int main() {
-    Prime::init(e6);
-    cout << S(e6) << endl;
-    return 0;
+    cout << solve(1000000) << '\n';
 }
