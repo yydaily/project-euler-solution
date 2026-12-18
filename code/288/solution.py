@@ -1,31 +1,17 @@
-from random import random
-from math import *
-
-n = 61
-upper = 10**7
-mod = 61**10
-s = [0] * (upper + 1)
-pown = [0] * (upper + 1)
-
-
-def init():
-    s[0] = 290797
-    pown[0] = 1
-    for i in range(upper):
-        s[i + 1] = s[i] * s[i] % 50515093
-        s[i] %= n
-        pown[i + 1] = pown[i] * n % mod
-    s[upper] %= n
-
-
-def NF():
-    ans = 0
-    for i in range(upper, 0, -1):
-        ans = ans + s[i] * pown[i - 1]
-        s[i - 1] += s[i]
-    return ans % mod
+def factors(p, q, digits):
+    modulus = p**digits
+    s = 290797
+    result = weight = tail = 0
+    for i in range(1, q + 1):
+        s = s * s % 50515093
+        if i < digits:
+            weight = weight * p + 1
+            result += s % p * weight
+        else:
+            tail += s % p
+    # From index 'digits' onward every coefficient is the same modulo p^digits.
+    return (result + tail * ((modulus - 1) // (p - 1))) % modulus
 
 
 if __name__ == "__main__":
-    init()
-    print(NF())
+    print(factors(61, 10**7, 10))

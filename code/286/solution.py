@@ -1,30 +1,23 @@
-# -*- coding: UTF-8 -*-
-from random import random
-from math import *
-from decimal import Decimal, getcontext
-
-getcontext().prec = 100
-
-l = Decimal(50)
-r = Decimal(100)
-
-
-def cal(a):
-    # dp[i][j] 表示前 i 个球投中 j 个的概率
-    dp = [[Decimal(0) for i in range(51)] for j in range(51)]
-    dp[0][0] = Decimal(1)
-    for i in range(1, 51):
-        for j in range(0, 50):
-            dp[i][j] += dp[i - 1][j] * Decimal(i) / a
-            if j > 0:
-                dp[i][j] += dp[i - 1][j - 1] * (Decimal(1) - Decimal(i) / a)
-    return dp[50][20]
+def probability(q):
+    dp = [1.0] + [0.0] * 20
+    for x in range(1, 51):
+        miss = x / q
+        for hits in range(min(x, 20), 0, -1):
+            dp[hits] = dp[hits] * miss + dp[hits - 1] * (1 - miss)
+        dp[0] *= miss
+    return dp[20]
 
 
-while r - l >= 1e-15:
-    mid = (l + r) / Decimal(2)
-    if cal(mid) > 0.02:
-        l = mid
-    else:
-        r = mid
-print(l.quantize(Decimal("0.0000000001")))
+def solve():
+    low, high = 50.0, 100.0
+    for _ in range(55):
+        mid = (low + high) / 2
+        if probability(mid) > 0.02:
+            low = mid
+        else:
+            high = mid
+    return (low + high) / 2
+
+
+if __name__ == "__main__":
+    print(f"{solve():.10f}")

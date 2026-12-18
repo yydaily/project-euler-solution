@@ -1,27 +1,33 @@
-#include <iostream>  /*{{{*/
-using namespace std; /*}}}*/
-double dp[51][51];
-double cal(double a) {
-    memset(dp, 0, sizeof(dp));
-    dp[0][0] = 1;
-    for (int i = 1; i <= 50; i++) {
-        for (int j = 0; j < 50; j++) {
-            dp[i][j] += dp[i - 1][j] * i / a;
-            if (j) {
-                dp[i][j] += dp[i - 1][j - 1] * (1 - i / a);
-            }
-        }
+#include <iostream>
+#include <algorithm>
+#include <iomanip>
+
+using namespace std;
+
+double probability(double q) {
+    double dp[21] = {};
+    dp[0] = 1;
+    for (int x = 1; x <= 50; ++x) {
+        double miss = double(x) / q;
+        for (int hits = min(x, 20); hits > 0; --hits)
+            dp[hits] = dp[hits] * miss + dp[hits - 1] * (1 - miss);
+        dp[0] *= miss;
     }
-    return dp[50][20];
+    return dp[20];
 }
-int main() {
-    double l = 50, r = 100;
-    while (r - l >= 1e-12) {
-        if (cal((l + r) / 2) > 0.02)
-            l = (l + r) / 2;
+
+double solve() {
+    double low = 50, high = 100;
+    for (int i = 0; i < 55; ++i) {
+        double mid = (low + high) / 2;
+        if (probability(mid) > 0.02)
+            low = mid;
         else
-            r = (l + r) / 2;
+            high = mid;
     }
-    printf("%.10f\n", l);
-    return 0;
+    return (low + high) / 2;
+}
+
+int main() {
+    cout << fixed << setprecision(10) << solve() << '\n';
 }
