@@ -2,70 +2,64 @@ package main
 
 import "fmt"
 
-var l = []int64{}
-var ll = []int{}
+const width = 32
 
-func generate(num2, num3 int) { /*{{{*/
-	if num2+num3 == 1 {
-		a := int64(0)
-		for _, i := range ll {
-			a |= (int64(1) << i)
+var ids = make(map[int]int)
+var pairs [][2]int
+
+func rowID(mask int) int {
+	if id, ok := ids[mask]; ok {
+		return id
+	}
+	id := len(ids)
+	ids[mask] = id
+	return id
+}
+
+func extend(x, y, a, b int) {
+	if x == y {
+		if x == width {
+			pairs = append(pairs, [2]int{rowID(a), rowID(b)})
 		}
-		l = append(l, a)
 		return
 	}
-	base := 0
-	if len(ll) > 0 {
-		base = ll[len(ll)-1]
-	}
-	if num2 > 0 {
-		ll = append(ll, base+2)
-		generate(num2-1, num3)
-		ll = ll[:len(ll)-1]
-	}
-	if num3 > 0 {
-		ll = append(ll, base+3)
-		generate(num2, num3-1)
-		ll = ll[:len(ll)-1]
-	}
-} /*}}}*/
-var mat = [][]int{}
-
-func gen(a []int64) []int64 { /*{{{*/
-	ret := make([]int64, len(a))
-	for i := 0; i < len(mat); i++ {
-		for _, j := range mat[i] {
-			ret[i] += a[j]
+	// Only the other endpoint can cause a new crack.
+	for length := 2; length <= 3; length++ {
+		end := min(x, y) + length
+		if end > width {
+			continue
+		}
+		seam := 0
+		if end < width {
+			seam = 1 << end
+		}
+		if x < y {
+			extend(end, y, a|seam, b)
+		} else {
+			extend(x, end, a, b|seam)
 		}
 	}
-	return ret
-} /*}}}*/
+}
 func main() {
-	h := 10
-	w := 32
-	for i := w % 2; i*3 <= w; i += 2 {
-		j := (w - i*3) / 2
-		generate(j, i)
+	// The first bricks must differ. Generate each unordered pair once.
+	extend(2, 3, 1<<2, 1<<3)
+	ways := make([]int64, len(ids))
+	for i := range ways {
+		ways[i] = 1
 	}
-	mat = make([][]int, len(l))
-	for i := range l {
-		for j := i + 1; j < len(l); j++ {
-			if (l[i] & l[j]) == 0 {
-				mat[i] = append(mat[i], j)
-				mat[j] = append(mat[j], i)
-			}
+	for height := 2; height <= 5; height++ {
+		next := make([]int64, len(ids))
+		for _, pair := range pairs {
+			a, b := pair[0], pair[1]
+			next[a] += ways[b]
+			next[b] += ways[a]
 		}
+		ways = next
 	}
-	ans := make([]int64, len(l))
-	for i := 0; i < len(ans); i++ {
-		ans[i] = 1
+	// Join two five-row walls across their middle seam in either order.
+	var total int64
+	for _, pair := range pairs {
+		total += 2 * ways[pair[0]] * ways[pair[1]]
 	}
-	for i := 1; i < h; i++ {
-		ans = gen(ans)
-	}
-	answer := int64(0)
-	for _, i := range ans {
-		answer += i
-	}
-	fmt.Printf("%d\n", answer)
+	fmt.Println(total)
 }
