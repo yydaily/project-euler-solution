@@ -1,55 +1,37 @@
-from math import sqrt
-
-number = []
+from math import isqrt
 
 
-def gen(a):
-    global number_cnt
-    len = 0
-    digit = []
-    while a > 0:
-        digit.append(a % 10)
-        len += 1
-        a //= 10
-
-    v, v2 = 0, 0
-    for i in range(len - 1, -1, -1):
-        v = v * 10 + digit[i]
-        if i > 0:
-            v2 = v2 * 10 + digit[i]
-    for i in range(0, len):
-        v = v * 10 + digit[i]
-        v2 = v2 * 10 + digit[i]
-    number.append(v)
-    number.append(v2)
-
-
-def check(a):
-    cnt = 0
-    for i in range(2, a):
-        i3 = i * i * i
-        if i3 > a:
-            break
-        x = int(sqrt(a - i3))
-        if x > 1 and x * x + i3 == a:
-            cnt += 1
-        if cnt > 4:
-            return False
-    return cnt == 4
+def matches():
+    mod = 16 * 9 * 7
+    squares = {x*x % mod for x in range(mod)}
+    buckets = [[] for _ in range(mod)]
+    b = 2
+    digits = 1
+    while True:
+        while b**3 < 10**digits:
+            cube = b**3
+            for r in squares:
+                buckets[(cube + r) % mod].append(cube)
+            b += 1
+        start = 10**((digits - 1) // 2)
+        for half in range(start, 10 * start):
+            s = str(half)
+            x = int(s + s[-1 - digits % 2::-1])
+            ways = 0
+            for cube in buckets[x % mod]:
+                diff = x - cube
+                if diff < 4:
+                    break
+                if isqrt(diff)**2 == diff:
+                    ways += 1
+                    if ways > 4:
+                        break
+            if ways == 4:
+                yield x
+        digits += 1
 
 
 if __name__ == "__main__":
-    cnt = 0
-    sum = 0
-    for i in range(100000):
-        gen(i)
-    print("gen over!")
-    number.sort()
-    for i in number:
-        if check(i):
-            cnt += 1
-            sum += i
-            print("found ", i)
-        if cnt == 5:
-            break
-    print(sum)
+    from itertools import islice
+
+    print(sum(islice(matches(), 5)))

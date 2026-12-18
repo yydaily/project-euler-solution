@@ -1,53 +1,45 @@
 #include <iostream>
-#include <math.h>
 #include <vector>
-using namespace std;
-vector<long long> number;
-void gen(long long a) {
-    long long len = 0;
-    long long digit[5];
-    while (a) {
-        digit[len++] = a % 10;
-        a /= 10;
-    }
+#include <cmath>
 
-    long long v = 0, v2 = 0;
-    for (long long i = len - 1; i >= 0; i--) {
-        v = v * 10 + digit[i];
-        if (i)
-            v2 = v2 * 10 + digit[i];
-    }
-    for (long long i = 0; i < len; i++) {
-        v  = v * 10 + digit[i];
-        v2 = v2 * 10 + digit[i];
-    }
-    number.push_back(v);
-    number.push_back(v2);
-}
-bool check(long long a) {
-    long long cnt = 0;
-    for (long long i = 2; i * i * i <= a; i++) {
-        long long x = sqrt(a - i * i * i);
-        if (x > 1 && x * x + i * i * i == a)
-            cnt++;
-    }
-    return cnt == 4;
-}
-int main() {
-    long long cnt = 0;
-    long long sum = 0;
-    for (long long i = 0; i < 100000; i++)
-        gen(i);
-    sort(number.begin(), number.end());
-    for (auto i : number) {
-        if (check(i)) {
-            cnt++;
-            cout << "found " << i << endl;
-            sum += i;
+using namespace std;
+using i64 = long long;
+
+i64 solve(int wanted) {
+    const int MOD = 16 * 9 * 7;
+    vector<bool> square(MOD);
+    vector<vector<int>> buckets(MOD);
+    for (int i = 0; i < MOD; ++i) square[i * i % MOD] = true;
+
+    int b = 2, start = 1;
+    i64 total = 0, bound = 10;
+    for (int digits = 1; ; ++digits, bound *= 10) {
+        for (; 1LL * b * b * b < bound; ++b) {
+            int cube = b * b * b;
+            for (int r = 0; r < MOD; ++r) {
+                if (square[r]) buckets[(cube + r) % MOD].push_back(cube);
+            }
         }
-        if (cnt == 5)
-            break;
+        if (digits > 1 && digits % 2 == 1) start *= 10;
+        for (int half = start; half < 10 * start; ++half) {
+            int x = half;
+            int tail = digits % 2 == 0 ? half : half / 10;
+            for (; tail > 0; tail /= 10) x = x * 10 + tail % 10;
+            int ways = 0;
+            for (int cube : buckets[x % MOD]) {
+                int diff = x - cube;
+                if (diff < 4) break;
+                int r = (int) sqrt(diff);
+                if (r * r == diff && ++ways > 4) break;
+            }
+            if (ways == 4) {
+                total += x;
+                if (--wanted == 0) return total;
+            }
+        }
     }
-    cout << sum << endl;
-    return 0;
+}
+
+int main() {
+    cout << solve(5) << '\n';
 }

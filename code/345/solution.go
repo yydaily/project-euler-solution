@@ -2,9 +2,7 @@ package main
 
 import "fmt"
 
-const l = 15
-
-var num = [][]int{
+var MATRIX = [][]int{
 	{7, 53, 183, 439, 863, 497, 383, 563, 79, 973, 287, 63, 343, 169, 583},
 	{627, 343, 773, 959, 943, 767, 473, 103, 699, 303, 957, 703, 583, 639, 913},
 	{447, 283, 463, 29, 23, 487, 463, 993, 119, 883, 327, 493, 423, 159, 743},
@@ -19,35 +17,52 @@ var num = [][]int{
 	{821, 461, 843, 513, 17, 901, 711, 993, 293, 157, 274, 94, 192, 156, 574},
 	{34, 124, 4, 878, 450, 476, 712, 914, 838, 669, 875, 299, 823, 329, 699},
 	{815, 559, 813, 459, 522, 788, 168, 586, 966, 232, 308, 833, 251, 631, 107},
-	{813, 883, 451, 509, 615, 77, 281, 613, 459, 205, 380, 274, 302, 35, 805}}
-var ans = make([][]int, 20)
+	{813, 883, 451, 509, 615, 77, 281, 613, 459, 205, 380, 274, 302, 35, 805},
+}
 
-func init() {
-	for i := range ans {
-		ans[i] = make([]int, 1<<15)
-	}
-}
-func max(a, b int) int {
-	if a > b {
-		return a
-	}
-	return b
-}
-func main() {
-	x := (1 << l) - 1
-	for i := 0; i < l; i++ {
-		for j := 0; j < l; j++ {
-			if i == 0 {
-				ans[i][1<<j] = num[i][j]
-				continue
-			}
-			for k := 0; k < x; k++ {
-				if (k & (1 << j)) != 0 {
+// Minimize negated entries. Column zero starts each augmenting path.
+func solve(a [][]int) int {
+	n := len(a)
+	u, v := make([]int, n+1), make([]int, n+1)
+	match, prev := make([]int, n+1), make([]int, n+1)
+	const inf = 1000000000
+	for row := 1; row <= n; row++ {
+		match[0] = row
+		j := 0
+		used, slack := make([]bool, n+1), make([]int, n+1)
+		for k := range slack {
+			slack[k] = inf
+		}
+		for match[j] != 0 {
+			used[j] = true
+			i, delta, next := match[j], inf, 0
+			for k := 1; k <= n; k++ {
+				if used[k] {
 					continue
 				}
-				ans[i][k|(1<<j)] = max(ans[i][k|(1<<j)], ans[i-1][k]+num[i][j])
+				cost := -a[i-1][k-1] - u[i] - v[k]
+				if cost < slack[k] {
+					slack[k], prev[k] = cost, j
+				}
+				if slack[k] < delta {
+					delta, next = slack[k], k
+				}
 			}
+			for k := 0; k <= n; k++ {
+				if used[k] {
+					u[match[k]] += delta
+					v[k] -= delta
+				} else {
+					slack[k] -= delta
+				}
+			}
+			j = next
+		}
+		for j != 0 {
+			match[j] = match[prev[j]]
+			j = prev[j]
 		}
 	}
-	fmt.Printf("%d\n", ans[l-1][x])
+	return v[0]
 }
+func main() { fmt.Println(solve(MATRIX)) }
