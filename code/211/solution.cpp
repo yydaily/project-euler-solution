@@ -1,53 +1,42 @@
-#include "../template/bigint.cpp"
-#include "../template/china_reminder.cpp"
-#include "../template/euler.cpp"
-#include "../template/pell.cpp"
-#include "../template/prime.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
+#include <algorithm>
+#include <cmath>
+#include <iostream>
+#include <numeric>
 #include <vector>
-const long long e2 = 100;
-const long long e3 = e2 * 10;
-const long long e4 = e3 * 10;
-const long long e5 = e4 * 10;
-const long long e6 = e4 * e2;
-const long long e7 = e6 * 10;
-const long long e8 = e7 * 10;
-const long long e9 = e8 * 10;
-long long _mod     = e9 + 7;
-using namespace std; /*}}}*/
-
-const int upper = 64 * e6;
-
-bool check(int a) {
-    long long now = 1;
-    while (a != 1) {
-        int p         = Prime::MinPrime(a);
-        int cnt       = 0;
-        long long buf = 1;
-        while (a % p == 0) {
-            a /= p;
-            cnt++;
-            buf = buf * p * p + 1;
-        }
-        now *= buf;
-    }
-    long long s = sqrt(now);
-    return s * s == now;
-}
 
 int main() {
-    Prime::init(32 * e3);
-    long long ans = 0;
-    for (int i = 1; i < upper; i++) {
-        if (check(i)) {
-            cout << i << endl;
-            ans += i;
+    constexpr int limit = 64'000'000, block = 1 << 18;
+    std::vector<int> primes;
+    for (int p = 2; p * p < limit; ++p) {
+        if (std::none_of(primes.begin(), primes.end(), [p](int q) { return p % q == 0; }))
+            primes.push_back(p);
+    }
+
+    long long total = 0;
+    std::vector<int> remaining(block);
+    std::vector<long long> sigma(block);
+    for (int low = 1; low < limit; low += block) {
+        int size = std::min(block, limit - low);
+        std::iota(remaining.begin(), remaining.begin() + size, low);
+        std::fill_n(sigma.begin(), size, 1);
+        for (int p : primes) {
+            if (p * p >= low + size) break;
+            for (int i = (p - low % p) % p; i < size; i += p) {
+                long long factor = 1;
+                do {
+                    remaining[i] /= p;
+                    factor = factor * p * p + 1;
+                } while (remaining[i] % p == 0);
+                sigma[i] *= factor;
+            }
+        }
+        for (int i = 0; i < size; ++i) {
+            // A remaining prime can only occur to the first power.
+            long long q = remaining[i];
+            if (q > 1) sigma[i] *= 1 + q * q;
+            long long root = std::llround(std::sqrt(sigma[i]));
+            if (root * root == sigma[i]) total += low + i;
         }
     }
-    cout << ans << endl;
-    return 0;
+    std::cout << total << '\n';
 }

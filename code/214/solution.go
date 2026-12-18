@@ -1,33 +1,36 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"math/bits"
+)
 
-var num, e []int
-var maxm = 4000*10000 + 1
-
-func init() {
-	num = make([]int, maxm)
-	for i := 1; i < maxm; i++ {
-		num[i] = i
+func main() {
+	const limit = 40_000_000
+	// Index i represents 2*i+1. Store any odd prime divisor of each composite.
+	weight := make([]uint16, limit/2)
+	for p := 3; p*p < limit; p += 2 {
+		if weight[p/2] != 0 {
+			continue
+		}
+		for n := p * p; n < limit; n += 2 * p {
+			weight[n/2] = uint16(p)
+		}
 	}
-	e = make([]int, maxm)
-	for i := 2; i < maxm; i++ {
-		if num[i] == i {
-			for j := i; j < maxm; j += i {
-				num[j] = num[j] / i * (i - 1)
+	var total int64
+	for n := 3; n < limit; n += 2 {
+		p := int(weight[n/2])
+		if p != 0 {
+			// Both smaller entries already hold additive weights.
+			weight[n/2] = weight[p/2] + weight[n/p/2]
+		} else {
+			a := bits.TrailingZeros(uint(n - 1))
+			odd := (n - 1) >> a
+			weight[n/2] = uint16(a) + weight[odd/2]
+			if weight[n/2]+2 == 25 {
+				total += int64(n)
 			}
 		}
 	}
-}
-
-func main() {
-	e[1] = 1
-	ans := int64(0)
-	for i := 2; i < maxm; i++ {
-		e[i] = e[num[i]] + 1
-		if e[i] == 25 && num[i] == i-1 {
-			ans += int64(i)
-		}
-	}
-	fmt.Printf("%d\n", ans)
+	fmt.Println(total)
 }
