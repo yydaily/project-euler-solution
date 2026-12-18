@@ -1,18 +1,43 @@
-#include <iostream>/*{{{*/
-const long long e3 = 1000;
-const long long e6 = e3 * e3;
-using namespace std; /*}}}*/
-int solve(int upper) {
-    int ret    = upper / 34 * 5 + (upper >= 15) + (upper >= 35) + (upper >= 1);
-    int data[] = {5, 9, 21, 25, 29};
-    for (int i = 0; i < 5; i++)
-        if (upper % 34 >= data[i])
-            ret++;
-    return upper - ret;
+#include <iostream>
+#include <vector>
+#include <stdexcept>
+
+using namespace std;
+
+int winning(int limit) {
+    const int start = 64;
+    const int size = 4 * start + 2;
+    vector<int> grundy(size), seen(2 * size);
+    for (int n = 2; n < size; ++n) {
+        for (int i = 0; i < n / 2; ++i)
+            seen[grundy[i] ^ grundy[n - 2 - i]] = n;
+        while (seen[grundy[n]] == n)
+            ++grundy[n];
+    }
+
+    // This finite check implies periodicity for all larger n by induction.
+    for (int period = 1; period <= start; ++period) {
+        bool valid = true;
+        for (int i = start; i < 2 * start + period + 2; ++i) {
+            if (grundy[i] != grundy[i + period]) {
+                valid = false;
+                break;
+            }
+        }
+        if (!valid)
+            continue;
+        int result = 0;
+        for (int i = 1; i < start && i <= limit; ++i)
+            if (grundy[i] != 0)
+                ++result;
+        for (int i = start; i < start + period && i <= limit; ++i)
+            if (grundy[i] != 0)
+                result += 1 + (limit - i) / period;
+        return result;
+    }
+    throw logic_error("No verified period");
 }
+
 int main() {
-    cout << solve(5) << endl;
-    cout << solve(50) << endl;
-    cout << solve(e6) << endl;
-    return 0;
+    cout << winning(1000000) << '\n';
 }

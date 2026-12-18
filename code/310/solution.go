@@ -1,60 +1,34 @@
-package main /*{{{*/
+package main
 
 import (
 	"fmt"
+	"math"
 )
 
-var (
-	sg  = [200000]int64{}
-	cnt = [200000]int64{}
-)
-
-func init_sg(upper int64) {
-	for i := range sg {
-		sg[i] = 0
-		cnt[i] = 0
-	}
-	cnt[0] = 1
-	for i := int64(1); i <= upper; i++ {
-		m := map[int64]bool{}
-		for j := int64(1); j*j <= i; j++ {
-			m[sg[i-j*j]] = true
+func losing(limit int) int64 {
+	size := int(math.Sqrt(float64(limit))) + 1
+	grundy, seen := make([]int, limit+1), make([]int, size)
+	freq := make([]int64, size)
+	freq[0] = 1
+	for n := 1; n <= limit; n++ {
+		for j := 1; j*j <= n; j++ {
+			seen[grundy[n-j*j]] = n
 		}
-		for j := int64(0); ; j++ {
-			if m[j] {
-				continue
-			}
-			sg[i] = j
-			cnt[j]++
-			break
+		for seen[grundy[n]] == n {
+			grundy[n]++
 		}
+		freq[grundy[n]]++
 	}
-}
-
-func S(upper int64) int64 {
-	init_sg(upper)
-	ans1, ans2, ans3, ans4 := int64(0), int64(0), int64(0), cnt[0]
-	for i := int64(0); i <= upper; i++ {
-		if sg[i] == 0 {
-			ans2 += upper - i
-			ans3 += i
-		}
-	}
-	buf := int64(0)
-	for i := 0; cnt[i] > 0; i++ {
-		for j := 0; cnt[j] > 0; j++ {
-			for k := 0; cnt[k] > 0; k++ {
-				if (i ^ j ^ k) == 0 {
-					buf += cnt[i] * cnt[j] * cnt[k]
-				}
+	// Burnside's lemma for the six permutations of three heaps.
+	var ordered int64
+	for x, a := range freq {
+		for y, b := range freq {
+			if x^y < size {
+				ordered += a * b * freq[x^y]
 			}
 		}
 	}
-	ans1 = (buf - ans2*3 - ans3*3 - ans4) / 6
-	return ans1 + ans2 + ans3 + ans4
+	return (ordered + int64(3*(limit+1)+2)*freq[0]) / 6
 }
 
-func main() {
-	fmt.Println(S(29))
-	fmt.Println(S(100000))
-}
+func main() { fmt.Println(losing(100000)) }

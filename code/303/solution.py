@@ -1,34 +1,16 @@
-from random import random
-from math import *
+def quotient(n):
+    # Append digits in numeric order. Each remainder needs just its first prefix.
+    seen = bytearray(n)
+    queue = [(0, 0)]
+    for remainder, value in queue:
+        for digit in range(1 if not value and not remainder else 0, 3):
+            q, r = divmod(10 * remainder + digit, n)
+            if r == 0:
+                return 10 * value + q
+            if not seen[r]:
+                seen[r] = 1
+                queue.append((r, 10 * value + q))
 
 
-def cal(a):
-    if a == 9999:
-        return 0
-    x = []
-    ano = []
-    x.append([0, 0])
-    i = 1
-    while True:
-        for j in x:
-            if j[0] > 0 or j[1] > 0:
-                now = [j[0] * 10 + (j[1] * 10) // a, (j[1] * 10) % a]
-                if now[1] == 0:
-                    return now[0]
-                ano.append(now)
-
-            now = [j[0] * 10 + (j[1] * 10 + 1) // a, (j[1] * 10 + 1) % a]
-            if now[1] == 0:
-                return now[0]
-            ano.append(now)
-
-            now = [j[0] * 10 + (j[1] * 10 + 2) // a, (j[1] * 10 + 2) % a]
-            if now[1] == 0:
-                return now[0]
-            ano.append(now)
-        x = ano
-        ano = []
-        i *= 10
-
-
-print(sum(cal(i) for i in range(1, 10001)) + 1111333355557778)
+if __name__ == "__main__":
+    print(sum(quotient(n) for n in range(1, 10001)))
