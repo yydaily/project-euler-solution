@@ -1,17 +1,19 @@
-from random import random
-from math import *
+def count(low, high):
+    # Count step numbers confined to [low, high], with no leading zero.
+    ways = [0] * 10
+    for digit in range(max(1, low), high + 1):
+        ways[digit] = 1
+    total = sum(ways)
+    for _ in range(2, 41):
+        following = [0] * 10
+        for digit in range(low, high):
+            following[digit] += ways[digit + 1]
+            following[digit + 1] += ways[digit]
+        ways = following
+        total += sum(ways)
+    return total
 
-cnt = [[[0 for i in range(1050)] for j in range(11)] for k in range(50)]
 
-for i in range(1, 10):
-    cnt[1][i][1 << i] = 1
-
-for i in range(1, 40):
-    for j in range(0, 10):
-        for k in range(0, 1024):
-            if j > 0:
-                cnt[i + 1][j - 1][k | 1 << (j - 1)] += cnt[i][j][k]
-            if j < 9:
-                cnt[i + 1][j + 1][k | 1 << (j + 1)] += cnt[i][j][k]
-
-print(sum(cnt[i][j][1023] for i in range(10, 41) for j in range(10)))
+if __name__ == "__main__":
+    # Visiting 0 and 9 forces a visit to every digit in between.
+    print(count(0, 9) - count(1, 9) - count(0, 8) + count(1, 8))

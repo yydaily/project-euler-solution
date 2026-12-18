@@ -1,49 +1,31 @@
-package main /*{{{*/
+package main
 
-import (
-	"fmt"
-	"math"
-)
+import "fmt"
 
-const (
-	e4  = int64(10000)
-	e5  = int64(100000)
-	e6  = int64(1000000)
-	e7  = int64(10000000)
-	e8  = e4 * e4
-	mod = int64(1e9 + 7)
-)
-
-func sqrt(a int64) int64 {
-	x := math.Sqrt(float64(a))
-	return int64(x)
+// Count step numbers confined to [low, high], with no leading zero.
+func count(low, high int) int64 {
+	var ways [10]int64
+	for d := low; d <= high; d++ {
+		if d != 0 {
+			ways[d] = 1
+		}
+	}
+	var total int64
+	for length := 1; length <= 40; length++ {
+		for _, value := range ways {
+			total += value
+		}
+		var next [10]int64
+		for d := low; d < high; d++ {
+			next[d] += ways[d+1]
+			next[d+1] += ways[d]
+		}
+		ways = next
+	}
+	return total
 }
 
-/*}}}*/
-
-var cnt = [50][11][1050]int64{}
-
 func main() {
-	for i := 1; i <= 9; i++ {
-		cnt[1][i][1<<i] = 1
-	}
-	for i := 1; i < 40; i++ {
-		for j := 0; j <= 9; j++ {
-			for k := 0; k < 1024; k++ {
-				if j > 0 {
-					cnt[i+1][j-1][k|1<<(j-1)] += cnt[i][j][k]
-				}
-				if j < 9 {
-					cnt[i+1][j+1][k|1<<(j+1)] += cnt[i][j][k]
-				}
-			}
-		}
-	}
-	ans := int64(0)
-	for i := 10; i <= 40; i++ {
-		for j := 0; j < 10; j++ {
-			ans += cnt[i][j][1023]
-		}
-	}
-	fmt.Println(ans)
+	// Visiting 0 and 9 forces a visit to every digit in between.
+	fmt.Println(count(0, 9) - count(1, 9) - count(0, 8) + count(1, 8))
 }
