@@ -1,46 +1,35 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"math/big"
+	"math/bits"
+)
 
-const value_upper = 300000
-
-var ans [][]int
-var back [][]int
-
-func init() { /*{{{*/
-	ans = make([][]int, 52)
-	back = make([][]int, 52)
-	for i := range ans {
-		ans[i] = make([]int, value_upper)
-		back[i] = make([]int, value_upper)
-	}
-} /*}}}*/
-func add(a int) {
-	for i := 0; i <= 50; i++ {
-		for j := 0; j < value_upper-a; j++ {
-			back[i+1][j+a] += ans[i][j]
-			if back[i+1][j+a] > 2 {
-				back[i+1][j+a] = 2
-			}
-		}
-	}
-	for i := 0; i <= 51; i++ {
-		for j := 0; j < value_upper; j++ {
-			ans[i][j] = back[i][j]
-		}
-	}
-}
 func main() {
-	ans[0][0] = 1
-	back[0][0] = 1
+	// Bit s records whether sum s occurs at least once or at least twice.
+	var seen, repeated [51]big.Int
+	seen[0].SetInt64(1)
+	var added, duplicates, overlap big.Int
+	total := 0
 	for i := 1; i <= 100; i++ {
-		add(i * i)
-	}
-	ret := 0
-	for i := 0; i < value_upper; i++ {
-		if ans[50][i] == 1 {
-			ret += i
+		square := uint(i * i)
+		total += i * i
+		for k := min(i, 50); k > 0; k-- {
+			added.Lsh(&seen[k-1], square)
+			duplicates.Lsh(&repeated[k-1], square)
+			overlap.And(&seen[k], &added)
+			duplicates.Or(&duplicates, &overlap)
+			repeated[k].Or(&repeated[k], &duplicates)
+			seen[k].Or(&seen[k], &added)
 		}
 	}
-	fmt.Printf("%d\n", ret)
+	// Complementary 50-element subsets pair unique sums to total.
+	var unique big.Int
+	unique.Xor(&seen[50], &repeated[50])
+	count := 0
+	for _, word := range unique.Bits() {
+		count += bits.OnesCount(uint(word))
+	}
+	fmt.Println(int64(count) * int64(total) / 2)
 }
