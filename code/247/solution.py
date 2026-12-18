@@ -1,63 +1,37 @@
-from random import random
-from math import *
-from decimal import *
-
-getcontext().prec = 300
+from math import sqrt
 
 
-def get_min_area(a, b):
-    start = [(Decimal(1), Decimal(0), 0, 0)]
+def side(x, y):
+    return 2 * (1 - x * y) / (sqrt((x - y) * (x - y) + 4) + x + y)
 
-    min_area = Decimal(10)
 
-    while len(start) > 0:
-        now = start.pop()
-        if now[2] > a or now[3] > b:
+def smallest(x, y, left, below):
+    s = side(x, y)
+    if not left and not below:
+        return s
+    result = s
+    if left:
+        result = min(result, smallest(x + s, y, left - 1, below))
+    if below:
+        result = min(result, smallest(x, y + s, left, below - 1))
+    return result
+
+
+def rank(left, below):
+    cutoff = smallest(1, 0, left, below)
+    count = 0
+    stack = [(1, 0)]
+    while stack:
+        x, y = stack.pop()
+        s = side(x, y)
+        if s < cutoff:
             continue
-
-        # cal delta
-        delta = now[0] + now[1]
-        delta = delta * delta
-        delta -= 4 * now[0] * now[1] - 4
-        delta = delta.sqrt()
-
-        # cal dis
-        dis = (delta - now[0] - now[1]) / Decimal(2)
-
-        # update area
-        if now[2] == a and now[3] == b:
-            min_area = min(min_area, dis * dis)
-            continue
-
-        # spread
-        start.append((now[0], now[1] + dis, now[2], now[3] + 1))
-        start.append((now[0] + dis, now[1], now[2] + 1, now[3]))
-    return min_area
+        count += 1
+        # Visit the upper branch first so the long bottom row stays off the stack.
+        stack.append((x + s, y))
+        stack.append((x, y + s))
+    return count
 
 
-def get_index(area):
-    start = [(Decimal(1), Decimal(0))]
-    ans = 0
-    while len(start) > 0:
-        now = start.pop()
-        # cal delta
-        delta = now[0] + now[1]
-        delta = delta * delta
-        delta -= 4 * now[0] * now[1] - 4
-        delta = delta.sqrt()
-
-        # cal dis
-        dis = (delta - now[0] - now[1]) / Decimal(2)
-
-        if dis * dis < area:
-            continue
-
-        ans += 1
-        start.append((now[0], now[1] + dis))
-        start.append((now[0] + dis, now[1]))
-    return ans
-
-
-area = get_min_area(3, 3)
-ans = get_index(area)
-print(ans)
+if __name__ == "__main__":
+    print(rank(3, 3))

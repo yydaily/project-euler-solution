@@ -1,96 +1,64 @@
-package main /*{{{*/
+package main
 
-import (
-	"fmt"
-	"math"
-	"reflect"
-)
+import "fmt"
 
-const (
-	e4  = int64(10000)
-	e5  = int64(100000)
-	e6  = int64(1000000)
-	e7  = int64(10000000)
-	e8  = e4 * e4
-	mod = int64(250)
-)
+const size = 250
+const base int64 = 100_000_000
+const mod = base * base
 
-func sqrt(a int64) int64 {
-	x := math.Sqrt(float64(a))
-	return int64(x)
+type counts [size]int64
+
+func residue(n int) int {
+	value, power := 1, n%size
+	for e := n; e > 0; e >>= 1 {
+		if e&1 != 0 {
+			value = value * power % size
+		}
+		power = power * power % size
+	}
+	return value
 }
 
-func add(list ...interface{}) int64 { /*{{{*/
-	if len(list) == 0 {
-		return 0
-	}
-	ret := int64(0)
-	for _, i := range list {
-		buf := int64(0)
-		switch reflect.TypeOf(i).String() {
-		case "int":
-			buf = int64(i.(int))
-		case "int64":
-			buf = i.(int64)
-		}
-		ret = (ret + buf) % mod
-	}
-	return ret
-} /*}}}*/
-func mul(list ...interface{}) int64 { /*{{{*/
-	if len(list) == 0 {
-		return 0
-	}
-	ret := int64(1)
-	for _, i := range list {
-		buf := int64(0)
-		switch reflect.TypeOf(i).String() {
-		case "int":
-			buf = int64(i.(int))
-		case "int64":
-			buf = i.(int64)
-		}
-		buf %= mod
-		base := ret
-		ret = 0
-		for buf > 0 {
-			if (buf & 1) == 1 {
-				ret = add(ret, base)
-			}
-			base = add(base, base)
-			buf >>= 1
-		}
-	}
-	return ret
-} /*}}}*/
-func qpow(a, b int64) int64 { /*{{{*/
-	ret := int64(1)
-	for b > 0 {
-		if (b & 1) == 1 {
-			ret = mul(ret, a)
-		}
-		a = mul(a, a)
-		b >>= 1
-	}
-	return ret
-} /*}}}*/
-/*}}}*/
+// Split each coefficient into two 8-digit parts to avoid overflow.
+func product(x, y int64) int64 {
+	low := (x % base) * (y % base)
+	cross := (x/base)*(y%base) + (x%base)*(y/base)
+	return (low + (cross%base)*base) % mod
+}
 
-var num = [300]int64{}
-var cc = [300]int64{}
-var mod2 = e8 * e8
+func combine(a, b counts) counts {
+	var result counts
+	for i, x := range a {
+		for j, y := range b {
+			k := (i + j) % size
+			result[k] = (result[k] + product(x, y)) % mod
+		}
+	}
+	return result
+}
 
 func main() {
-	num[0] = 1
-	for i := int64(1); i <= 250250; i++ {
-		now := qpow(i, i)
-		cc = [300]int64{}
-		for i := 0; i < 250; i++ {
-			cc[add(i, now)] = (cc[add(i, now)] + num[i]) % mod2
+	// i^i mod 250 repeats every 500 terms. Keep the first 250 for the tail.
+	block := counts{1}
+	var result counts
+	for i := 1; i <= 500; i++ {
+		shift := residue(i)
+		var next counts
+		for j := range next {
+			next[j] = (block[j] + block[(j+size-shift)%size]) % mod
 		}
-		for i := 0; i < 250; i++ {
-			num[i] = (num[i] + cc[i]) % mod2
+		block = next
+		if i == 250 {
+			result = block
 		}
 	}
-	fmt.Println(num[0] - 1)
+	for repeats := 500; repeats > 0; repeats >>= 1 {
+		if repeats&1 != 0 {
+			result = combine(result, block)
+		}
+		if repeats > 1 {
+			block = combine(block, block)
+		}
+	}
+	fmt.Printf("%016d\n", (result[0]+mod-1)%mod)
 }
