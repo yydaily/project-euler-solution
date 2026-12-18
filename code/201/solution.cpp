@@ -1,31 +1,22 @@
-#include <bits/stdc++.h>
-
-using namespace std;
-const int value_upper = 300000;
-int ans[52][value_upper]; // 用i个数字组成j的方案数
-int back[52][value_upper];
-
-void add(int a) {
-    for (int i = 0; i <= 50; i++)
-        for (int j = 0; j < value_upper - a; j++)
-            if (ans[i][j] > 0) {
-                back[i + 1][j + a] += ans[i][j];
-                if (back[i + 1][j + a] > 2)
-                    back[i + 1][j + a] = 2;
-            }
-    for (int i = 0; i <= 51; i++)
-        for (int j = 0; j < value_upper; j++)
-            ans[i][j] = back[i][j];
-}
+#include <algorithm>
+#include <bitset>
+#include <iostream>
 
 int main() {
-    ans[0][0]  = 1;
-    back[0][0] = 1;
-    for (int i = 1; i <= 100; i++)
-        add(i * i);
-    int ret = 0;
-    for (int i = 0; i < value_upper; i++)
-        ret += (ans[50][i] == 1) * i;
-    cout << ret << endl;
-    return 0;
+    constexpr int total = 100 * 101 * 201 / 6;
+    // Bit s records whether sum s occurs at least once or at least twice.
+    static std::bitset<total + 1> seen[51], repeated[51];
+    seen[0].set(0);
+    for (int i = 1; i <= 100; ++i) {
+        int square = i * i;
+        for (int k = std::min(i, 50); k > 0; --k) {
+            auto added = seen[k - 1] << square;
+            repeated[k] |= (repeated[k - 1] << square) | (seen[k] & added);
+            seen[k] |= added;
+        }
+    }
+
+    // Complementary 50-element subsets pair unique sums to total.
+    auto unique = seen[50] ^ repeated[50];
+    std::cout << unique.count() * 1LL * total / 2 << '\n';
 }

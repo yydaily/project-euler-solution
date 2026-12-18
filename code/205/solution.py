@@ -1,30 +1,19 @@
-a = [0] * 50
-b = [0] * 50
-c = [0] * 50
+def distribution(dice, sides):
+    ways = [1]
+    for _ in range(dice):
+        result = [0] * (len(ways) + sides)
+        for score, count in enumerate(ways):
+            for face in range(1, sides + 1):
+                result[score + face] += count
+        ways = result
+    return ways
 
 
-def h(x, upper):
-    global c
-    c = [0] * 50
-    for i in range(1, upper + 1):
-        for j in range(0, 40):
-            c[j + i] += x[j]
-
-
-a[0], b[0] = 1, 1
-
-for i in range(1, 10):
-    h(a, 4)
-    a = c
-for i in range(1, 7):
-    h(b, 6)
-    b = c
-
-s = 0
-w = 0
-
-for i in range(50):
-    for j in range(50):
-        s += a[i] * b[j]
-        w += a[i] * b[j] * (i > j)
-print(w / s)
+if __name__ == "__main__":
+    peter = distribution(9, 4)
+    colin = distribution(6, 6)
+    wins = lower = 0
+    for p, c in zip(peter, colin):
+        wins += p * lower  # Add equal scores only after counting wins.
+        lower += c
+    print(f"{wins / (4**9 * 6**6):.7f}")

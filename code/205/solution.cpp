@@ -1,36 +1,28 @@
+#include <iomanip>
 #include <iostream>
-using namespace std;
-long long a[50];
-long long b[50];
-long long c[50];
+#include <numeric>
+#include <vector>
 
-void handler(bool is_a) {
-    for (int i = 0; i < 50; i++)
-        c[i] = 0;
-    for (int i = is_a ? 4 : 6; i >= 1; i--)
-        for (int j = 0; j <= 40; j++)
-            c[j + i] += is_a ? a[j] : b[j];
-    for (int i = 0; i < 50; i++)
-        is_a ? a[i] = c[i] : b[i] = c[i];
+std::vector<long long> distribution(int dice, int sides) {
+    std::vector<long long> ways{1};
+    for (int i = 0; i < dice; ++i) {
+        std::vector<long long> next(ways.size() + sides);
+        for (std::size_t score = 0; score < ways.size(); ++score)
+            for (int face = 1; face <= sides; ++face)
+                next[score + face] += ways[score];
+        ways.swap(next);
+    }
+    return ways;
 }
 
 int main() {
-    for (int i = 0; i < 50; i++)
-        a[i] = b[i] = 0;
-    a[0] = b[0] = 1;
-    for (int i = 1; i <= 9; i++)
-        handler(true);
-    for (int i = 1; i <= 6; i++)
-        handler(false);
-    long long sum = 0;
-    long long win = 0;
-    for (int i = 1; i < 50; i++) {
-        for (int j = 1; j < 50; j++) {
-            sum += a[i] * b[j];
-            win += a[i] * b[j] * (i > j);
-        }
+    auto peter = distribution(9, 4);
+    auto colin = distribution(6, 6);
+    long long wins = 0, lower = 0;
+    for (std::size_t s = 0; s < peter.size(); ++s) {
+        wins += peter[s] * lower;  // Add equal scores only after counting wins.
+        lower += colin[s];
     }
-    cout << win << ' ' << sum << endl;
-    printf("%.10f\n", win * 1.0 / sum);
-    return 0;
+    long long total = std::accumulate(peter.begin(), peter.end(), 0LL) * lower;
+    std::cout << std::fixed << std::setprecision(7) << double(wins) / total << '\n';
 }
