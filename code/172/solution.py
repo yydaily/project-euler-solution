@@ -1,41 +1,19 @@
-from random import random
-from math import *
-
-num = [0] * 20
-ans = 0
+from math import comb
 
 
-def fac(a):
-    if a <= 1:
-        return 1
-    return fac(a - 1) * a
+def solve():
+    # ways[length] counts strings over the digits processed so far.
+    ways = [1] + [0] * 18
+    for _ in range(10):
+        following = [0] * 19
+        for length in range(19):
+            for copies in range(min(length, 3) + 1):
+                following[length] += comb(length, copies) * ways[length - copies]
+        ways = following
+
+    # By symmetry one tenth of the strings start with zero.
+    return ways[18] // 10 * 9
 
 
-def C(a, b):
-    return fac(a) / fac(b) / fac(a - b)
-
-
-def cal():
-    global ans
-    buf = C(17, num[0])
-    cnt = 18 - num[0]
-    for i in range(1, 10):
-        buf *= C(cnt, num[i])
-        cnt -= num[i]
-    ans += buf
-
-
-def dfs(a, need=18):
-    if need == 0:
-        cal()
-        return
-    if a == 10:
-        return
-    for i in range(0, min(3, need) + 1):
-        num[a] = i
-        dfs(a + 1, need - i)
-        num[a] = 0
-
-
-dfs(0)
-print(int(ans))
+if __name__ == "__main__":
+    print(solve())
