@@ -1,28 +1,31 @@
+#include <algorithm>
 #include <iostream>
-using namespace std;
-bool check(int a) {
-    int t[3] = {1, 1, 1};
-    while (true) {
-        int tar = (t[0] + t[1] + t[2]) % a;
-        if (tar == 0)
-            return false;
-        t[0] = t[1];
-        t[1] = t[2];
-        t[2] = tar;
-        if (t[0] == t[1] && t[1] == t[2] && t[2] == 1)
-            return true;
-    }
+#include <vector>
+
+bool avoidsZero(int n) {
+    int a = 1, b = 1, c = 1;
+    do {
+        int next = (a + b + c) % n;
+        if (next == 0) return false;
+        a = b;
+        b = c;
+        c = next;
+    } while (a != b || b != c);
+    // Equal residues restart the same sequence scaled by a unit modulo n.
     return true;
 }
+
 int main() {
-    int cnt = 0;
-    for (int i = 27;; i += 2) {
-        if (check(i))
-            cnt++;
-        if (cnt == 124) {
-            cout << i << endl;
+    std::vector<int> bases;
+    int remaining = 124;
+    for (int n = 3; ; n += 2) {
+        if (std::none_of(bases.begin(), bases.end(), [n](int d) { return n % d == 0; })) {
+            if (!avoidsZero(n)) continue;
+            bases.push_back(n);
+        }
+        if (--remaining == 0) {
+            std::cout << n << '\n';
             return 0;
         }
     }
-    return 0;
 }
