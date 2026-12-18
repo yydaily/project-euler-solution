@@ -1,49 +1,21 @@
-#include <bits/stdc++.h>
+#include <iostream>
+#include <iterator>
 
-using namespace std;
-const long long u = 1e16;
-long long a[25]   = {2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97};
-map<int, int> cnt_;
+constexpr int PRIMES[] = {
+    2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41,
+    43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97
+};
 
-long long C(long long a, long long b) {
-    long long ret = 1;
-    for (int i = b + 1; i <= a; i++)
-        ret = ret * i / (i - b);
-    return ret;
-}
-
-void init() {
-    cnt_[4] = 1;
-    for (int i = 5; i <= 14; i++) {
-        cnt_[i] = 0;
-        for (int j = 4; j < i; j++) {
-            cnt_[i] += cnt_[j] * C(i, j);
-        }
-        cnt_[i] = 1 - cnt_[i];
+long long count(int start, int k, long long quotient) {
+    // Inclusion-exclusion weight (-1)^k * C(k-1, 3).
+    int weight = k < 4 ? 0 : (k - 1) * (k - 2) * (k - 3) / 6;
+    long long total = (k % 2 == 0 ? weight : -weight) * quotient;
+    for (int i = start; i < int(std::size(PRIMES)) && PRIMES[i] <= quotient; ++i) {
+        total += count(i + 1, k + 1, quotient / PRIMES[i]);
     }
-}
-
-long long cal(int buf) {
-    long long x = 1;
-    int cnt     = 0;
-    for (int i = 0; i < 25; i++)
-        if (buf & (1 << i)) {
-            x *= a[i];
-            cnt++;
-            if (x > u)
-                return 0;
-        }
-    if (cnt < 4)
-        return 0;
-    return cnt_[cnt] * (u / x);
+    return total;
 }
 
 int main() {
-    init();
-    int upper     = 1 << 25;
-    long long ans = 0;
-    for (int i = 1; i < upper; i++)
-        ans += cal(i);
-    cout << ans << endl;
-    return 0;
+    std::cout << count(0, 0, 10000000000000000L - 1) << '\n';
 }
