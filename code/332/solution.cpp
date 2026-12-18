@@ -1,83 +1,61 @@
-#include "../template/bigint.cpp"
-#include "../template/china_reminder.cpp"
-#include "../template/euler.cpp"
-#include "../template/fibonacci.cpp"
-#include "../template/pell.cpp"
-#include "../template/prime.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
+#include <iostream>
+#include <cmath>
+#include <iomanip>
 #include <vector>
-const long long e2 = 100;
-const long long e3 = e2 * 10;
-const long long e4 = e3 * 10;
-const long long e5 = e4 * 10;
-const long long e6 = e4 * e2;
-const long long e7 = e6 * 10;
-const long long e8 = e7 * 10;
-const long long e9 = e8 * 10;
-long long _mod     = e9 + 7;
-using namespace std; /*}}}*/
-struct point {
+
+using namespace std;
+using i64 = long long;
+
+struct Point {
     int x, y, z;
-    point() {};
-    point(int _x, int _y, int _z) {
-        x = _x;
-        y = _y;
-        z = _z;
-    };
 };
-inline int sqr(int a) { return a * a; }
-double dis(point a, point b) { return sqrt(sqr(a.x - b.x) + sqr(a.y - b.y) + sqr(a.z - b.z)); }
 
-double get_angle(point a, point b, point c) { // angle abc
-    long long ax = b.y * a.z - a.y * b.z, ay = b.z * a.x - b.x * a.z, az = b.x * a.y - a.x * b.y;
-    long long bx = b.y * c.z - c.y * b.z, by = b.z * c.x - b.x * c.z, bz = b.x * c.y - c.x * b.y;
-    long long dot = ax * bx + ay * by + az * bz;
-    long long l1 = ax * ax + ay * ay + az * az, l2 = bx * bx + by * by + bz * bz;
-    if (dot * dot == l1 * l2)
-        return 1e100;
-    return acos(dot / sqrt(l1) / sqrt(l2));
-}
-double cal(point x, point y, point z, int r) {
-    double A = get_angle(x, y, z);
-    double B = get_angle(y, z, x);
-    double C = get_angle(z, x, y);
+double smallest(int r) {
+    int square = r * r;
+    vector<Point> points;
+    for (int x = -r; x <= r; ++x) {
+        for (int y = -r; y <= r; ++y) {
+            int rest = square - x*x - y*y;
+            if (rest < 0) continue;
+            int z = (int) sqrt(rest);
+            if (z*z == rest) {
+                points.push_back({x, y, z});
+                if (z != 0) points.push_back({x, y, -z});
+            }
+        }
+    }
 
-    return r * r * (A + B + C - acos(-1));
-}
-double A(int r) {
-    vector<point> v;
-    for (int i = -r; i <= r; i++) {
-        for (int j = -r; j <= r; j++) {
-            for (int k = -r; k <= r; k++) {
-                if (i * i + j * j + k * k == r * r) {
-                    v.push_back(point(i, j, k));
+    // Fix a representative of the first vertex under signed permutations.
+    i64 top = r, bottom = 1;
+    for (Point a : points) {
+        if (a.x < a.y || a.y < a.z || a.z < 0) continue;
+        for (int i = 0; i < (int) points.size(); ++i) {
+            Point b = points[i];
+            int u = a.y*b.z - a.z*b.y;
+            int v = a.z*b.x - a.x*b.z;
+            int w = a.x*b.y - a.y*b.x;
+            int base = square + a.x*b.x + a.y*b.y + a.z*b.z;
+            for (int j = i + 1; j < (int) points.size(); ++j) {
+                Point c = points[j];
+                int det = abs(u*c.x + v*c.y + w*c.z);
+                if (det == 0) continue;
+                int den = base + (a.x+b.x)*c.x + (a.y+b.y)*c.y + (a.z+b.z)*c.z;
+                if (det * bottom < top * den) {
+                    top = det;
+                    bottom = den;
                 }
             }
         }
     }
-
-    double ans = 1e10;
-    for (int i = 0; i < v.size(); i++) {
-        for (int j = i + 1; j < v.size(); j++) {
-            for (int k = j + 1; k < v.size(); k++) {
-                ans = min(ans, cal(v[i], v[j], v[k], r));
-            }
-        }
-    }
-    return ans;
+    return 2 * square * atan((double) top / (r * bottom));
 }
+
+double solve() {
+    double total = 0;
+    for (int r = 1; r <= 50; ++r) total += smallest(r);
+    return total;
+}
+
 int main() {
-    cout << A(14) << endl;
-    double ans = 0;
-    for (int i = 1; i <= 50; i++) {
-        auto buf = A(i);
-        cout << i << ' ' << buf << endl;
-        ans += buf;
-    }
-    printf("%.6f\n", ans);
-    return 0;
+    cout << fixed << setprecision(6) << solve() << '\n';
 }

@@ -1,16 +1,12 @@
-a = 21**7
-b = 7**21
-c = 12**7
+MOD = 10**9
 
-buf = 4 * a - 4 * c + b
 
-base = int((buf * 2 - a + 1) * a / 2)
-cnt = int((b + 1) / a)
-ans = (base * 2 + 3 * a * (a - c) * (cnt - 1)) * cnt / 2
-print(ans)
+def solve(a, b, c):
+    # F(n) = n + 4*(a-c) + (4*a-3*c)*floor((b-n)/a).
+    q, r = divmod(b, a)
+    floors = a * q * (q - 1) // 2 + q * (r + 1)
+    return (b * (b + 1) // 2 + 4 * (a - c) * (b + 1) + (4*a - 3*c) * floors) % MOD
 
-buf = buf + cnt * 3 * (a - c)
-ind = b % a
-ans += int((buf * 2 - ind) * (ind + 1) / 2)
 
-print(ans % 1000000000)
+if __name__ == "__main__":
+    print(f"{solve(21**7, 7**21, 12**7):09d}")

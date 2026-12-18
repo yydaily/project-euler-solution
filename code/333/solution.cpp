@@ -1,76 +1,34 @@
-#include "../template/bigint.cpp"
-#include "../template/china_reminder.cpp"
-#include "../template/euler.cpp"
-#include "../template/fibonacci.cpp"
-#include "../template/pell.cpp"
-#include "../template/prime.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
+#include <iostream>
+#include <algorithm>
 #include <vector>
-const long long e2 = 100;
-const long long e3 = e2 * 10;
-const long long e4 = e3 * 10;
-const long long e5 = e4 * 10;
-const long long e6 = e4 * e2;
-const long long e7 = e6 * 10;
-const long long e8 = e7 * 10;
-const long long e9 = e8 * 10;
-long long _mod     = e9 + 7;
-using namespace std; /*}}}*/
-int ans[e6 + 10];
-vector<int> num;
 
-void init() {
-    int a = 1;
-    while (a < e6) {
-        int b = a;
-        while (b < e6) {
-            if (b == 1) {
-                b = 3;
-                continue;
-            }
-            num.push_back(b);
-            b *= 3;
-        }
-        a *= 2;
-    }
-    sort(num.begin(), num.end());
-}
+using namespace std;
+using i64 = long long;
 
-void dfs(int now, int index, vector<int> &cache) {
-    ans[now]++;
-    for (int i = index; i < num.size(); i++) {
-        if (now + num[i] > e6)
-            break;
-        bool can_add = true;
-        for (auto j : cache) {
-            if (num[i] % j == 0) {
-                can_add = false;
-                break;
+i64 solve(int limit) {
+    vector<int> ways(limit);
+    ways[0] = 1;
+    for (int three = 1; three < limit; three *= 3) {
+        auto next = ways;
+        for (int value = three, step = 2; value < limit; value *= 2, step *= 2) {
+            // Every remaining term has a strictly larger exponent of two.
+            for (int sum = value, i = 0; sum < limit; sum += step, ++i) {
+                next[sum] = min(2, next[sum] + ways[i]);
             }
         }
-        if (can_add) {
-            cache.push_back(num[i]);
-            dfs(now + num[i], i + 1, cache);
-            cache.pop_back();
-        }
+        ways.swap(next);
     }
+
+    vector<bool> composite(limit);
+    i64 total = 0;
+    for (int p = 2; p < limit; ++p) {
+        if (composite[p]) continue;
+        if (ways[p] == 1) total += p;
+        for (i64 j = 1LL * p * p; j < limit; j += p) composite[(int) j] = true;
+    }
+    return total;
 }
 
 int main() {
-    Prime::init(e6);
-    init();
-    vector<int> cache;
-    dfs(0, 0, cache);
-    long long rans = 0;
-    for (auto i : Prime::prime) {
-        if (ans[i] == 1) {
-            rans += i;
-        }
-    }
-    cout << rans << endl;
-    return 0;
+    cout << solve(1000000) << '\n';
 }
