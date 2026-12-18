@@ -1,36 +1,29 @@
-package main /*{{{*/
+package main
 
-import (
-	"fmt"
-)
+import "fmt"
 
-const (
-	e4  = int64(10000)
-	e5  = int64(100000)
-	e6  = int64(1000000)
-	e7  = int64(10000000)
-	e8  = e4 * e4
-	e9  = e8 * 10
-	mod = int64(1e9 + 7)
-)
+func main() {
+	const limit = 1000000
+	best := make([]int, limit)
+	for n := 2; n < limit; n++ {
+		best[n] = (n-1)%9 + 1
+	}
 
-/*}}}*/
-var ans = [e6]int{}
-
-func cal(a int) int {
-	ret := (a-1)%9 + 1
-	for i := 2; i*i <= a; i++ {
-		if a%i == 0 && ans[i]+ans[a/i] > ret {
-			ret = ans[i] + ans[a/i]
+	// The larger factor b is already optimal when its turn arrives.
+	for b := 2; 2*b < limit; b++ {
+		upper := (limit - 1) / b
+		if b < upper {
+			upper = b
+		}
+		for a := 2; a <= upper; a++ {
+			if score := best[a] + best[b]; score > best[a*b] {
+				best[a*b] = score
+			}
 		}
 	}
-	ans[a] = ret
-	return ret
-}
-func main() {
-	ans := 0
-	for i := 2; i < int(e6); i++ {
-		ans += cal(i)
+	total := 0
+	for _, score := range best {
+		total += score
 	}
-	fmt.Println(ans)
+	fmt.Println(total)
 }
