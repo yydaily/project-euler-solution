@@ -1,55 +1,27 @@
 #include <iostream>
-using namespace std;
-const int maxm = 1000;
-char ans[maxm + 1][maxm + 1][maxm + 1];
-void mark(int i, int j, int k) {
-    for (int a = 1; a <= maxm; a++) {
-        if (i + a <= maxm && ans[i + a][j][k] == -1) {
-            ans[i + a][j][k] = 1;
-        }
-        if (j + a <= maxm && ans[i][j + a][k] == -1) {
-            ans[i][j + a][k] = 1;
-        }
-        if (k + a <= maxm && ans[i][j][k + a] == -1) {
-            ans[i][j][k + a] = 1;
-        }
 
-        if (i + a <= maxm && j + a <= maxm && ans[i + a][j + a][k] == -1) {
-            ans[i + a][j + a][k] = 1;
-        }
-        if (i + a <= maxm && k + a <= maxm && ans[i + a][j][k + a] == -1) {
-            ans[i + a][j][k + a] = 1;
-        }
-        if (j + a <= maxm && k + a <= maxm && ans[i][j + a][k + a] == -1) {
-            ans[i][j + a][k + a] = 1;
-        }
-        if (i + a <= maxm && j + a <= maxm && k + a <= maxm && ans[i + a][j + a][k + a] == -1) {
-            ans[i + a][j + a][k + a] = 1;
-        }
-    }
-}
+constexpr int N = 1000;
+bool pair[N + 1][N + 1];
+bool fixed[N + 1][N + 1];
+bool gaps[N + 1][N + 1];
+
 int main() {
-    memset(ans, 0xff, sizeof(ans));
-    for (int i = 0; i <= maxm; i++) {
-        for (int j = 0; j <= maxm; j++) {
-            for (int k = 0; k <= maxm; k++) {
-                if (ans[i][j][k] == -1) {
-                    ans[i][j][k] = 0;
-                    mark(i, j, k);
-                }
+    long long total = 0;
+    for (int x = 0; x <= N; ++x) {
+        for (int y = x; y <= N; ++y) {
+            if (pair[x][y]) continue;
+            for (int z = y; z <= N; ++z) {
+                // Invariants of moves on one, two or three piles.
+                if (pair[x][z] || pair[y][z]) continue;
+                if (fixed[x][z - y] || fixed[y][z - x] || fixed[z][y - x]) continue;
+                if (gaps[y - x][z - x]) continue;
+                total += x + y + z;
+                pair[x][y] = pair[x][z] = pair[y][z] = true;
+                fixed[x][z - y] = fixed[y][z - x] = fixed[z][y - x] = true;
+                gaps[y - x][z - x] = true;
+                break;  // Larger z can move to this losing position.
             }
         }
     }
-    long long rans = 0;
-    for (int i = 0; i <= maxm; i++) {
-        for (int j = i; j <= maxm; j++) {
-            for (int k = j; k <= maxm; k++) {
-                if (ans[i][j][k] == 0) {
-                    rans += i + j + k;
-                }
-            }
-        }
-    }
-    cout << rans << endl;
-    return 0;
+    std::cout << total << '\n';
 }
