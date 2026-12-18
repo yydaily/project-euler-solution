@@ -1,24 +1,28 @@
-from random import random
-from math import *
+from itertools import count
 
 
-def check(a):
-    t = [1, 1, 1]
+def avoids_zero(n):
+    a = b = c = 1
     while True:
-        tar = (t[0] + t[1] + t[2]) % a
-        if tar == 0:
+        a, b, c = b, c, (a + b + c) % n
+        if c == 0:
             return False
-        t[0], t[1], t[2] = t[1], t[2], tar
-        if t[0] == t[1] and t[1] == t[2] and t[2] == 1:
+        # Equal residues restart the same sequence scaled by a unit modulo n.
+        if a == b == c:
             return True
-    return True
+
+
+def solve(rank):
+    bases = []
+    for n in count(3, 2):
+        if not any(n % d == 0 for d in bases):
+            if not avoids_zero(n):
+                continue
+            bases.append(n)
+        rank -= 1
+        if rank == 0:
+            return n
 
 
 if __name__ == "__main__":
-    cnt = 0
-    for i in range(27, 100000000, 2):
-        if check(i):
-            cnt += 1
-        if cnt == 124:
-            print(i)
-            break
+    print(solve(124))

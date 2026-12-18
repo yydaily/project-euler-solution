@@ -1,18 +1,11 @@
-from random import random
-from math import *
+from math import sqrt
 
 
-def cal(a, b):
-    x = (a + b) ** 2
-    y = (100 - a - b) ** 2
-    return sqrt(x - y)
+def gap(a, b):
+    return sqrt(200 * (a + b - 50))
 
 
-num = [i for i in range(50, 29, -2)] + [i for i in range(31, 50, 2)]
-
-ans = num[0] + num[len(num) - 1]
-
-for i in range(1, len(num)):
-    ans += cal(num[i - 1], num[i])
-
-print(int(ans * 1000))
+# The even and odd chains meet at 30 and 31, with 50 and 49 at the ends.
+length = 50 + 49 + gap(30, 31)
+length += sum(gap(r, r + 2) for r in range(30, 49))
+print(round(1000 * length))

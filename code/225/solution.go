@@ -2,30 +2,41 @@ package main
 
 import "fmt"
 
-func check(a int) bool {
-	t := [3]int{1, 1, 1}
-	for true {
-		tar := (t[0] + t[1] + t[2]) % a
-		if tar == 0 {
+func avoidsZero(n int) bool {
+	a, b, c := 1, 1, 1
+	for {
+		a, b, c = b, c, (a+b+c)%n
+		if c == 0 {
 			return false
 		}
-		t[0], t[1], t[2] = t[1], t[2], tar
-		if t[0] == t[1] && t[1] == t[2] && t[2] == 1 {
+		// Equal residues restart the same sequence scaled by a unit modulo n.
+		if a == b && b == c {
 			return true
 		}
 	}
-	return true
 }
 
 func main() {
-	cnt := 0
-	for i := 27; ; i += 2 {
-		if check(i) {
-			cnt++
+	var bases []int
+	remaining := 124
+	for n := 3; ; n += 2 {
+		known := false
+		for _, d := range bases {
+			if n%d == 0 {
+				known = true
+				break
+			}
 		}
-		if cnt == 124 {
-			fmt.Printf("%d\n", i)
-			break
+		if !known {
+			if !avoidsZero(n) {
+				continue
+			}
+			bases = append(bases, n)
+		}
+		remaining--
+		if remaining == 0 {
+			fmt.Println(n)
+			return
 		}
 	}
 }
