@@ -1,26 +1,11 @@
-## Generating polygons
+## Generating Polygons
 
-A **polygon** is a flat shape consisting of straight line segments that are joined to form a closed chain or circuit. A polygon consists of at least three sides and does not self-intersect.
+A polygon is a simple closed chain of at least three straight sides. A set of positive lengths generates a polygon when its elements can be used exactly once each as the side lengths, with no additional sides.
 
-A set S of positive numbers is said to *generate a polygon* P if:
+For instance, $\{3,4,5\}$ and $\{6,9,11,24\}$ work, whereas $\{1,2,3\}$ and $\{2,3,4,9\}$ do not.
 
-- no two sides of P are the same length,
-- the length of every side of P is in S, and
-- S contains no other value.
+Start with $s_1=1,s_2=2,s_3=3$ and set $s_n=s_{n-1}+s_{n-3}$ for $n>3$. Write $U_n=\{s_1,\ldots,s_n\}$, so $U_{10}=\{1,2,3,4,6,9,13,19,28,41\}$.
 
-For example:
-The set {$3, 4, 5$} generates a polygon with sides $3, 4$, and $5$ (a triangle).
-The set {$6, 9, 11, 24$} generates a polygon with sides $6, 9, 11$, and $24$ (a quadrilateral).
-The sets {$1, 2, 3$} and {$2, 3, 4, 9$} do not generate any polygon at all.
+Count each subset of $U_n$ able to generate a polygon once, and call the count $f(n)$. Given $f(5)=7$, $f(10)=501$ and $f(25)=18635853$, find the last nine digits of $f(10^{18})$.
 
-Consider the sequence s, defined as follows:
-
-- $s_1 = 1, s_2 = 2, s_3 = 3$
-- $s_n = s_{n-1} + s_{n-3}$ for $n > 3$.
-
-Let Un be the set {$s_1, s_2, \dots, s_n$}. For example, $U_{10}$ = {$1, 2, 3, 4, 6, 9, 13, 19, 28, 41$}.
-Let $f(n)$ be the number of subsets of $U_n$ which generate at least one polygon.
-For example, $f(5) = 7, f(10) = 501$ and $f(25) = 18635853$.
-
-Find the last $9$ digits of $f(10^{18})$.
-
+[Project Euler #382](https://projecteuler.net/problem=382)

@@ -2,78 +2,44 @@ package main
 
 import "fmt"
 
-var mod = int64(1e9)
+const mod = 1_000_000_000
 
-func add(a, b int64) int64 {
-	return (a + b) % mod
-}
+type poly [9]int64
 
-func mul(a, b int64) int64 {
-	return a * b % mod
-}
+// f(1)..f(9), and x^9 reduced modulo (x^6-2x^3-x^2+1)(x-1)^2(x-2).
+var initial = poly{0, 0, 0, 2, 7, 19, 47, 108, 236}
+var reduceX = poly{2, -5, 2, 0, 6, -7, 4, -5, 4}
 
-type matrix struct {
-	num [][]int64
-}
-
-func newMatrix() matrix {
-	ret := matrix{}
-	ret.num = make([][]int64, 11)
-	for i := 0; i < 11; i++ {
-		ret.num[i] = make([]int64, 11)
-	}
-	return ret
-}
-
-func Mul(a, b matrix) matrix {
-	ret := newMatrix()
-	for i := 0; i < 11; i++ {
-		for j := 0; j < 11; j++ {
-			for k := 0; k < 11; k++ {
-				ret.num[i][k] = add(ret.num[i][k], mul(a.num[i][j], b.num[j][k]))
-			}
+func multiply(a, b poly) poly {
+	var c [17]int64
+	for i, x := range a {
+		for j, y := range b {
+			c[i+j] = (c[i+j] + x*y) % mod
 		}
 	}
-	return ret
-}
-
-func qpow(a matrix, b int64) matrix {
-	ret := newMatrix()
-	for i := 0; i < 11; i++ {
-		ret.num[i][i] = 1
-	}
-	for b > 0 {
-		if (b & 1) == 1 {
-			ret = Mul(ret, a)
+	for i := 16; i >= 9; i-- {
+		for j, v := range reduceX {
+			c[i-9+j] = (c[i-9+j] + c[i]*v) % mod
 		}
-		a = Mul(a, a)
-		b >>= 1
 	}
-	return ret
+	var result poly
+	copy(result[:], c[:9])
+	return result
 }
 
-func main() {
-	base := newMatrix()
-	num := [][]int64{
-		{1, 0, 0, 2, 1, 0, 0, 1, 1, 7, mod - 2},
-		{0, 0, 0, 1, 1, 0, 0, 0, 1, 1, mod - 1},
-		{0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0},
-		{0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0},
-		{0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0},
-		{0, 0, 0, 1, 0, 0, 0, 1, 0, 6, mod - 1},
-		{0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0},
-		{0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0},
-		{0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0},
-		{0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0},
-		{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1},
+func solve(n int64) int64 {
+	result, power := poly{1}, poly{0, 1}
+	for e := n - 1; e > 0; e /= 2 {
+		if e%2 == 1 {
+			result = multiply(result, power)
+		}
+		power = multiply(power, power)
 	}
-	base.num = num
-	power := int64(1e18)
-	ret := qpow(base, power-4)
-	ans := int64(0)
-	ans = add(ans, mul(2, ret.num[0][0]))
-	ans = add(ans, mul(2, ret.num[0][5]))
-	ans = add(ans, ret.num[0][9])
-	ans = add(ans, ret.num[0][10])
-	fmt.Printf("%d\n", ans)
+	var sum int64
+	for i, x := range result {
+		sum += x * initial[i]
+	}
+	return (sum%mod + mod) % mod
 }
+
+func main() { fmt.Printf("%09d\n", solve(1_000_000_000_000_000_000)) }

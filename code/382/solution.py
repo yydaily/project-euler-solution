@@ -1,49 +1,30 @@
-mod = int(1e9)
+MOD = 10**9
+# f(1)..f(9), and x^9 reduced modulo (x^6-2x^3-x^2+1)(x-1)^2(x-2).
+INITIAL = (0, 0, 0, 2, 7, 19, 47, 108, 236)
+REDUCE = (2, -5, 2, 0, 6, -7, 4, -5, 4)
 
 
-def add(a, b):
-    return (a + b) % mod
+def multiply(a, b):
+    c = [0]*17
+    for i, x in enumerate(a):
+        for j, y in enumerate(b):
+            c[i+j] += x*y
+    for i in range(16, 8, -1):
+        for j, v in enumerate(REDUCE):
+            c[i-9+j] += c[i]*v
+    return [x % MOD for x in c[:9]]
 
 
-def mul(a, b):
-    return a * b % mod
+def solve(n):
+    result, power = [1]+[0]*8, [0, 1]+[0]*7
+    exponent = n - 1
+    while exponent:
+        if exponent & 1:
+            result = multiply(result, power)
+        power = multiply(power, power)
+        exponent >>= 1
+    return sum(x*y for x, y in zip(result, INITIAL)) % MOD
 
 
-def Mul(a, b):
-    ret = [[0 for j in range(11)] for i in range(11)]
-    for i in range(11):
-        for j in range(11):
-            for k in range(11):
-                ret[i][k] = add(ret[i][k], mul(a[i][j], b[j][k]))
-    return ret
-
-
-def qpow(a, b):
-    ret = [[0 for j in range(11)] for i in range(11)]
-    for i in range(11):
-        ret[i][i] = 1
-    while b > 0:
-        if (b & 1) == 1:
-            ret = Mul(ret, a)
-        a = Mul(a, a)
-        b >>= 1
-    return ret
-
-
-base = [
-    [1, 0, 0, 2, 1, 0, 0, 1, 1, 7, mod - 2],
-    [0, 0, 0, 1, 1, 0, 0, 0, 1, 1, mod - 1],
-    [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
-    [0, 0, 0, 1, 0, 0, 0, 1, 0, 6, mod - 1],
-    [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0],
-    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
-]
-
-power = int(1e18)
-ret = qpow(base, power - 4)
-print(ret[0][0] * 2 + ret[0][5] * 2 + ret[0][9] + ret[0][10]) % mod
+if __name__ == "__main__":
+    print(f"{solve(10**18):09d}")
