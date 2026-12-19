@@ -1,14 +1,11 @@
-## Uphill paths
+## Uphill Paths
 
-Let n be a positive integer. Suppose there are stations at the coordinates $(x, y) = (2^i \bmod n, 3^i \bmod n)$ for $0 \le i \le 2n$. We will consider stations with the same coordinates as the same station.
+For a positive integer $n$, put a station at $(2^i\bmod n,3^i\bmod n)$ for every $0\le i\le2n$. Coincident stations count only once. A path runs from $(0,0)$ to $(n,n)$ without either coordinate decreasing. Write $S(n)$ for the largest number of stations on such a path.
 
-We wish to form a path from $(0, 0)$ to $(n, n)$ such that the $x$ and $y$ coordinates never decrease.
-Let $S(n)$ be the maximum number of stations such a path can pass through.
+For $n=22$ there are 11 distinct stations and the best path visits 5, as illustrated below.
 
-For example, if $n = 22$, there are $11$ distinct stations, and a valid path can pass through at most $5$ stations. Therefore, $S(22) = 5$. The case is illustrated below, with an example of an optimal path:
+![An optimal uphill path](0411_longpath.png)
 
+Given also $S(123)=14$ and $S(10000)=48$, find $\sum_{k=1}^{30}S(k^5)$.
 
-It can also be verified that $S(123) = 14$ and $S(10000) = 48$.
-
-Find $\sum S(k^5)$ for $1 \le k \le 30$.
-
+[Project Euler #411](https://projecteuler.net/problem=411)
