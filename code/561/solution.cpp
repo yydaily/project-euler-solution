@@ -1,17 +1,14 @@
-#include <iostream>  /*{{{*/
-using namespace std; /*}}}*/
-long long Q(long long a) {
-    long long ret  = 0;
-    long long base = 904962;
-    a /= 2;
-    while (a > 0) {
-        a /= 2;
-        ret += a * base;
-    }
-    return ret;
+#include <iostream>
+#include <vector>
+
+long long factorialTwos(long long n) {
+    return n-__builtin_popcountll(n);
 }
+
+long long solve(long long n) {
+    return 904961*factorialTwos((n+1)/2)+factorialTwos(n/2);
+}
+
 int main() {
-    cout << Q(8) << endl;
-    cout << Q(1e12) << endl;
-    return 0;
+    std::cout << solve(1000000000000LL) << '\n';
 }

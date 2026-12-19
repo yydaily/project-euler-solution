@@ -1,17 +1,10 @@
-# -*- coding: UTF-8 -*-
-from random import random
-from math import *
+def factorial_twos(n):
+    return n - bin(n).count("1")
 
 
-def Q(length):
-    ret = 0
-    base = 904962
-    length //= 2
-    while length > 0:
-        length //= 2
-        ret += length * base
-    return ret
+def solve(n):
+    return 904961*factorial_twos((n+1)//2) + factorial_twos(n//2)
 
 
-print(Q(8))
-print(Q(10**12))
+if __name__ == "__main__":
+    print(solve(10**12))

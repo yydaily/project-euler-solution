@@ -1,21 +1,12 @@
-package main /*{{{*/
+package main
 
 import (
 	"fmt"
+	"math/bits"
 )
 
-func Q(length int64) int64 {
-	ret := int64(0)
-	base := int64(904962)
-	length /= 2
-	for length > 0 {
-		length /= 2
-		ret += length * base
-	}
-	return ret
+func factorialTwos(n int64) int64 { return n - int64(bits.OnesCount64(uint64(n))) }
+func solve(n int64) int64 {
+	return 904961*factorialTwos((n+1)/2) + factorialTwos(n/2)
 }
-
-func main() {
-	fmt.Println(Q(8))
-	fmt.Println(Q(int64(1e12)))
-}
+func main() { fmt.Println(solve(1000000000000)) }
