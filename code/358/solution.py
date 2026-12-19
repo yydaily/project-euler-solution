@@ -1,28 +1,24 @@
-# -*- coding: UTF-8 -*-
-from random import random
-from math import *
+def factors(x):
+    p = 2
+    while p * p <= x:
+        if x % p == 0:
+            yield p
+            while x % p == 0:
+                x //= p
+        p += 1
+    if x > 1:
+        yield x
 
 
-def check(a):
-    u = int(sqrt(a))
-    for i in range(2, u + 1):
-        if a % i == 0:
-            return False, 0
-
-    summary = 0
-    remind = 1
-    l = 0
-    while remind != 1 or l == 0:
-        l += 1
-        summary += (remind * 10) // a
-        remind = (remind * 10) % a
-    return l + 1 == a, summary
+def solve():
+    low, high = 10**11 // 138 + 1, 10**11 // 137
+    residue = -pow(56789, -1, 100000) % 100000
+    for p in range(low + (residue - low) % 100000, high + 1, 100000):
+        if next(factors(p)) != p:
+            continue
+        if all(pow(10, (p - 1) // q, p) != 1 for q in factors(p - 1)):
+            return 9 * (p - 1) // 2
 
 
-print(check(7))
-print(check(17))
-
-for i in range(724709891, 729909892, 100000):
-    ok, value = check(i)
-    if ok:
-        print(value)
+if __name__ == "__main__":
+    print(solve())
