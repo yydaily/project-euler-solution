@@ -1,0 +1,65 @@
+import numpy as np
+from numba import njit
+
+
+@njit
+def search(x, offset, base, steps):
+    best = steps[x+offset] + 1
+    power = base
+    while power <= x and best > 2:
+        best = min(best, search(x//power, offset+x%power, base, steps))
+        power *= base
+    return best
+
+
+@njit
+def distances(n, base):
+    digits = np.zeros(max(n+1, 64), np.int8)
+    accept = 0
+    for i in range(1, len(digits)):
+        digits[i] = digits[i//base] + i%base
+        if i < 63 and digits[i] < base:
+            accept |= 1 << i
+
+    steps = np.zeros(n+1, np.int8)
+    masks = np.zeros(n//base+1, np.int64)
+    for x in range(1, n+1):
+        bits = 0
+        power = base
+        while power <= x:
+            tail = x%power
+            if tail >= 63:
+                break
+            bits |= masks[x//power] << tail
+            power *= base
+        if x <= n//base:
+            masks[x] = bits | ((1 << x) if x < 63 else 0)
+
+        if x < base:
+            continue
+        if digits[x] < base:
+            steps[x] = 1
+        elif bits & accept:
+            steps[x] = 2
+        else:
+            best = steps[digits[x]]+1
+            power = base
+            while power <= x and best > 2:
+                best = min(best, search(x//power, x%power, base, steps))
+                power *= base
+            steps[x] = best
+    return steps
+
+
+@njit
+def solve(n):
+    a, b = distances(n, 10), distances(n, 3)
+    total = 0
+    for i in range(1, n+1):
+        if a[i] == b[i]:
+            total += i
+    return total
+
+
+if __name__ == "__main__":
+    print(solve(10**7))
