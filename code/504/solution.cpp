@@ -1,98 +1,39 @@
-#include "../template/bigint.cpp"
-#include "../template/china_reminder.cpp"
-#include "../template/euler.cpp"
-#include "../template/prime.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
+#include <iostream>
 #include <vector>
-const long long e2  = 100;
-const long long e3  = e2 * 10;
-const long long e4  = e3 * 10;
-const long long e5  = e4 * 10;
-const long long e6  = e4 * e2;
-const long long e7  = e6 * 10;
-const long long e8  = e7 * 10;
-const long long mod = 1e9 + 7;
-using namespace std; /*}}}*/
 
-/*add{{{*/
-long long base_add(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    return (a + b) % mod;
-}
-long long add(long long a, long long b) { return base_add(a, b); }
-long long add(initializer_list<long long> args) {
-    long long ret = 0;
-    for (auto i : args)
-        ret = base_add(ret, i);
-    return ret;
-}
-/*}}}*/
-
-/*{{{mul*/
-long long base_mul(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    long long ret = 0;
-    while (b) {
-        if (b & 1)
-            ret = (ret + a) % mod;
-        b >>= 1;
-        a = (a + a) % mod;
-    }
-    return ret;
-}
-long long mul(long long a, long long b) { return base_mul(a, b); }
-long long mul(initializer_list<long long> args) {
-    long long ret = 1;
-    for (auto i : args)
-        ret = base_mul(ret, i);
-    return ret;
-} /*}}}*/
-
-/*{{{qpow*/
-long long qpow(long long a, long long b) {
-    long long ret = 1;
-    while (b) {
-        if (b & 1)
-            ret = mul({ret, a});
-        a = mul({a, a});
-        b >>= 1;
-    }
-    return ret;
-} /*}}}*/
-
-int upper = 100;
 int gcd(int a, int b) {
-    if (a == 0)
-        return b;
-    return gcd(b % a, a);
+    while (b != 0) {
+        int r = a%b;
+        a = b;
+        b = r;
+    }
+    return a;
 }
-bool check(int a, int b, int c, int d) {
-    auto rectangle = (a + c) * (b + d);
-    auto inside    = rectangle / 2;
-    auto boundary  = gcd(a, b) + gcd(b, c) + gcd(c, d) + gcd(a, d);
-    boundary -= 4;
-    auto x = inside - (boundary / 2) - 1;
-    if (x == 0)
-        return false;
-    int y = sqrt(x);
-    return y * y == x;
+
+int solve(int m) {
+    std::vector<int> square(4*m*m+1), part(m+1);
+    std::vector<std::vector<int>> g(m+1, part);
+    for (int i = 1; 2*i*i <= 4*m*m; i++) square[2*i*i] = 1;
+    for (int a = 1; a <= m; a++)
+        for (int t = 1; t <= m; t++) g[a][t] = gcd(a,t);
+
+    int total = 0;
+    for (int a = 1; a <= m; a++) {
+        for (int c = a; c <= m; c++) {
+            // Twice the interior count is part[b]+part[d]+2.
+            for (int t = 1; t <= m; t++) part[t] = (a+c)*t-g[a][t]-g[c][t];
+            int ways = 0;
+            for (int b = 1; b <= m; b++) {
+                ways += square[2*part[b]+2];
+                for (int d = b+1; d <= m; d++)
+                    ways += 2*square[part[b]+part[d]+2];
+            }
+            total += a == c ? ways : 2*ways;
+        }
+    }
+    return total;
 }
 
 int main() {
-    int ans = 0;
-    for (int i = 1; i <= upper; i++)
-        for (int j = 1; j <= upper; j++)
-            for (int k = 1; k <= upper; k++)
-                for (int l = 1; l <= upper; l++) {
-                    if (check(i, j, k, l))
-                        ans++;
-                }
-    cout << ans << endl;
-    return 0;
+    std::cout << solve(100) << '\n';
 }
