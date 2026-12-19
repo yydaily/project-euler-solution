@@ -1,47 +1,55 @@
-#include "../template/prime.cpp"
-#include <iostream>  /*{{{*/
-using namespace std; /*}}}*/
+#include <iostream>
+#include <vector>
+#include <cmath>
+#include <stdexcept>
 
-bool check(long long a) {
-    for (auto i : Prime::prime) {
-        if (i > 47)
-            break;
-        while (a % i == 0)
-            a /= i;
-        if (a == 1)
-            break;
-    }
-    return a == 1;
+const int primes[] = {2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47};
+// https://11011110.github.io/blog/2007/03/23/smooth-pairs.html
+const long long BOUND = 1109496723125L;
+
+bool smooth(long long n) {
+    for (int p : primes)
+        while (n%p == 0) n /= p;
+    return n == 1;
 }
 
-long long dfs(long long upper, long long index = 0, long long now = 1) {
-    __int128 p = Prime::prime[index];
-    if (p > 47)
-        return 0;
-    long long ret = 0;
-    while (true) {
-        ret += dfs(upper, index + 1, now);
-        if (p * now > upper)
-            break;
-        now *= p;
-        if ((now % 2 == 1) && check((now + 1) / 2)) {
-            ret += now;
-        } else if ((now % 2 == 0) && check(now + 1)) {
-            ret += now;
+long long solve() {
+    std::vector<long long> products(1 << 15);
+    products[0] = 1;
+    int size = 1;
+    for (int p : primes) {
+        for (int j = 0; j < size; ++j) products[j+size] = products[j]*p;
+        size *= 2;
+    }
+    long long total = 0;
+    int count = 0;
+    for (int j = 1; j < size; ++j) {
+        long long d = products[j], root = (long long)std::sqrt(d);
+        while (root*root > d) --root;
+        while ((root+1)*(root+1) <= d) ++root;
+        long long a = root, m = 0, den = 1, prev = 0, x = 1;
+        bool positive = false;
+        while (a <= (2*BOUND+1-prev)/x) {
+            long long next = a*x + prev;
+            prev = x;
+            x = next;
+            m = den*a - m;
+            den = (d - m*m)/den;
+            if (positive && den == 1 && x%2 == 1) {
+                long long n = x/2;
+                if (smooth(n) && smooth(n+1)) {
+                    total += n;
+                    ++count;
+                }
+            }
+            positive = !positive;
+            a = (root + m)/den;
         }
     }
-    return ret;
+    if (count != 1502) throw std::runtime_error("incomplete enumeration");
+    return total;
 }
+
 int main() {
-    Prime::init(100);
-    long long last_ans = -1;
-    for (long long i = 1;; i *= 37) {
-        long long now = dfs(i) + 1;
-        cout << i << ' ' << now << endl;
-        if (now == last_ans)
-            break;
-        last_ans = now;
-    }
-    cout << last_ans << endl;
-    return 0;
+    std::cout << solve() << '\n';
 }
