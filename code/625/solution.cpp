@@ -1,41 +1,45 @@
-#include <iostream>/*{{{*/
-#include <map>
-const long long mod  = 998244353;
-const long long inv2 = 499122177;
-using namespace std; /*}}}*/
-map<long long, long long> cache;
-long long S(long long n) {
-    if (cache[n])
-        return cache[n];
+#include <iostream>
+#include <vector>
 
-    if (n == 1)
-        return cache[1] = 1;
-    long long ret = n % mod * ((n + 1) % mod) % mod * inv2 % mod;
+const int MOD = 998244353;
 
-    for (long long i = 2; i <= n; i++) {
-        long long nxt = n / (n / i);
+long long triangle(long long x) {
+    x %= MOD;
+    return x*(x+1)/2 % MOD;
+}
 
-        long long now = S(n / i) * ((nxt - i + 1) % mod) % mod;
-        ret           = ((ret - now) % mod + mod) % mod;
-        i             = nxt;
+long long solve(long long n) {
+    int cutoff = n < 10000000 ? (int)n : 10000000;
+    std::vector<int> small(cutoff+1);
+    for (int i = 1; i <= cutoff; ++i) small[i] = i;
+    for (int p = 2; p <= cutoff; ++p)
+        if (small[p] == p)
+            for (int i = p; i <= cutoff; i += p) small[i] -= small[i]/p;
+    for (int i = 1; i <= cutoff; ++i) small[i] = (small[i]+small[i-1]) % MOD;
+
+    int last = (int)(n/(cutoff+1));
+    std::vector<long long> large(last+1);
+    for (int i = last; i >= 1; --i) {
+        long long x = n/i, value = triangle(x);
+        for (long long left = 2; left <= x; ) {
+            long long q = x/left, right = x/q;
+            long long prefix = q <= cutoff ? small[(int)q] : large[(int)(i*left)];
+            value -= ((right-left+1)%MOD)*prefix % MOD;
+            left = right+1;
+        }
+        large[i] = (value%MOD+MOD)%MOD;
     }
 
-    return cache[n] = ret;
-}
-long long G(long long n) {
-    long long ans = 0;
-    for (long long u = 1; u <= n; u++) {
-        long long nxt = n / (n / u);
-        // u ~ nxt 之间都是一样的
-        long long base1 = (u + nxt) % mod * ((nxt - u + 1) % mod) % mod * inv2 % mod;
-        ans             = (ans + base1 * S(n / u)) % mod;
-
-        u = nxt;
+    long long total = 0;
+    for (long long left = 1; left <= n; ) {
+        long long q = n/left, right = n/q;
+        long long prefix = q <= cutoff ? small[(int)q] : large[(int)left];
+        total += (triangle(right)-triangle(left-1))*prefix % MOD;
+        left = right+1;
     }
-    return ans;
+    return (total%MOD+MOD)%MOD;
 }
+
 int main() {
-    cout << G(10) << endl;
-    cout << G(100000000000LL) << endl;
-    return 0;
+    std::cout << solve(100000000000LL) << '\n';
 }
