@@ -1,107 +1,35 @@
-package main /*{{{*/
+package main
 
-import (
-	"fmt"
-	"reflect"
-)
+import "fmt"
 
-const (
-	e4  = int64(10000)
-	e5  = int64(100000)
-	e6  = int64(1000000)
-	e7  = int64(10000000)
-	e8  = e4 * e4
-	mod = int64(982451653)
-)
+const mod int64 = 982451653
 
-func add(list ...interface{}) int64 { /*{{{*/
-	if len(list) == 0 {
-		return 0
+func solve(n int64) int64 {
+	// Block k starts at 2 + ... + (k+1). fact = (k+1)!.
+	var total, k, start, fact, omitted int64 = 1, 1, 2, 2, 1
+	for start+k+1 <= n {
+		omitted = ((k+2)*omitted + fact) % mod
+		special := fact * ((mod + 1) / 2) % mod * (k + 3) % mod
+		total = (total + k*(omitted+special)) % mod
+		fact = fact * (k + 2) % mod
+		start += k + 2
+		k++
 	}
-	ret := int64(0)
-	for _, i := range list {
-		buf := int64(0)
-		switch reflect.TypeOf(i).String() {
-		case "int":
-			buf = int64(i.(int))
-		case "int64":
-			buf = i.(int64)
+	if start <= n {
+		// Sum products omitting one j in [cut, k+2] without any division.
+		cut := k + 2 - (n - start)
+		var product, partial int64 = 1, 0
+		for j := int64(2); j <= k+2; j++ {
+			partial *= j
+			if j >= cut {
+				partial += product
+			}
+			partial %= mod
+			product = product * j % mod
 		}
-		ret = (ret + buf) % mod
+		total = (total + k*partial) % mod
 	}
-	return ret
-} /*}}}*/
-func mul(list ...interface{}) int64 { /*{{{*/
-	if len(list) == 0 {
-		return 0
-	}
-	ret := int64(1)
-	for _, i := range list {
-		buf := int64(0)
-		switch reflect.TypeOf(i).String() {
-		case "int":
-			buf = int64(i.(int))
-		case "int64":
-			buf = i.(int64)
-		}
-		ret = (buf % mod * ret) % mod
-	}
-	return ret
-} /*}}}*/
-func qpow(a, b int64) int64 { /*{{{*/
-	ret := int64(1)
-	for b > 0 {
-		if (b & 1) == 1 {
-			ret = mul(ret, a)
-		}
-		a = mul(a, a)
-		b >>= 1
-	}
-	return ret
-} /*}}}*/
-/*}}}*/
-
-const query = int64(1e14)
-const upper = int64(15 * e6)
-
-var fac = [upper + 10]int64{}
-var inv = [upper + 10]int64{}
-
-func init() {
-	fac[1], inv[1] = 1, 1
-	for i := int64(2); i <= upper; i++ {
-		fac[i] = mul(fac[i-1], i)
-		inv[i] = mul(mod-mod/i, inv[mod%i])
-	}
+	return total
 }
-func cal_part1() int64 {
-	ret, length, base, sum := int64(0), int64(2), int64(15), int64(8)
-	for i := int64(5); sum <= query; i++ {
-		ret = add(ret, mul(length, base))
-		length++
-		sum += i
-		base = mul(base, inv[i], i-1, i+1)
-	}
-	return ret
-}
-func cal_part2() int64 {
-	base, maxm, ret, length := int64(26), int64(7), int64(0), int64(2)
-	for ; maxm <= query; length++ {
-		ret = add(ret, mul(base, length))
-		base = add(mul(base, length+3), fac[length+2])
-		maxm += length + 3
-	}
 
-	base = mul(fac[length+1], length)
-	for nouse := (length+1)*(length+2)/2 - 1; nouse <= query; nouse++ {
-		ret = add(ret, base)
-		base = mul(base, length+2, inv[length+1])
-		length--
-	}
-	return ret
-}
-func main() {
-	ans := int64(10)
-	ans = add(ans, cal_part1(), cal_part2())
-	fmt.Println(ans)
-}
+func main() { fmt.Println(solve(100_000_000_000_000)) }
