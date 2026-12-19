@@ -1,93 +1,23 @@
-#include "../template/bigint.cpp"
-#include "../template/china_reminder.cpp"
-#include "../template/euler.cpp"
-#include "../template/prime.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
+#include <iostream>
 #include <vector>
-const long long e2 = 100;
-const long long e3 = e2 * 10;
-const long long e4 = e3 * 10;
-const long long e5 = e4 * 10;
-const long long e6 = e4 * e2;
-const long long e7 = e6 * 10;
-const long long e8 = e7 * 10;
-long long mod      = 1e9 + 7;
-using namespace std; /*}}}*/
+using namespace std;
 
-/*add{{{*/
-long long base_add(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    return (a + b) % mod;
-}
-long long add(long long a, long long b) { return base_add(a, b); }
-long long add(initializer_list<long long> args) {
-    long long ret = 0;
-    for (auto i : args)
-        ret = base_add(ret, i);
-    return ret;
-}
-/*}}}*/
+long long solve(int limit) {
+    // Index i represents 2*i + 1.
+    vector<bool> composite(limit / 2);
+    for (int p = 3; p*p < limit; p += 2)
+        if (!composite[p/2])
+            for (int i = p*p/2; i < limit/2; i += p) composite[i] = true;
 
-/*{{{mul*/
-long long base_mul(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    return a * b % mod;
-    long long ret = 0;
-    while (b) {
-        if (b & 1)
-            ret = (ret + a) % mod;
-        b >>= 1;
-        a = (a + a) % mod;
+    long long total = 0;
+    for (int p = 5; p < limit; p += 2) {
+        if (composite[p/2]) continue;
+        // 8*S(p) = k*p - 3, with k = 3*p mod 8.
+        total += ((3*p % 8)*p - 3) / 8;
     }
-    return ret;
+    return total;
 }
-long long mul(long long a, long long b) { return base_mul(a, b); }
-long long mul(initializer_list<long long> args) {
-    long long ret = 1;
-    for (auto i : args)
-        ret = base_mul(ret, i);
-    return ret;
-} /*}}}*/
 
-/*{{{qpow*/
-long long qpow(long long a, long long b) {
-    long long ret = 1;
-    while (b) {
-        if (b & 1)
-            ret = mul({ret, a});
-        a = mul({a, a});
-        b >>= 1;
-    }
-    return ret;
-} /*}}}*/
-
-int cal(int a) {
-    int now = a - 1;
-    int ans = a - 1;
-    mod     = a;
-    for (int i = a - 1; i > a - 5; i--) {
-        now = mul(now, qpow(i, mod - 2));
-        ans = add(ans, now);
-    }
-    return ans;
-}
 int main() {
-    Prime::init(e8);
-    long long ans = 0;
-    int last      = 0;
-    for (auto i : Prime::prime) {
-        if (i < 5)
-            continue;
-        if (i / e6 != last)
-            last = i / e6, cout << last << endl;
-        ans += cal(i);
-    }
-    cout << ans << endl;
-    return 0;
+    cout << solve(100000000) << '\n';
 }
