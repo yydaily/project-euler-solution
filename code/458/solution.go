@@ -1,73 +1,51 @@
-package main /*{{{*/
+package main
 
-import (
-	"fmt"
-)
+import "fmt"
 
-const (
-	e4  = int64(10000)
-	e5  = int64(100000)
-	e6  = int64(1000000)
-	e7  = int64(10000000)
-	e8  = e4 * e4
-	e9  = e8 * 10
-	mod = e9
-)
+const mod = 1000000000
 
-type matrix struct {
-	num [7][7]int64
-}
+type row [6]int64
+type matrix [6]row
 
-func mul(a, b matrix) matrix {
-	ret := matrix{}
-	ret.num = [7][7]int64{}
-	for i := 0; i < 7; i++ {
-		for j := 0; j < 7; j++ {
-			for k := 0; k < 7; k++ {
-				ret.num[i][k] = (ret.num[i][k] + a.num[i][j]*b.num[j][k]) % mod
-			}
+func apply(a row, b matrix) row {
+	var c row
+	for j := range c {
+		for k, v := range a {
+			c[j] = (c[j] + v*b[k][j]) % mod
 		}
 	}
-	return ret
+	return c
 }
 
-func qpow(a matrix, b int64) matrix {
-	ret := matrix{num: [7][7]int64{}}
-	for i := range ret.num {
-		ret.num[i][i] = 1
+func solve(n int64) int64 {
+	if n == 0 {
+		return 1
 	}
-	for b > 0 {
-		if b%2 == 1 {
-			ret = mul(ret, a)
+	state := row{7}
+	var step matrix
+	for i := range step {
+		for j := 0; j <= i; j++ {
+			step[i][j] = 1
 		}
-		a = mul(a, a)
-		b >>= 1
-	}
-	return ret
-}
-
-func solve(a int64) int64 {
-	start := matrix{num: [7][7]int64{}}
-	start.num[0][1] = 7
-	for i := 1; i < 7; i++ {
-		for j := 1; j <= 6; j++ {
-			if j > i+1 {
-				break
-			}
-			start.num[i][j] = 1
-			if j == i+1 {
-				start.num[i][j] = int64(7 - i)
-			}
+		if i < 5 {
+			step[i][i+1] = int64(6 - i)
 		}
 	}
-	start = qpow(start, a)
-	ans := int64(0)
-	for i := 1; i < 7; i++ {
-		ans = (ans + start.num[0][i]) % mod
+	for n--; n > 0; n >>= 1 {
+		if n&1 != 0 {
+			state = apply(state, step)
+		}
+		var square matrix
+		for i, r := range step {
+			square[i] = apply(r, step)
+		}
+		step = square
 	}
-	return ans
+	var total int64
+	for _, x := range state {
+		total += x
+	}
+	return total % mod
 }
 
-func main() {
-	fmt.Println(solve(e6 * e6))
-}
+func main() { fmt.Printf("%09d\n", solve(1000000000000)) }
