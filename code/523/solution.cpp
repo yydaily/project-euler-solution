@@ -1,12 +1,16 @@
-#include <iostream>  /*{{{*/
-using namespace std; /*}}}*/
-int main() {
-    double ans  = 0;
-    double base = 2;
-    for (int i = 2; i <= 30; i++) {
-        ans += (base - 1) / i;
-        base *= 2;
+#include <iostream>
+#include <vector>
+#include <iomanip>
+
+double expected(int n) {
+    double total = 0;
+    for (int i = 2; i <= n; ++i) {
+        // An insertion of rank r < i costs 2^(r-1) moves.
+        total += ((1LL << (i-1))-1)/(double)i;
     }
-    printf("%.2f\n", ans);
-    return 0;
+    return total;
+}
+
+int main() {
+    std::cout << std::fixed << std::setprecision(2) << expected(30) << '\n';
 }

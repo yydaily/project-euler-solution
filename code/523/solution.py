@@ -1,10 +1,9 @@
-# -*- coding: UTF-8 -*-
-from random import random
-from math import *
+from fractions import Fraction
 
-ans = 0
-base = 2.0
-for i in range(2, 31):
-    ans += (base - 1) / i
-    base *= 2
-print("%.2f" % ans)
+
+def expected(n):
+    return sum(Fraction((1 << (i-1))-1, i) for i in range(2, n+1))
+
+
+if __name__ == "__main__":
+    print(f"{float(expected(30)):.2f}")

@@ -1,15 +1,16 @@
-package main /*{{{*/
+package main
 
 import (
 	"fmt"
 )
 
-func main() {
-	ans := float64(0)
-	base := float64(2)
-	for i := 2; i <= 30; i++ {
-		ans += (base - 1) / float64(i)
-		base *= 2
+func expected(n int) float64 {
+	total := 0.0
+	for i := 2; i <= n; i++ {
+		// Sum over the i equally likely ranks.
+		sum := (int64(1) << (i - 1)) - 1
+		total += float64(sum) / float64(i)
 	}
-	fmt.Printf("%.2f\n", ans)
+	return total
 }
+func main() { fmt.Printf("%.2f\n", expected(30)) }
