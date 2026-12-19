@@ -1,64 +1,68 @@
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
+#include <iostream>
 #include <vector>
-using namespace std; /*}}}*/
+#include <cmath>
+
 long long gcd(long long a, long long b) {
-    if (a == 0)
-        return b;
-    return gcd(b % a, a);
-}
-map<long long, vector<long long>> m;
-inline void cal(long long i, long long j, long long upper) {
-    long long base1 = j * j - i * i;
-    long long base2 = 2 * i * j;
-    for (long long k = upper / 2 / max(base1, base2); k >= 1; k--) {
-        m[k * base1].push_back(base2 * k);
-        m[k * base2].push_back(base1 * k);
+    while (b != 0) {
+        long long r = a%b;
+        a = b;
+        b = r;
     }
+    return a;
 }
 
-long long cal(long long a_2, long long hight, long long hight_and_b, long long upper) {
-    if (hight_and_b <= hight * 2)
-        return 0;
-    long long c = sqrt(hight * hight + a_2 * a_2);
-    a_2 *= 2;
-    hight_and_b -= hight;
-    long long x = a_2 * a_2 + hight_and_b * hight_and_b;
-    long long y = sqrt(x);
-    if (y * y == x && a_2 + hight_and_b * 2 + c * 2 <= upper) {
-        // cout<<a_2<<' '<<hight_and_b<<' '<<c<<' '<< a_2 + hight_and_b * 2 + c * 2<<endl;
-        return a_2 + hight_and_b * 2 + c * 2;
-    }
-    return 0;
-}
 
-long long solve(long long upper) {
-    m.clear();
-    for (long long i = 1; i <= upper; i++) {
-        long long j_upper = min(upper / 4.0 / i, sqrt(upper / 2 - i * i));
-        for (long long j = i + 1; j <= j_upper; j += 2) {
-            if (gcd(i, j) == 1) {
-                cal(i, j, upper);
+void generate(int bound, std::vector<int>& offsets, std::vector<int>& legs, bool fill) {
+    for (int m = 2; m*m <= bound; ++m) {
+        for (int r = 1+m%2; r < m; r += 2) {
+            int a = m*m-r*r, b = 2*m*r;
+            if (a+b > bound) break;
+            if (gcd(m, r) != 1) continue;
+            for (int k = 1; k <= bound/(a+b); ++k) {
+                int x = k*a, y = k*b;
+                if (2*x <= bound) {
+                    if (fill) legs[--offsets[x]] = y;
+                    else ++offsets[x];
+                }
+                if (2*y <= bound) {
+                    if (fill) legs[--offsets[y]] = x;
+                    else ++offsets[y];
+                }
             }
         }
     }
+}
 
-    long long ans = 0;
-    for (auto a_2 : m) {
-        if (a_2.second.size() <= 1)
-            continue;
-        sort(a_2.second.begin(), a_2.second.end());
-        for (int i = 0; i < a_2.second.size(); i++) {
-            for (int j = i + 1; j < a_2.second.size(); j++) {
-                ans += cal(a_2.first, a_2.second[i], a_2.second[j], upper);
+long long solve(int perimeter) {
+    int bound = perimeter/2, size = bound/2+2;
+    std::vector<int> offsets(size), legs;
+    generate(bound, offsets, legs, false);
+    for (int i = 1; i < size; ++i) offsets[i] += offsets[i-1];
+    legs.resize(offsets[size-1]);
+    generate(bound, offsets, legs, true);
+
+    long long total = 0;
+    for (int x = 1; x <= bound/2; ++x) {
+        int start = offsets[x], end = offsets[x+1];
+        if (end-start < 2) continue;
+        for (int i = start; i < end; ++i) {
+            long long y = legs[i];
+            if (2*y+x >= bound) continue;
+            long long side = (long long)std::sqrt((long long)x*x + y*y);
+            long long room = bound-x-side;
+            if (room <= y) continue;
+            for (int j = start; j < end; ++j) {
+                long long h = legs[j]-y;
+                if (h <= y || h > room) continue;
+                long long square = 4L*x*x + h*h;
+                long long diag = (long long)std::sqrt(square);
+                if (diag*diag == square) total += 2*(x+h+side);
             }
         }
     }
-    return ans;
+    return total;
 }
+
 int main() {
-    cout << solve(1e4) << endl;
-    cout << solve(1e7) << endl;
-    return 0;
+    std::cout << solve(10000000) << '\n';
 }

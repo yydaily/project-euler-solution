@@ -1,12 +1,11 @@
 ## Heron Envelopes
 
+An envelope consists of a rectangle $ABDE$ with an isosceles triangular flap $BCD$ on top. Its outline is convex and the flap's altitude must be strictly less than the rectangle's height.
 
-A standard envelope shape is a convex figure consisting of an isosceles triangle (the flap) placed on top of a rectangle. An example of an envelope with integral sides is shown below. Note that to form a sensible envelope, the perpendicular height of the flap (BCD) must be smaller than the height of the rectangle (ABDE).
+![An envelope with integer lengths](0583_heron_envelope.gif)
 
-![p583_heron_envelope.gif](https://projecteuler.net/project/images/p583_heron_envelope.gif)
+Call it a Heron envelope if all sides and all five diagonals $AC,AD,BD,BE,CE$ have integer lengths. The illustration shows one such envelope.
 
-In the envelope illustrated, not only are all the sides integral, but also all the diagonals (AC, AD, BD, BE and CE) are integral too. Let us call an envelope with these properties a  _Heron envelope_.
+Write $S(p)$ for the sum of the perimeters of all Heron envelopes of perimeter at most $p$. Given $S(10^4)=884680$, find $S(10^7)$.
 
-Let $S(p)$ be the sum of the perimeters of all the Heron envelopes with a perimeter less than or equal to  $p$.
-
-You are given that $S(10^4) = 884680$. Find $S(10^7)$.
+[Project Euler #583](https://projecteuler.net/problem=583)

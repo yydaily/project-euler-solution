@@ -1,91 +1,88 @@
-package main /*{{{*/
+package main
 
 import (
 	"fmt"
 	"math"
-	"sort"
 )
 
-func gcd(a, b int64) int64 {
-	if a == 0 {
-		return b
+func gcd(a, b int) int {
+	for b != 0 {
+		a, b = b, a%b
 	}
-	return gcd(b%a, a)
+	return a
 }
 
-func max(a, b int64) int64 {
-	if a > b {
-		return a
-	}
-	return b
-}
-
-func min(a, b int64) int64 {
-	// ugly but useful
-	return a + b - max(a, b)
-}
-
-func sqrt(a int64) int64 {
-	x := math.Sqrt(float64(a))
-	return int64(x)
-}
-
-var m = map[int64][]int64{}
-
-func cal(i, j, upper int64) {
-	base1 := j*j - i*i
-	base2 := 2 * i * j
-	for k := upper / 2 / max(base1, base2); k >= 1; k-- {
-		m[k*base1] = append(m[k*base1], base2*k)
-		m[k*base2] = append(m[k*base2], base1*k)
-	}
-}
-
-func cal2(a_2, hight, hight_and_b, upper int64) int64 {
-	if hight_and_b <= hight*2 {
-		return 0
-	}
-
-	c := sqrt(hight*hight + a_2*a_2)
-	a_2 *= 2
-	hight_and_b -= hight
-	x := a_2*a_2 + hight_and_b*hight_and_b
-	y := sqrt(x)
-	if y*y == x && a_2+hight_and_b*2+c*2 <= upper {
-		return a_2 + hight_and_b*2 + c*2
-	}
-	return 0
-}
-
-func solve(upper int64) int64 {
-	m = map[int64][]int64{}
-	for i := int64(1); i <= upper; i++ {
-		j_upper := min(upper/4.0/i, sqrt(upper/2-i*i))
-		for j := i + 1; j <= j_upper; j += 2 {
-			if gcd(i, j) == 1 {
-				cal(i, j, upper)
+func generate(bound int, offsets, legs []int32, fill bool) {
+	for m := 2; m*m <= bound; m++ {
+		for r := 1 + m%2; r < m; r += 2 {
+			a, b := m*m-r*r, 2*m*r
+			if a+b > bound {
+				break
+			}
+			if gcd(m, r) != 1 {
+				continue
+			}
+			for k := 1; k <= bound/(a+b); k++ {
+				x, y := k*a, k*b
+				if 2*x <= bound {
+					if fill {
+						offsets[x]--
+						legs[offsets[x]] = int32(y)
+					} else {
+						offsets[x]++
+					}
+				}
+				if 2*y <= bound {
+					if fill {
+						offsets[y]--
+						legs[offsets[y]] = int32(x)
+					} else {
+						offsets[y]++
+					}
+				}
 			}
 		}
 	}
+}
 
-	ans := int64(0)
-	for k, v := range m {
-		if len(v) <= 1 {
+func solve(perimeter int) int64 {
+	bound := perimeter / 2
+	offsets := make([]int32, bound/2+2)
+	generate(bound, offsets, nil, false)
+	for i := 1; i < len(offsets); i++ {
+		offsets[i] += offsets[i-1]
+	}
+	legs := make([]int32, offsets[len(offsets)-1])
+	generate(bound, offsets, legs, true)
+	var total int64
+	for x := int64(1); x <= int64(bound/2); x++ {
+		row := legs[offsets[x]:offsets[x+1]]
+		if len(row) < 2 {
 			continue
 		}
-		sort.Slice(v, func(i, j int) bool {
-			return v[i] < v[j]
-		})
-		for i := 0; i < len(v); i++ {
-			for j := i + 1; j < len(v); j++ {
-				ans += cal2(k, v[i], v[j], upper)
+		for _, leg := range row {
+			y := int64(leg)
+			if 2*y+x >= int64(bound) {
+				continue
+			}
+			side := int64(math.Sqrt(float64(x*x + y*y)))
+			room := int64(bound) - x - side
+			if room <= y {
+				continue
+			}
+			for _, z := range row {
+				h := int64(z) - y
+				if h <= y || h > room {
+					continue
+				}
+				square := 4*x*x + h*h
+				diag := int64(math.Sqrt(float64(square)))
+				if diag*diag == square {
+					total += 2 * (x + h + side)
+				}
 			}
 		}
 	}
-	return ans
+	return total
 }
-
-func main() {
-	fmt.Println(solve(1e4))
-	fmt.Println(solve(1e7))
-}
+func main() { fmt.Println(solve(10000000)) }
