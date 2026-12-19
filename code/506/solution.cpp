@@ -1,59 +1,36 @@
-#include "../template/bigint.cpp"
-#include "../template/china_reminder.cpp"
-#include "../template/euler.cpp"
-#include "../template/fibonacci.cpp"
-#include "../template/pell.cpp"
-#include "../template/prime.cpp"
-#include "../template/prime_cnt.cpp"
-#include <cstdlib>
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
+#include <iostream>
 #include <vector>
-const long long e2 = 100;
-const long long e3 = e2 * 10;
-const long long e4 = e3 * 10;
-const long long e5 = e4 * 10;
-const long long e6 = e4 * e2;
-const long long e7 = e6 * 10;
-const long long e8 = e7 * 10;
-const long long e9 = e8 * 10;
-long long _mod     = e9 + 7;
-using namespace std; /*}}}*/
-long long ans[833326];
-int main() {
-    long long data[] = {1, 2, 3, 4, 3, 2};
-    long long mod    = 123454321;
-    long long sum    = 0;
 
-    int index = 0;
-    for (int i = 1; i <= 833325; i++) {
-        ans[i]        = 0;
-        long long now = i;
-        while (now > 0) {
-            if (index == 0 && now >= 15) {
-                now -= 15;
-                ans[i] = (ans[i] * 1000000 + 123432) % mod;
-                continue;
-            }
-            ans[i] = (ans[i] * 10 + data[index]) % mod;
-            now -= data[index];
-            index++;
-            if (index == 6) {
-                index = 0;
-            }
+const long long MOD = 123454321;
+const long long INV = 96007682; // 999999 * INV = 1 modulo MOD
+
+long long series(long long count) {
+    long long base = 1000000, power = 1;
+    for (; count > 0; count >>= 1) {
+        if ((count&1) != 0) power = power*base%MOD;
+        base = base*base%MOD;
+    }
+    return (power-1+MOD)*INV%MOD;
+}
+
+long long solve(long long n) {
+    int digits[] = {1,2,3,4,3,2};
+    int pos = 0;
+    long long total = 0;
+    for (int i = 1; i <= 15 && i <= n; i++) {
+        long long first = 0, tail = 0;
+        for (int left = i; left > 0; pos = (pos+1)%6) {
+            first = first*10+digits[pos];
+            left -= digits[pos];
         }
-
-        sum = (sum + ans[i]) % mod;
+        // The next term in this class appends exactly six digits.
+        for (int j = 0; j < 6; j++) tail = tail*10+digits[(pos+j)%6];
+        long long count = (n-i)/15+1, shift = tail*INV%MOD;
+        total += (first+shift)*series(count)%MOD-(count%MOD)*shift%MOD;
     }
+    return (total%MOD+MOD)%MOD;
+}
 
-    long long need = 1e14;
-    long long rans = ((need / 833325) % mod * sum) % mod;
-    need %= 833325;
-    for (int i = 1; i <= need; i++) {
-        rans = (rans + ans[i]) % mod;
-    }
-    cout << rans << endl;
-    return 0;
+int main() {
+    std::cout << solve(100000000000000LL) << '\n';
 }
