@@ -1,38 +1,49 @@
-#include "../template/prime.cpp"
-#include "../template/sum_power.cpp"
-#include <iostream>/*{{{*/
-const long long e2 = 100;
-const long long e3 = e2 * 10;
-const long long e4 = e3 * 10;
-const long long e5 = e4 * 10;
-const long long e6 = e4 * e2;
-const long long e7 = e6 * 10;
-const long long e8 = e7 * 10;
-const long long e9 = e8 * 10;
-long long _mod     = 998244353;
-using namespace std; /*}}}*/
+#include <iostream>
+#include <vector>
 
-long long S(int k, long long n, long long mod) {
-    long long ans = (n + 1) % mod * sum_power::solve(n, k) % mod;
-    cout << k << ' ' << n << ' ' << ans;
-    ans = (ans + mod - sum_power::solve(n, k + 1)) % mod;
-    cout << ' ' << ans << endl;
-    return ans;
-}
-int main() {
-    sum_power::init(1e4 + 10, _mod);
-    cout << 35375333830 % _mod << endl;
-    cout << S(4, 100, _mod) << endl;
-
-    long long ans = 0;
-    for (long long i = 2e9 + 1; i <= 2e9 + 2000; i += 2) {
-        if (Prime::miller_rabin(i)) {
-            sum_power::init(1e4 + 10, i);
-            long long v = S(10000, e6 * e6, i);
-            // cout<<i<<' '<<v<<endl;
-            ans += v;
-        }
+long long power(long long a, long long e, long long p) {
+    long long value = 1;
+    for (; e > 0; e >>= 1) {
+        if ((e&1) != 0) value = value*a%p;
+        a = a*a%p;
     }
-    cout << ans << endl;
-    return 0;
+    return value;
+}
+
+long long evaluate(int k, long long n, long long p) {
+    int d = k+2;
+    long long x = n%p, running = 0, fact = 1;
+    std::vector<long long> sample(d+1), prefix(d+1), invfact(d+1);
+    prefix[0] = 1;
+    for (int i = 1; i <= d; i++) {
+        running = (running+power(i,k,p))%p;
+        sample[i] = (sample[i-1]+running)%p;
+        prefix[i] = prefix[i-1]*(x-i+1)%p;
+        fact = fact*i%p;
+    }
+    invfact[d] = power(fact,p-2,p);
+    for (int i = d; i > 0; i--) invfact[i-1] = invfact[i]*i%p;
+
+    // The denominator at node i is (-1)^(d-i) i! (d-i)!.
+    long long suffix = 1, result = 0;
+    for (int i = d; i >= 0; i--) {
+        long long term = sample[i]*prefix[i]%p*suffix%p*invfact[i]%p*invfact[d-i]%p;
+        result += (d-i)%2 == 0 ? term : -term;
+        suffix = suffix*(x-i)%p;
+    }
+    return (result%p+p)%p;
+}
+
+long long solve() {
+    long long total = 0;
+    for (long long p = 2000000001; p < 2000002000; p += 2) {
+        long long j = 3;
+        while (j*j <= p && p%j != 0) j += 2;
+        if (j*j > p) total += evaluate(10000,1000000000000L,p);
+    }
+    return total;
+}
+
+int main() {
+    std::cout << solve() << '\n';
 }
