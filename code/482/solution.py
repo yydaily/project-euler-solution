@@ -34,8 +34,10 @@ def solve(perimeter):
         for i in range(offsets[r], offsets[r+1]):
             for j in range(offsets[r], i+1):
                 x, y = legs[i], legs[j]
+                if x+y >= s:
+                    continue
                 num, den = rr*(x+y), x*y-rr
-                if x+y >= s or num % den:
+                if num % den:
                     continue
                 z = num//den
                 if z <= min(x, y) and x+y+z <= s:

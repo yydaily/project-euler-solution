@@ -32,8 +32,9 @@ class Solver {
             for (int i = 0; i < size[r]; i++) {
                 for (int j = 0; j <= i; j++) {
                     long x = legs[r][i], y = legs[r][j];
+                    if (x+y >= s) continue;
                     long num = rr*(x+y), den = x*y-rr;
-                    if (x+y >= s || num%den != 0) continue;
+                    if (num%den != 0) continue;
                     long z = num/den;
                     if (z > Math.min(x,y) || x+y+z > s) continue;
                     total += 2*(x+y+z) + (long)Math.sqrt(x*x+rr)
