@@ -1,47 +1,26 @@
-package main /*{{{*/
+package main
 
 import (
 	"fmt"
 )
 
-const mod = int64(987654321)
+const mod int64 = 987654321
 
-func S(l, r int64) int64 {
-	ret := int64(0)
-	if r <= 4 {
-		for i := l; i <= r; i++ {
-			if i == 1 {
-				ret++
-			} else {
-				ret += 2
-			}
+func solve(n int64) int64 {
+	survivor, total, bit := int64(1), int64(1), int64(1)
+	for bit <= n/2 {
+		bit *= 2
+	}
+	for bit > 1 {
+		m := n / bit % mod
+		bit /= 2
+		// First include both 2m and 2m+1, then adjust the even prefix.
+		survivor = 2 * (m + 1 - survivor + mod) % mod
+		total = (1 + 2*m*(m+3) - 4*total + 4*mod) % mod
+		if n&bit == 0 {
+			total = (total - survivor + mod) % mod
 		}
-		return ret
 	}
-	if l == r {
-		ret = 4 * S(l/4, l/4) % mod
-		if l%4 <= 1 {
-			ret -= 2
-		}
-		return (ret + mod) % mod
-	}
-	if r-l < 8 {
-		for i := l; i <= r; i++ {
-			ret = (ret + S(i, i)) % mod
-		}
-		return ret
-	}
-	ll := l / 4 * 4
-	if ll < l {
-		ll += 4
-	}
-	ret = (ret + S(l, ll-1)) % mod
-	rr := r/4*4 - 1
-	ret = (ret + S(rr+1, r)) % mod
-	ret = (ret + 16*S(ll/4, rr/4)%mod - 4*(rr/4-ll/4+1)) % mod
-	return (ret + mod) % mod
+	return total
 }
-
-func main() {
-	fmt.Println(S(1, 1e18))
-}
+func main() { fmt.Println(solve(1000000000000000000)) }
