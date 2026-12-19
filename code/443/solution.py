@@ -1,55 +1,39 @@
-from random import random
-from math import *
+from math import isqrt
 
 
-def get_all_primes(a):
-    ret = {}
-    for i in range(2, int(sqrt(a + 1)) + 1):
-        while a % i == 0:
-            ret[i] = 1 if i not in ret else ret[i] + 1
-            a //= i
-    if a != 1:
-        ret[a] = 1
-    return ret
+def solve(limit):
+    if limit < 6:
+        return limit + 9
+    if limit < 9:
+        return limit + 10
 
+    # Index i represents 2*i+1. Reuse this sieve for every jump.
+    bound = isqrt(2*limit - 1)
+    odd = bytearray(b'\x01') * ((bound + 1)//2)
+    for p in range(3, isqrt(bound)+1, 2):
+        if odd[p//2]:
+            start = p*p//2
+            odd[start::p] = bytes((len(odd)-1-start)//p + 1)
 
-def get_all_factor(a):
-    p = get_all_primes(a)
-    ret = [1]
-    for k in p:
-        s = len(ret)
-        now = 1
-        for cnt in range(p[k]):
-            now *= k
-            for x in range(s):
-                ret.append(ret[x] * now)
-    return ret
+    def smallest_factor(x):
+        i = 1
+        while i >= 0:
+            p = 2*i + 1
+            if p*p > x:
+                break
+            if x % p == 0:
+                return p
+            i = odd.find(1, i+1)
+        return x
 
-
-def gcd(a, b):
-    return b if a == 0 else gcd(b % a, a)
-
-
-def gen(a, b):
-    while gcd(a + 1, b) != 1:
-        a += 1
-        b += gcd(a, b)
-
-    x = b * 100
-    for fac in get_all_factor(b - a - 1):
-        if fac == 1:
-            continue
-        x = min(x, fac - (a + 1) % fac)
-    return a + x + 1, b + x + gcd(a + x + 1, b + x)
+    n = 9
+    while n < limit:
+        step = (smallest_factor(2*n - 1) - 1)//2
+        if n + step > limit:
+            break
+        n += step
+    return limit + 2*n
 
 
 if __name__ == "__main__":
-    index, val, ans = 4, 13, 0
-    upper = 10**15
-    while True:
-        print(index, val)
-        ans = upper - index + val
-        index, val = gen(index, val)
-        if index > upper:
-            break
-    print(ans)
+    print(solve(10**15))
