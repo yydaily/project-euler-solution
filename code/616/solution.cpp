@@ -1,46 +1,27 @@
-#include "../template/bigint.cpp"
-#include "../template/china_reminder.cpp"
-#include "../template/euler.cpp"
-#include "../template/fibonacci.cpp"
-#include "../template/pell.cpp"
-#include "../template/prime.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
+#include <iostream>
 #include <vector>
-const long long e2 = 100;
-const long long e3 = e2 * 10;
-const long long e4 = e3 * 10;
-const long long e5 = e4 * 10;
-const long long e6 = e4 * e2;
-const long long e7 = e6 * 10;
-const long long e8 = e7 * 10;
-const long long e9 = e8 * 10;
-long long _mod     = e9 + 7;
-using namespace std; /*}}}*/
-const long long upper = e6 * e6;
-bool vis[e6 + 10];
-int main() {
-    // (a, b, c) -> a^{b^c} -> (a^{b^(c-1)})^b -> (a^{b^{c-1}}, b) -> (a, b, c-1, b) = (a, b, b, c-1)
-    long long ans = 0;
-    Prime::init(e6 + 10);
-    for (long long i = 2; i <= e6; i++) {
-        if (vis[i])
-            continue;
-        __int128 now  = i * i;
-        long long pow = 2;
-        while (now <= upper) {
-            if (now <= e6)
-                vis[now] = true;
-            if ((!Prime::is_prime(i) || !Prime::is_prime(pow)) && now > 16) {
-                ans += now;
-            }
-            now *= i;
-            pow++;
+
+long long solve(int size) {
+    long long limit = (long long)size * size;
+    std::vector<bool> composite(size+65), power(size+1);
+    for (int p = 2; p*p <= size+64; ++p)
+        if (!composite[p])
+            for (int i = p*p; i <= size+64; i += p) composite[i] = true;
+
+    long long total = 0;
+    for (int a = 2; a <= size; ++a) {
+        if (power[a]) continue;
+        long long x = (long long)a*a;
+        for (int b = 2; x <= limit; ++b) {
+            if (x <= size) power[(int)x] = true;
+            if (x != 16 && (composite[a] || composite[b])) total += x;
+            if (x > limit/a) break;
+            x *= a;
         }
     }
-    cout << ans << endl;
-    return 0;
+    return total;
+}
+
+int main() {
+    std::cout << solve(1000000) << '\n';
 }
