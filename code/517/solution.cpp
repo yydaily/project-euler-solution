@@ -1,78 +1,56 @@
-#include "../template/bigint.cpp"
-#include "../template/china_reminder.cpp"
-#include "../template/euler.cpp"
-#include "../template/fibonacci.cpp"
-#include "../template/pell.cpp"
-#include "../template/prime.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
+#include <iostream>
 #include <vector>
-const long long e2 = 100;
-const long long e3 = e2 * 10;
-const long long e4 = e3 * 10;
-const long long e5 = e4 * 10;
-const long long e6 = e4 * e2;
-const long long e7 = e6 * 10;
-const long long e8 = e7 * 10;
-const long long e9 = e8 * 10;
-long long mod      = e9 + 7;
-using namespace std; /*}}}*/
+#include <algorithm>
+#include <cmath>
 
-long long add(long long a, long long b) {
-    a += b;
-    return a >= mod ? a - mod : a;
-}
-long long mul(long long a, long long b) { return a * b % mod; }
-long long qpow(long long a, long long b) { /*{{{*/
-    long long ret = 1;
-    while (b) {
-        if (b & 1)
-            ret = mul(ret, a);
-        a = mul(a, a);
-        b >>= 1;
+std::vector<bool> sieve(int start, int length) {
+    std::vector<bool> composite(length);
+    for (int d = 2; d*d < start+length; d++) {
+        int first = std::max(d*d, (start+d-1)/d*d);
+        for (int i = first-start; i < length; i += d) composite[i] = true;
     }
-    return ret;
-} /*}}}*/
-const long long upper = e7 + e6;
-long long fac[upper], inv[upper];
-void init() {
-    fac[0] = 1;
-    for (long long i = 1; i < upper; i++)
-        fac[i] = mul(fac[i - 1], i);
-    inv[upper - 1] = qpow(fac[upper - 1], mod - 2);
-    for (long long i = upper - 2; i >= 0; i--)
-        inv[i] = mul(inv[i + 1], i + 1);
+    return composite;
 }
-long long C(int a, int b) { return mul(fac[a], mul(inv[b], inv[a - b])); }
 
-long long G(long long a) {
-    long double x = sqrt(a);
-    long long ans = 0;
-    for (int i = 0; i * x < a; i++) {
-        int j = a - i * x;
-        ans   = add(ans, C(i + j, i));
+const int MOD = 1000000007;
+
+int power(long long base, int e) {
+    long long result = 1;
+    while (e > 0) {
+        if ((e&1) != 0) result = result*base%MOD;
+        base = base*base%MOD;
+        e >>= 1;
     }
-    return ans;
+    return (int)result;
+}
+
+int ceilRoot(long long x) {
+    int y = (int)std::sqrt(x);
+    return (long long)y*y < x ? y+1 : y;
+}
+
+long long solve(int start, int end) {
+    std::vector<int> fact(end), inv(end);
+    fact[0] = 1;
+    for (int i = 1; i < end; i++)
+        fact[i] = (int)((long long)fact[i-1]*i%MOD);
+    inv[end-1] = power(fact[end-1], MOD-2);
+    for (int i = end-1; i > 0; i--)
+        inv[i-1] = (int)((long long)inv[i]*i%MOD);
+
+    auto composite = sieve(start+1, end-start-1);
+    long long total = 0;
+    for (int p = start+1; p < end; p++) {
+        if (composite[p-start-1]) continue;
+        ++total;
+        for (int j = 1; j*j <= p; ++j) {
+            int i = p-ceilRoot((long long)p*j*j);
+            total += (long long)fact[i+j]*inv[i]%MOD*inv[j]%MOD;
+        }
+    }
+    return total%MOD;
 }
 
 int main() {
-    init();
-    cout << G(90) << endl;
-    long long ans = 0;
-    for (int i = 10000001; i < 10010000; i++) {
-        bool isPrime = true;
-        for (int j = 2; j * j <= i; j++) {
-            if (i % j == 0) {
-                isPrime = false;
-                break;
-            }
-        }
-        if (isPrime)
-            ans = add(ans, G(i));
-    }
-    cout << ans << endl;
-    return 0;
+    std::cout << solve(10000000, 10010000) << '\n';
 }

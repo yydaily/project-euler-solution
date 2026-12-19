@@ -1,58 +1,38 @@
-from random import random
-from math import *
-
-mod = 10**9 + 7
+from array import array
+from math import isqrt
 
 
-def qpow(a, b):
-    ret = 1
-    while b > 0:
-        if b % 2 == 1:
-            ret = ret * a % mod
-        a = a * a % mod
-        b >>= 1
-    return ret
+def primes(start, length):
+    end = start + length
+    composite = bytearray(length)
+    for d in range(2, isqrt(end-1)+1):
+        first = max(d*d, (start+d-1)//d*d)
+        if first < end:
+            composite[first-start::d] = b'\1' * ((end-1-first)//d+1)
+    return (start+i for i, mark in enumerate(composite) if not mark)
 
 
-upper = 10**7 + 10**6
-fac, inv = [0] * upper, [0] * upper
+MOD = 10**9 + 7
 
 
-def init():
-    fac[0] = 1
-    for i in range(1, upper):
-        fac[i] = fac[i - 1] * i % mod
-    inv[upper - 1] = qpow(fac[upper - 1], mod - 2)
-    for i in range(upper - 2, -1, -1):
-        inv[i] = inv[i + 1] * (i + 1) % mod
+def solve(start, end):
+    fact = array("I", [1]) * end
+    for i in range(1, end):
+        fact[i] = fact[i-1] * i % MOD
+    inv = array("I", [1]) * end
+    inv[-1] = pow(fact[-1], -1, MOD)
+    for i in range(end-1, 0, -1):
+        inv[i-1] = inv[i] * i % MOD
 
-
-def C(a, b):
-    return (fac[a] * inv[b]) % mod * inv[a - b] % mod
-
-
-def G(a):
-    x = sqrt(a)
-    ans = 0
-    i = 0
-    while i * i < a:
-        ans = (ans + C(int(i + a - i * x), i)) % mod
-        i += 1
-    return ans
+    total = 0
+    for p in primes(start+1, end-start-1):
+        total += 1
+        for j in range(1, isqrt(p)+1):
+            # Number of unit steps possible after j long steps.
+            i = p - 1 - isqrt(p*j*j - 1)
+            total += fact[i+j] * inv[i] % MOD * inv[j] % MOD
+    return total % MOD
 
 
 if __name__ == "__main__":
-    init()
-    print(G(90))
-    ans = 0
-    for i in range(10000001, 10010000):
-        is_prime = True
-        j = 2
-        while j * j <= i:
-            if i % j == 0:
-                is_prime = False
-                break
-            j += 1
-        if is_prime:
-            ans += G(i)
-    print(ans % mod)
+    print(solve(10000000, 10010000))
