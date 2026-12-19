@@ -1,27 +1,29 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+)
 
-func cal2(x int) int64 {
-	lower := x%2 + 1
-	upper := x + 1
-	length := (upper-lower)/2 + 1
-	return int64(lower+upper) * int64(length) / 2
-}
-
-func cal(x int) int64 {
-	ret := int64(0)
-	for a := 1; a*3 <= x; a++ {
-		ret += cal2(x - a*3)
+func solve(n int) int64 {
+	coeff := []int64{1}
+	for _, step := range []int{1, 2, 3, 4, 6} {
+		next := make([]int64, len(coeff)+12-step)
+		for i, value := range coeff {
+			for shift := 0; shift < 12; shift += step {
+				next[i+shift] += value
+			}
+		}
+		coeff = next
 	}
-	return ret
-}
-
-func main() {
-	ans := int64(0)
-	upper := 55106
-	for i := 0; i*3+6 <= upper; i++ {
-		ans += cal((upper - i*3) / 2)
+	var total int64
+	for i, c := range coeff {
+		if i > n-6 || (n-6-i)%12 != 0 {
+			continue
+		}
+		k := int64((n - 6 - i) / 12)
+		ways := (k + 1) * (k + 2) * (k + 3) * (k + 4) / 24
+		total += c * ways
 	}
-	fmt.Printf("%d\n", ans)
+	return total
 }
+func main() { fmt.Println(solve(55106)) }

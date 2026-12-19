@@ -1,23 +1,18 @@
-def cal2(a):
-    l = a % 2 + 1
-    r = a + 1
-    le = (r - l) / 2 + 1
-    return (l + r) * le / 2
+from math import comb
 
 
-def cal(a):
-    ret = 0
-    for i in range(1, a):
-        if i * 3 > a:
-            break
-        ret += cal2(a - i * 3)
-    return ret
+def solve(n):
+    # Replace every denominator by 1-z^12.
+    coeff = [1]
+    for step in (1, 2, 3, 4, 6):
+        nxt = [0] * (len(coeff) + 12 - step)
+        for i, value in enumerate(coeff):
+            for shift in range(0, 12, step):
+                nxt[i+shift] += value
+        coeff = nxt
+    return sum(c * comb((n-6-i)//12 + 4, 4)
+               for i, c in enumerate(coeff) if i <= n-6 and (n-6-i) % 12 == 0)
 
 
-upper = 55106
-ans = 0
-for i in range(0, upper):
-    if i * 3 + 6 > upper:
-        break
-    ans += cal(int((upper - i * 3) / 2))
-print(ans)
+if __name__ == "__main__":
+    print(solve(55106))
