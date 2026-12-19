@@ -1,19 +1,9 @@
 ## Harshad Numbers
 
-A **Harshad or Niven number** is a number that is divisible by the sum of its digits.  
-$201$ is a Harshad number because it is divisible by $3$ (the sum of its digits.)  
-When we truncate the last digit from $201$, we get $20$, which is a Harshad number.  
-When we truncate the last digit from $20$, we get $2$, which is also a Harshad number.  
-Let's call a Harshad number that, while recursively truncating the last digit, always results in a Harshad number a *right truncatable Harshad number.*
+An integer divisible by its decimal digit sum is called a Harshad number. For example, $201$ is divisible by $2+0+1=3$. Dropping the last digit successively gives 20 and 2, which are also Harshad numbers. A number retaining this property all the way down to one digit is called right truncatable.
 
-Also:  
-$201$/$3$=$67$ which is prime.  
-Let's call a Harshad number that, when divided by the sum of its digits, results in a prime a *strong Harshad number*.
+A Harshad number is strong when dividing it by its digit sum yields a prime. For example, $201/3=67$ is prime. The prime 2011 becomes 201 after dropping its final digit, so it is a strong, right truncatable Harshad prime.
 
-Now take the number $2011$ which is prime.  
-When we truncate the last digit from it we get $201$, a strong Harshad number that is also right truncatable.  
-Let's call such primes *strong, right truncatable Harshad primes*.
+The sum of all such primes below $10^4$ is 90619. Find their sum below $10^{14}$.
 
-You are given that the sum of the strong, right truncatable Harshad primes less than $10000$ is $90619$.
-
-Find the sum of the strong, right truncatable Harshad primes less than $10^{14}$.
+[Project Euler #387](https://projecteuler.net/problem=387)
