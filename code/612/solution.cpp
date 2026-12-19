@@ -1,40 +1,27 @@
-#include <iostream>/*{{{*/
-#include <math.h>
-using namespace std; /*}}}*/
-__int128 cnt[2000];
-long long upper = 18;
-__int128 x      = 1000000000000000000LL;
-long long mod   = 1000267129;
-long long cal(int bitmask) { /*{{{*/
-    int can_zero   = bitmask & 1;
-    int cnt        = __builtin_popcount(bitmask) - can_zero;
-    long long ret  = 0;
-    long long base = 1;
-    for (int i = 1; i <= upper; i++) {
-        base *= cnt + (can_zero && i != 1);
-        ret += base;
+#include <iostream>
+#include <vector>
+
+long long solve(int digits) {
+    const long long mod = 1000267129;
+    std::vector<long long> allowed(1024);
+    for (int mask = 1; mask < 1024; ++mask) {
+        int size = __builtin_popcount(mask), first = size-(mask & 1);
+        for (int j = 0; j < digits; ++j)
+            allowed[mask] = (allowed[mask]*size + first)%mod;
     }
-    return ret;
-} /*}}}*/
+    auto exact = allowed;
+    for (int bit = 1; bit < 1024; bit <<= 1)
+        for (int mask = 0; mask < 1024; ++mask)
+            if ((mask & bit) != 0)
+                exact[mask] = (exact[mask] + mod - exact[mask ^ bit])%mod;
+
+    long long total = allowed[1023], disjoint = 0;
+    for (int mask = 1; mask < 1024; ++mask)
+        disjoint = (disjoint + exact[mask]*allowed[1023 ^ mask])%mod;
+    long long ordered = (total*(total-1) + mod - disjoint)%mod;
+    return ordered*((mod+1)/2)%mod;
+}
+
 int main() {
-    for (int i = 2; i < (1 << 10); i++) {
-        cnt[i] = cal(i);
-        for (int j = i & (i - 1); j > 0; j = i & (j - 1))
-            cnt[i] -= cnt[j];
-        cnt[i] %= mod;
-    }
-    __int128 ans = 0;
-    for (int i = 2; i < (1 << 10); i++) {
-        for (int j = 2; j < (1 << 10); j++) {
-            if (i & j)
-                continue;
-            if (cnt[i] == 0 || cnt[j] == 0)
-                continue;
-            ans += cnt[i] * cnt[j];
-        }
-    }
-    __int128 rans   = (x - 1) * (x - 2) / 2 - ans / 2;
-    long long rrans = rans % mod;
-    cout << rrans << endl;
-    return 0;
+    std::cout << solve(18) << '\n';
 }
