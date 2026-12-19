@@ -5,39 +5,26 @@ import (
 	"math"
 )
 
-var r = float64(100000)
+func ratio(n int) float64 {
+	x := float64(n)
+	y := 1 / (x + 1 + math.Sqrt(2*x))
+	t := 1 - x*y
+	return (y + t - math.Asin(t)) / (2 - math.Pi/2)
+}
 
-func min(a, b float64) float64 {
-	if a < b {
-		return a
+func solve(target float64) int {
+	lo, hi := 0, 1
+	for ratio(hi) >= target {
+		hi *= 2
 	}
-	return b
-}
-
-func cal(i float64) float64 {
-	return r - math.Sqrt(r*r-(r-i)*(r-i))
-}
-
-func check(n float64) float64 {
-	sum, buf := float64(0), float64(0)
-	for i := float64(0); i < r; i = i + 1 {
-		upper1 := cal(i)
-		upper2 := i / n
-		sum += upper1
-		buf += min(upper1, upper2)
-	}
-	return buf / sum * 1000
-}
-
-func main() {
-	l, r := float64(15), 1e10
-	for l+0.1 < r {
-		mid := (l + r) / 2
-		if check(mid) > 1 {
-			l = mid
+	for hi-lo > 1 {
+		mid := lo + (hi-lo)/2
+		if ratio(mid) < target {
+			hi = mid
 		} else {
-			r = mid
+			lo = mid
 		}
 	}
-	fmt.Printf("%.0f\n", math.Ceil(l))
+	return hi
 }
+func main() { fmt.Println(solve(0.001)) }

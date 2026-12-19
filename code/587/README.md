@@ -1,20 +1,13 @@
-## Concave triangle
+## Concave Triangle
 
-A square is drawn around a circle as shown in the diagram below on the left.  
-We shall call the blue shaded region the L-section.  
-A line is drawn from the bottom left of the square to the top right as shown in the diagram on the right.  
-We shall call the orange shaded region a concave triangle.
+Draw a square around a circle. The blue corner region is called the L-section. Draw the diagonal from the bottom left to the top right. The orange region between the baseline, the diagonal and the circle is called the concave triangle.
 
-![p587_concave_triangle_1.png](https://projecteuler.net/project/images/p587_concave_triangle_1.png)
+![One circle and its L-section](0587_concave_triangle_1.png)
 
-It should be clear that the concave triangle occupies exactly half of the L-section.
+The concave triangle has half the area of the L-section. With two equal circles side by side, draw the enclosing rectangle and the same diagonal. The ratio is now about $36.46\%$.
 
-Two circles are placed next to each other horizontally, a rectangle is drawn around both circles, and a line is drawn from the bottom left to the top right as shown in the diagram below.
+![Two circles and the diagonal](0587_concave_triangle_2.png)
 
-![p587_concave_triangle_2.png](https://projecteuler.net/project/images/p587_concave_triangle_2.png)
+For $n$ equal circles in a horizontal row, the first $n$ giving a ratio strictly below $10\%$ is $15$. Find the smallest $n$ giving a ratio strictly below $0.1\%$.
 
-This time the concave triangle occupies approximately $36.46\%$ of the L-section.
-
-If n circles are placed next to each other horizontally, a rectangle is drawn around the n circles, and a line is drawn from the bottom left to the top right, then it can be shown that the least value of n for which the concave triangle occupies less than $10\%$ of the L-section is $n = 15$.
-
-What is the least value of n for which the concave triangle occupies less than $0.1\%$ of the L-section?
+[Project Euler #587](https://projecteuler.net/problem=587)
