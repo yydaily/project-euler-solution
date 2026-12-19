@@ -1,46 +1,56 @@
-#include <iomanip>
-#include <iostream>/*{{{*/
-#include <math.h>
-using namespace std; /*}}}*/
+#include <algorithm>
+#include <iostream>
+#include <numeric>
+#include <string>
+#include <vector>
 
-bool vis[100][100];
+std::vector<int> lengths(long long n, int base, int step) {
+    std::vector<int> result;
+    for (; n; n /= base) {
+        int count = 0;
+        for (long long x = n; x; x /= step) count++;
+        result.push_back(count);
+    }
+    return result;
+}
 
-void F(long long upper) {
-    memset(vis, false, sizeof(vis));
-    long double ans = 0;
-    int cnt         = 0;
-    for (long long i = 0, base2 = 1; base2 <= upper; base2 *= 2, i++) {
-        for (long long j = 0, base3 = base2; base3 <= upper; base3 *= 3, j++) {
-            vis[i][j] = true;
-            cnt++;
-            ans += log(cnt); // cnt!
+std::string count(long long n) {
+    auto rows = lengths(n, 2, 3), cols = lengths(n, 3, 2);
+    int cells = std::accumulate(rows.begin(), rows.end(), 0);
+    // Cancel the hook lengths before multiplying the remaining prime factors.
+    std::vector<int> power(cells+1);
+    auto factor = [&](int x, int sign) {
+        for (int p = 2; p*p <= x; p++)
+            while (x%p == 0) {
+                power[p] += sign;
+                x /= p;
+            }
+        if (x > 1) power[x] += sign;
+    };
+    for (int x = 2; x <= cells; x++) factor(x, 1);
+    for (int i = 0; i < (int)rows.size(); i++)
+        for (int j = 0; j < rows[i]; j++)
+            factor(rows[i]-j+cols[j]-i-1, -1);
+
+    std::string digits = "1";
+    for (int p = 2; p <= cells; p++) {
+        for (int k = 0; k < power[p]; k++) {
+            int carry = 0;
+            for (char& c : digits) {
+                carry += (c-'0')*p;
+                c = '0'+carry%10;
+                carry /= 10;
+            }
+            for (; carry; carry /= 10) digits += char('0'+carry%10);
         }
     }
-
-    for (int i = 0; i < 100; i++) {
-        for (int j = 0; j < 100; j++) {
-            if (!vis[i][j])
-                break;
-
-            int cnt = -1;
-            for (int k = i; vis[k][j]; k++) {
-                cnt++;
-            }
-            for (int k = j; vis[i][k]; k++) {
-                cnt++;
-            }
-            ans -= log(cnt);
-        }
-    }
-
-    cout << setprecision(11) << exp(ans) << endl;
+    std::reverse(digits.begin(), digits.end());
+    return digits;
 }
 
 int main() {
-    F(6);
-    F(8);
-    F(20);
-    F(1000);
-    F(1e18);
-    return 0;
+    auto s = count(1000000000000000000LL);
+    auto top = std::to_string(std::stoll(s.substr(0, 11)) + (s[11] >= '5'));
+    std::cout << top[0] << '.' << top.substr(1, 10) << 'e'
+              << s.size()-1+(top.size() > 11) << '\n';
 }
