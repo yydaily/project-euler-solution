@@ -1,9 +1,7 @@
 ## Riffle Shuffles
 
-A riffle shuffle is executed as follows: a deck of cards is split into two equal halves, with the top half taken in the left hand and the bottom half taken in the right hand. Next, the cards are interleaved exactly, with the top card in the right half inserted just after the top card in the left half, the 2nd card in the right half just after the 2nd card in the left half, etc. (Note that this process preserves the location of the top and bottom card of the deck)
+Split an even deck in half and interleave the two packets perfectly, starting with the original top card. Top and bottom stay in place. Let $s(n)$ be the smallest positive number of consecutive shuffles restoring a deck of size $n$.
 
-Let $s(n)$ be the minimum number of consecutive riffle shuffles needed to restore a deck of size $n$ to its original configuration, where $n$ is a positive even number.
+Both $52$ and $86$ cards give period $8$, and the sizes with period $8$ sum to $412$. Find the sum of all sizes with $s(n)=60$.
 
-Amazingly, a standard deck of $52$ cards will first return to its original configuration after only $8$ perfect shuffles, so $s(52)=8$. It can be verified that a deck of $86$ cards will also return to its original configuration after exactly $8$ shuffles, and the sum of all values of  that satisfy $s(n)=8$ is $412$.
-
-Find the sum of all values of n that satisfy $s(n)=60$.
+[Project Euler #622](https://projecteuler.net/problem=622)

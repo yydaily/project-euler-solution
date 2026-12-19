@@ -1,91 +1,35 @@
-#include "../template/bigint.cpp"
-#include "../template/china_reminder.cpp"
-#include "../template/euler.cpp"
-#include "../template/prime.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
+#include <iostream>
 #include <vector>
-const long long e2 = 100;
-const long long e3 = e2 * 10;
-const long long e4 = e3 * 10;
-const long long e5 = e4 * 10;
-const long long e6 = e4 * e2;
-const long long e7 = e6 * 10;
-const long long e8 = e7 * 10;
-long long mod      = 1e9 + 7;
-using namespace std; /*}}}*/
 
-/*add{{{*/
-long long base_add(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    return (a + b) % mod;
-}
-long long add(long long a, long long b) { return base_add(a, b); }
-long long add(initializer_list<long long> args) {
-    long long ret = 0;
-    for (auto i : args)
-        ret = base_add(ret, i);
-    return ret;
-}
-/*}}}*/
-
-/*{{{mul*/
-long long base_mul(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    long long ret = 0;
-    while (b) {
-        if (b & 1)
-            ret = (ret + a) % mod;
-        b >>= 1;
-        a = (a + a) % mod;
+long long fixed(int k) {
+    // Sum d+1 over the divisors d of 2^k-1.
+    long long n = (1LL << k)-1;
+    long long sigma = 1, count = 1;
+    for (long long p = 3; p*p <= n; p += 2) {
+        if (n%p != 0) continue;
+        long long series = 1, terms = 1;
+        while (n%p == 0) {
+            n /= p;
+            series = series*p + 1;
+            ++terms;
+        }
+        sigma *= series;
+        count *= terms;
     }
-    return ret;
-}
-long long mul(long long a, long long b) { return base_mul(a, b); }
-long long mul(initializer_list<long long> args) {
-    long long ret = 1;
-    for (auto i : args)
-        ret = base_mul(ret, i);
-    return ret;
-} /*}}}*/
-
-/*{{{qpow*/
-long long qpow(long long a, long long b) {
-    long long ret = 1;
-    while (b) {
-        if (b & 1)
-            ret = mul({ret, a});
-        a = mul({a, a});
-        b >>= 1;
+    if (n > 1) {
+        sigma *= n+1;
+        count *= 2;
     }
-    return ret;
-} /*}}}*/
+    return sigma+count;
+}
+
+long long exact(int k) {
+    long long answer = fixed(k);
+    for (int j = 1; j < k; ++j)
+        if (k%j == 0) answer -= exact(j);
+    return answer;
+}
 
 int main() {
-    long long upper = (1LL << 60) - 1;
-    long long ans   = 0;
-    for (long long i = 1; i * i < upper; i++) {
-        if (upper % i == 0) {
-            bool flag = true;
-            for (int j = 1; j < 60; j++)
-                if (((1LL << j) - 1) % i == 0)
-                    flag = false;
-            if (flag)
-                cout << i << endl, ans += i + 1;
-
-            flag = true;
-            for (int j = 1; j < 60; j++)
-                if (((1LL << j) - 1) % (upper / i) == 0)
-                    flag = false;
-            if (flag)
-                ans += upper / i + 1;
-        }
-    }
-    cout << ans << endl;
-    return 0;
+    std::cout << exact(60) << '\n';
 }
