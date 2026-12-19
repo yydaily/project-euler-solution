@@ -1,95 +1,66 @@
-#include <iostream>/*{{{*/
+#include <algorithm>
+#include <cmath>
 #include <iostream>
+#include <numeric>
 #include <vector>
 
-namespace FacInv {
-std::vector<long long> fac, fac_inv;
-long long _mod = 1e9 + 7;
+constexpr int MOD = 1000000007;
+std::vector<int> fac, inv;
 
-long long pow(long long a, long long b, long long mod) {
-    long long ret = 1;
-    while (b) {
-        if (b & 1)
-            ret = ret * a % mod;
-        a = a * a % mod;
-        b >>= 1;
+long long power(long long x, int e) {
+    long long result = 1;
+    for (; e > 0; e >>= 1) {
+        if ((e & 1) != 0) result = result * x % MOD;
+        x = x * x % MOD;
     }
-    return ret;
+    return result;
 }
 
-void init(int length = 1e6, int mod = 1e9 + 7) {
-    _mod = mod;
-    fac.resize(length + 1);
-    fac_inv.resize(length + 1);
+long long ways(int x, int y) {
+    return (long long)fac[x + y] * inv[x] % MOD * inv[y] % MOD;
+}
 
+struct Point { int x, y; };
+
+long long paths(int n) {
+    fac.resize(2 * n + 1);
+    inv.resize(n + 1);
     fac[0] = 1;
-    for (int i = 1; i <= length; i++)
-        fac[i] = fac[i - 1] * i % _mod;
+    for (int i = 1; i <= 2 * n; ++i) fac[i] = (int)((long long)fac[i - 1] * i % MOD);
+    inv[n] = (int)power(fac[n], MOD - 2);
+    for (int i = n; i > 0; --i) inv[i - 1] = (int)((long long)inv[i] * i % MOD);
 
-    fac_inv[length] = pow(fac[length], _mod - 2, _mod);
-    for (int i = length - 1; i >= 0; i--) {
-        fac_inv[i] = fac_inv[i + 1] * (i + 1) % _mod;
-    }
-}
-
-long long C(int n, int k) {
-    if (n < k)
-        return 0;
-    if (n >= fac.size()) {
-        std::cout << "n >= fac.size()" << std::endl;
-        exit(0);
-    }
-    return fac[n] * fac_inv[k] % _mod * fac_inv[n - k] % _mod;
-}
-} // namespace FacInv
-long long mod = 1e9 + 7;
-using namespace std; /*}}}*/
-long long gcd(long long a, long long b) {
-    if (b == 0)
-        return a;
-    return gcd(b, a % b);
-}
-vector<pair<int, int>> gen(long long upper) {
-    vector<pair<int, int>> res;
-    for (long long n = 1; n * n * n * n < upper; n++) {
-        for (long long m = n + 1; 4 * m * n * n * m <= upper; m++) {
-            long long a = m * m - n * n;
-            long long b = 2 * m * n;
-            if (gcd(a, b) != 1)
-                continue;
-            long long u = min(upper / a / a, upper / b / b);
-            for (long long base = 1; base * base <= u; base++) {
-                res.push_back(make_pair(a * a * base * base, b * b * base * base));
-                res.push_back(make_pair(b * b * base * base, a * a * base * base));
+    std::vector<Point> points;
+    int root = (int)std::sqrt(n);
+    for (int m = 2; m * m <= 2 * root; ++m) {
+        for (int r = 1 + m % 2; r < m; r += 2) {
+            if (std::gcd(m, r) != 1) continue;
+            int u = m * m - r * r, v = 2 * m * r;
+            for (int k = 1; k * std::max(u, v) <= root; ++k) {
+                int a = k * std::min(u, v), b = k * std::max(u, v);
+                points.push_back({a * a, b * b});
             }
         }
     }
-    sort(res.begin(), res.end());
-    return res;
-}
-inline long long to(int a, int b) { return FacInv::C(a + b, b); }
-long long P(int n) {
-    auto poi = gen(n);
-    vector<long long> ways(poi.size(), 0);
-    FacInv::init(n * 2, mod);
-    long long ans = to(n, n);
-    for (int i = 0; i < poi.size(); i++) {
-        ways[i] = to(poi[i].first, poi[i].second);
-        for (int j = 0; j < i; j++) {
-            if (poi[i].second < poi[j].second)
-                continue;
-            ways[i] = ((ways[i] - ways[j] * to(poi[i].first - poi[j].first, poi[i].second - poi[j].second) % mod) % mod + mod) % mod;
+    std::sort(points.begin(), points.end(), [](Point a, Point b) {
+        return a.x != b.x ? a.x < b.x : a.y < b.y;
+    });
+    std::vector<long long> first(points.size());
+    long long answer = ways(n, n);
+    for (int i = 0; i < (int)points.size(); ++i) {
+        int x = points[i].x, y = points[i].y;
+        long long count = ways(x, y);
+        for (int j = 0; j < i; ++j) {
+            int a = points[j].x, b = points[j].y;
+            if (b <= y) count -= first[j] * ways(x - a, y - b) % MOD;
+            if (b <= x) count -= first[j] * ways(x - b, y - a) % MOD;
         }
-        ans = ((ans - ways[i] * to(n - poi[i].first, n - poi[i].second) % mod) % mod + mod) % mod;
+        first[i] = (count % MOD + MOD) % MOD;
+        answer -= 2 * first[i] * ways(n - x, n - y) % MOD;
     }
-
-    return ans;
+    return (answer % MOD + MOD) % MOD;
 }
 
 int main() {
-    cout << P(5) << endl;
-    cout << P(16) << endl;
-    cout << P(1000) << endl;
-    cout << P(1e7) << endl;
-    return 0;
+    std::cout << paths(10000000) << '\n';
 }
