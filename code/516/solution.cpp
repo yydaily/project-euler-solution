@@ -1,69 +1,56 @@
-#include "../template/bigint.cpp"
-#include "../template/china_reminder.cpp"
-#include "../template/euler.cpp"
-#include "../template/pell.cpp"
-#include "../template/prime.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
+#include <iostream>
 #include <vector>
-const long long e2 = 100;
-const long long e3 = e2 * 10;
-const long long e4 = e3 * 10;
-const long long e5 = e4 * 10;
-const long long e6 = e4 * e2;
-const long long e7 = e6 * 10;
-const long long e8 = e7 * 10;
-const long long e9 = e8 * 10;
-long long _mod     = e9 + 7;
-using namespace std; /*}}}*/
+#include <algorithm>
 
-// const long long upper = e6*e6;
-const __int128 upper = e6 * e6;
-vector<__int128> v;
-void init() { /*{{{*/
-    for (__int128 i = 1; i <= upper; i *= 2) {
-        for (__int128 j = i; j <= upper; j *= 3) {
-            for (__int128 k = j; k <= upper; k *= 5) {
-                if (Prime::is_prime(k + 1))
-                    v.push_back(k + 1);
-            }
-        }
-    }
-} /*}}}*/
+std::vector<long long> smooth = {};
+std::vector<long long> primes;
+std::vector<long long> prefix;
 
-__int128 mod = 1LL << 32;
-map<__int128, bool> vis;
-__int128 cal(__int128 base, int index) {
-    __int128 ret = 0;
-    for (int i = index; i < v.size(); i++) {
-        if (v[i] * base > upper)
-            return ret;
-        if (vis[v[i] * base])
-            continue;
-        vis[v[i] * base] = true;
-        ret              = (ret + (v[i] % mod) * (base % mod)) % mod;
-        ret              = (ret + cal(v[i] * base, i + 1));
-    }
-    return ret;
+bool prime(long long n) {
+    if (n%2 == 0) return false;
+    for (long long d = 3; d*d <= n; d += 2)
+        if (n%d == 0) return false;
+    return true;
 }
-int main() {
-    Prime::init(e6);
-    init();
-    sort(v.begin(), v.end());
-    __int128 ans = 0;
-    for (__int128 i = 1; i <= upper; i *= 2) {
-        for (__int128 j = i; j <= upper; j *= 3) {
-            for (__int128 k = j; k <= upper; k *= 5) {
-                cout << (long long)k << endl;
-                ans = (ans + cal(k, 0) % mod) % mod;
-            }
+
+long long visit(long long base, int start, long long limit) {
+    long long bound = limit/base;
+    int lo = 0, hi = (int)smooth.size();
+    while (lo < hi) {
+        int mid = (lo+hi)/2;
+        if (smooth[mid] <= bound) lo = mid+1;
+        else hi = mid;
+    }
+    long long total = base * prefix[lo];
+    for (int i = start; i < (int)primes.size(); ++i) {
+        long long p = primes[i];
+        if (p > bound) break;
+        total += visit(base*p, i+1, limit);
+    }
+    return total & 0xffffffffL;
+}
+
+long long solve(long long limit) {
+    smooth.clear();
+    primes.clear();
+    smooth.push_back(1);
+    for (int p : {2, 3, 5}) {
+        for (int i = 0; i < (int)smooth.size(); ++i) {
+            long long next = p * smooth[i];
+            if (next <= limit) smooth.push_back(next);
         }
     }
-    ans %= mod;
-    long long rans = ans + 1;
-    cout << rans << endl;
-    return 0;
+    std::sort(smooth.begin(), smooth.end());
+    prefix.resize(smooth.size()+1);
+    int i = 0;
+    for (long long h : smooth) {
+        prefix[i+1] = prefix[i]+h;
+        ++i;
+        if (h >= 5 && h < limit && prime(h+1)) primes.push_back(h+1);
+    }
+    return visit(1, 0, limit);
+}
+
+int main() {
+    std::cout << solve(1000000000000LL) << '\n';
 }
