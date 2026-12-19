@@ -1,57 +1,36 @@
-#include <iostream>/*{{{*/
-const long long e9 = 1e9;
-using namespace std; /*}}}*/
-long long a[10];
-void add(long long &a, long long b) { a = (a + b) % e9; }
-long long qpow(long long a, long long b) {
-    long long ret = 1;
-    while (b) {
-        if (b & 1)
-            ret = (ret * a) % e9;
-        a = a * a % e9;
-        b >>= 1;
+#include <iostream>
+
+constexpr long long MOD = 1000000000;
+
+long long advance(long long t, bool large) {
+    // For exponents >= 9, adding MOD preserves both prime-power residues.
+    long long exponent = large ? t + MOD : t;
+    long long factor = 2;
+    while (exponent > 0) {
+        if ((exponent & 1) != 0) t = t * factor % MOD;
+        factor = factor * factor % MOD;
+        exponent >>= 1;
     }
-    return ret;
+    return t;
 }
-long long G(long long n) {
-    a[0] = 0;
-    while (n) {
-        a[++a[0]] = n & 1;
-        n >>= 1;
+
+long long length(int n) {
+    long long t = 3 + (n & 1);
+    if ((n & 2) != 0) t *= 2;
+    if ((n & 4) != 0) t = advance(t, false);
+    if ((n & 8) != 0) {
+        long long rounds = t;
+        for (int i = 0; i < rounds; ++i) {
+            long long next = advance(t, i > 0);
+            if (i > 0 && next == t) break;
+            t = next;
+        }
     }
-    long long ans = 0;
-    while (true) {
-        if (a[1] != 0) {
-            add(ans, a[1]);
-            a[1] = 0;
-            continue;
-        }
-        if (a[2] != 0) {
-            a[2]--;
-            add(ans, ans + 3);
-            continue;
-        }
-        if (a[3] != 0) {
-            a[3]--;
-            long long added = (qpow(2, ans + 3) - 1) * (ans + 3) % e9;
-            add(ans, added);
-            continue;
-        }
-        if (a[4] != 0) {
-            a[4]--;
-            a[1] = a[2] = a[3] = ans + 2;
-            ans += 1;
-            continue;
-        }
-        break;
-    }
-    return ans;
+    return (t + MOD - 3) % MOD;
 }
+
 int main() {
-    long long ans = 0;
-    for (int i = 1; i < 16; i++) {
-        ans += G(i);
-    }
-    cout << ans % e9 << endl;
-    return 0;
+    long long total = 0;
+    for (int n = 1; n < 16; ++n) total += length(n);
+    std::cout << total % MOD << '\n';
 }
