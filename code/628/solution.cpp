@@ -1,23 +1,17 @@
-#include <iostream>/*{{{*/
-long long mod      = 1008691207;
-const long long e8 = 1e8;
-using namespace std; /*}}}*/
+#include <iostream>
+#include <vector>
 
-long long cal(int a) {
-    long long fac  = 1; // fac[0] = 1
-    long long ans1 = 1;
-    long long ans2 = 0;
-    for (int i = 1; i < a; i++) {
-        ans2 = (ans2 + fac * (a - i)) % mod;
-        fac  = fac * i % mod;
-        ans1 = (ans1 + fac * 2) % mod;
+long long solve(int n) {
+    const int mod = 1008691207;
+    long long factorial = 1, total = 1;
+    for (int i = 1; i < n; ++i) {
+        factorial = factorial*i % mod;
+        total += factorial;
+        if (total >= mod) total -= mod;
     }
-    return ((fac * a - ans1 + ans2) % mod + mod) % mod;
+    return ((n-3)*total+2) % mod;
 }
 
 int main() {
-    cout << cal(3) << endl;
-    cout << cal(5) << endl;
-    cout << cal(e8) << endl;
-    return 0;
+    std::cout << solve(100000000) << '\n';
 }

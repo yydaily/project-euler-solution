@@ -1,17 +1,18 @@
-# -*- coding: UTF-8 -*-
-mod = 1008691207
-e8 = int(1e8)
+from numba import njit
+
+MOD = 1008691207
 
 
-def cal(a):
-    fac, ans1, ans2 = 1, 1, 0
-    for i in range(1, a):
-        ans2 += fac * (a - i) % mod
-        fac = fac * i % mod
-        ans1 += fac * 2 % mod
-    return ((fac * a - ans1 + ans2) % mod + mod) % mod
+@njit
+def solve(n):
+    factorial = total = 1
+    for i in range(1, n):
+        factorial = factorial*i % MOD
+        total += factorial
+        if total >= MOD:
+            total -= MOD
+    return ((n-3)*total+2) % MOD
 
 
-print(cal(3))
-print(cal(5))
-print(cal(e8))
+if __name__ == "__main__":
+    print(solve(10**8))
