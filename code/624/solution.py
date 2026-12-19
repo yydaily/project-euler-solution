@@ -1,42 +1,17 @@
-# -*- coding: UTF-8 -*-
-sqrt_5 = -1
-mod = 0
+def solve(n, p):
+    a, b = 0, 1
+    for bit in bin(n)[2:]:
+        c = a*(2*b-a) % p
+        d = (a*a+b*b) % p
+        a, b = (d, (c+d) % p) if bit == "1" else (c, d)
+
+    # (a,b) = (F_n,F_{n+1})
+    t = pow(2, n, p)
+    sign = (-1)**(n % 2)
+    num = ((b-a)*t-sign) % p
+    den = (t*t-(2*b-a)*t+sign) % p
+    return num*pow(den, -1, p) % p or p
 
 
-def init(m):
-    global mod, sqrt_5
-    mod = m
-    for i in range(1, m):
-        if i * i % m == 5:
-            sqrt_5 = i
-            return
-
-
-def qpow(a, b):
-    a = (a % mod + mod) % mod
-    ret = 1
-    while b > 0:
-        if (b & 1) > 0:
-            ret = ret * a % mod
-        a = a * a % mod
-        b >>= 1
-    return ret
-
-
-def Q(a, m):
-    init(m)
-    pow4 = qpow(4, a)
-    l = qpow(1 + sqrt_5, a - 1)
-    r = qpow(1 - sqrt_5, a - 1)
-
-    lret = l * qpow(pow4 - (1 + sqrt_5) * l % mod, mod - 2) % mod
-    rret = r * qpow(pow4 - (1 - sqrt_5) * r % mod, mod - 2) % mod
-
-    ans = (lret - rret) * 2 * qpow(sqrt_5, mod - 2)
-
-    return (ans % mod + mod) % mod
-
-
-print(Q(2, 109))
-print(Q(3, 109))
-print(Q(10**18, 10**9 + 9))
+if __name__ == "__main__":
+    print(solve(10**18, 10**9+9))

@@ -1,47 +1,37 @@
-#include <iostream>  /*{{{*/
-using namespace std; /*}}}*/
-long long sqrt_5 = -1;
-long long mod;
-void init(long long m) {
-    mod = m;
-    for (long long i = 1;; i++) {
-        if (i * i % m == 5) {
-            sqrt_5 = i;
-            break;
+#include <iostream>
+#include <vector>
+
+long long power(long long a, long long e, long long p) {
+    long long result = 1;
+    for (; e > 0; e /= 2) {
+        if (e%2 == 1) result = result*a % p;
+        a = a*a % p;
+    }
+    return result;
+}
+
+long long solve(long long n, long long p) {
+    long long a = 0, b = 1, bit = 1;
+    while (bit <= n/2) bit *= 2;
+    for (; bit > 0; bit /= 2) {
+        long long c = a*(2*b-a+p) % p;
+        long long d = (a*a+b*b) % p;
+        if ((n & bit) == 0) {
+            a = c;
+            b = d;
+        } else {
+            a = d;
+            b = (c+d) % p;
         }
     }
+    // (a,b) = (F_n,F_{n+1})
+    long long t = power(2, n, p), sign = n%2 == 0 ? 1 : -1;
+    long long num = ((b-a+p)*t-sign+p) % p;
+    long long den = (t*t%p - (2*b-a+p)*t%p + sign+p) % p;
+    long long q = num*power(den, p-2, p) % p;
+    return q == 0 ? p : q;
 }
-long long qpow(long long a, long long b) {
-    a %= mod;
-    a             = (a + mod) % mod;
-    long long ret = 1;
-    while (b) {
-        if (b & 1)
-            ret = ret * a % mod;
-        a = a * a % mod;
-        b >>= 1;
-    }
-    return ret;
-}
-long long Q(long long a, long long m) {
-    init(m);
-    long long pow4 = qpow(4, a);              // 16
-    long long l    = qpow(1 + sqrt_5, a - 1); // 22
-    long long r    = qpow(1 - sqrt_5, a - 1); // 89
 
-    // 22 * qpow(16 - 22*22, mod-2)
-    long long lret = l * qpow(pow4 - (1 + sqrt_5) * l % mod, mod - 2) % mod;
-    long long rret = r * qpow(pow4 - (1 - sqrt_5) * r % mod, mod - 2) % mod;
-
-    long long ans = ((lret - rret) % mod + mod) % mod;
-
-    ans = (ans * 2 * qpow(sqrt_5, mod - 2)) % mod;
-
-    return ans;
-}
 int main() {
-    cout << Q(2, 109) << endl;
-    cout << Q(3, 109) << endl;
-    cout << Q(1e18, 1e9 + 9) << endl;
-    return 0;
+    std::cout << solve(1000000000000000000LL, 1000000009) << '\n';
 }

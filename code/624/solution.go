@@ -1,56 +1,44 @@
-package main /*{{{*/
+package main
 
 import (
 	"fmt"
 )
 
-var (
-	sqrt_5 = int64(-1)
-	mod    = int64(0)
-)
-
-func Init(m int64) {
-	mod = m
-	for i := int64(1); ; i++ {
-		if i*i%m == 5 {
-			sqrt_5 = i
-			return
+func power(a, e, p int64) int64 {
+	result := int64(1)
+	for ; e > 0; e /= 2 {
+		if e%2 == 1 {
+			result = result * a % p
+		}
+		a = a * a % p
+	}
+	return result
+}
+func solve(n, p int64) int64 {
+	a, b, bit := int64(0), int64(1), int64(1)
+	for bit <= n/2 {
+		bit *= 2
+	}
+	for ; bit > 0; bit /= 2 {
+		c := a * (2*b - a + p) % p
+		d := (a*a + b*b) % p
+		if n&bit == 0 {
+			a, b = c, d
+		} else {
+			a, b = d, (c+d)%p
 		}
 	}
-}
-
-func qpow(a, b int64) int64 {
-	a %= mod
-	a = (a + mod) % mod
-	ret := int64(1)
-	for b > 0 {
-		if (b & 1) > 0 {
-			ret = ret * a % mod
-		}
-		a = a * a % mod
-		b >>= 1
+	// (a,b) = (F_n,F_{n+1})
+	t, sign := power(2, n, p), int64(1)
+	if n%2 != 0 {
+		sign = -1
 	}
-	return ret
+	num := ((b-a+p)*t - sign + p) % p
+	den := (t*t%p - (2*b-a+p)*t%p + sign + p) % p
+	q := num * power(den, p-2, p) % p
+	if q == 0 {
+		return p
+	}
+	return q
 }
-
-func Q(a, m int64) int64 {
-	Init(m)
-	pow4 := qpow(4, a)
-	l := qpow(1+sqrt_5, a-1)
-	r := qpow(1-sqrt_5, a-1)
-
-	lret := l * qpow(pow4-(1+sqrt_5)*l%mod, mod-2) % mod
-	rret := r * qpow(pow4-(1-sqrt_5)*r%mod, mod-2) % mod
-
-	ans := ((lret-rret)%mod + mod) % mod
-
-	ans = (ans * 2 * qpow(sqrt_5, mod-2)) % mod
-
-	return ans
-}
-
-func main() {
-	fmt.Println(Q(2, 109))
-	fmt.Println(Q(3, 109))
-	fmt.Println(Q(1e18, 1e9+9))
-}
+func main() { fmt.Println(solve(1e18, 1000000009)) }
