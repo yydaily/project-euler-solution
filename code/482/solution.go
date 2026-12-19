@@ -35,8 +35,11 @@ func solve(perimeter int64) int64 {
 		rr := int64(r) * int64(r)
 		for i, x := range list {
 			for _, y := range list[:i+1] {
+				if x+y >= s {
+					continue
+				}
 				num, den := rr*(x+y), x*y-rr
-				if x+y >= s || num%den != 0 {
+				if num%den != 0 {
 					continue
 				}
 				z := num / den
