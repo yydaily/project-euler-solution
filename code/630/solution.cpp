@@ -1,83 +1,56 @@
 #include <iostream>
-#include <map>
-#include <math.h>
 #include <vector>
-using namespace std;
-const long long upper = 2500;
-const long long mod   = 50515093;
-long long *x, *y;
-long long start = 290797;
-long long gen(long long &a) { /*{{{*/
-    a = (a * a) % mod;
-    return (a % 2000) - 1000;
-} /*}}}*/
-long long gcd(long long a, long long b) { /*{{{*/
-    if (a == 0)
-        return b;
-    return gcd(b % a, a);
-} /*}}}*/
-map<long long, vector<pair<long long, long long>>> edges;
-void gen(long long ind1, long long ind2) { /*{{{*/
-    long long dirx = x[ind1] - x[ind2], diry = y[ind1] - y[ind2];
-    if (dirx < 0) {
-        dirx = -dirx;
-        diry = -diry;
+#include <algorithm>
+
+long long gcd(long long a, long long b) {
+    while (b != 0) {
+        long long r = a%b;
+        a = b;
+        b = r;
     }
-    if (dirx == 0) {
-        diry = abs(diry);
-    }
-    long long g = gcd(dirx, abs(diry));
-    dirx /= g;
-    diry /= g;
-    edges[dirx * 10000 + (diry + 3000)].emplace_back(x[ind1], y[ind1]);
-} /*}}}*/
-vector<long long> a;
-long long sum_a = 0;
-void handle() {
-    for (auto i = edges.begin(); i != edges.end(); i++) {
-        long long dirx     = i->first / 10000;
-        long long diry     = i->first - dirx * 10000 - 3000;
-        auto &pois         = i->second;
-        long long edge_cnt = 0;
-        for (long long i = 0; i < pois.size(); i++) {
-            bool unique = true;
-            for (long long j = i + 1; j < pois.size(); j++) {
-                if (diry * (pois[j].first - pois[i].first) == dirx * (pois[j].second - pois[i].second)) {
-                    unique = false;
-                    break;
-                }
-            }
-            if (unique)
-                edge_cnt++;
-        }
-        sum_a += edge_cnt;
-        a.emplace_back(edge_cnt);
-        i->second.clear();
-    }
-    edges.clear();
-    long long ans = 0;
-    cout << sum_a << endl;
-    for (auto i : a) {
-        ans += (sum_a - i) * i;
-    }
-    cout << ans << endl;
+    return a;
 }
-int main() {
-    x = (long long *)malloc(upper * sizeof(long long));
-    y = (long long *)malloc(upper * sizeof(long long));
-    for (long long i = 0; i < upper; i++) {
-        x[i] = gen(start);
-        y[i] = gen(start);
+
+
+long long solve(int n) {
+    std::vector<int> x(n), y(n);
+    long long state = 290797;
+    for (int i = 0; i < n; ++i) {
+        state = state*state % 50515093;
+        x[i] = (int)(state%2000)-1000;
+        state = state*state % 50515093;
+        y[i] = (int)(state%2000)-1000;
     }
-    cout << "gen point success" << endl;
-    for (long long i = 0; i < upper; i++) {
-        for (long long j = i + 1; j < upper; j++) {
-            gen(i, j);
+    std::vector<long long> keys(n*(n-1)/2);
+    int size = 0;
+    for (int i = 0; i < n; ++i) {
+        for (int j = 0; j < i; ++j) {
+            long long dx = x[i]-x[j], dy = y[i]-y[j];
+            long long g = gcd(dx < 0 ? -dx : dx, dy < 0 ? -dy : dy);
+            if (g == 0) continue;
+            if (dx < 0 || (dx == 0 && dy < 0)) g = -g;
+            dx /= g;
+            dy /= g;
+            long long direction = dx*4096+dy+2048;
+            keys[size++] = (direction << 23) + dx*y[i]-dy*x[i] + (1 << 22);
         }
     }
-    free(x);
-    free(y);
-    cout << "gen edge success" << endl;
-    handle();
-    return 0;
+    std::sort(keys.begin(), keys.begin()+size);
+    long long lines = 0, parallel = 0, group = 0, previous = -1;
+    for (int i = 0; i < size; ++i) {
+        long long key = keys[i];
+        if (key == previous) continue;
+        if (previous < 0 || (key >> 23) != (previous >> 23)) {
+            parallel += group*group;
+            group = 0;
+        }
+        previous = key;
+        ++group;
+        ++lines;
+    }
+    return lines*lines-parallel-group*group;
+}
+
+int main() {
+    std::cout << solve(2500) << '\n';
 }
