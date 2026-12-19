@@ -1,58 +1,45 @@
-#include "../template/bigint.cpp"
-#include "../template/china_reminder.cpp"
-#include "../template/euler.cpp"
-#include "../template/pell.cpp"
-#include "../template/prime.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
+#include <iostream>
 #include <vector>
-const long long e2 = 100;
-const long long e3 = e2 * 10;
-const long long e4 = e3 * 10;
-const long long e5 = e4 * 10;
-const long long e6 = e4 * e2;
-const long long e7 = e6 * 10;
-const long long e8 = e7 * 10;
-const long long e9 = e8 * 10;
-long long _mod     = e9 + 7;
-using namespace std; /*}}}*/
-const long long upper = 1e12;
-int main() {
-    Prime::init(e6);
-    long long ans = 0;
-    // p^7 <= 1e12  -->  p <= 51
-    ans += PrimeCnt::solve(pow(upper, 1.0 / 7));
-    cout << ans << endl;
-    // p1 * p2^3
-    int s = Prime::prime.size();
-    for (int i = 0; i < s; i++) { /*{{{*/
-        long long p2  = Prime::prime[i];
-        long long p23 = p2 * p2 * p2;
-        if (p23 > upper)
-            break;
-        long long cnt = PrimeCnt::solve(upper / p23);
-        if (cnt >= i + 1)
-            cnt--; // p1 == p2
-        ans += cnt;
-    } /*}}}*/
-    cout << ans << endl;
-    // p1 * p2 * p3
-    /*{{{*/
-    for (int a = 0; a < s; a++) {
-        long long p1 = Prime::prime[a];
-        for (int b = a + 1; b < s; b++) {
-            long long p2 = Prime::prime[b];
-            if (p1 * p2 > upper)
-                break;
-            long long cnt = PrimeCnt::solve(upper / p1 / p2);
-            if (cnt <= b + 1)
-                break;
-            ans += cnt - b - 1;
+#include <cmath>
+
+long long solve(long long n) {
+    int root = (int)std::sqrt(n);
+    std::vector<long long> low(root+1), high(root+1);
+    std::vector<int> primes(root);
+    for (int i = 1; i <= root; i++) {
+        low[i] = i-1;
+        high[i] = n/i-1;
+    }
+    // Sieve all distinct floor quotients together, largest first.
+    int count = 0;
+    for (int p = 2; p <= root; p++) {
+        if (low[p] == low[p-1]) continue;
+        long long square = (long long)p*p;
+        for (int i = 1; i <= root && i <= n/square; i++) {
+            long long d = (long long)i*p;
+            high[i] -= (d <= root ? high[(int)d] : low[(int)(n/d)])-count;
         }
-    } /*}}}*/
-    cout << ans << endl;
-    return 0;
+        for (int j = root; j >= square; j--) low[j] -= low[j/p]-count;
+        primes[count++] = p;
+    }
+
+    long long total = 0;
+    for (int i = 0; i < count; i++) {
+        long long p = primes[i], cube = p*p*p;
+        if (cube > n) break;
+        if (cube <= n/p/cube) total++; // p^7
+        total += cube <= root ? high[(int)cube] : low[(int)(n/cube)];
+        if (p <= n/cube) total--; // p^3 q excludes q = p
+        for (int j = i+1; j < count; j++) {
+            long long q = primes[j], d = p*q;
+            if (q > n/d) break;
+            long long choices = d <= root ? high[(int)d] : low[(int)(n/d)];
+            total += choices-j-1; // p < q < r
+        }
+    }
+    return total;
+}
+
+int main() {
+    std::cout << solve(1000000000000LL) << '\n';
 }
