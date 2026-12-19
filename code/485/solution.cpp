@@ -1,76 +1,55 @@
-#include <iostream>/*{{{*/
-#include <map>
-const long long e2 = 100;
-const long long e3 = e2 * 10;
-const long long e4 = e3 * 10;
-const long long e5 = e4 * 10;
-const long long e6 = e4 * e2;
-const long long e7 = e6 * 10;
-const long long e8 = e7 * 10;
-const long long e9 = e8 * 10;
-long long _mod     = e9 + 7;
-using namespace std; /*}}}*/
-int p[e8];
-int min_prime[e8 + 10];
-int d[e8 + 10];
-void init_d(long long u) {
-    for (int i = 2; i <= u; i++) {
-        if (min_prime[i] == 0) {
-            min_prime[i] = i;
-            p[++p[0]]    = i;
-        }
-        for (int j = 1; j <= p[0]; j++) {
-            if (1LL * i * p[j] >= e8)
-                break;
-            min_prime[i * p[j]] = p[j];
-            if (i % p[j] == 0)
-                break;
-        }
-    }
+#include <iostream>
+#include <vector>
+#include <cmath>
+#include <algorithm>
 
-    d[1] = 1;
-    for (long long i = 2; i <= u; i++) {
-        int cnt     = 1;
-        long long p = min_prime[i];
-        while (i % p == 0) {
-            p *= min_prime[i];
-            cnt++;
+long long solve(int u, int k) {
+    const int block = 1<<16;
+    int limit = (int)std::sqrt(u);
+    std::vector<bool> composite(limit+1);
+    for (int p = 2; p*p <= limit; p++)
+        if (!composite[p])
+            for (int j = p*p; j <= limit; j += p) composite[j] = true;
+
+    std::vector<int> rem(block), count(block);
+    std::vector<int> index(k), value(k);
+    int head = 0, size = 0;
+    long long total = 0;
+    for (int lo = 1; lo <= u; lo += block) {
+        int len = std::min(block,u-lo+1);
+        for (int i = 0; i < len; i++) {
+            rem[i] = lo+i;
+            count[i] = 1;
         }
-        d[i] = d[i * min_prime[i] / p] * cnt;
+        for (int p = 2; p*p < lo+len; p++) {
+            if (composite[p]) continue;
+            for (int i = (p-lo%p)%p; i < len; i += p) {
+                int e = 1;
+                while (rem[i]%p == 0) {
+                    rem[i] /= p;
+                    e++;
+                }
+                count[i] *= e;
+            }
+        }
+        // Keep the deque across blocks, discarding older dominated entries.
+        for (int i = 0; i < len; i++) {
+            int v = count[i]*(rem[i] > 1 ? 2 : 1);
+            if (size > 0 && index[head] <= lo+i-k) {
+                head = (head+1)%k;
+                size--;
+            }
+            while (size > 0 && value[(head+size-1)%k] <= v) size--;
+            int tail = (head+size)%k;
+            index[tail] = lo+i;
+            value[tail] = v;
+            size++;
+            if (lo+i >= k) total += value[head];
+        }
     }
+    return total;
 }
-map<int, int> m;
-int cal() {
-    auto x = m.end();
-    x--;
-    while (x->second == 0) {
-        m.erase(x);
-        x--;
-    }
-    return x->first;
-}
-long long S(long long u, long long k) {
-    // return \sum_{n=1}^{u-k+1} M(n, k)
-    // M(n, k) = \max_{j=n}^{n+k-1} d(j)
-    // return \max_{j=1}^k d(j) + \max_{j=2}^{k+1} d(j) + ... + \max_{u-k+1}^{u} d(j)
-    init_d(u);
 
-    for (int i = 1; i <= k; i++) {
-        m[d[i]]++;
-    }
-
-    long long ans = 0;
-    ans += cal();
-    for (int j = 1; j <= u - k; j++) {
-        m[d[j]]--;
-        m[d[j + k]]++;
-        ans += cal();
-    }
-    return ans;
-}
 int main() {
-    init_d(e8 + 1);
-    cout << S(1000, 10) << endl;
-    cout << S(e8, e5) << endl;
-    return 0;
+    std::cout << solve(100000000, 100000) << '\n';
 }
