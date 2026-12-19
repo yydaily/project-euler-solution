@@ -1,91 +1,49 @@
-# -*- coding: UTF-8 -*-
-from random import random
-from math import *
+from array import array
+from math import gcd, isqrt
 
-mod = 10**9 + 7
-
-fac = [0] * (2 * 10**7 + 1)
-fac_inv = [0] * (2 * 10**7 + 1)
+MOD = 1_000_000_007
 
 
-def pow(x, y):
-    ret = 1
-    while y:
-        if y & 1:
-            ret = ret * x % mod
-        x = x * x % mod
-        y >>= 1
-    return ret
-
-
-def C(n, r):
-    return fac[n] * fac_inv[r] % mod * fac_inv[n - r] % mod
-
-
-def gcd(a, b):
-    while b:
-        a, b = b, a % b
-    return a
-
-
-def init():
-    fac[0] = 1
-    for i in range(1, 2 * 10**7 + 1):
-        fac[i] = fac[i - 1] * i % mod
-    fac_inv[2 * 10**7] = pow(fac[2 * 10**7], mod - 2)
-    for i in range(2 * 10**7 - 1, -1, -1):
-        fac_inv[i] = fac_inv[i + 1] * (i + 1) % mod
-
-
-def gen(upper):
-    ret = []
-    n = 1
-    while n * n * n * n < upper:
-        m = n + 1
-        while 4 * m * m * n * n <= upper:
-            a = m * m - n * n
-            b = 2 * m * n
-            m += 1
-            if gcd(a, b) != 1:
+def obstacles(n):
+    # One representative per reflected pair, with x < y.
+    root = isqrt(n)
+    points = []
+    for m in range(2, isqrt(2 * root) + 1):
+        for r in range(1 + m % 2, m, 2):
+            if gcd(m, r) != 1:
                 continue
-
-            u = min(upper // a // a, upper // b // b)
-            base = 1
-            while base * base <= u:
-                ret.append([a * a * base * base, b * b * base * base])
-                ret.append([b * b * base * base, a * a * base * base])
-                base += 1
-
-        n += 1
-    ret.sort()
-    return ret
+            a, b = sorted((m*m - r*r, 2*m*r))
+            for k in range(1, root // b + 1):
+                points.append(((k*a)**2, (k*b)**2))
+    return sorted(points)
 
 
-def to(a, b):
-    return C(a + b, a)
+def paths(n):
+    fac = array("I", [1]) * (2*n + 1)
+    inv = array("I", [1]) * (n + 1)
+    for i in range(1, 2*n + 1):
+        fac[i] = fac[i-1] * i % MOD
+    inv[n] = pow(fac[n], -1, MOD)
+    for i in range(n, 0, -1):
+        inv[i-1] = inv[i] * i % MOD
 
+    def ways(x, y):
+        return fac[x+y] * inv[x] * inv[y] % MOD
 
-def P(n):
-    poi = gen(n)
-    ways = [0] * len(poi)
-    ans = to(n, n)
-    for i in range(len(poi)):
-        ways[i] = to(poi[i][0], poi[i][1])
-        for j in range(i):
-            if poi[i][1] < poi[j][1]:
-                continue
-            ways[i] = (
-                ways[i]
-                - ways[j] * to(poi[i][0] - poi[j][0], poi[i][1] - poi[j][1]) % mod
-                + mod
-            ) % mod
-        ans = (ans - ways[i] * to(n - poi[i][0], n - poi[i][1]) % mod + mod) % mod
-    return ans
+    first = []
+    answer = ways(n, n)
+    for x, y in obstacles(n):
+        count = ways(x, y)
+        for a, b, weight in first:
+            if b <= y:
+                count -= weight * ways(x-a, y-b)
+            if b <= x:
+                count -= weight * ways(x-b, y-a)
+        count %= MOD
+        first.append((x, y, count))
+        answer -= 2 * count * ways(n-x, n-y)
+    return answer % MOD
 
 
 if __name__ == "__main__":
-    init()
-    print(P(5))
-    print(P(16))
-    print(P(1000))
-    print(P(10**7))
+    print(paths(10**7))

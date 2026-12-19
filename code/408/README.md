@@ -1,15 +1,7 @@
 ## Admissible Paths Through a Grid
 
-Let's call a lattice point $(x, y)$ inadmissible if $x,y$ and $x+y$ are all positive perfect squares.
+Call a lattice point $(x,y)$ forbidden when $x$, $y$ and $x+y$ are all positive perfect squares. For instance $(9,16)$ is forbidden, whereas $(0,4)$, $(3,1)$ and $(9,4)$ are allowed.
 
-For example, $(9, 16)$ is inadmissible, while $(0,4)$, $(3,1)$ and $(9,4)$ are not.
+A path uses unit steps north and east. It is admissible if all intermediate points are allowed. Let $P(n)$ count admissible paths from $(0,0)$ to $(n,n)$. Given $P(5)=252$, $P(16)=596994440$ and $P(1000)\bmod1000000007=341920854$, find $P(10^7)$ modulo $1000000007$.
 
-Consider a path from point $(x_1,y_1)$ to point $(x_2,y_2)$ using only unit steps north or east.
-
-Let's call such a path admissible if none of its intermediate points are inadmissible.
-
-Let $P(n)$ be the number of admissible paths from $(0,0)$ to $(n,n)$.
-
-It can be verified that $P(5)=25$, $P(16)=596994440$ and $P(1000) \bmod 1\,000\,000\,007 = 341920854$.
-
-Find $P(10\,000\,000) \bmod 1\,000\,000\,007$.
+[Project Euler #408](https://projecteuler.net/problem=408)
