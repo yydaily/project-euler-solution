@@ -1,19 +1,15 @@
-from random import random
-from math import *
+from math import comb
 
 
-def cal(n):
-    return (
-        15 * n**4
-        + 270 * n**3
-        + 1665 * n**2
-        + [4050, 4170, 3930][n % 3] * n
-        + [3240, 3600, 2520][n % 3]
-    ) // 3240
+def solve(n):
+    m, r = divmod(n, 3)
+    row = [comb(3*j + r + 3, 3) for j in range(4)]
+    total = 0
+    for d in range(4):
+        total += row[0] * comb(m + 1, d + 2)
+        row = [b - a for a, b in zip(row, row[1:])]
+    return total
 
 
-ans = 0
-for i in range(12343):
-    ans += cal(i)
-
-print(ans)
+if __name__ == "__main__":
+    print(solve(12345))

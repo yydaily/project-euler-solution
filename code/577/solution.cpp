@@ -1,40 +1,27 @@
-#include "../template/bigint.cpp"
-#include "../template/china_reminder.cpp"
-#include "../template/euler.cpp"
-#include "../template/pell.cpp"
-#include "../template/prime.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
+#include <iostream>
 #include <vector>
-const long long e2 = 100;
-const long long e3 = e2 * 10;
-const long long e4 = e3 * 10;
-const long long e5 = e4 * 10;
-const long long e6 = e4 * e2;
-const long long e7 = e6 * 10;
-const long long e8 = e7 * 10;
-const long long e9 = e8 * 10;
-long long _mod     = e9 + 7;
-using namespace std; /*}}}*/
 
-long long cal(long long n) {
-    long long base = 15 * n * n * n * n + 270 * n * n * n + 1665 * n * n;
-    if (n % 3 == 0)
-        base += 4050 * n + 3240;
-    else if (n % 3 == 1)
-        base += 4170 * n + 3600;
-    else
-        base += 3930 * n + 2520;
-    return base / 3240;
+long long choose(long long n, int k) {
+    long long result = 1;
+    for (int i = 1; i <= k; ++i)
+        result = result*(n-i+1)/i;
+    return result;
 }
-int main() {
-    long long ans = 0;
-    for (long long i = 3; i <= 12345; i++) {
-        ans += cal(i - 3);
+
+long long solve(int n) {
+    int m = n/3, r = n%3;
+    long long row[4];
+    for (int j = 0; j < 4; ++j)
+        row[j] = choose(3*j+r+3, 3);
+    long long total = 0;
+    for (int d = 0; d < 4; ++d) {
+        total += row[0]*choose(m+1, d+2);
+        for (int j = 0; j < 3-d; ++j)
+            row[j] = row[j+1] - row[j];
     }
-    cout << ans << endl;
-    return 0;
+    return total;
+}
+
+int main() {
+    std::cout << solve(12345) << '\n';
 }
