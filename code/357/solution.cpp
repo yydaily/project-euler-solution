@@ -1,33 +1,48 @@
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
+#include <iostream>
 #include <vector>
-const int e4  = 10000;
-const int e8  = e4 * e4;
-const int mod = 1e9 + 7;
-using namespace std; /*}}}*/
-vector<int> need_check;
-bool p[e8];
-bool check(int a) {
-    for (int i = 2; i * i <= a; i++) {
-        if (a % i == 0 && p[i + a / i])
-            return false;
+
+using namespace std;
+using i64 = long long;
+
+bool valid(int n, const vector<bool>& composite, const vector<int>& small) {
+    int rest = n / 2;
+    vector<int> divisors = {1};
+    for (int p : small) {
+        if (p * p > rest) break;
+        if (rest % p != 0) continue;
+        rest /= p;
+        if (rest % p == 0 || composite[(p + n / p) / 2]) return false;
+        int size = divisors.size();
+        for (int i = 0; i < size; ++i) divisors.push_back(divisors[i] * p);
+    }
+    if (rest > 1) {
+        int size = divisors.size();
+        for (int i = 0; i < size; ++i) divisors.push_back(divisors[i] * rest);
+    }
+    // Every divisor pair has exactly one odd member.
+    for (int d : divisors) {
+        if (composite[(d + n / d) / 2]) return false;
     }
     return true;
 }
+
+i64 solve(int limit) {
+    // Index i represents the odd number 2*i+1.
+    vector<bool> composite(limit / 2 + 1);
+    vector<int> small;
+    for (int p = 3; p * p <= limit + 1; p += 2) {
+        if (composite[p / 2]) continue;
+        small.push_back(p);
+        for (int j = p * p / 2; j <= limit / 2; j += p) composite[j] = true;
+    }
+    i64 total = 1;
+    for (int m = 1; m <= limit / 2; m += 2) {
+        if (composite[m] || composite[m / 2 + 1]) continue;
+        if (valid(2 * m, composite, small)) total += 2 * m;
+    }
+    return total;
+}
+
 int main() {
-    p[0] = p[1] = true;
-    for (int i = 2; i < e8; i++)
-        if (!p[i]) {
-            need_check.push_back(i - 1);
-            for (int j = i << 1; j < e8; j += i)
-                p[j] = true;
-        }
-    long long sum = 0;
-    for (auto i : need_check)
-        if (check(i))
-            sum += i;
-    cout << sum << endl;
-    return 0;
+    cout << solve(100000000) << '\n';
 }
