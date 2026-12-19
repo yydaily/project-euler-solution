@@ -1,14 +1,20 @@
-from random import random
-from math import *
+def squares(n):
+    return n*(n+1)*(2*n+1)//6
 
-p = 1000000
-m = p
 
-ans = 0
-for k in range(2, p + 1):
-    for x in range(1, int(sqrt(k) + 1)):
-        if k % x == 0:
-            ans += x * (((m - k) << 1 | 1) + x * 3)
-            if x != 1 and x * x != k:
-                ans += (k // x) * (((m - k) << 1 | 1) + k // x * 3)
-print(int(ans / 2))
+def solve(p, m):
+    total = 0
+    lo = 1
+    while lo <= p//2:
+        q = p//lo
+        hi = p//q
+        count = q-1
+        linear = (lo+hi)*(hi-lo+1)//2
+        quadratic = squares(hi)-squares(lo-1)
+        total += count*((2*m+1)*linear-count*quadratic)
+        lo = hi+1
+    return total//2
+
+
+if __name__ == "__main__":
+    print(solve(10**6, 10**6))
