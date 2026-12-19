@@ -1,58 +1,46 @@
-#include "../template/prime.cpp"
-#include <iostream>/*{{{*/
-#include <math.h>
+#include <iostream>
 #include <vector>
-using namespace std; /*}}}*/
-const long long upper = 1e6;
-long long gcd(long long a, long long b) {
-    if (a == 0)
-        return b;
-    return gcd(b % a, a);
-}
-long long cal(long long a, long long b) {
-    // [1, b] 范围内与a互质数的个数
-    vector<long long> factor_a;
-    while (a != 1) {
-        auto p = Prime::MinPrime(a);
-        factor_a.push_back(p);
-        while (a % p == 0)
-            a /= p;
-    }
-    long long ret = b;
-    for (long long i = (1 << factor_a.size()) - 1; i > 0; i--) {
-        bool add      = true;
-        long long now = 1;
-        for (int j = 0; j < factor_a.size(); j++) {
-            if (i & (1 << j)) {
-                add = !add;
-                now *= factor_a[j];
-            }
-        }
-        ret += (add ? 1 : -1) * (b / now);
-    }
-    return ret;
-}
-long long P(long long upper) {
-    long long ans = 0;
-    for (long long i = 1; 2 * i * i <= upper; i++) {
-        long long j_upper = sqrt(upper - i * i);
-        long long j_lower = i - 1;
-        if (i & 1) {
-            j_upper >>= 1;
-            j_lower >>= 1;
-        }
+#include <cmath>
 
-        auto val = max(0LL, cal(i, j_upper) - cal(i, j_lower));
-        if ((i & 65535) == 0)
-            cout << i << ' ' << val << endl;
-        ans += val;
+long long pairs(long long x) {
+    int limit = (int)std::sqrt(x/2);
+    long long total = 0;
+    for (int a = 1; a <= limit; ++a) {
+        int b = (int)std::sqrt(x-(long long)a*a);
+        total += (b-a+1)/2;
     }
-    return ans;
+    return total;
 }
+
+long long solve(long long n) {
+    int limit = (int)std::sqrt(n/5);
+    int size = limit/2+1;
+    std::vector<signed char> mu(size, 1);
+    std::vector<bool> composite(size);
+
+    // Index i represents 2*i+1.
+    for (int p = 3; p <= limit; p += 2) {
+        if (composite[p/2]) continue;
+        for (int i = p/2; i < size; i += p) {
+            mu[i] = (-mu[i]);
+            composite[i] = true;
+        }
+        long long square = (long long)p*p;
+        for (long long i = square/2; i < size; i += square) mu[(int)i] = 0;
+    }
+    long long total = 0, last = 0, count = 0;
+    for (int d = 1; d <= limit; d += 2) {
+        if (mu[d/2] == 0) continue;
+        long long x = n/((long long)d*d);
+        if (x != last) {
+            last = x;
+            count = pairs(x);
+        }
+        total += mu[d/2]*count;
+    }
+    return total;
+}
+
 int main() {
-    Prime::init(3e7);
-    cout << P(20) << endl;
-    cout << P(1e6) << endl;
-    cout << P(3141592653589793) << endl;
-    return 0;
+    std::cout << solve(3141592653589793LL) << '\n';
 }
