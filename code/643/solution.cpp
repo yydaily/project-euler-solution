@@ -1,63 +1,45 @@
-#include <bits/stdc++.h>
-using namespace std;
+#include <iostream>
+#include <vector>
 
-typedef long long ll;
-const int maxn = 5e6 + 5;
-const ll mod   = 1e9 + 7;
-const ll inv   = 5e8 + 4;
+const int MOD = 1000000007;
 
-bool IsPrime[maxn];
-int Tot;
-ll Prime[maxn];
-int Phi[maxn];
-ll PrefixPhi[maxn];
-
-void Sieve() {
-    for (int i = 2; i < maxn; ++i)
-        IsPrime[i] = true;
-    Phi[1] = 1;
-    for (ll i = 2; i < maxn; ++i) {
-        if (IsPrime[i]) {
-            Phi[i]       = i - 1;
-            Prime[Tot++] = i;
-        }
-        for (ll j = 0; j < Tot && i * Prime[j] < maxn; ++j) {
-            IsPrime[i * Prime[j]] = false;
-            if (i % Prime[j] == 0) {
-                Phi[i * Prime[j]] = Phi[i] * Prime[j];
-                break;
-            }
-            Phi[i * Prime[j]] = Phi[i] * Phi[Prime[j]];
-        }
-    }
-    for (int i = 1; i < maxn; ++i)
-        PrefixPhi[i] = (PrefixPhi[i - 1] + Phi[i]) % mod;
+long long triangle(long long x) {
+    x %= MOD;
+    return x*(x+1)/2 % MOD;
 }
 
-map<ll, ll> SumPhi;
+long long solve(long long n) {
+    n /= 2;
+    int cutoff = n < 10000000 ? (int)n : 10000000;
+    std::vector<int> small(cutoff+1);
+    for (int i = 1; i <= cutoff; ++i) small[i] = i;
+    for (int p = 2; p <= cutoff; ++p)
+        if (small[p] == p)
+            for (int i = p; i <= cutoff; i += p) small[i] -= small[i]/p;
+    for (int i = 1; i <= cutoff; ++i) small[i] = (small[i]+small[i-1]) % MOD;
 
-ll SigmaPhi(ll Key) {
-    if (Key < maxn)
-        return PrefixPhi[Key];
-    if (SumPhi[Key])
-        return SumPhi[Key];
-    ll Ans = Key % mod * (Key % mod + 1) % mod * inv % mod;
-    for (ll l = 2, tp; l <= Key; l = tp + 1) {
-        tp  = Key / (Key / l);
-        Ans = (Ans - (tp - l + 1) % mod * SigmaPhi(Key / l) % mod + mod) % mod;
+    int last = (int)(n/(cutoff+1));
+    std::vector<long long> large(last+1);
+    for (int i = last; i >= 1; --i) {
+        long long x = n/i, value = triangle(x);
+        for (long long left = 2; left <= x; ) {
+            long long q = x/left, right = x/q;
+            long long prefix = q <= cutoff ? small[(int)q] : large[(int)(i*left)];
+            value -= ((right-left+1)%MOD)*prefix % MOD;
+            left = right+1;
+        }
+        large[i] = (value%MOD+MOD)%MOD;
     }
-    SumPhi[Key] = Ans;
-    return SumPhi[Key];
+
+    long long total = 0;
+    for (long long divisor = 1; divisor <= n; divisor *= 2) {
+        long long q = n/divisor;
+        long long prefix = q <= cutoff ? small[(int)q] : large[(int)divisor];
+        total += prefix-1;
+    }
+    return (total%MOD+MOD)%MOD;
 }
 
-ll N = 5e10;
-
-int main(int argc, char *argv[]) {
-    Sieve();
-    ll ans = 0;
-    for (; N >= 1; N >>= 1) {
-        ans = (ans + SigmaPhi(N) - 1 + mod) % mod;
-    }
-    cout << ans << endl;
-    return 0;
+int main() {
+    std::cout << solve(100000000000LL) << '\n';
 }

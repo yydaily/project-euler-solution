@@ -1,7 +1,5 @@
-## 2-Friendly
+## $2$-Friendly
 
-Two positive integers $a$ and $b$ are $2$-*friendly* when $gcd(a,b)=2^t, t \gt 0$. For example, $24$ and $40$ are $2$-friendly because $gcd(24, 40)=8=2^3$ while $24$ and $36$ are not because $gcd(24, 36)=12=2^2\cdot 3$ not a power of $2$.
+Call positive integers $a,b$ 2-friendly when $\gcd(a,b)=2^t$ for some $t>0$. Thus $24$ and $40$ qualify with gcd $8$, while $24$ and $36$ do not since their gcd is $12$. Let $f(n)$ count 2-friendly pairs $1\le p<q\le n$. Given $f(100)=1031$ and $f(10^6)\equiv321418433\pmod{1000000007}$, find $f(10^{11})$ modulo $1000000007$.
 
-Let $f(n)$ be the number of pairs, $(p,q)$, of positive integers with $1\leq p\lt q\leq n$ such that $p$ and $q$ are $2$-friendly. You are given $f(10^2)=1031$ and $f(10^6)=321418433$ modulo $1\ 000\ 000\ 007$.
-
-Find $f(10^11)$ modulo $1\ 000\ 000\ 007$.
+[Project Euler #643](https://projecteuler.net/problem=643)
