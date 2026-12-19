@@ -1,10 +1,9 @@
-## (prime-k) factorial
+## $(\text{prime}-k)$ Factorial
 
-For a prime $p$ let $S(p) = \sum_{k=1}^5 (p-k)! \bmod p $.
+For each prime $p\ge5$, let $S(p)$ be the least nonnegative residue of $\sum_{k=1}^5 (p-k)!$ modulo $p$.
 
-For example, if $p=7$, $(7-1)! + (7-2)! + (7-3)! + (7-4)! + (7-5)! = 6! + 5! + 4! + 3! + 2! = 720+120+24+6+2 = 872$.
-As $872 \bmod 7 = 4$, $S(7) = 4$.
+For $p=7$ the five factorials sum to $720+120+24+6+2=872$, giving $S(7)=4$. Summing over the primes $5\le p<100$ gives 480.
 
-It can be verified that $\sum_{p=5}^{99} S(p) = 480$.
+Find $\sum_{5\le p<10^8}S(p)$, where $p$ runs over primes.
 
-Find $\sum_{p=5}^{10^8} S(p)$.
+[Project Euler #381](https://projecteuler.net/problem=381)
