@@ -1,88 +1,39 @@
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
+#include <iostream>
 #include <vector>
-using namespace std; /*}}}*/
-const long long e9 = 1000 * 1000 * 1000;
-void spread(vector<int> &dest, int base, int power, int mod) {
-    long long now = 1;
-    int l         = dest.size();
-    for (int i = 1; i <= power; i++) {
-        now = (now * base) % mod;
-        for (int j = 0; j < l; j++) {
-            dest.push_back((dest[j] * now) % mod);
-        }
-    }
-}
-void gen(long long base, vector<int> &can_choose, int mod) {
-    map<int, int> m;
-    for (int i = 2; i * i <= base; i++) {
-        while (base % i == 0) {
-            base /= i;
-            m[i % mod]++;
-        }
-    }
-    if (base != 1)
-        m[base % mod]++;
+#include <iomanip>
 
-    can_choose.resize(1);
-    can_choose[0] = 1;
-    for (auto i : m) {
-        spread(can_choose, i.first, i.second, mod);
-    }
+const long long MOD = 1000000000;
 
-    sort(can_choose.begin(), can_choose.end());
+std::vector<long long> multiply(const std::vector<long long>& a, const std::vector<long long>& b) {
+    int k = a.size();
+    std::vector<long long> raw(2*k);
+    // In each batch, a cell receives at most eight products.
+    for (int i = 0; i < k; i++) {
+        if (a[i] != 0)
+            for (int j = 0; j < k; j++) raw[i+j] += a[i]*b[j];
+        if (i%8 == 7 || i == k-1)
+            for (int j = 0; j < 2*k; j++) raw[j] %= MOD;
+    }
+    std::vector<long long> result(k);
+    for (int i = 0; i < k; i++) result[i] = (raw[i]+raw[i+k])%MOD;
+    return result;
 }
 
-long long num[50][4444]; // 选 2^i 个数字，求和 % mod = j 的方案数对 1e9 取模
-vector<long long> merge(vector<long long> &old, long long index, long long mod) {
-    vector<long long> ret(mod, 0);
-    for (int i = 0; i < mod; i++) {
-        for (int j = 0; j < mod; j++) {
-            long long add      = (num[index][j] * old[i]) % e9;
-            long long &updated = ret[(i + j) % mod];
-            updated            = (updated + add) % e9;
-        }
+long long solve(long long n, int k) {
+    std::vector<long long> base(k), result(k);
+    for (long long d = 1; d*d <= n; d++) {
+        if (n%d != 0) continue;
+        base[(int)(d%k)]++;
+        if (d*d != n) base[(int)(n/d%k)]++;
     }
-    return ret;
-}
-void spread(long long index, long long mod) {
-    for (int i = 0; i < mod; i++) {
-        for (int j = 0; j < mod; j++) {
-            long long add      = (num[index][i] * num[index][j]) % e9;
-            long long &updated = num[index + 1][(i + j) % mod];
-            updated            = (updated + add) % e9;
-        }
+    result[0] = 1;
+    for (long long e = n; e > 0; e >>= 1) {
+        if ((e&1) != 0) result = multiply(result,base);
+        if (e > 1) base = multiply(base,base);
     }
-}
-long long cal(long long cnt, long long mod, long long remind) {
-    // 选择 cnt 个数字，每个数字最多选maxm个，求和 % mod = remind, 方案数对 1e9 取模
-    vector<long long> origin(mod);
-    origin[0] = 1;
-
-    cout << cnt << ' ' << mod << ' ' << remind << endl;
-    for (long long i = 0; (1LL << i) <= cnt; i++) {
-        if (cnt & (1LL << i)) {
-            origin = merge(origin, i, mod);
-        }
-        spread(i, mod);
-    }
-    return origin[remind];
+    return result[(int)((k-n%k)%k)];
 }
 
-long long Seq(long long base, long long mod) {
-    vector<int> can_choose;
-    gen(base, can_choose, mod);
-    memset(num, 0, sizeof(num));
-    for (auto i : can_choose)
-        num[0][i]++;
-    return cal(base, mod, mod - base % mod);
-}
 int main() {
-    cout << Seq(3, 4) << endl;
-    cout << Seq(4, 11) << endl;
-    cout << Seq(1111, 24) << endl;
-    cout << Seq(1234567898765, 4321) << endl;
-    return 0;
+    std::cout << std::setw(9) << std::setfill('0') << solve(1234567898765LL,4321) << '\n';
 }
