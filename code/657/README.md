@@ -1,11 +1,7 @@
-## Incomplete words
+## Incomplete Words
 
+A word is a finite sequence of letters from an alphabet $\Sigma$. It is incomplete if it omits at least one letter. For $\Sigma=\{a,b,c\}$, the empty word, $ab$ and $abab$ are incomplete, while $abac$ is complete.
 
-In the context of  **formal languages**, any finite sequence of letters of a given  **alphabet**  $\sum$  is called a  **word**  over  $\sum$. We call a word  _incomplete_  if it does not contain every letter of  $\sum$.
+Let $I(\alpha,n)$ count incomplete words of length at most $n$ over $\alpha$ letters. For example $I(3,0)=1$, $I(3,2)=13$ and $I(3,4)=79$. Find $I(10^7,10^{12})$ modulo $1000000007$.
 
-For example, using the alphabet  $\sum={a,b,c}$, '$ab$', '$abab$' and '' (the empty word) are incomplete words over  $\sum$, while '$abac$' is a complete word over  $\sum$.
-
-Given an alphabet  $\sum$  of  $\alpha$  letters, we define  $I(\alpha,n)$  to be the number of incomplete words over  $\sum$  with a length not exceeding  $n$.  
-For example,  $I(3,0)=1,  I(3,2)=13$  and  $I(3,4)=79$.
-
-Find  $I(10^{7},10^{12})$. Give your answer modulo  $1\ 000\ 000\ 007$.
+[Project Euler #657](https://projecteuler.net/problem=657)
