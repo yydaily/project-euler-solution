@@ -1,5 +1,5 @@
 
-# Project Euler solutions (705 solutions)
+# Project Euler solutions (706 solutions)
 
 
 欧拉计划一些简单题的程序和答案。
@@ -638,6 +638,7 @@ I hope you can understand the principle instead of being a cheater.
 |[623](https://github.com/yydaily/project-euler-solution/tree/master/code/623/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/623/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/623/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/623/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/623/solution.java)||3679796|
 |[624](https://github.com/yydaily/project-euler-solution/tree/master/code/624/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/624/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/624/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/624/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/624/solution.java)||984524441|
 |[625](https://github.com/yydaily/project-euler-solution/tree/master/code/625/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/625/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/625/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/625/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/625/solution.java)||551614306|
+|[626](https://github.com/yydaily/project-euler-solution/tree/master/code/626/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/626/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/626/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/626/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/626/solution.java)||695577663|
 |[628](https://github.com/yydaily/project-euler-solution/tree/master/code/628/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/628/gar.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/628/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/628/solution.py)|||210286684|
 |[630](https://github.com/yydaily/project-euler-solution/tree/master/code/630/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/630/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/630/solution.go)||||9669182880384|
 |[632](https://github.com/yydaily/project-euler-solution/tree/master/code/632/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/632/solution.cpp)|||||728378714|
