@@ -1,44 +1,40 @@
-from random import random
-from math import *
+import numpy as np
+from numba import njit
 
-mod = 10**9 + 87
-e7 = 10**7
-p = [False] * (e7 + 10)
-l = [0] * (e7 + 10)
-cnt = [0] * (e7 + 10)
-inv = [0] * (4 * e7 + 10)
+MOD = 1_000_000_087
 
 
-def init():
-    inv[1] = 1
-    for i in range(2, 4 * e7 + 1):
-        inv[i] = ((mod - mod // i) * inv[mod % i]) % mod
-    for i in range(2, e7 + 1):
-        if not p[i]:
-            for j in range(i, e7 + 1, i):
-                l[j] = i
-                p[j] = True
-    print("init success")
+@njit
+def fraction(n):
+    num = np.ones(n+1, np.int32)
+    den = np.ones(n+1, np.int32)
+    seen = np.zeros(n+1, np.bool_)
+    for p in range(2, n+1):
+        if seen[p]:
+            continue
+        factor = 1
+        for i in range(p, n+1, p):
+            seen[i] = True
+            den[i] = den[i]*factor % MOD
+            j = i
+            while j % p == 0:
+                factor += 2
+                j //= p
+            num[i] = num[i]*factor % MOD
+
+    product = denominator = 1
+    total = 0
+    for i in range(2, n+1):
+        product = product*num[i] % MOD
+        denominator = denominator*den[i] % MOD
+        total = (total*den[i]+product) % MOD
+    return total, denominator
 
 
-base = 1
-
-
-def cal(a):
-    global base
-    while a != 1:
-        x = 1 + 2 * cnt[l[a]]
-        base = (base * inv[x] * (1 + 2 * cnt[l[a]] + 2)) % mod
-        cnt[l[a]] += 1
-        a //= l[a]
-    return base
+def solve(n):
+    total, denominator = fraction(n)
+    return total*pow(denominator, -1, MOD) % MOD
 
 
 if __name__ == "__main__":
-    init()
-    ans = 0
-    for i in range(2, e7 + 1):
-        if i % 100000 == 0:
-            print(i // 100000, "%")
-        ans += cal(i)
-    print(ans % mod)
+    print(solve(10**7))

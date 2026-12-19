@@ -1,94 +1,37 @@
-#include "../template/bigint.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
+#include <iostream>
 #include <vector>
-const int e2  = 100;
-const int e3  = e2 * 10;
-const int e4  = e3 * 10;
-const int e5  = e4 * 10;
-const int e6  = e4 * e2;
-const int e7  = e6 * 10;
-const int e8  = e7 * 10;
-const int mod = 1e9 + 87;
-using namespace std; /*}}}*/
 
-/*add{{{*/
-template <typename T> T base_add(T a, T b) {
-    a %= mod;
-    b %= mod;
-    return (a + b) % mod;
-}
-template <typename T> T add(const T &t) { return t; }
-template <typename T, typename... Args> T add(const T &t, const Args &...args) { return base_add(t, add(args...)); }
-/*}}}*/
+const long long MOD = 1000000087;
 
-/*{{{mul*/
-template <typename T> T base_mul(T a, T b) {
-    a %= mod;
-    b %= mod;
-    T ret(0);
-    while (b) {
-        if (b & 1)
-            ret = (ret + a) % mod;
-        b >>= 1;
-        a = (a + a) % mod;
-    }
-    return ret;
-}
-template <typename T> T mul(const T &t) { return t; }
-template <typename T, typename... Args> T mul(const T &t, const Args &...args) { return base_mul(t, mul(args...)); }
-/*}}}*/
+long long solve(int n) {
+    std::vector<int> num(n+1, 1), den(n+1, 1);
+    std::vector<bool> seen(n+1);
 
-/*{{{qpow*/
-template <typename T> T qpow(T a, T b) {
-    T ret(1);
-    while (b) {
-        if (b & 1)
-            ret = mul(ret, a);
-        a = mul(a, a);
-        b >>= 1;
-    }
-    return ret;
-}
-/*}}}*/
 
-bool p[e7 + 10];
-int l[e7 + 10]; // 对i来说最小的prime
-int cnt[e7 + 10];
-int inv[4 * e7 + 10];
-void init() {
-    inv[1]    = 1;
-    int e7__2 = e7 << 2;
-    for (int i = 2; i <= e7__2; i++) {
-        inv[i] = mul(mod - mod / i, inv[mod % i]);
-    }
-    for (int i = 2; i <= e7; i++)
-        if (!p[i]) {
-            for (int j = i; j <= e7; j += i) {
-                l[j] = i;
-                p[j] = true;
-            }
+    for (int p = 2; p <= n; ++p) {
+        if (seen[p]) continue;
+        long long factor = 1;
+        for (int i = p; i <= n; i += p) {
+            seen[i] = true;
+            den[i] = (int)(den[i] * factor % MOD);
+            for (int j = i; j % p == 0; j /= p) factor += 2;
+            num[i] = (int)(num[i] * factor % MOD);
         }
-    cout << "init success" << endl;
-}
-int base = 1;
-int cal(int a) {
-    while (a != 1) {
-        int x = add(1, mul(2, cnt[l[a]]));
-        base  = mul(base, inv[x]);
-        base  = mul(base, add(1, mul(2, cnt[l[a]]), 2));
-        cnt[l[a]]++;
-        a /= l[a];
     }
-    return base;
+    long long product = 1, denominator = 1, total = 0;
+    for (int i = 2; i <= n; ++i) {
+        product = product * num[i] % MOD;
+        denominator = denominator * den[i] % MOD;
+        total = (total * den[i] + product) % MOD;
+    }
+    // The modulus is prime; invert the common denominator just once.
+    for (long long e = MOD-2; e > 0; e /= 2) {
+        if (e % 2 == 1) total = total * denominator % MOD;
+        denominator = denominator * denominator % MOD;
+    }
+    return total;
 }
+
 int main() {
-    init();
-    int ans = 0;
-    for (int i = 2; i <= e7; i++)
-        ans = add(ans, cal(i));
-    cout << ans << endl;
-    return 0;
+    std::cout << solve(10000000) << '\n';
 }

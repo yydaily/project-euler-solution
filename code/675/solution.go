@@ -1,91 +1,43 @@
-package main /*{{{*/
+package main
 
 import (
 	"fmt"
-	"reflect"
 )
 
-const (
-	e4  = int64(10000)
-	e5  = int64(100000)
-	e6  = int64(1000000)
-	e7  = int64(10000000)
-	e8  = e4 * e4
-	mod = 1e9 + 87
-)
+const mod int64 = 1000000087
 
-func add(list ...interface{}) int64 { /*{{{*/
-	if len(list) == 0 {
-		return 0
+func solve(n int) int64 {
+	num, den := make([]int32, n+1), make([]int32, n+1)
+	seen := make([]bool, n+1)
+	for i := range num {
+		num[i], den[i] = 1, 1
 	}
-	ret := int64(0)
-	for _, i := range list {
-		buf := int64(0)
-		switch reflect.TypeOf(i).String() {
-		case "int":
-			buf = int64(i.(int))
-		case "int64":
-			buf = i.(int64)
+	for p := 2; p <= n; p++ {
+		if seen[p] {
+			continue
 		}
-		ret = (ret + buf) % mod
-	}
-	return ret
-} /*}}}*/
-func mul(list ...interface{}) int64 { /*{{{*/
-	if len(list) == 0 {
-		return 0
-	}
-	ret := int64(1)
-	for _, i := range list {
-		buf := int64(0)
-		switch reflect.TypeOf(i).String() {
-		case "int":
-			buf = int64(i.(int))
-		case "int64":
-			buf = i.(int64)
-		}
-		ret = (buf * ret) % mod
-	}
-	return ret
-} /*}}}*/
-/*}}}*/
-
-var p = [e7 + 10]bool{}
-var l = [e7 + 10]int64{}
-var cnt = [e7 + 10]int64{}
-var inv = [4*e7 + 10]int64{}
-
-func init() { /*{{{*/
-	inv[1] = 1
-	for i := int64(2); i <= 4*e7; i++ {
-		inv[i] = mul(add(mod, mod-mod/i), inv[mod%i])
-	}
-	for i := int64(2); i <= e7; i++ {
-		if !p[i] {
-			for j := i; j <= e7; j += i {
-				l[j] = i
-				p[j] = true
+		factor := int64(1)
+		for i := p; i <= n; i += p {
+			seen[i] = true
+			den[i] = int32(int64(den[i]) * factor % mod)
+			for j := i; j%p == 0; j /= p {
+				factor += 2
 			}
+			num[i] = int32(int64(num[i]) * factor % mod)
 		}
 	}
-} /*}}}*/
-
-var base = int64(1)
-
-func cal(a int64) int64 {
-	for a != 1 {
-		x := add(1, mul(2, cnt[l[a]]))
-		base = mul(base, inv[x])
-		base = mul(base, add(1, mul(2, cnt[l[a]]), 2))
-		cnt[l[a]]++
-		a /= l[a]
+	var product, denominator, total int64 = 1, 1, 0
+	for i := 2; i <= n; i++ {
+		product = product * int64(num[i]) % mod
+		denominator = denominator * int64(den[i]) % mod
+		total = (total*int64(den[i]) + product) % mod
 	}
-	return base
-}
-func main() {
-	ans := int64(0)
-	for i := int64(2); i <= e7; i++ {
-		ans = add(ans, cal(i))
+	for e := mod - 2; e > 0; e /= 2 {
+		if e%2 == 1 {
+			total = total * denominator % mod
+		}
+		denominator = denominator * denominator % mod
 	}
-	fmt.Println(ans)
+	return total
 }
+func main() { fmt.Println(solve(10000000)) }
