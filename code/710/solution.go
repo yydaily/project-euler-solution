@@ -1,33 +1,25 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+)
 
-const mod = int64(1e6)
-
-var cnt, cnt2 = [8]int64{}, [8]int64{}
-
-func main() {
-	cnt[0] = 1
-	cnt2[2] = 1
-
-	summary_cnt := [2]int64{1, 0}
-	summary_cnt2 := [2]int64{0, 0}
-	for i := 1; ; i++ {
-		ind, sum_ind := i&7, i&1
-		cnt[ind] = 1
-		if i >= 4 {
-			cnt2[ind] = (-cnt2[ind^4] + cnt[ind^4] + mod) % mod
+func solve() int {
+	const mod = 1000000
+	prev, older, prefix, total := 1, 0, 1, 1
+	for m := 1; ; m++ {
+		current := (prefix - older + mod) % mod
+		prefix = (prefix + current) % mod
+		total = 2 * total % mod
+		odd := (total - prefix + mod) % mod
+		even := (odd + prev) % mod
+		if 2*m > 42 && even == 0 {
+			return 2 * m
 		}
-		cnt[ind] = (cnt[ind] + summary_cnt[sum_ind]) % mod
-		cnt2[ind] = (cnt2[ind] + summary_cnt2[sum_ind]) % mod
-		if i == 42 || i == 6 || i == 20 {
-			fmt.Println(i, cnt2[ind])
+		if 2*m+1 > 42 && odd == 0 {
+			return 2*m + 1
 		}
-		if i > 42 && cnt2[ind] == 0 {
-			fmt.Println(i)
-			break
-		}
-		summary_cnt[sum_ind] = (summary_cnt[sum_ind] + cnt[ind]) % mod
-		summary_cnt2[sum_ind] = (summary_cnt2[sum_ind] + cnt2[ind]) % mod
+		older, prev = prev, current
 	}
 }
+func main() { fmt.Println(solve()) }

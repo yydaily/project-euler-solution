@@ -1,26 +1,18 @@
-from random import random
-from math import *
+def counts(mod):
+    # Before step m, prev = A(m-1), older = A(m-2).
+    prev, older = 1, 0
+    prefix = total = 1
+    m = 0
+    while True:
+        m += 1
+        current = (prefix-older) % mod
+        prefix = (prefix+current) % mod
+        total = 2*total % mod
+        odd = (total-prefix) % mod
+        yield 2*m, (odd+prev) % mod
+        yield 2*m+1, odd
+        older, prev = prev, current
 
-mod = int(1e6)
-cnt = [0 for i in range(8)]
-cnt2 = [0 for i in range(8)]
 
-cnt[0], cnt2[2] = 1, 1
-
-summary_cnt = [1, 0]
-summary_cnt2 = [0, 0]
-
-for i in range(1, 100000000):
-    ind, sum_ind = i & 7, i & 1
-    cnt[ind] = 1
-    if i >= 4:
-        cnt2[ind] = (cnt[ind ^ 4] - cnt2[ind ^ 4]) % mod
-    cnt[ind] = (cnt[ind] + summary_cnt[sum_ind]) % mod
-    cnt2[ind] = (cnt2[ind] + summary_cnt2[sum_ind]) % mod
-    if i in [42, 6, 20]:
-        print(i, cnt2[ind])
-    if i > 42 and cnt2[ind] == 0:
-        print(i)
-        break
-    summary_cnt[sum_ind] = (summary_cnt[sum_ind] + cnt[ind]) % mod
-    summary_cnt2[sum_ind] = (summary_cnt2[sum_ind] + cnt2[ind]) % mod
+if __name__ == "__main__":
+    print(next(n for n, count in counts(10**6) if n > 42 and count == 0))
