@@ -1,57 +1,40 @@
-package main /*{{{*/
+package main
 
 import (
 	"fmt"
 )
 
-var (
-	num = [1000]int{}
-	dis = [1000][1000]int{}
-	ans = [1000][1000]int{}
-)
-
-func abs(a int) int {
-	if a < 0 {
-		return -a
+func abs(x int) int {
+	if x < 0 {
+		return -x
 	}
-	return a
+	return x
 }
-
-func min(a, b int) int {
-	if a < b {
-		return a
-	}
-	return b
-}
-
-func G(n int) int {
-	now := 1
+func solve(n int) int {
+	pos, start, tail := make([]int, n+1), make([]int, n+1), make([]int, n)
+	value := 1
 	for i := 1; i <= n; i++ {
-		now = now * 3 % (n + 1)
-		num[i] = now
+		value = 3 * value % (n + 1)
+		if value == 0 || pos[value] != 0 {
+			panic("Card labels must be a permutation")
+		}
+		pos[value] = i
 	}
-	for i := 1; i <= n; i++ {
-		for j := 1; j <= n; j++ {
-			dis[num[i]][num[j]] = abs(i - j)
+	// Row i stores intervals [i, j] starting at index start[i].
+	for i := 2; i <= n; i++ {
+		start[i] = start[i-1] + n - i + 2
+	}
+	dp := make([]int, n*(n+1)/2)
+	for j := 2; j <= n; j++ {
+		for i := j - 1; i >= 1; i-- {
+			tail[i] = dp[start[i+1]+j-i-1] + abs(pos[i]-pos[j])
+			best := tail[i]
+			for k := i + 1; k < j; k++ {
+				best = min(best, dp[start[i]+k-i]+tail[k])
+			}
+			dp[start[i]+j-i] = best
 		}
 	}
-	for j := 1; j <= n; j++ {
-		for i := j; i >= 1; i-- {
-			if i == j {
-				ans[i][j] = 0
-				continue
-			}
-			ans[i][j] = 1e9
-			for k := i; k < j; k++ {
-				ans[i][j] = min(ans[i][j], ans[i][k]+ans[k+1][j]+dis[k][j])
-			}
-		}
-	}
-	return ans[1][n]
+	return dp[n-1]
 }
-
-func main() {
-	fmt.Println(G(6))
-	fmt.Println(G(16))
-	fmt.Println(G(976))
-}
+func main() { fmt.Println(solve(976)) }

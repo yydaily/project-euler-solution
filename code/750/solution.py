@@ -1,34 +1,32 @@
-# -*- coding: UTF-8 -*-
-from random import random
-from math import *
-
-num = [0] * 1000
-dis = [[0 for i in range(1000)] for j in range(1000)]
-ans = [[0 for i in range(1000)] for j in range(1000)]
+import numpy as np
+from numba import njit
 
 
-def G(n):
-    now = 1
-    for i in range(1, n + 1):
-        now = now * 3 % (n + 1)
-        num[i] = now
+@njit
+def solve(n):
+    pos = np.full(n + 1, -1, dtype=np.int32)
+    value = 1
+    for i in range(n):
+        value = 3 * value % (n + 1)
+        if value == 0 or pos[value] >= 0:
+            raise ValueError("Card labels must be a permutation")
+        pos[value] = i
 
-    for i in range(1, n + 1):
-        for j in range(1, n + 1):
-            dis[num[i]][num[j]] = abs(i - j)
-
-    for j in range(1, n + 1):
-        for i in range(j, 0, -1):
-            if i == j:
-                ans[i][j] = 0
-                continue
-            ans[i][j] = 10**9
-            for k in range(i, j):
-                ans[i][j] = min(ans[i][j], ans[i][k] + ans[k + 1][j] + dis[k][j])
-    return ans[1][n]
+    # Row i stores intervals [i, j] starting at index start[i].
+    start = np.zeros(n + 1, dtype=np.int64)
+    for i in range(2, n + 1):
+        start[i] = start[i-1] + n - i + 2
+    dp = np.zeros(n * (n+1) // 2, dtype=np.int32)
+    tail = np.zeros(n, dtype=np.int32)
+    for j in range(2, n + 1):
+        for i in range(j - 1, 0, -1):
+            tail[i] = dp[start[i+1] + j-i-1] + abs(pos[i] - pos[j])
+            best = tail[i]
+            for k in range(i + 1, j):
+                best = min(best, dp[start[i] + k-i] + tail[k])
+            dp[start[i] + j-i] = best
+    return dp[n-1]
 
 
 if __name__ == "__main__":
-    print(G(6))
-    print(G(16))
-    print(G(976))
+    print(solve(976))
