@@ -1,94 +1,41 @@
-#include <cassert>
 #include <iostream>
 #include <vector>
-using namespace std;
-long long mul(long long a, long long b, long long m) {
-    if (m <= 1e8)
-        return a * b % m;
-    long long ret = 0;
-    while (b) {
-        if (b & 1)
-            ret = (ret + a) % m;
-        a = (a + a) % m;
-        b >>= 1;
+
+long long power(long long exponent, long long mod) {
+    long long x = 2, result = 1;
+    for (; exponent > 0; exponent >>= 1) {
+        if ((exponent & 1) != 0) result = result * x % mod;
+        x = x * x % mod;
     }
-    return ret;
-}
-long long qpow(long long a, long long b, long long m) {
-    long long ret = 1;
-    while (b) {
-        if (b & 1)
-            ret = mul(ret, a, m);
-        a = mul(a, a, m);
-        b >>= 1;
-    }
-    return ret;
+    return result;
 }
 
-/*
-\begin{align*}
-    ans &= \left\lfloor \cfrac{2^{2^p}}{p} \right\rfloor \% 2^p \% p\\
-    &= \left( \cfrac{2^{2^p}}{p} - \cfrac{2^{2^p \% (p-1)}}{p} \right) \% 2^p \% p\\
-    &= - \cfrac{2^{2^p \% (p-1)}\%p}{p} \% 2^p \% p\\
-    &= - (2^{2^p \% (p-1)}\%p) * \left(\left\lfloor \cfrac{2^p}{p} \right\rfloor \cdot \left\lfloor \cfrac{p}{2} \right\rfloor + 1\right) \% 2^p \% p\\
-    &= - (2^{2^p \% (p-1)}\%p) * \left(\left( \cfrac{2^p - 2}{p} \right) \cdot \left( \cfrac{p-1}{2} \right) + 1\right) \% 2^p \% p\\
-    &= - (2^{2^p \% (p-1)}\%p) * \left(\left( \cfrac{(2^{p-1} - 1)\cdot(p-1)}{p} \right) + 1\right) \% 2^p \% p\\
-    &= - (2^{2^p \% (p-1)}\%p) * \left(\left( \cfrac{p\cdot 2^{p-1} - p - 2^{p-1} + 1}{p} \right) + 1\right) \% 2^p \% p\\
-    &= - (2^{2^p \% (p-1)}\%p) * \left( \cfrac{p\cdot 2^{p-1} - 2^{p-1} + 1}{p}\right) \% 2^p \% p\\
-\end{align*}
-令 $a = 2^{2^p \% (p-1)} \% p$，易得$a < p$
-\begin{align*}
-    ans &= -a *  \left( \cfrac{p\cdot 2^{p-1} - 2^{p-1} + 1}{p}\right) \% 2^p \% p\\
-    &= (a * 2^{p-1} + a * \cfrac{2^{p-1}-1}{p}) \% 2^p \% p \\
-    &= ((a\%2)*2^{p-1} + a*\cfrac{2^{p-1}-1}{p}) \% 2^p \% p \\
-    &= ((a\%2)*2^{p-1} + a*\cfrac{2^{p-1}-1}{p}) \% p \\
-    &= ((a\%2)*2^{p-1} + a*\cfrac{2^{p-1}\%p^2 - 1}{p}) \% p
-\end{align*}
-*/
-
-long long g(long long p) {
-    long long a = qpow(2, qpow(2, p, p - 1), p);
-
-    long long ans1 = (a & 1) * qpow(2, p - 1, p);
-
-    long long ans2 = qpow(2, p - 1, p * p);
-    ans2 -= 1;
-    if (ans2 < 0)
-        ans2 += p * p;
-    assert(ans2 % p == 0);
-    ans2 /= p;
-    ans2 = mul(ans2, a, p);
-
-    return (ans1 + ans2) % p;
+// Two base-p digits of 2^(p-1) modulo p^2.
+long long quotient(long long p) {
+    long long lo = 1, hi = 0, bit = 1;
+    while (bit <= (p - 1) / 2) bit *= 2;
+    for (; bit > 0; bit >>= 1) {
+        long long factor = ((p - 1) & bit) == 0 ? 1 : 2;
+        long long product = factor * lo * lo;
+        hi = (2 * factor * lo * hi + product / p) % p;
+        lo = product % p;
+    }
+    return hi;
 }
 
-long long G(long long n) {
-    long long ans = 0;
-
-    vector<bool> prime(n + 1, true);
-    vector<int> p;
-    for (int i = 2; i <= n; i++) {
-        if (prime[i])
-            p.push_back(i);
-        for (auto pri : p) {
-            if (1LL * i * pri > n)
-                break;
-            prime[i * pri] = false;
-            if (i % pri == 0)
-                break;
-        }
+long long solve(int limit) {
+    std::vector<bool> composite(limit);
+    long long total = 0;
+    for (int p = 3; p < limit; p += 2) {
+        if (composite[p]) continue;
+        if ((long long) p * p < limit)
+            for (int j = p * p; j < limit; j += 2 * p) composite[j] = true;
+        long long a = power(power(p, p - 1), p);
+        total += (a * quotient(p) + (a & 1)) % p;
     }
-
-    for (int i = 1; i < p.size(); i++) {
-        ans += g(p[i]);
-    }
-
-    return ans;
+    return total;
 }
 
 int main() {
-    cout << G(100) << endl;
-    cout << G(1e4) << endl;
-    cout << G(1e7) << endl;
-    return 0;
+    std::cout << solve(10000000) << '\n';
 }

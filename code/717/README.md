@@ -1,11 +1,7 @@
 ## Summation of a Modular Formula
 
-For an odd prime  $p$, define  $f(p)= \lfloor 2^{2^p} \rfloor \bmod 2^p$  
-For example, when  $p=3$,  $\lfloor 28/3\rfloor =85\equiv 5(\bmod8)$  and so  $f(3)=5$.
+For each odd prime $p$, let $f(p)=\lfloor2^{2^p}/p\rfloor\bmod 2^p$ and $g(p)=f(p)\bmod p$. Thus $f(3)=85\bmod8=5$, and $g(31)=17$.
 
-Further define  $g(p)=f(p)\bmod p$. You are given  $g(31)=17$.
+Let $G(N)$ be the sum of $g(p)$ over odd primes strictly below $N$. Given $G(100)=474$ and $G(10000)=2819236$, find $G(10^7)$.
 
-Now define  $G(N)$  to be the summation of  $g(p)$  for all odd primes less than  $N$.  
-You are given  $G(100)=474$  and  $G(10^4)=2819236$.
-
-Find $G(10^7)$
+[Project Euler #717](https://projecteuler.net/problem=717)
