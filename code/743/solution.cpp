@@ -1,91 +1,29 @@
-#include "../template/bigint.cpp"
-#include "../template/china_reminder.cpp"
-#include "../template/euler.cpp"
-#include "../template/prime.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
+#include <iostream>
 #include <vector>
-const long long e2  = 100;
-const long long e3  = e2 * 10;
-const long long e4  = e3 * 10;
-const long long e5  = e4 * 10;
-const long long e6  = e4 * e2;
-const long long e7  = e6 * 10;
-const long long e8  = e7 * 10;
-const long long mod = 1e9 + 7;
-using namespace std; /*}}}*/
 
-/*add{{{*/
-long long base_add(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    return (a + b) % mod;
-}
-long long add(long long a, long long b) { return base_add(a, b); }
-long long add(initializer_list<long long> args) {
-    long long ret = 0;
-    for (auto i : args)
-        ret = base_add(ret, i);
-    return ret;
-}
-/*}}}*/
+const long long MOD = 1000000007;
 
-/*{{{mul*/
-long long base_mul(long long a, long long b) {
-    a %= mod;
-    b %= mod;
-    return a * b % mod;
-    long long ret = 0;
-    while (b) {
-        if (b & 1)
-            ret = (ret + a) % mod;
-        b >>= 1;
-        a = (a + a) % mod;
+long long power(long long a, long long e) {
+    long long result = 1;
+    for (; e > 0; e >>= 1) {
+        if ((e & 1) != 0) result = result * a % MOD;
+        a = a * a % MOD;
     }
-    return ret;
+    return result;
 }
-long long mul(long long a, long long b) { return base_mul(a, b); }
-long long mul(initializer_list<long long> args) {
-    long long ret = 1;
-    for (auto i : args)
-        ret = base_mul(ret, i);
-    return ret;
-} /*}}}*/
 
-/*{{{qpow*/
-long long qpow(long long a, long long b) {
-    long long ret = 1;
-    while (b) {
-        if (b & 1)
-            ret = mul(ret, a);
-        a = mul(a, a);
-        b >>= 1;
+long long solve(long long k, long long n) {
+    long long ratio = power(500000004, 2 * (n / k));
+    long long term = power(2, n), total = term, fact = 1;
+    for (long long i = 1; i <= k / 2; ++i) {
+        long long j = k - 2 * i + 1;
+        term = term * (j * (j + 1) % MOD) % MOD * ratio % MOD;
+        total = (total * (i * i % MOD) + term) % MOD;
+        fact = fact * i % MOD;
     }
-    return ret;
-} /*}}}*/
+    return total * power(fact * fact % MOD, MOD - 2) % MOD;
+}
 
-const long long total_len = 1e16;
-const long long sub_len   = 1e8;
-const long long Round     = total_len / sub_len;
-
-long long start;
 int main() {
-    long long inv  = qpow(qpow(2, 2 * Round), mod - 2);
-    long long base = qpow(2, total_len);
-    cout << 0 << ' ' << base << endl;
-    long long ans = base;
-    for (long long i = 1; (i << 1) <= sub_len; i++) { // how much 11/00
-        if (i % (sub_len / 200) == 0) {
-            cout << i * 200 / sub_len << endl;
-        }
-        long long inv_i = qpow(i, mod - 2);
-        base            = mul({base, sub_len - 2 * i + 1, sub_len - 2 * i + 2, inv_i, inv_i, inv});
-        // cout<<i<<' '<<base<<endl;
-        ans = add(ans, base);
-    }
-    cout << ans << endl;
-    return 0;
+    std::cout << solve(100000000, 10000000000000000LL) << '\n';
 }

@@ -1,10 +1,7 @@
 ## Window into a Matrix
 
-A window into a matrix is a contiguous sub matrix.
+In a binary matrix of size $2\times n$, each block of $k$ consecutive columns must contain exactly $k$ ones. Let $A(k,n)$ count matrices with this property.
 
-Consider a $2\times n$ matrix where every entry is either $0$ or $1$.
-Let $A(k, n)$ be the total number of these matrices such that the sum of the entries in every $2\times k$ window is $k$.
+Given $A(3,9)=560$ and $A(4,20)=1060870$, evaluate $A(10^8,10^{16})$ modulo $1000000007$.
 
-You are given that $A(3, 9)=560$ and $A(4, 20)=1060870$.
-
-Find $A(10^8, 10^{16})$. Give your answer modulo $1\ 000\ 000\ 007$.
+[Project Euler #743](https://projecteuler.net/problem=743)
