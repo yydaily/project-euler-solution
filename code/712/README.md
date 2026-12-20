@@ -1,21 +1,7 @@
 ## Exponent Difference
 
-For any integer $n\gt 0$ and prime number $p$ define $\upsilon_p(n)$ as the greatest integer $r$ such that $p^r$ divides $n$.
+Write $\nu_p(n)$ for the exponent of prime $p$ in a positive integer $n$. Set $D(n,m)=\sum_p|\nu_p(n)-\nu_p(m)|$. For instance, $D(14,24)=4$.
 
-Define
+Let $S(N)$ sum this distance over all ordered pairs from $1$ through $N$. Given $S(10)=210$ and $S(100)=37018$, evaluate $S(10^{12})$ modulo $1\,000\,000\,007$.
 
-$$
-D(n, m) = \sum_{p\ prime} |\upsilon_p(n) - \upsilon_p(m)|
-$$
-
-For example, $D(14, 24) = 4$.
-
-Furthermore, define
-
-$$
-S(N) = \sum_{1\le n, m\le N} D(n, m)
-$$
-
-You are given $S(10)=210$ and $S(10^2)=37018$.
-
-Find $S(10^{12})$. Give your answer modulo $1\ 000\ 000\ 007$.
+[Project Euler #712](https://projecteuler.net/problem=712)
