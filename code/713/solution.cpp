@@ -1,17 +1,16 @@
-#include <iostream>/*{{{*/
-#include <math.h>
-using namespace std; /*}}}*/
-long long L(long long n) {
-    long long m   = sqrt(n - 1);
-    long long ret = m * m * (1 + m) * (1 + m) / 4 - m * m * n;
-    for (int i = 1; i <= m; i++) {
-        ret += (n - 1) / i * (2 * n - i * (1 + (n - 1) / i));
+#include <iostream>
+#include <vector>
+
+long long solve(long long n) {
+    long long total = 0;
+    for (long long i = 1; i * i < n; ++i) {
+        long long last = (n - 1) / i;
+        // Count (i,i) once and (i,j), (j,i) together for j > i.
+        total += n - i * i + (last - i) * (2 * n - i * (i + 1 + last));
     }
-    return ret;
+    return total;
 }
+
 int main() {
-    // Sum_{k=1..n-1} Sum_{i=1..n-1} floor(k/i)
-    cout << L(1000) << endl;
-    cout << L(1e7) << endl;
-    return 0;
+    std::cout << solve(10000000) << '\n';
 }

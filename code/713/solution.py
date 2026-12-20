@@ -1,16 +1,14 @@
-# -*- coding: UTF-8 -*-
-from random import random
-from math import *
+from math import isqrt
 
 
-def L(n):
-    m = isqrt(n - 1)
-    return (
-        m**2 * (1 + m) ** 2 // 4
-        - m**2 * n
-        + sum((n - 1) // i * (2 * n - i * (1 + (n - 1) // i)) for i in range(1, m + 1))
-    )
+def solve(n):
+    total = 0
+    for i in range(1, isqrt(n - 1) + 1):
+        last = (n - 1) // i
+        # The diagonal occurs once. Each off-diagonal pair occurs twice.
+        total += n - i * i + (last - i) * (2 * n - i * (i + 1 + last))
+    return total
 
 
-print(L(1000))
-print(L(10**7))
+if __name__ == "__main__":
+    print(solve(10**7))

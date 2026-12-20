@@ -1,21 +1,16 @@
-package main /*{{{*/
+package main
 
 import (
 	"fmt"
-	"math"
 )
 
-func L(n int64) int64 {
-	m := int64(math.Sqrt(float64(n - 1)))
-	ret := m*m*(m+1)*(m+1)/4 - m*m*n
-
-	for i := m; i >= 1; i-- {
-		ret += (n - 1) / i * (2*n - i*(1+(n-1)/i))
+func solve(n int64) int64 {
+	var total int64
+	for i := int64(1); i*i < n; i++ {
+		last := (n - 1) / i
+		// Count (i,i) once and (i,j), (j,i) together for j > i.
+		total += n - i*i + (last-i)*(2*n-i*(i+1+last))
 	}
-	return ret
+	return total
 }
-
-func main() {
-	fmt.Println(L(1000))
-	fmt.Println(L(1e7))
-}
+func main() { fmt.Println(solve(10_000_000)) }
