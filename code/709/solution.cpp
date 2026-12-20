@@ -1,74 +1,38 @@
-#include "../template/bigint.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
+#include <iostream>
 #include <vector>
-const int e2  = 100;
-const int e3  = e2 * 10;
-const int e4  = e3 * 10;
-const int e5  = e4 * 10;
-const int e6  = e4 * e2;
-const int e7  = e6 * 10;
-const int e8  = e7 * 10;
-const int mod = 1020202009;
-using namespace std; /*}}}*/
 
-/*add{{{*/
-template <typename T> T base_add(T a, T b) {
-    a %= mod;
-    b %= mod;
-    return (a + b) % mod;
-}
-template <typename T> T add(const T &t) { return t; }
-template <typename T, typename... Args> T add(const T &t, const Args &...args) { return base_add(t, add(args...)); }
-/*}}}*/
+const long long MOD = 1020202009;
 
-/*{{{mul*/
-template <typename T> T base_mul(T a, T b) {
-    a %= mod;
-    b %= mod;
-    T ret(0);
-    while (b) {
-        if (b & 1)
-            ret = (ret + a) % mod;
-        b >>= 1;
-        a = (a + a) % mod;
+long long inverse(long long x) {
+    long long result = 1;
+    for (long long e = MOD-2; e > 0; e /= 2) {
+        if (e%2 != 0) result = result*x % MOD;
+        x = x*x % MOD;
     }
-    return ret;
+    return result;
 }
-template <typename T> T mul(const T &t) { return t; }
-template <typename T, typename... Args> T mul(const T &t, const Args &...args) { return base_mul(t, mul(args...)); }
-/*}}}*/
 
-/*{{{qpow*/
-template <typename T> T qpow(T a, T b) {
-    T ret(1);
-    while (b) {
-        if (b & 1)
-            ret = mul(ret, a);
-        a = mul(a, a);
-        b >>= 1;
-    }
-    return ret;
-}
-/*}}}*/
+long long solve(int n) {
+    long long fact = 1;
+    for (int i = 2; i <= n; ++i) fact = fact*i % MOD;
+    std::vector<long long> inv(n+1), coeff(n/2+1);
+    inv[n] = inverse(fact);
+    for (int i = n; i > 0; --i) inv[i-1] = inv[i]*i % MOD;
 
-map<long long, long long> A;
-int main() {
-    A[0]        = 1;
-    long long k = 0, e = 1;
-    for (long long i = 0; i <= 24680; i++) {
-        long long Am = 0;
-        A[k + e]     = 0;
-        e            = -e;
-        for (long long j = 0; j <= i; j++) {
-            Am   = add(Am, A[k]);
-            A[k] = Am;
-            k += e;
+    // Solve cos(x) F(x) = 1 + sin(x) for the required parity.
+    coeff[0] = 1;
+    for (int i = 1; i <= n/2; ++i) {
+        long long value = 0;
+        if (n%2 != 0) value = i%2 == 0 ? inv[2*i+1] : -inv[2*i+1];
+        for (int j = 1; j <= i; ++j) {
+            long long term = inv[2*j]*coeff[i-j];
+            value = (j%2 != 0 ? value+term : value-term) % MOD;
         }
-        if (i % 10 == 0)
-            cout << i << ' ' << Am << endl;
+        coeff[i] = (value+MOD) % MOD;
     }
-    return 0;
+    return fact*coeff[n/2] % MOD;
+}
+
+int main() {
+    std::cout << solve(24680) << '\n';
 }

@@ -1,16 +1,9 @@
 ## Even Stevens
 
-Every day for the past $n$ days Even Stevens brings home his groceries in a plastic bag. He stores these plastic bags in a cupboard. He either puts the plastic bag into the cupboard with the rest, or else he takes an even number of the existing bags (which may either be empty or previously filled with other bags themselves) and places these into the current bag.
+Each of $n$ days Even Stevens brings home a new plastic bag. He can leave it empty or choose an even number of the existing outermost bags and put them into the new bag. Each chosen bag may itself contain earlier bags.
 
-After 4 days there are 5 possible packings and if the bags are numbered 1 (oldest), 2, 3, 4, they are:
+With four bags numbered in chronological order there are five packings. All bags may be empty, bag 3 may hold bags 1 and 2, or bag 4 may hold any two among 1, 2 and 3, with all other bags empty. Bag 4 cannot hold all three directly since every bag must have an even number of immediate contents.
 
-Four empty bags,
-1 and 2 inside 3, 4 empty,
-1 and 3 inside 4, 2 empty,
-1 and 2 inside 4, 3 empty,
-2 and 3 inside 4, 1 empty.
-Note that 1, 2, 3 inside 4 is invalid because every bag must contain an even number of bags.
+Let $f(n)$ count possible packings. Given $f(4)=5$ and $f(8)=1385$, find $f(24680)$ modulo $1\,020\,202\,009$.
 
-Define $f(n)$ to be the number of possible packings of $n$ bags. Hence $f(4) = 5$. You are also given $f(8) = 1\ 385$.
-
-Find $f(24\ 680)$ giving your answer modulo $1\ 020\ 202\ 009$.
+[Project Euler #709](https://projecteuler.net/problem=709)
