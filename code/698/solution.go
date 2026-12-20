@@ -1,92 +1,70 @@
-package main /*{{{*/
+package main
 
 import (
 	"fmt"
 )
 
-var x = []int64{0, 1, 2, 3, 11, 12, 13, 21, 22, 23, 31, 32, 33, 111}
+const mod int64 = 123123123
 
-func C(a, b int64) int64 {
-	ret := int64(1)
-	for i := int64(1); i <= b; i++ {
-		ret = ret * (a - b + i) / i
+func valid(n int) bool {
+	if n == 1 {
+		return true
 	}
-	return ret
-}
-
-func cal2(a, b, c int64) int64 {
-	return C(a+b+c, a) * C(b+c, b)
-}
-
-var v = [][]int64{}
-
-func cal(length int64) int64 {
-	ret := int64(0)
-	v = [][]int64{}
-
-	for i := 0; x[i] <= length; i++ {
-		for j := 0; x[i]+x[j] <= length; j++ {
-			for k := 0; x[i]+x[j]+x[k] <= length; k++ {
-				if x[i]+x[j]+x[k] != length {
-					continue
-				}
-				ret += cal2(x[i], x[j], x[k])
-				buf := []int64{x[i], x[j], x[k]}
-				v = append(v, buf)
-			}
+	var freq [3]int
+	for ; n > 0; n /= 10 {
+		d := n % 10
+		if d < 1 || d > 3 {
+			return false
+		}
+		freq[d-1]++
+	}
+	for _, f := range freq {
+		if f > 0 && !valid(f) {
+			return false
 		}
 	}
-	return ret
+	return true
 }
-
-func solve(index, length, mod int64) int64 {
-	ret := int64(0)
-	cnt := [3]int64{0, 0, 0}
-	for i := int64(0); i < length; i++ {
-		for j := int64(1); j <= 3; j++ {
-			cnt[j-1]++
-			solutions := int64(0)
-			for _, a := range v {
-				if a[0] < cnt[0] || a[1] < cnt[1] || a[2] < cnt[2] {
-					continue
+func solve(rank int64) int64 {
+	for length := 1; ; length++ {
+		w := length + 1
+		allowed := make([]bool, w)
+		for i := range allowed {
+			allowed[i] = valid(i)
+		}
+		dp := make([]int64, w*w*w)
+		for a := length; a >= 0; a-- {
+			for b := length - a; b >= 0; b-- {
+				for c := length - a - b; c >= 0; c-- {
+					i := (a*w+b)*w + c
+					if a+b+c == length {
+						if allowed[a] && allowed[b] && allowed[c] {
+							dp[i] = 1
+						}
+					} else {
+						dp[i] = min(rank, dp[i+w*w]+dp[i+w]+dp[i+1])
+					}
 				}
-				solutions += cal2(a[0]-cnt[0], a[1]-cnt[1], a[2]-cnt[2])
-			}
-			cnt[j-1]--
-
-			if solutions < index {
-				index -= solutions
-			} else {
-				cnt[j-1]++
-				ret = (ret*10 + j) % mod
-				break
 			}
 		}
-	}
-	return ret
-}
-
-func F(index, mod int64) int64 {
-	if index <= 12 {
-		return x[index]
-	}
-	index -= 12
-	for length := int64(3); ; length++ {
-		now := cal(length)
-		if index > now {
-			index -= now
+		if rank > dp[0] {
+			rank -= dp[0]
 			continue
 		}
-		return solve(index, length, mod)
+		prefix := 0
+		var ans int64
+		for i := 0; i < length; i++ {
+			for d, step := range []int{w * w, w, 1} {
+				size := dp[prefix+step]
+				if rank <= size {
+					prefix += step
+					ans = (10*ans + int64(d) + 1) % mod
+					break
+				}
+				rank -= size
+			}
+		}
+		return ans
 	}
 }
-
-func main() {
-	mod := int64(1000000000000037)
-	fmt.Println(F(4, mod))
-	fmt.Println(F(10, mod))
-	fmt.Println(F(40, mod))
-	fmt.Println(F(1000, mod))
-	fmt.Println(F(6000, mod))
-	fmt.Println(F(111111111111222333, 123123123))
-}
+func main() { fmt.Println(solve(111111111111222333)) }
