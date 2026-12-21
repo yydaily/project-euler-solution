@@ -1,13 +1,5 @@
 ## Fermat Equation
 
-Fermat's Last Theorem states that no three positive integers  $a,  b,  c$  satisfy the equation
-$$a^n+b^n=c^n$$
-for any integer value of  $n$  greater than $2$.
+Although Fermat's last theorem rules out positive integer solutions for exponents above two, the cubic equation can hold modulo a prime. Count ordered triples $1\le a,b,c<p$ with $a^3+b^3\equiv c^3\pmod p$ and call the result $F(p)$. Given $F(5)=12$ and $F(7)=0$, sum $F(p)$ over primes below $6\,000\,000$.
 
-For this problem we are only considering the case  $n=3$. For certain values of  $p$, it is possible to solve the congruence equation:
-$$a^3+b^3 \equiv c^3 \pmod{p}$$
-For a prime  $p$, we define  $F(p)$  as the number of integer solutions to this equation for  $1≤a,b,c<p$.
-
-You are given  $F(5)=12$  and  $F(7)=0$.
-
-Find the sum of  $F(p)$  over all primes  $p$  less than  $6\ 000\ 000$.
+[Project Euler #753](https://projecteuler.net/problem=753)
