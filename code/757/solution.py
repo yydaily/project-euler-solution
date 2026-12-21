@@ -1,19 +1,33 @@
-def a(i):
-    return i * (i + 1)
+from math import isqrt
+
+import numpy as np
 
 
-def F(limit):
-    k = int(limit**0.5)
-    results = set()
-    for i in range(1, k + 1):
-        c = a(i)
-        l = (limit // c) ** 0.5
-        for j in range(i, int(l) + 1):
-            n = c * a(j)
-            if n > limit:
-                break
-            results.add(n)
-    return len(results)
+def last(q):
+    return (isqrt(4*q + 1) - 1) // 2
 
 
-print(F(10**14))
+def solve(limit):
+    start = list(range(last(isqrt(limit)) + 1))
+    total = 0
+    edge = 0
+    while edge * edge < limit:
+        edge += 100_000
+        high = min(edge * edge, limit)
+        chunks = []
+        for i in range(1, last(isqrt(high)) + 1):
+            a = i * (i+1)
+            stop = last(high // a) + 1
+            if start[i] < stop:
+                j = np.arange(start[i], stop, dtype=np.int64)
+                chunks.append(a * j * (j+1))
+                start[i] = stop
+        if chunks:
+            values = np.concatenate(chunks)
+            values.sort()
+            total += 1 + np.count_nonzero(values[1:] != values[:-1])
+    return total
+
+
+if __name__ == "__main__":
+    print(solve(10**14))

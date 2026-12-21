@@ -1,28 +1,40 @@
-package main /*{{{*/
+package main
 
 import (
 	"fmt"
+	"slices"
 )
 
-const (
-	e4  = int64(10000)
-	e8  = e4 * e4
-	mod = 1e9 + 7
-) /*}}}*/
-
-const upper = int64(1e14)
-
-func main() {
-	m := map[int64]bool{}
-	cnt := 0
-	for i := int64(1); i*i*(i+1)*(i+1) < upper; i++ {
-		for j := i; i*j*(i+1)*(j+1) < upper; j++ {
-			val := i * j * (i + 1) * (j + 1)
-			if !m[val] {
-				m[val] = true
-				cnt++
+func solve(limit int64) int64 {
+	start := []int64{0}
+	var values []int64
+	var total, edge int64
+	for edge*edge < limit {
+		edge += 100000
+		high := min(edge*edge, limit)
+		values = values[:0]
+		for i := int64(1); ; i++ {
+			a := i * (i + 1)
+			if a*a > high {
+				break
+			}
+			if i == int64(len(start)) {
+				start = append(start, i)
+			}
+			j := start[i]
+			for a*j*(j+1) <= high {
+				values = append(values, a*j*(j+1))
+				j++
+			}
+			start[i] = j
+		}
+		slices.Sort(values)
+		for k, v := range values {
+			if k == 0 || values[k-1] != v {
+				total++
 			}
 		}
 	}
-	fmt.Println(cnt)
+	return total
 }
+func main() { fmt.Println(solve(100000000000000)) }
