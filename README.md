@@ -1,5 +1,5 @@
 
-# Project Euler solutions (979 solutions)
+# Project Euler solutions (980 solutions)
 
 
 欧拉计划一些简单题的程序和答案。
@@ -992,3 +992,4 @@ I hope you can understand the principle instead of being a cheater.
 |[977](https://github.com/yydaily/project-euler-solution/tree/master/code/977/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/977/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/977/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/977/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/977/solution.java)||537945304|
 |[978](https://github.com/yydaily/project-euler-solution/tree/master/code/978/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/978/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/978/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/978/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/978/solution.java)||254.54470757|
 |[979](https://github.com/yydaily/project-euler-solution/tree/master/code/979/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/979/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/979/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/979/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/979/solution.java)||189306828278449|
+|[980](https://github.com/yydaily/project-euler-solution/tree/master/code/980/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/980/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/980/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/980/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/980/solution.java)||124999683766|
