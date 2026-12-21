@@ -1,7 +1,5 @@
-## ## Mezzo-forte
+## Mezzo-forte
 
-$4n$  people stand in a circle with their heads down. When the bell rings they all raise their heads and either look at the person immediately to their left, the person immediately to their right or the person diametrically opposite. If two people find themselves looking at each other they both scream.
+Place $4n$ people around a circle. Everyone looks at one of three people, the neighbor on either side or the person directly opposite. Two people scream if they look at each other. Let $S(n)$ count the choices for which exactly half the people scream. Given $S(1)=48$ and $S(10)\equiv420121075\pmod{998244353}$, compute $S(1000)$ modulo 998244353.
 
-Define  $S(n)$  to be the number of ways that exactly half of the people scream. You are given  $S(1)=48$  and  $S(10) \equiv 420121075 \bmod 998244353$.
-
-Find  $S(10^3)$. Enter your answer modulo  $998244353$.
+[Project Euler #814](https://projecteuler.net/problem=814)
