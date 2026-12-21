@@ -1,13 +1,11 @@
 ## Gold and Silver Coin Game
 
-Gary and Sally play a game using gold and silver coins arranged into a number of vertical stacks, alternating turns. On Gary's turn he chooses a gold coin and removes it from the game along with any other coins sitting on top. Sally does the same on her turn by removing a silver coin. The first player unable to make a move loses.
+Gary removes a gold coin and everything above it in its stack. Sally does the same with a silver coin. They alternate until the player to move has no legal choice and loses. A position is fair if either player loses when moving first under optimal play.
 
-An arrangement is called fair if the person moving first, whether it be Gary or Sally, will lose the game if both play optimally.
+Count ordered arrangements of $n$ stacks of exactly two coins that are fair. The four cases for $n=2$ are illustrated below.
 
-Define $F(n)$ to be the number of fair arrangements of $n$ stacks, all of size $2$. Different orderings of the stacks are to be counted separately, so $F(2)=4$ due to the following four arrangements:
+![Four fair pairs of stacks](0860_diag3.jpg)
 
-[](https://projecteuler.net/resources/images/0860_diag3.jpg?1696883006)
+Given $F(2)=4$ and $F(10)=63594$, compute $F(9898)$ modulo $989898989$.
 
-You are also given $F(10)=63594$.
-
-Find $F(9898). Give your answer modulo $989898989$
+[Project Euler #860](https://projecteuler.net/problem=860)

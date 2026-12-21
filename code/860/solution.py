@@ -1,34 +1,24 @@
-# -*- coding: UTF-8 -*-
-from random import random
-
-mod = 989898989
-fac = [0 for i in range(1000000)]
-inv_fac = [0 for i in range(1000000)]
-
-fac[0] = 1
-for i in range(1, 1000000):
-    fac[i] = fac[i - 1] * i % mod
-inv_fac[1000000 - 1] = pow(fac[1000000 - 1], mod - 2, mod)
-for i in range(1000000 - 2, -1, -1):
-    inv_fac[i] = inv_fac[i + 1] * (i + 1) % mod
+MOD = 989898989
 
 
-def C(n, k):
-    return fac[n] * inv_fac[k] * inv_fac[n - k] % mod
+def solve(n):
+    fact = [1]*(n+1)
+    inv = [1]*(n+1)
+    for i in range(1, n+1):
+        fact[i] = fact[i-1]*i % MOD
+    inv[n] = pow(fact[n], -1, MOD)
+    for i in range(n, 0, -1):
+        inv[i-1] = inv[i]*i % MOD
+    choose = [fact[n]*inv[i]*inv[n-i] % MOD for i in range(n+1)]
+
+    # Extract x^(4n) from (1+x^5)^n (1+x^3)^n.
+    total = 0
+    for i in range(4*n//5+1):
+        j, r = divmod(4*n-5*i, 3)
+        if r == 0 and j <= n:
+            total += choose[i]*choose[j]
+    return total % MOD
 
 
-def F(n):
-    ans = 0
-    for i in range(n + 1):
-        for j in range(n - i + 1):
-            x = abs(i * 2 - j * 2) * 2
-            if i + j + x > n or (n - i - j - x) % 2 > 0:
-                continue
-            x += (n - i - j - x) // 2
-            ans += C(n, i) * C(n - i, j) * C(n - i - j, x) % mod
-    return ans % mod
-
-
-print(F(2))
-print(F(10))
-print(F(9898))
+if __name__ == "__main__":
+    print(solve(9898))

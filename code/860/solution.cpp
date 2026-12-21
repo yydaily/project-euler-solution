@@ -1,46 +1,35 @@
-#include <iostream>/*{{{*/
-long long mod = 989898989;
-using namespace std; /*}}}*/
-long long fac[100000], inv_fac[100000];
-long long qpow(long long a, long long b) {
-    long long ans = 1;
-    while (b) {
-        if (b & 1)
-            ans = ans * a % mod;
-        a = a * a % mod;
-        b >>= 1;
+#include <iostream>
+#include <vector>
+using Int = long long;
+constexpr Int mod = 989898989;
+
+Int inverse(Int x) {
+    Int result = 1;
+    for (Int e = mod-2; e > 0; e /= 2) {
+        if (e%2 == 1) result = result*x%mod;
+        x = x*x%mod;
     }
-    return ans;
+    return result;
 }
-void init() {
-    fac[0] = 1;
-    for (int i = 1; i < 100000; i++) {
-        fac[i] = fac[i - 1] * i % mod;
+
+Int solve(int n) {
+    std::vector<Int> fact(n+1), inv(n+1), choose(n+1);
+    fact[0] = 1;
+    for (int i = 1; i <= n; ++i) fact[i] = fact[i-1]*i%mod;
+    inv[n] = inverse(fact[n]);
+    for (int i = n; i >= 1; --i) inv[i-1] = inv[i]*i%mod;
+    for (int i = 0; i <= n; ++i) choose[i] = fact[n]*inv[i]%mod*inv[n-i]%mod;
+
+    // Extract x^(4n) from (1+x^5)^n (1+x^3)^n.
+    Int total = 0;
+    for (int i = 0; 5*i <= 4*n; ++i) {
+        int rest = 4*n-5*i;
+        if (rest%3 == 0 && rest <= 3*n)
+            total = (total+choose[i]*choose[rest/3])%mod;
     }
-    inv_fac[100000 - 1] = qpow(fac[100000 - 1], mod - 2);
-    for (int i = 100000 - 2; i >= 0; i--) {
-        inv_fac[i] = inv_fac[i + 1] * (i + 1) % mod;
-    }
+    return total;
 }
-long long C(long long a, long long b) { return fac[a] * inv_fac[b] % mod * inv_fac[a - b] % mod; }
-long long F(long long n) {
-    long long ans = 0;
-    for (int i = 0; i <= n; i++) {                // 00
-        for (int j = i & 1; i + j <= n; j += 2) { // 11
-            int x = abs(i * 2 - j * 2) * 2;
-            if (i + j + x > n || ((n - i - j - x) & 1))
-                continue;
-            x += (n - i - j - x) / 2;
-            ans = (ans + C(n, i) * C(n - i, j) % mod * C(n - i - j, x) % mod) % mod;
-        }
-    }
-    return ans;
-}
+
 int main() {
-    init();
-    cout << "F(2) = 4 = " << F(2) << endl;
-    cout << "F(10) = 63594 = " << F(10) << endl;
-    cout << "F(1000) = 199177246 = " << F(1000) << endl;
-    cout << F(9898) << endl;
-    return 0;
+    std::cout << solve(9898) << '\n';
 }
