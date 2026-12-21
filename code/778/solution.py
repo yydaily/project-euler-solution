@@ -1,44 +1,30 @@
-mod = int(1e9 + 9)
-upper = 765432
-total_cnt = 234567
-cnt = [[0] * 10 for i in range(10)]
-cc = [0] * 10
-cc_back = [0] * 10
+MOD = 10**9 + 9
 
 
-def add(a):
-    x = 0
-    while a > 0:
-        cnt[x][a % 10] += 1
-        x += 1
-        a = a // 10
+def combine(a, b):
+    result = [0]*10
+    for i, x in enumerate(a):
+        for j, y in enumerate(b):
+            result[i*j % 10] += x*y
+    return [x % MOD for x in result]
 
 
-def cal(ind):
-    for i in range(10):
-        cc[i] = cnt[ind][i]
-        cc_back[i] = 0
-    for r in range(1, total_cnt):
-        for i in range(1, 10):
-            for j in range(1, 10):
-                cc_back[(i * j) % 10] = (
-                    cc_back[(i * j) % 10] + cc[i] * cnt[ind][j]
-                ) % mod
-        for i in range(1, 10):
-            cc[i] = cc_back[i]
-            cc_back[i] = 0
-    ret = 0
-    for i in range(1, 10):
-        ret = (ret + i * cc[i]) % mod
-    return ret
+def solve(r, m):
+    total, place = 0, 1
+    while place <= m:
+        full, rest = divmod(m+1, 10*place)
+        freq = [full*place + min(place, max(0, rest-d*place)) for d in range(10)]
+        dist = [0, 1] + [0]*8
+        e = r
+        while e:
+            if e & 1:
+                dist = combine(dist, freq)
+            freq = combine(freq, freq)
+            e //= 2
+        total += place*sum(d*v for d, v in enumerate(dist))
+        place *= 10
+    return total % MOD
 
 
 if __name__ == "__main__":
-    for i in range(upper + 1):
-        add(i)
-    ans = 0
-    base = 1
-    for i in range(10):
-        ans = (ans + cal(i) * base) % mod
-        base *= 10
-    print(ans)
+    print(solve(234567, 765432))

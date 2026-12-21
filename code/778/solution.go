@@ -1,60 +1,41 @@
 package main
 
-import "fmt"
-
-const (
-	mod       = int64(1e9 + 9)
-	upper     = int64(765432)
-	total_cnt = int64(234567)
+import (
+	"fmt"
 )
 
-var (
-	cnt     = [10][10]int64{}
-	cc      = [10]int64{}
-	cc_back = [10]int64{}
-)
+const mod int64 = 1000000009
 
-func add(a int64) {
-	x := int64(0)
-	for a > 0 {
-		cnt[x][a%10]++
-		x++
-		a /= 10
+type digits [10]int64
+
+func combine(a, b digits) (c digits) {
+	for i, x := range a {
+		for j, y := range b {
+			k := i * j % 10
+			c[k] = (c[k] + x*y) % mod
+		}
 	}
+	return
 }
-
-func cal(ind int64) int64 {
-	for i := int64(0); i < 10; i++ {
-		cc[i] = cnt[ind][i]
-		cc_back[i] = 0
-	}
-	for round := int64(1); round < total_cnt; round++ {
-		for i := int64(1); i < 10; i++ {
-			for j := int64(1); j < 10; j++ {
-				cc_back[(i*j)%10] = (cc_back[(i*j)%10] + cc[i]*cnt[ind][j]) % mod
+func solve(r int, m int64) int64 {
+	var total int64
+	for place := int64(1); place <= m; place *= 10 {
+		full, rest := (m+1)/(10*place), (m+1)%(10*place)
+		var freq digits
+		for d := range freq {
+			freq[d] = full*place + min(place, max(0, rest-int64(d)*place))
+		}
+		dist := digits{1: 1}
+		for e := r; e > 0; e /= 2 {
+			if e%2 == 1 {
+				dist = combine(dist, freq)
 			}
+			freq = combine(freq, freq)
 		}
-		for i := int64(1); i < 10; i++ {
-			cc[i] = cc_back[i]
-			cc_back[i] = 0
+		for d, v := range dist {
+			total = (total + place*int64(d)*v) % mod
 		}
 	}
-	ret := int64(0)
-	for i := int64(1); i < 10; i++ {
-		ret = (ret + i*cc[i]) % mod
-	}
-	return ret
+	return total
 }
-
-func main() {
-	for i := int64(0); i <= upper; i++ {
-		add(i)
-	}
-	ans := int64(0)
-	base := int64(1)
-	for i := int64(0); i < 10; i++ {
-		ans = (ans + cal(i)*base) % mod
-		base *= 10
-	}
-	fmt.Printf("%d\n", ans)
-}
+func main() { fmt.Println(solve(234567, 765432)) }
