@@ -1,46 +1,35 @@
-#include "../template/bigint.cpp"
-#include "../template/prime.cpp"
-#include <iostream>/*{{{*/
-#include <math.h>
-using namespace std; /*}}}*/
-long long len(int a) {
-    long long ret = 0;
-    while (a) {
-        ret++;
-        a /= 2;
-    }
-    return ret;
-}
-long long solve(vector<int> &buf, string indent = "") {
-    if (buf.size() == 0)
-        return 0;
-    if (buf.size() == 1)
-        return len(buf[0]);
-    int cnt1 = 0;
-    vector<int> buf0, buf1;
-    for (auto i : buf) {
-        if (i == 1) {
-            cnt1++;
-            continue;
-        }
-        if (i & 1) {
-            cnt1++;
-            buf1.push_back(i >> 1);
-        } else {
-            buf0.push_back(i >> 1);
-        }
-    }
+#include <iostream>
+#include <algorithm>
+#include <iomanip>
+#include <sstream>
+#include <vector>
+std::string solve(int n) {
+    int size = (n+1)/2;
+    std::vector<bool> prime(size,true);
+    prime[0] = false;
+    for (int p = 3; p*p <= n; p += 2)
+        if (prime[p/2])
+            for (int j = p*p/2; j < size; j += p) prime[j] = false;
 
-    long long ans = (cnt1 > buf.size() - cnt1) ? cnt1 : (buf.size() - cnt1);
-    ans += solve(buf1) + solve(buf0);
-    return ans;
-}
-int main() {
-    Prime::init(1e8);
-    vector<int> buf;
-    for (auto i : Prime::prime) {
-        buf.push_back(i);
+    std::vector<int> freq(size);
+    for (int i = 0; i < size; ++i) freq[i] = prime[i];
+    int half = 1;
+    while (2*half < size) half *= 2;
+    long long score = 1;  // The final bit of 2 is certain.
+    for (; half > 0; half /= 2) {
+        for (int i = 0; i < half; ++i) {
+            int ones = i+half < size ? freq[i+half] : 0;
+            int zeros = freq[i]-prime[i];  // Exclude already finished primes.
+            score += std::max(zeros, ones);
+            freq[i] += ones;
+        }
     }
-    cout << fixed << setprecision(8) << round(solve(buf) * 100) / 100 / Prime::prime.size() << endl;
-    return 0;
+    score += freq[0];  // The first guess is odd.
+    std::ostringstream out;
+    out << std::fixed << std::setprecision(8) << double(score)/(freq[0]+1);
+    return out.str();
+}
+
+int main() {
+    std::cout << solve(100000000) << '\n';
 }
