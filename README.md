@@ -1,5 +1,5 @@
 
-# Project Euler solutions (989 solutions)
+# Project Euler solutions (990 solutions)
 
 
 欧拉计划一些简单题的程序和答案。
@@ -1002,3 +1002,4 @@ I hope you can understand the principle instead of being a cheater.
 |[987](https://github.com/yydaily/project-euler-solution/tree/master/code/987/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/987/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/987/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/987/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/987/solution.java)||11044580082199135512|
 |[988](https://github.com/yydaily/project-euler-solution/tree/master/code/988/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/988/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/988/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/988/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/988/solution.java)||2727531976556215755|
 |[989](https://github.com/yydaily/project-euler-solution/tree/master/code/989/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/989/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/989/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/989/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/989/solution.java)||697845151|
+|[990](https://github.com/yydaily/project-euler-solution/tree/master/code/990/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/990/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/990/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/990/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/990/solution.java)||50322750|
