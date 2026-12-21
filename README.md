@@ -1,5 +1,5 @@
 
-# Project Euler solutions (965 solutions)
+# Project Euler solutions (966 solutions)
 
 
 欧拉计划一些简单题的程序和答案。
@@ -978,3 +978,4 @@ I hope you can understand the principle instead of being a cheater.
 |[963](https://github.com/yydaily/project-euler-solution/tree/master/code/963/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/963/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/963/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/963/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/963/solution.java)||55129975871328418|
 |[964](https://github.com/yydaily/project-euler-solution/tree/master/code/964/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/964/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/964/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/964/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/964/solution.java)||4.7126135532e-29|
 |[965](https://github.com/yydaily/project-euler-solution/tree/master/code/965/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/965/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/965/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/965/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/965/solution.java)||0.0003452201133|
+|[966](https://github.com/yydaily/project-euler-solution/tree/master/code/966/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/966/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/966/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/966/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/966/solution.java)||29337152.09|
