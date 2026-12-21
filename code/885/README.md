@@ -1,7 +1,7 @@
 ## Sorted Digits
 
-For a positive integer $d$, let $f(d)$ be the number created by sorting the digits of $d$ in ascending order, removing any zeros. For example, $f(3403)=334$.
+Sort the decimal digits of $d$ in increasing order and discard zeros to get $f(d)$, for instance $f(3403)=334$. Let $S(n)$ sum $f(d)$ over positive integers with at most $n$ digits.
 
-Let $S(n)$ be the sum of $f(d)$ for all positive integers $d$ of $n$ digits or less. You are given $S(1)=45$ and $S(5)=1543545675$.
+Given $S(1)=45$ and $S(5)=1543545675$, compute $S(18)$ modulo $1123455689$.
 
-Find $S(18)$ . Give your answer modulo $1123455689$.
+[Project Euler #885](https://projecteuler.net/problem=885)
