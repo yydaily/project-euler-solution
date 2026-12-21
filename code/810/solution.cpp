@@ -1,38 +1,28 @@
-#include <iostream>  /*{{{*/
-using namespace std; /*}}}*/
+#include <iostream>
+#include <vector>
+#include <stdexcept>
 
-const int upper = 3e8;
-long long x(long long a, long long b) {
-    long long ret = 0;
-    while (b) {
-        if (b & 1)
-            ret ^= a;
-        a <<= 1;
-        b >>= 1;
-    }
-    if (ret > upper)
-        ret = 1;
-    return ret;
-}
+int solve(int target) {
+    if (target == 1) return 2;
+    --target;
+    constexpr int degree = 26;
+    std::vector<unsigned long long> bits(1 << (degree-6));
+    for (int i = 1; i < (1 << degree); ++i) {
+        if ((bits[i >> 6] >> (i & 63)) & 1) continue;
+        int p = 2*i+1;
+        if (--target == 0) return p;
+        if (p >= (1 << (degree/2+1))) continue;
 
-bool is_p[upper];
-
-int solve(int n) {
-    for (int i = 2; i < upper; i++) {
-        if (!is_p[i]) {
-            n--;
-            if (n == 0)
-                return i;
-            for (int j = i; i * j < upper; j++) {
-                is_p[x(i, j)] = true;
-            }
+        // Odd cofactors follow Gray code. Store the product without bit 0.
+        int product = i, size = 1 << (degree-(31-__builtin_clz(p)));
+        for (int j = 1; j < size; ++j) {
+            product ^= p*(j & -j);
+            bits[product >> 6] |= 1ULL << (product & 63);
         }
     }
-    return -1;
+    throw std::out_of_range("Increase degree");
 }
 
 int main() {
-    cout << x(3, 7) << endl;
-    cout << solve(5000000) << endl;
-    return 0;
+    std::cout << solve(5000000) << '\n';
 }
