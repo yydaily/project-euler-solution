@@ -1,5 +1,5 @@
 
-# Project Euler solutions (982 solutions)
+# Project Euler solutions (983 solutions)
 
 
 欧拉计划一些简单题的程序和答案。
@@ -995,3 +995,4 @@ I hope you can understand the principle instead of being a cheater.
 |[980](https://github.com/yydaily/project-euler-solution/tree/master/code/980/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/980/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/980/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/980/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/980/solution.java)||124999683766|
 |[981](https://github.com/yydaily/project-euler-solution/tree/master/code/981/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/981/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/981/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/981/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/981/solution.java)||794963735|
 |[982](https://github.com/yydaily/project-euler-solution/tree/master/code/982/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/982/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/982/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/982/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/982/solution.java)||4.381944|
+|[983](https://github.com/yydaily/project-euler-solution/tree/master/code/983/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/983/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/983/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/983/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/983/solution.java)||6725|
