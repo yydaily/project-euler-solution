@@ -1,41 +1,29 @@
-#include "../template/prime.cpp"
-#include <iostream>/*{{{*/
-long long mod = 999676999;
-const int e5  = 1e5;
-using namespace std; /*}}}*/
-long long D[e5];
-long long sum_D[e5];
-void init_d() {
-    Prime::init(e5);
-    sum_D[0] = 0;
-    sum_D[1] = 1;
-    D[1]     = 1;
-    for (int i = 2; i < e5; i++) {
-        if (Prime::is_prime(i))
-            D[i] = 1;
-        else {
-            int p = Prime::MinPrime(i);
-            D[i]  = (D[p] * (i / p) + D[i / p] * p) % mod;
-        }
-        sum_D[i] = sum_D[i - 1] + D[i];
-        if (sum_D[i] > mod)
-            sum_D[i] -= mod;
+#include <iostream>
+#include <vector>
+using Int = long long;
+constexpr Int mod = 999676999;
+
+Int solve(int n) {
+    std::vector<int> spf(n+1);
+    for (int p = 2; p*p <= n; ++p)
+        if (!spf[p])
+            for (int j = p*p; j <= n; j += p)
+                if (!spf[j]) spf[j] = p;
+
+    std::vector<Int> d(n+1), dp(n+1);
+    dp[0] = 1;
+    for (int k = 1; k <= n; ++k) {
+        int p = spf[k];
+        d[k] = p == 0 ? 1 : k/p + p*d[k/p];
+        // Increasing order permits repeated parts.
+        for (int j = k; j <= n; ++j)
+            dp[j] = (dp[j] + d[k]*dp[j-k])%mod;
     }
+    Int total = 0;
+    for (int j = 1; j <= n; ++j) total += dp[j];
+    return total%mod;
 }
 
-long long cache[50000 + 1][50000 + 1];
-
 int main() {
-    init_d();
-    for (int i = 1; i <= 50000; i++) {
-        cache[i][i] = D[i];
-        for (int j = i - 1; j >= 1; j--) {
-            cache[i][j] = (cache[i][j + 1] + D[j]) % mod;
-            if (j * 2 <= i)
-                cache[i][j] = (cache[i][j] + D[j] * cache[i - j][j]) % mod;
-        }
-    }
-    cout << cache[10][1] << endl;
-    cout << cache[50000][1] << endl;
-    return 0;
+    std::cout << solve(50000) << '\n';
 }
