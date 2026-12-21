@@ -1,39 +1,31 @@
-#include "../template/bigint.cpp"
-#include "../template/china_reminder.cpp"
-#include "../template/euler.cpp"
-#include "../template/pell.cpp"
-#include "../template/prime.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
+#include <iostream>
 #include <vector>
-const long long e2 = 100;
-const long long e3 = e2 * 10;
-const long long e4 = e3 * 10;
-const long long e5 = e4 * 10;
-const long long e6 = e4 * e2;
-const long long e7 = e6 * 10;
-const long long e8 = e7 * 10;
-const long long e9 = e8 * 10;
-long long _mod     = e9 + 7;
-using namespace std; /*}}}*/
+#include <cmath>
 
-long double cal(int a, int b) { return b * log10(a) + a * log10(b); }
-long double x     = 800800;
-long double upper = x * log10(x);
-int main() {
-    Prime::init(5e7);
-    long long ans = 0;
-    cout << upper - cal(Prime::prime[0], Prime::prime[Prime::prime.size() - 1]) << endl; // < 0
-    for (int i = 0; i < Prime::prime.size(); i++) {
-        for (int j = i + 1; j < Prime::prime.size(); j++) {
-            if (cal(Prime::prime[i], Prime::prime[j]) > upper)
-                break;
-            ans++;
+long long solve(int base, int exponent) {
+    double limit = exponent*std::log(base);
+    int bound = (int)(limit/std::log(2))+1;
+    std::vector<char> composite(bound+1);
+    std::vector<int> primes;
+    for (int p = 2; p <= bound; ++p) {
+        if (composite[p]) continue;
+        primes.push_back(p);
+        if (p <= bound/p) {
+            for (int j = p*p; j <= bound; j += p) composite[j] = true;
         }
     }
-    cout << ans << endl;
-    return 0;
+
+    long long total = 0;
+    int j = (int)primes.size()-1;
+    for (int i = 0; i < j; ++i) {
+        int p = primes[i];
+        double logP = std::log(p);
+        while (j > i && primes[j]*logP + p*std::log(primes[j]) > limit) --j;
+        total += j-i;
+    }
+    return total;
+}
+
+int main() {
+    std::cout << solve(800800, 800800) << '\n';
 }
