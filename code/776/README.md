@@ -1,9 +1,5 @@
 ## Digit Sum Division
 
-For a positive integer $n$, $d(n)$ is defined to be the sum of the digits of $n$. For example, $d(12345)=15$.
+Let $d(n)$ sum the decimal digits of $n$, so $d(12345)=15$. Define $F(N)=\sum_{n=1}^N n/d(n)$. Given $F(10)=19$, $F(123)\approx1.187764610390\cdot10^3$ and $F(12345)\approx4.855801996238\cdot10^6$, compute $F(1234567890123456789)$ in scientific notation with twelve places after the decimal point and lowercase e.
 
-Let $F(N)=\sum_{n=1}^N\frac{n}{d(n)}$.
-
-You are given $F(10)=19, F(123)\approx 1.187764610390e3$ and $F(12345)\approx 4.855801996238e6$.
-
-Find $F(1234567890123456789)$. Write your answer in scientific notation rounded to twelve significant digits after the decimal point. Use a lowercase e to separate the mantissa and the exponent.
+[Project Euler #776](https://projecteuler.net/problem=776)

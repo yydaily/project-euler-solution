@@ -1,56 +1,45 @@
 package main
 
-import "fmt"
-
-var (
-	cnt = [20][200]float64{}
-	val = [20][200]float64{}
+import (
+	"fmt"
+	"math/big"
+	"strings"
 )
 
-func init() { /*{{{*/
-	cnt[0][0] = 1
-	for i := 0; i < 19; i++ {
-		for j := 0; j < 200; j++ {
-			for add := 0; add < 10 && j+add < 200; add++ {
-				cnt[i+1][j+add] += cnt[i][j]
-				val[i+1][j+add] += val[i][j]*10.0 + cnt[i][j]*float64(add)
+func solve(digits string) *big.Rat {
+	count := []int64{0}
+	value := make([]big.Int, 1)
+	var prefix int64
+	sum := 0
+	for _, ch := range digits {
+		limit := int(ch - '0')
+		c := make([]int64, len(count)+9)
+		v := make([]big.Int, len(c))
+		var base, term big.Int
+		for s, ways := range count {
+			base.Mul(&value[s], big.NewInt(10))
+			for d := 0; d <= 9; d++ {
+				c[s+d] += ways
+				term.SetInt64(int64(d) * ways)
+				v[s+d].Add(&v[s+d], term.Add(&term, &base))
 			}
 		}
-	}
-} /*}}}*/
-
-const upper = float64(1234567890123456789)
-
-func gao(a int64) float64 { /*{{{*/
-	ret := float64(0)
-	for a > 0 {
-		ret += float64(a % 10)
-		a /= 10
-	}
-	return ret
-} /*}}}*/
-
-func cal(prefix int64) float64 {
-	if float64(prefix) > upper {
-		return 0
-	}
-	prefix_sum := gao(prefix)
-	max_diff := upper - float64(prefix)
-	diff, index := int64(1), int64(0)
-	for float64(diff)*10.0 <= float64(max_diff) {
-		diff *= 10
-		index++
-	}
-
-	ret := float64(0)
-	for i := int64(0); i < 200; i++ {
-		if cnt[index][i] > 0 && float64(i)+prefix_sum > 0 {
-			ret += 1.0 * float64(val[index][i]+float64(prefix)*cnt[index][i]) / (float64(i) + prefix_sum)
+		for d := 0; d < limit; d++ {
+			c[sum+d]++
+			v[sum+d].Add(&v[sum+d], term.SetInt64(10*prefix+int64(d)))
 		}
+		prefix = 10*prefix + int64(limit)
+		sum += limit
+		count, value = c, v
 	}
-	return ret + cal(prefix+diff)
+	value[sum].Add(&value[sum], big.NewInt(prefix))
+	result := new(big.Rat)
+	for s := 1; s < len(value); s++ {
+		result.Add(result, new(big.Rat).SetFrac(&value[s], big.NewInt(int64(s))))
+	}
+	return result
 }
-
 func main() {
-	fmt.Printf("%.13v\n", cal(0))
+	x := new(big.Float).SetPrec(192).SetRat(solve("1234567890123456789"))
+	fmt.Println(strings.Replace(x.Text('e', 12), "e+", "e", 1))
 }
