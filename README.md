@@ -1,5 +1,5 @@
 
-# Project Euler solutions (971 solutions)
+# Project Euler solutions (972 solutions)
 
 
 欧拉计划一些简单题的程序和答案。
@@ -984,3 +984,4 @@ I hope you can understand the principle instead of being a cheater.
 |[969](https://github.com/yydaily/project-euler-solution/tree/master/code/969/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/969/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/969/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/969/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/969/solution.java)||412543690|
 |[970](https://github.com/yydaily/project-euler-solution/tree/master/code/970/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/970/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/970/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/970/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/970/solution.java)||44754029|
 |[971](https://github.com/yydaily/project-euler-solution/tree/master/code/971/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/971/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/971/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/971/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/971/solution.java)||33626723890930|
+|[972](https://github.com/yydaily/project-euler-solution/tree/master/code/972/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/972/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/972/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/972/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/972/solution.java)||3575508|
