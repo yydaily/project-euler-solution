@@ -1,31 +1,17 @@
 #include <iostream>
-using namespace std;
-typedef long long ll;
 
-ll L(ll a) {
-    ll ans = 0;
-    for (ll i = 1; i <= a; i *= 2) {
-        ll cnt  = min(a, 2 * i - 1) - i + 1;
-        ll cnt2 = (a + 1) / 2 / i;
-        ans += cnt * cnt2 * 2;
+long long solve() {
+    long long n = 1;
+    for (int i = 0; i < 17; ++i) n *= 7;
+    long long sum = 0, bit = 1, j = 0;
+    for (long long m = n+1; m > 0; m >>= 1) {
+        if ((m & 1) != 0) sum += j * bit;
+        bit *= 2;
+        ++j;
     }
-    for (ll i = 1; i <= a; i = i * 2 + 1) {
-        ans--;
-    }
-    return ans;
-}
-
-ll qpow(ll a, ll b) {
-    ll ret = 1;
-    for (int i = 0; i < b; i++) {
-        ret *= a;
-    }
-    return ret;
+    return sum - (j-1);
 }
 
 int main() {
-    cout << L(7) << endl;
-    cout << L(7 * 7) << endl;
-    cout << L(qpow(7, 17)) << endl;
-    return 0;
+    std::cout << solve() << '\n';
 }

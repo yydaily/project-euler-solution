@@ -1,32 +1,17 @@
-import java.util.*;
-import java.lang.*;
-import java.io.*;
-
-class Solution {
-    public static long L(long a) {
-        long ans = 0L;
-        for (long i = 1; i <= a; i*=2) {
-            long cnt = Math.min(a, 2*i-1) -i+1;
-            long cnt2 = (a+1)/2/i;
-            ans += cnt*cnt2*2;
+class Solver {
+    static long solve() {
+        long n = 1;
+        for (int i = 0; i < 17; ++i) n *= 7;
+        long sum = 0, bit = 1, j = 0;
+        for (long m = n+1; m > 0; m >>= 1) {
+            if ((m & 1) != 0) sum += j * bit;
+            bit *= 2;
+            ++j;
         }
-        for(long i = 1; i <= a; i=i*2+1) {
-            ans--;
-        }
-        return ans;
+        return sum - (j-1);
     }
 
-    public static long qpow(long a, long b) {
-        long ret = 1;
-        for(int i = 0;i<b;i++) {
-            ret *= a;
-        }
-        return ret;
-    }
-
-    public static void main(String[] args) throws java.lang.Exception {
-        System.out.println(L(7L));
-        System.out.println(L(49L));
-        System.out.println(L(qpow(7L, 17L)));
+    public static void main(String[] args) {
+        System.out.println(solve());
     }
 }
