@@ -1,66 +1,42 @@
-mod = int(1e9 + 7)
+MOD = 1_000_000_007
 
 
-def add(a, b):
-    return (a + b) % mod
+def quotient(u, v):
+    q, r = divmod(u, v)
+    base = pow(2, v, MOD)
+    block = 1
+    total = 0
+    while q:
+        if q & 1:
+            total = (total * base + block) % MOD
+        block = block * (1 + base) % MOD
+        base = base * base % MOD
+        q //= 2
+    return pow(2, r, MOD) * total % MOD
 
 
-def mul(a, b):
-    return a * b % mod
+def pours(u, v):
+    # Capacities 2**u - 1 and 2**v - 1, u > v, gcd(u, v) = 1.
+    a = b = 1
+    while v > 1:
+        a, b = b, (a + quotient(u, v) * b) % MOD
+        u, v = v, u % v
+    return 2 * (b - 1) % MOD
 
 
-def qpow(a, b):
-    ret = 1
-    while b > 0:
-        if (b & 1) != 0:
-            ret = mul(ret, a)
-        a = mul(a, a)
-        b = int(b >> 1)
-    return ret
-
-
-def cal(a, b):
-    if a < b:
-        return 0
-    x1 = qpow(2, a % b)
-    x2 = qpow(qpow(2, b), int(a / b))
-    x3 = add(1, mod - x2)
-    x4 = qpow(add(1, mod - qpow(2, b)), mod - 2)
-    return mul(x1, mul(x3, x4))
-
-
-def exgcd(a, b):
-    if b == 0:
-        return 1, 0, True
-    x, y, y_neg = exgcd(b, a % b)
-    return y, add(x, mod - mul(y, cal(a, b))), not y_neg
-
-
-def get_ans(a, b):
-    x, y, y_neg = exgcd(a, b)
-    x = mul(x, 2)
-    y = mul(y, 2)
-    if y_neg:
-        y = add(mod, -y)
-    else:
-        x = add(mod, -x)
-    return add(add(mod, -2), add(x, y))
-
-
-def is_prime(a):
-    for i in range(2, a):
-        if a % i == 0:
-            return False
-    return True
+def solve(limit):
+    prime = [True] * limit
+    powers = []
+    total = 0
+    for p in range(2, limit):
+        if prime[p]:
+            for j in range(p*p, limit, p):
+                prime[j] = False
+            u = p**5
+            total += sum(pours(u, v) for v in powers)
+            powers.append(u)
+    return total % MOD
 
 
 if __name__ == "__main__":
-    ans = 0
-    prime = []
-    for i in range(2, 1000):
-        if is_prime(i):
-            prime.append(i * i * i * i * i)
-    for i in range(len(prime)):
-        for j in range(i + 1, len(prime)):
-            ans = add(ans, get_ans(prime[i], prime[j]))
-    print(ans)
+    print(solve(1000))

@@ -1,74 +1,61 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+)
 
-const mod = int64(1e9 + 7)
+const mod int64 = 1000000007
 
-func add(a, b int64) int64 {
-	return (a + b) % mod
-}
-func mul(a, b int64) int64 {
-	return a * b % mod
-}
-func qpow(a, b int64) int64 {
-	ret := int64(1)
-	for b > 0 {
-		if (b & 1) != 0 {
-			ret = mul(ret, a)
+func power2(e int64) int64 {
+	var x, y int64 = 2, 1
+	for ; e > 0; e /= 2 {
+		if e%2 == 1 {
+			y = y * x % mod
 		}
-		a = mul(a, a)
-		b >>= 1
+		x = x * x % mod
 	}
-	return ret
+	return y
 }
-func cal(a, b int64) int64 {
-	if a < b {
-		return 0
-	}
-	x1 := qpow(2, a%b)
-	x2 := qpow(qpow(2, b), a/b)
-	x3 := add(1, mod-x2)
-	x4 := qpow(add(1, mod-qpow(2, b)), mod-2)
-	return mul(x1, mul(x3, x4))
-}
-func exgcd(a, b int64) (int64, int64, bool) {
-	if b == 0 {
-		return 1, 0, true
-	}
-	x, y, y_neg := exgcd(b, a%b)
-	return y, add(x, mod-mul(y, cal(a, b))), !y_neg
-}
-func get_ans(a, b int64) int64 {
-	x, y, y_neg := exgcd(a, b)
-	x = mul(x, 2)
-	y = mul(y, 2)
-	if y_neg {
-		y = add(mod, -y)
-	} else {
-		x = add(mod, -x)
-	}
-	return add(add(mod, -2), add(x, y))
-}
-func is_prime(a int64) bool {
-	for i := int64(2); i < a; i++ {
-		if a%i == 0 {
-			return false
+
+func quotient(u, v int64) int64 {
+	var base, block, total int64 = power2(v), 1, 0
+	for q := u / v; q > 0; q /= 2 {
+		if q%2 == 1 {
+			total = (total*base + block) % mod
 		}
+		block = block * (1 + base) % mod
+		base = base * base % mod
 	}
-	return true
+	return power2(u%v) * total % mod
 }
-func main() {
-	ans := int64(0)
-	prime := []int64{}
-	for i := int64(2); i < int64(1000); i++ {
-		if is_prime(i) {
-			prime = append(prime, i*i*i*i*i)
-		}
+
+// Capacities 2^u - 1 and 2^v - 1, u > v, gcd(u, v) = 1.
+func pours(u, v int64) int64 {
+	var a, b int64 = 1, 1
+	for v > 1 {
+		a, b = b, (a+quotient(u, v)*b)%mod
+		u, v = v, u%v
 	}
-	for i := 0; i < len(prime); i++ {
-		for j := i + 1; j < len(prime); j++ {
-			ans = add(ans, get_ans(prime[i], prime[j]))
-		}
-	}
-	fmt.Printf("%d\n", ans)
+	return (2*b + mod - 2) % mod
 }
+
+func solve(limit int64) int64 {
+	composite := make([]bool, limit)
+	var powers []int64
+	var total int64
+	for p := int64(2); p < limit; p++ {
+		if composite[p] {
+			continue
+		}
+		for j := p * p; j < limit; j += p {
+			composite[j] = true
+		}
+		u := p * p * p * p * p
+		for _, v := range powers {
+			total += pours(u, v)
+		}
+		powers = append(powers, u)
+	}
+	return total % mod
+}
+func main() { fmt.Println(solve(1000)) }

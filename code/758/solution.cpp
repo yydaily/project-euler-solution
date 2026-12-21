@@ -1,71 +1,55 @@
 #include <iostream>
 #include <vector>
-using namespace std;
-const int mod = 1e9 + 7;
-int add(int a, int b) { return (a + b) % mod; }
-int mul(int a, int b) { return 1ll * a * b % mod; }
-int qpow(int a, long long b) {
-    int ret = 1;
-    while (b) {
-        if (b & 1)
-            ret = mul(ret, a);
-        a = mul(a, a);
-        b >>= 1;
+
+const long long MOD = 1000000007;
+
+long long power2(long long e) {
+    long long x = 2, y = 1;
+    for (; e > 0; e /= 2) {
+        if (e % 2 == 1) y = y*x % MOD;
+        x = x*x % MOD;
     }
-    return ret;
+    return y;
 }
-int cal(long long a, long long b) {
-    // return (2^a-1) / (2^b-1)
-    if (a < b)
-        return 0;
-    auto x1 = qpow(2, a % b);
-    auto x2 = qpow(qpow(2, b), a / b);
-    auto x3 = add(1, mod - x2);
-    auto x4 = qpow(add(1, mod - qpow(2, b)), mod - 2);
-    return mul(x1, mul(x3, x4));
-}
-bool exgcd(long long a, long long b, int &x, int &y) {
-    if (b == 0) {
-        x = 1;
-        y = 0;
-        return true;
+
+long long quotient(long long u, long long v) {
+    long long base = power2(v), block = 1, total = 0;
+    for (long long q = u/v; q > 0; q /= 2) {
+        if (q % 2 == 1) total = (total*base + block) % MOD;
+        block = block * (1 + base) % MOD;
+        base = base*base % MOD;
     }
-    auto y_neg = exgcd(b, a % b, x, y);
-    int t      = y;
-    y          = add(x, mod - mul(y, cal(a, b)));
-    x          = t;
-    return !y_neg;
+    return power2(u%v) * total % MOD;
 }
-int get_ans(long long a, long long b) {
-    int x, y;
-    bool y_neg = exgcd(a, b, x, y);
-    x          = mul(x, 2);
-    y          = mul(y, 2);
-    if (y_neg) {
-        y = add(mod, -y);
-    } else {
-        x = add(mod, -x);
+
+// Capacities 2^u - 1 and 2^v - 1, u > v, gcd(u, v) = 1.
+long long pours(long long u, long long v) {
+    long long a = 1, b = 1;
+    while (v > 1) {
+        long long c = (a + quotient(u, v)*b) % MOD;
+        long long r = u % v;
+        a = b;
+        b = c;
+        u = v;
+        v = r;
     }
-    return add(add(mod, -2), add(x, y));
+    return (2*b + MOD - 2) % MOD;
 }
-bool is_prime(int a) {
-    for (int i = 2; i < a; i++)
-        if (a % i == 0)
-            return false;
-    return true;
+
+long long solve(int limit) {
+    std::vector<bool> composite(limit);
+    std::vector<long long> powers;
+    long long total = 0;
+    for (int p = 2; p < limit; ++p) {
+        if (composite[p]) continue;
+        for (int j = p*p; j < limit; j += p) composite[j] = true;
+        long long u = (long long)p*p*p*p*p;
+        for (long long v : powers) total += pours(u, v);
+        powers.push_back(u);
+    }
+    return total % MOD;
 }
 
 int main() {
-    int ans = 0;
-    vector<long long> prime;
-    for (int i = 2; i < 1000; i++)
-        if (is_prime(i))
-            prime.push_back(1ll * i * i * i * i * i);
-    for (int i = 0; i < prime.size(); i++) {
-        for (int j = i + 1; j < prime.size(); j++) {
-            ans = add(ans, get_ans(prime[i], prime[j]));
-        }
-    }
-    cout << ans << endl;
-    return 0;
+    std::cout << solve(1000) << '\n';
 }
