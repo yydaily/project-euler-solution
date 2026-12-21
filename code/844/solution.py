@@ -1,61 +1,59 @@
-# -*- coding: UTF-8 -*-
-from random import random
-from math import *
-from copy import deepcopy as dc
-from decimal import Decimal
+from math import isqrt
 
-ans = 0
+MOD = 1405695061
 
 
-def M(N, data, value):
-    global ans
-    for k in data:
-        delta = Decimal((value // k) ** 2 - 4 * (value - k * k))
-        sqrt_delta = int(delta.sqrt())
-        if sqrt_delta * sqrt_delta != delta:
-            continue
-        buf = value // k + sqrt_delta
-        if buf % 2 != 0:
-            continue
-        buf //= 2
-        if buf <= k or buf > N:
-            continue
+def small(k, n):
+    seen = {1}
 
-        new_data = dc(data)
-        new_data[k] -= 1
-        if new_data[k] == 0:
-            del new_data[k]
-        if buf not in new_data:
-            new_data[buf] = 1
+    def visit(row, squares):
+        seen.add(row[-1])
+        # The omitted coordinates are all ones.
+        for i in range(-int(len(row) < k), len(row)-1):
+            x = row[i] if i >= 0 else 1
+            y = (squares-x*x)//x
+            if y <= n:
+                rest = row if i < 0 else row[:i]+row[i+1:]
+                visit(rest+(y,), squares-x*x+y*y)
+
+    if k-1 <= n:
+        visit((k-1,), (k-1)**2+k-1)
+    return sum(seen)
+
+
+def cutoff(top, n, depth):
+    lo, hi = 2, top+1
+    while hi-lo > 1:
+        k = (lo+hi)//2
+        a, b = 1, k-1
+        for _ in range(1, depth):
+            a, b = b, k*b-a
+        if b <= n:
+            lo = k
         else:
-            new_data[buf] += 1
-        ans += buf
-        M(N, new_data, value - k * k + buf * buf)
+            hi = k
+    return lo
 
 
-def s1(a):
-    return a * (a + 1) * (a * 2 + 1) // 6 - a
+def prefix(k, depth):
+    s = k*(k+1)//2
+    if depth == 0:
+        return k
+    if depth == 1:
+        return s
+    if depth == 2:
+        return k*(k+1)*(2*k+1)//6-k
+    return s*s-2*s
 
 
-def S(K, N):
-    global ans
-    ans = 0
-
-    if K > 10**9:
-        ans += (K - 10**9) * (K + 10**9 + 1) // 2
-        K = 10**9
-
-    if K > 10**6:
-        ans += s1(K) - s1(10**6)
-        K = 10**6
-
-    for k in range(3, K + 1):
-        ans += 1
-        M(N, {1: k}, k)
-    return ans
+def solve(top, n):
+    bounds = [top]+[cutoff(top, n, d) for d in range(1, 4)]
+    bounds.append(min(bounds[-1], isqrt(isqrt(n))+2))
+    total = sum(small(k, n) for k in range(3, bounds[4]+1))
+    for d in range(4):
+        total += prefix(bounds[d], d)-prefix(bounds[d+1], d)
+    return total % MOD
 
 
-print(S(3, 1000))
-print(S(4, 100))
-print(S(10, 10**8))
-print(S(10**18, 10**18) % 1405695061)
+if __name__ == "__main__":
+    print(solve(10**18, 10**18))
