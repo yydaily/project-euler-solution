@@ -1,5 +1,5 @@
 
-# Project Euler solutions (986 solutions)
+# Project Euler solutions (987 solutions)
 
 
 欧拉计划一些简单题的程序和答案。
@@ -999,3 +999,4 @@ I hope you can understand the principle instead of being a cheater.
 |[984](https://github.com/yydaily/project-euler-solution/tree/master/code/984/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/984/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/984/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/984/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/984/solution.java)||885722296|
 |[985](https://github.com/yydaily/project-euler-solution/tree/master/code/985/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/985/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/985/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/985/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/985/solution.java)||1734334|
 |[986](https://github.com/yydaily/project-euler-solution/tree/master/code/986/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/986/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/986/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/986/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/986/solution.java)||15418494040|
+|[987](https://github.com/yydaily/project-euler-solution/tree/master/code/987/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/987/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/987/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/987/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/987/solution.java)||11044580082199135512|
