@@ -1,12 +1,5 @@
-## Balanceable $k$-bounded partitions
+## Balanceable $k$-bounded Partitions
 
-A $k$-bounded partition of a positive integer $N$ is a way of writing $N$ as a sum of positive integers not exceeding $k$.
+A $k$-bounded partition expresses $N$ as a sum of positive parts at most $k$. It is balanceable if its parts split into two equal totals. For example $3+2+2+2+2+1$ splits into $3+2+1$ and $2+2+2$, but $3+3+3+1$ cannot be balanced. Let $f(k)$ be the least positive $N$ for which every such partition balances. Given $f(3)=12$ and $f(30)\equiv179092994\pmod{10^9+7}$, compute $f(10^8)$ modulo $10^9+7$.
 
-A balanceable partition is a partition that can be further divided into two parts of equal sums.
-
-For example, $3+2+2+2+2+1$ is a balanceable $3$-bounded partition of $12$ since $3+2+1=2+2+2$. Conversely, $3+3+3+1$ is a $3$-bounded partition of $10$ which is not balanceable.
-
-Let $f(k)$ be the smallest positive integer $N$ all of whose k-bounded partitions are balanceable. For example, $f(3)=12$ and $f(30)\equiv 179092994(\bmod1000000007)$.
-
-Find $f(10^8)$. Give your answer modulo $1000000007$.
-
+[Project Euler #772](https://projecteuler.net/problem=772)

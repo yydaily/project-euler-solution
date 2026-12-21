@@ -1,26 +1,24 @@
 #include <iostream>
-using namespace std;
-const int mod = 1e9 + 7;
-int add(int a, int b) { return (a + b) % mod; }
-int mul(int a, int b) { return 1ll * a * b % mod; }
-const int upper = 1e8;
-bool p[upper];
-int cal(long long ind) {
-    long long buffer = ind;
-    while (buffer <= upper)
-        buffer *= ind;
-    buffer /= ind;
-    return buffer;
-}
-int main() {
-    int ans = 1;
-    for (int i = 2; i < upper; i++) {
-        if (!p[i]) {
-            ans = mul(ans, cal(i));
-            for (int j = i << 1; j < upper; j += i)
-                p[j] = true;
-        }
+#include <vector>
+#include <iomanip>
+
+long long solve(int k) {
+    std::vector<bool> composite((k+1)/2);
+    for (int p = 3; p*p <= k; p += 2)
+        if (!composite[p/2])
+            for (int j = p*p; j <= k; j += 2*p) composite[j/2] = true;
+
+    long long total = 2;
+    while (total <= k) total *= 2;
+    for (int p = 3; p <= k; p += 2) {
+        if (composite[p/2]) continue;
+        long long power = p;
+        while (power*p <= k) power *= p;
+        total = total*power % 1000000007;
     }
-    cout << mul(ans, 2) << endl;
-    return 0;
+    return total;
+}
+
+int main() {
+    std::cout << solve(100000000) << '\n';
 }
