@@ -1,12 +1,5 @@
 ## Median of Products
 
-Let $S_i$ be an integer sequence produced with the following pseudo-random number generator:
+Starting with $S_0=290797$, generate $S_{i+1}=S_i^2\bmod50515093$. Write $M(n)$ for the median of the products $S_i S_j$ with $0\le i<j<n$. The examples are $M(3)=3878983057768$ and $M(103)=492700616748525$. Compute $M(1000003)$.
 
-- $S_0 = 290797$
-- $S_{i+1} = S_i^2 \bmod 50515093$
-
-Let $M(n)$ be the median of the pairwise products $S_iS_j$ for $0\le i\lt j\lt n$.
-
-You are given $M(3)=3878983057768$ and $M(103)=492700616748525$.
-
-Find $M(1\ 000\ 003)$.
+[Project Euler #793](https://projecteuler.net/problem=793)
