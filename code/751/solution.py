@@ -1,25 +1,22 @@
-from decimal import *
-from math import floor
+def solve():
+    prefix, scale = 2, 1
+    a, slope, offset = 2, 1, 0
+    while scale < 10**25:
+        slope *= a
+        offset = a * (offset + 1 - a)
+        options = []
+        for k in range(a, 2*a):
+            base = 10**len(str(k))
+            value, den = prefix * base + k, scale * base
+            low = slope * value + offset * den
+            if low < (k+1)*den and low + slope > k*den:
+                options.append((k, value, den))
+        assert len(options) == 1
+        a, prefix, scale = options[0]
+    unit = scale // 10**24
+    rounded = (prefix + unit//2) // unit
+    return str(rounded)[0] + "." + str(rounded)[1:]
 
-getcontext().prec = 100
 
-
-def gao(a):
-    ret = "2."
-    b1 = Decimal(a)
-    for i in range(1, 30):
-        b2 = Decimal(floor(b1)) * (b1 - Decimal(floor(b1)) + 1)
-        ret = ret + str(int(floor(b2)))
-        b1 = b2
-    return Decimal(ret)
-
-
-l = Decimal(2.1)
-r = Decimal(3)
-for n in range(1, 100):
-    mid = (l + r) / 2
-    if gao(mid) > mid:
-        l = mid
-    else:
-        r = mid
-print(str(l)[:26])
+if __name__ == "__main__":
+    print(solve())

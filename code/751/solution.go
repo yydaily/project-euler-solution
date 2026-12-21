@@ -2,35 +2,49 @@ package main
 
 import (
 	"fmt"
-	"github.com/shopspring/decimal"
+	"math/big"
 )
 
-func gao(a decimal.Decimal) decimal.Decimal {
-	ret := "2."
-	b1 := a
-	for i := 1; i < 30; i++ {
-		b2 := b1.Floor().Mul(b1.Sub(b1.Floor()).Add(decimal.NewFromInt(1)))
-		ret = ret + b2.Floor().String()
-		b1 = b2
-	}
-	val, err := decimal.NewFromString(ret)
-	if err != nil {
-		panic(err)
-	}
-	return val
-}
-
-func main() {
-	decimal.DivisionPrecision = 100
-	l := decimal.New(2, 0)
-	r := decimal.New(3, 0)
-	for i := 0; i < 1000; i++ {
-		mid := l.Add(r).Div(decimal.NewFromInt(2))
-		if gao(mid).GreaterThan(mid) {
-			l = mid
-		} else {
-			r = mid
+func solve() string {
+	prefix, scale := big.NewInt(2), big.NewInt(1)
+	slope, offset := big.NewInt(1), big.NewInt(0)
+	a, places := int64(2), 0
+	for places < 25 {
+		slope.Mul(slope, big.NewInt(a))
+		offset.Add(offset, big.NewInt(1-a)).Mul(offset, big.NewInt(a))
+		choice := int64(0)
+		for k := a; k < 2*a; k++ {
+			base := int64(10)
+			for base <= k {
+				base *= 10
+			}
+			den := new(big.Int).Mul(scale, big.NewInt(base))
+			value := new(big.Int).Mul(prefix, big.NewInt(base))
+			value.Add(value, big.NewInt(k))
+			low := new(big.Int).Sub(offset, big.NewInt(k))
+			low.Mul(low, den).Add(low, new(big.Int).Mul(slope, value))
+			if low.Cmp(den) < 0 && low.Add(low, slope).Sign() > 0 {
+				if choice != 0 {
+					panic("Ambiguous prefix")
+				}
+				choice = k
+			}
 		}
+		if choice == 0 {
+			panic("No prefix")
+		}
+		a = choice
+		for k := a; k > 0; k /= 10 {
+			prefix.Mul(prefix, big.NewInt(10))
+			scale.Mul(scale, big.NewInt(10))
+			places++
+		}
+		prefix.Add(prefix, big.NewInt(a))
 	}
-	fmt.Println(l)
+	for ; places > 25; places-- {
+		prefix.Quo(prefix, big.NewInt(10))
+	}
+	s := prefix.Add(prefix, big.NewInt(5)).Quo(prefix, big.NewInt(10)).String()
+	return s[:1] + "." + s[1:]
 }
+func main() { fmt.Println(solve()) }
