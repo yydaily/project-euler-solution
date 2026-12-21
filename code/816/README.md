@@ -1,13 +1,5 @@
-## Shortest distance among points
+## Shortest Distance Among Points
 
-We create an array of points  $P_n$  in a two dimensional plane using the following random number generator: 
+Generate $s_0=290797$, $s_{i+1}=s_i^2\bmod50515093$, and set $P_i=(s_{2i},s_{2i+1})$. Let $d(k)$ be the minimum Euclidean distance over different indices among the first $k$ points. Given $d(14)=546446.466846479$, compute $d(2000000)$ to nine decimal places.
 
-$s_0=290797$
-$s_{n+1}=s_n^2 \bmod 50515093$
-
-$P_n=(s_{2n},s_{2n+1})$
-
-Let  $d(k)$  be the shortest distance of any two (distinct) points among  $P_0,\dots,P${k−1}$. 
-E.g.  $d(10)=9262015.547769556$
-
-Find  $d(2000000)$. Give your answer rounded to 9 places after the decimal point.
+[Project Euler #816](https://projecteuler.net/problem=816)

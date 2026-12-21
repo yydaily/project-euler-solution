@@ -1,43 +1,53 @@
-#include "../template/bigint.cpp"
-#include "../template/china_reminder.cpp"
-#include "../template/euler.cpp"
-#include "../template/fibonacci.cpp"
-#include "../template/mini_dis_points.cpp"
-#include "../template/pell.cpp"
-#include "../template/prime.cpp"
-#include "../template/prime_cnt.cpp"
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
+#include <iostream>
+#include <iomanip>
+#include <algorithm>
 #include <vector>
-const long long e2 = 100;
-const long long e3 = e2 * 10;
-const long long e4 = e3 * 10;
-const long long e5 = e4 * 10;
-const long long e6 = e4 * e2;
-const long long e7 = e6 * 10;
-const long long e8 = e7 * 10;
-const long long e9 = e8 * 10;
-long long _mod     = e9 + 7;
-using namespace std; /*}}}*/
-long long now    = 290797;
-const int length = 2e6;
-void gen_point(int &x, int &y) {
-    x   = now;
-    now = now * now % 50515093;
-    y   = now;
-    now = now * now % 50515093;
-}
-int main() {
-    MiniDisPoints::init(length);
-    for (int i = 0; i < length; i++) {
-        int x, y;
-        gen_point(x, y);
-        MiniDisPoints::add_point(x, y);
+#include <cmath>
+
+constexpr long long MASK = (1LL << 26)-1;
+
+long long closest(std::vector<long long>& a, std::vector<long long>& buf, int l, int r) {
+    if (r-l < 2) return 1LL << 60;
+    int m = (l+r)/2;
+    long long center = a[m] >> 26;
+    long long best = closest(a,buf,l,m);
+    best = std::min(best, closest(a,buf,m,r));
+
+    // Merge by y, then reuse the buffer for the central strip.
+    int i = l, j = m;
+    for (int k = l; k < r; ++k) {
+        if (j == r || (i < m && (a[i]&MASK) <= (a[j]&MASK))) buf[k] = a[i++];
+        else buf[k] = a[j++];
     }
-    MiniDisPoints::add_over();
-    MiniDisPoints::rec(0, length - 1);
-    printf("%.9f\n", MiniDisPoints::mini_dis());
-    return 0;
+    for (int k = l; k < r; ++k) a[k] = buf[k];
+    int size = 0;
+    for (int k = l; k < r; ++k) {
+        long long x = a[k] >> 26, y = a[k]&MASK;
+        if ((x-center)*(x-center) >= best) continue;
+        for (int t = size-1; t >= 0; --t) {
+            long long dy = y-(buf[t]&MASK);
+            if (dy*dy >= best) break;
+            long long dx = x-(buf[t] >> 26);
+            best = std::min(best, dx*dx+dy*dy);
+        }
+        buf[size++] = a[k];
+    }
+    return best;
+}
+
+double solve(int n) {
+    std::vector<long long> a(n), buf(n);
+    long long s = 290797;
+    for (int i = 0; i < n; ++i) {
+        long long x = s;
+        s = s*s%50515093;
+        a[i] = (x << 26) | s;
+        s = s*s%50515093;
+    }
+    std::sort(a.begin(), a.end());
+    return std::sqrt(closest(a,buf,0,n));
+}
+
+int main() {
+    std::cout << std::fixed << std::setprecision(9) << solve(2000000) << '\n';
 }
