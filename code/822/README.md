@@ -1,13 +1,5 @@
 ## Square the Smallest
 
-A list initially contains the numbers  $2,3,…,n$.  
-At each round, the smallest number in the list is replaced by its square. If there is more than one such number, then only one of them is replaced.
+Start with $2,3,\ldots,n$. At each step replace one occurrence of the minimum by its square. Let $S(n,m)$ be the sum after $m$ steps. The first three steps for $n=5$ give $4,9,4,5$ in that order of positions, so $S(5,3)=34$. Given $S(10,100)\equiv845339386\pmod{1234567891}$, compute $S(10000,10^{16})$ modulo the same prime.
 
-For example, below are the first three rounds for  $n=5$:
-$[2,3,4,5] \stackrel{(1)}{\rightarrow}[4,3,4,5]\stackrel{(2)}{\rightarrow}[4,9,4,5]\stackrel{(3)}{\rightarrow}[16,9,4,5]$.
-
-Let  $S(n,m)$  be the sum of all numbers in the list after  $m$  rounds.  
-  
-For example,  $S(5,3)=16+9+4+5=34$. Also  $S(10,100)\equiv 845339386(\bmod\ 1234567891)$.
-
-Find  $S(10^4,10^{16})$. Give your answer modulo  $1234567891$.
+[Project Euler #822](https://projecteuler.net/problem=822)
