@@ -1,17 +1,15 @@
-def f(a, b):
-    if a <= b:
-        return a
-    le = b
-    ri = b
-    i = 1
-    while True:
-        le = ri + 1
-        ri = ri + i
-        if ri >= a:
-            return b + f(a, le)
-        i *= 2
+def path_sum(n, k):
+    total = n
+    d = n - k
+    while d:
+        d &= d - 1
+        total += k + d
+    return total
 
 
-print(f(6, 1))
-print(f(10, 3))
-print(f(10**17, 9**17))
+def solve():
+    return path_sum(10**17, 9**17)
+
+
+if __name__ == "__main__":
+    print(solve())

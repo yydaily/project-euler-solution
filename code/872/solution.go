@@ -1,31 +1,23 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+)
 
-func f(a, b int64) int64 {
-	if a <= b {
-		return a
+func solve() int64 {
+	var root, target int64 = 1, 1
+	for i := 0; i < 17; i++ {
+		root *= 10
+		target *= 9
 	}
-	le, ri := b, b
-	for i := int64(1); ; i *= 2 {
-		le = ri + 1
-		ri = ri + i
-		if ri >= a {
-			return b + f(a, le)
-		}
+	sum := root
+	for d := root - target; d > 0; {
+		d &= d - 1
+		sum += target + d
 	}
-}
-
-func xpow(a, b int64) int64 {
-	ret := int64(1)
-	for i := int64(0); i < b; i++ {
-		ret *= a
-	}
-	return ret
+	return sum
 }
 
 func main() {
-	fmt.Println(f(6, 1))
-	fmt.Println(f(10, 3))
-	fmt.Println(f(xpow(10, 17), xpow(9, 17)))
+	fmt.Println(solve())
 }
