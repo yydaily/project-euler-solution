@@ -1,32 +1,29 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"sort"
+)
 
-var num = [100]int64{}
-var sum = [100]int64{}
-
-func init() {
-	num[1] = 1
-	sum[1] = 1
-	num[2] = 2
-	sum[2] = 3
-	for i := 3; i < 63; i++ {
-		num[i] = num[i-1] + num[i-2]
-		sum[i] = sum[i-1] + num[i]
+func solve(n int64) int64 {
+	fib := []int64{1, 2}
+	for fib[len(fib)-1] <= n {
+		k := len(fib)
+		fib = append(fib, fib[k-1]+fib[k-2])
 	}
-}
-
-func gao(a int, upper int64) int64 {
-	if upper >= sum[a] {
-		return int64(1) << a
+	memo := map[int64]int64{0: 1}
+	var count func(int64) int64
+	count = func(x int64) int64 {
+		if x < 0 {
+			return 0
+		}
+		if v, ok := memo[x]; ok {
+			return v
+		}
+		i := sort.Search(len(fib), func(i int) bool { return fib[i] > x }) - 1
+		memo[x] = (1 << i) + count(x-fib[i]) - count(fib[i+1]-3-x)
+		return memo[x]
 	}
-	ret := gao(a-1, upper)
-	if upper >= num[a] {
-		ret += gao(a-1, upper-num[a])
-	}
-	return ret
+	return count(n)
 }
-
-func main() {
-	fmt.Printf("%d\n", gao(62, int64(1000)*int64(100000)*int64(100000)))
-}
+func main() { fmt.Println(solve(10000000000000)) }

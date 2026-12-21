@@ -1,27 +1,30 @@
-#include <bits/stdc++.h>
-using namespace std;
-long long num[100];
-long long sum[100];
-void init() {
-    num[1] = 1;
-    sum[1] = 1;
-    num[2] = 2;
-    sum[2] = 3;
-    for (int i = 3; i < 63; i++) {
-        num[i] = num[i - 1] + num[i - 2];
-        sum[i] = sum[i - 1] + num[i];
+#include <iostream>
+#include <vector>
+#include <functional>
+#include <unordered_map>
+
+long long solve(long long n) {
+    std::vector<long long> fib = {1, 2};
+
+    while (fib.back() <= n) {
+        int k = (int)fib.size();
+        fib.push_back(fib[k-1] + fib[k-2]);
     }
+
+    std::unordered_map<long long, long long> memo;
+    std::function<long long(long long)> count = [&](long long x) -> long long {
+        if (x <= 0) return x == 0 ? 1 : 0;
+        if (memo.count(x)) return memo[x];
+        int i = 0;
+        while (fib[i+1] <= x) ++i;
+        long long result = (1LL << i) + count(x - fib[i])
+                    - count(fib[i+1] - 3 - x);
+        memo[x] = result;
+        return result;
+    };
+    return count(n);
 }
-long long gao(int a, long long upper) {
-    if (upper >= sum[a])
-        return 1ll << a;
-    auto ret = gao(a - 1, upper);
-    if (upper >= num[a])
-        ret += gao(a - 1, upper - num[a]);
-    return ret;
-}
+
 int main() {
-    init();
-    cout << gao(62, 1e13) << endl;
-    return 0;
+    std::cout << solve(10000000000000LL) << '\n';
 }
