@@ -1,81 +1,40 @@
-#include <algorithm>
 #include <iostream>
-#include <map>
-#include <math.h>
-#include <vector>
-using namespace std;
-int gcd(int a, int b) {
-    if (a == 0)
-        return b;
-    return gcd(b % a, a);
-}
-struct p { /*{{{*/
-    int x, y;
-    p() {}
-    p(int _x, int _y) { x = _x, y = _y; }
-    bool operator<(const p &a) const { return x * a.y < y * a.x; }
-}; /*}}}*/
+#include <iomanip>
+#include <algorithm>
 
-int siz = 0;
-p can[200];
-int layer = 15;
-int ans[20];
-int Meet[100][100][20];
-bool meet(int index1, int index2, int lay) { /*{{{*/
-    if (Meet[index1][index2][lay])
-        return Meet[index1][index2][lay] == 1;
-    for (int i = lay; i <= layer; i++) {
-        if (can[index1].x * i / can[index1].y == can[index2].x * i / can[index2].y) {
-            Meet[index1][index2][lay] = 1;
-            return true;
-        }
-    }
-    Meet[index1][index2][lay] = false;
-    return false;
-} /*}}}*/
-long double rans = 100;
-map<vector<int>, bool> m;
-void dfs(int index, vector<int> nouse) {
-    sort(nouse.begin(), nouse.end());
-    if (m[nouse])
-        return;
-    m[nouse] = true;
-    if (index == layer + 1) {
-        long double now = 0;
-        for (int i = 1; i <= layer; i++) {
-            now += (long double)1.0 * can[ans[i]].x / can[ans[i]].y;
-        }
-        rans = min(rans, now);
+constexpr int N = 17;
+long long lo[N+1][N], hi[N+1][N];
+long long unit = 1, best;
+
+void search(int k) {
+    if (k > N) {
+        long long sum = 0;
+        for (int i = 0; i < N; ++i) sum += lo[N][i];
+        best = std::min(best, sum);
         return;
     }
-    for (int i = 0; i < siz; i++) {
-        bool ok = true;
-        for (int j = 1; j < index; j++) {
-            if (meet(i, ans[j], index)) {
-                ok = false;
-                break;
-            }
+    long long width = unit/k;
+    for (int pos = 0; pos < k; ++pos) {
+        int i = 0;
+        for (; i < k; ++i) {
+            int j = i < pos ? i : i-1;
+            long long left = i == pos ? 0 : lo[k-1][j];
+            long long right = i == pos ? unit : hi[k-1][j];
+            lo[k][i] = std::max(left, i*width);
+            hi[k][i] = std::min(right, (i+1)*width);
+            if (lo[k][i] >= hi[k][i]) break;
         }
-        if (ok) {
-            ans[index] = i;
-            nouse.push_back(i);
-            dfs(index + 1, nouse);
-            nouse.pop_back();
-        }
+        if (i == k) search(k+1);
     }
 }
+
+double solve() {
+    for (int k = 1; k <= N; ++k) unit *= k;
+    best = N*unit;
+    search(1);
+    return (double)best/unit;
+}
+
 int main() {
-    // not the first 100, so sad T_T
-    for (int i = 1; i <= layer; i++) {
-        for (int j = 0; j < i; j++) {
-            if (gcd(i, j) != 1)
-                continue;
-            can[siz++] = p(j, i);
-        }
-    }
-    sort(can, can + siz);
-    vector<int> nouse;
-    dfs(1, nouse);
-    printf("%d %.12Lf\n", layer, rans);
-    return 0;
+    std::cout << std::fixed << std::setprecision(12) << solve() << '\n';
 }
