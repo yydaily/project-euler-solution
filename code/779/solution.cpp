@@ -1,30 +1,26 @@
-#include "../template/prime.cpp"
-#include <iostream>/*{{{*/
-#include <math.h>
-using namespace std; /*}}}*/
-double f(int k = 1) {
-    double ret   = 0;
-    double alpha = 1;
-    for (auto p : Prime::prime) {
-        double now_alpha = alpha / p;
-        alpha -= now_alpha;
-        for (int i = 2; now_alpha >= 1e-200; i++) {
-            now_alpha /= p;
-            ret += now_alpha / pow(p, k);
-        }
+#include <iostream>
+#include <vector>
+#include <iomanip>
+
+double solve(int limit) {
+    std::vector<bool> composite(limit+1);
+    for (int p = 2; p*p <= limit; ++p)
+        if (!composite[p])
+            for (int j = p*p; j <= limit; j += p) composite[j] = true;
+
+    double weight = 1, total = 0, error = 0;
+    for (int p = 2; p <= limit; ++p) {
+        if (composite[p]) continue;
+        double term = weight/p/(p-1)/(p-1);
+        double y = term - error;
+        double next = total + y;
+        error = (next-total) - y;
+        total = next;
+        weight -= weight/p;
     }
-    return ret;
+    return total;
 }
+
 int main() {
-    Prime::init(1e5);
-    double ans = 0;
-    for (int i = 1;; i++) {
-        double now = f(i);
-        if (now <= 1e-200)
-            break;
-        cout << i << ' ' << now << endl;
-        ans += now;
-    }
-    printf("%.12f\n", ans);
-    return 0;
+    std::cout << std::fixed << std::setprecision(12) << solve(2000000) << '\n';
 }
