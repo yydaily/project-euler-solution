@@ -1,82 +1,54 @@
+#include <iostream>
 #include <algorithm>
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-#include <set>
+#include <fstream>
+#include <stdexcept>
+#include <unordered_set>
 #include <vector>
-long long _mod = 1005075251;
-using namespace std; /*}}}*/
-int target;
-int d[6];
-map<pair<int, int>, map<int, string>> cache;
-map<int, string> gen(int l, int r) {
-    if (l == r) {
-        map<int, string> ret;
-        ret[d[l]] = to_string(d[l]);
-        return ret;
+int score(int target, const int numbers[6]) {
+    int cost[64]{};
+    std::vector<int> order;
+    std::unordered_set<int> values[64];
+    for (int i = 0; i < 6; ++i) values[1 << i].insert(numbers[i]);
+    for (int m = 1; m < 64; ++m) {
+        order.push_back(m);
+        for (int i = 0; i < 6; ++i)
+            if (m & (1 << i)) cost[m] += numbers[i];
     }
-    if (cache[make_pair(l, r)].size() > 0)
-        return cache[make_pair(l, r)];
-    map<int, string> ret;
-    for (int i = l; i < r; i++) {
-        auto l_v = gen(l, i);
-        auto r_v = gen(i + 1, r);
-
-        for (auto a : l_v) {
-            for (auto b : r_v) {
-                ret[a.first + b.first] = "(" + a.second + "+" + b.second + ")";
-                ret[a.first - b.first] = "(" + a.second + "-" + b.second + ")";
-                ret[a.first * b.first] = "(" + a.second + "*" + b.second + ")";
-                if (b.first != 0 && a.first % b.first == 0) {
-                    ret[a.first / b.first] = "(" + a.second + "/" + b.second + ")";
-                }
+    std::sort(order.begin(), order.end(), [&](int a, int b) { return cost[a] < cost[b]; });
+    for (int m : order) {
+        auto& out = values[m];
+        for (int a = (m-1)&m; a; a = (a-1)&m) {
+            int b = m ^ a;
+            if (a > b) continue;
+            for (int x : values[a]) for (int y : values[b]) {
+                int hi = std::max(x,y), lo = std::min(x,y);
+                out.insert(x+y);
+                out.insert(x*y);
+                if (hi > lo) out.insert(hi-lo);
+                if (hi % lo == 0) out.insert(hi/lo);
             }
         }
+        if (out.count(target)) return cost[m];
     }
-    ////for(auto i : ret) {
-    ////	cout<<i.first<<' '<<i.second<<endl;
-    ////}
-    cache[make_pair(l, r)] = ret;
-    return ret;
-}
-long long cal() {
-    int ans = 1e9;
-    string formula;
-    sort(d, d + 6);
-    do {
-        cache.clear();
-        int buf = 0;
-        for (int i = 0; i < 6; i++) {
-            buf += d[i];
-            if (buf > ans)
-                break;
-            auto x = gen(0, i);
-            for (auto y : x) {
-                if (y.first == target) {
-                    ans     = buf;
-                    formula = y.second;
-                    break;
-                }
-            }
-        }
-    } while (next_permutation(d, d + 6));
-    if (ans == 1e9) {
-        return 0;
-    }
-    cout << ans << ":" << target << " = " << formula << endl;
-    return ans;
-}
-int main() {
-    freopen("./data", "r", stdin);
-    long long power = 1;
-    long long ans   = 0;
-    while (scanf("%d:", &target) != EOF) {
-        for (int i = 0; i < 5; i++)
-            scanf("%d,", &d[i]);
-        scanf("%d", &d[5]);
-        power = (power * 3) % _mod;
-        ans   = (ans + power * cal()) % _mod;
-    }
-    cout << ans << endl;
     return 0;
+}
+
+long long solve() {
+    std::ifstream file("data");
+    if (!file) throw std::runtime_error("Cannot open data");
+    constexpr int mod = 1005075251;
+    long long total = 0, weight = 1;
+    int target, numbers[6];
+    while (file >> target) {
+        char sep;
+        for (int& x : numbers)
+            if (!(file >> sep >> x)) throw std::runtime_error("Incomplete row");
+        weight = weight*3 % mod;
+        total = (total + weight*score(target, numbers)) % mod;
+    }
+    return total;
+}
+
+int main() {
+    std::cout << solve() << '\n';
 }
