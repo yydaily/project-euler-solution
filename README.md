@@ -1,5 +1,5 @@
 
-# Project Euler solutions (973 solutions)
+# Project Euler solutions (974 solutions)
 
 
 欧拉计划一些简单题的程序和答案。
@@ -986,3 +986,4 @@ I hope you can understand the principle instead of being a cheater.
 |[971](https://github.com/yydaily/project-euler-solution/tree/master/code/971/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/971/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/971/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/971/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/971/solution.java)||33626723890930|
 |[972](https://github.com/yydaily/project-euler-solution/tree/master/code/972/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/972/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/972/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/972/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/972/solution.java)||3575508|
 |[973](https://github.com/yydaily/project-euler-solution/tree/master/code/973/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/973/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/973/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/973/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/973/solution.java)||427278142|
+|[974](https://github.com/yydaily/project-euler-solution/tree/master/code/974/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/974/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/974/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/974/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/974/solution.java)||13313751171933973557517973175|
