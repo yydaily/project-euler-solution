@@ -1,62 +1,37 @@
-package main /*{{{*/
+package main
 
 import (
 	"fmt"
 )
 
-var (
-	fac          = [14]int64{}
-	cnt          = [10]int64{0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
-	total_length = int64(0)
-)
-
-func init() {
-	fac[0] = 1
-	for i := 1; i < 14; i++ {
-		fac[i] = fac[i-1] * int64(i)
+func solve(n int) int64 {
+	choose := make([][]int64, n+1)
+	for i := 0; i <= n; i++ {
+		choose[i] = make([]int64, n+1)
+		choose[i][0] = 1
+		for j := 1; j <= i; j++ {
+			choose[i][j] = choose[i-1][j-1] + choose[i-1][j]
+		}
 	}
-}
-
-func calculate() int64 {
-	now := total_length
-	ans := fac[now-1] / fac[cnt[0]] / fac[now-cnt[0]-1]
-	for i := 1; i < 10; i++ {
-		now -= cnt[i-1]
-		ans *= fac[now] / fac[cnt[i]] / fac[now-cnt[i]]
+	single, pairs := make([]int64, n+1), make([]int64, n+1)
+	single[0] = 1
+	// Process zero last to exclude leading zeros.
+	for digit := 1; digit <= 10; digit++ {
+		for length := n; length >= 1; length-- {
+			slots := length
+			if digit == 10 {
+				slots--
+			}
+			for add := 1; add <= slots; add++ {
+				t := choose[slots][add]
+				pairs[length] += t*t*pairs[length-add] + t*(t-1)/2*single[length-add]
+				single[length] += t * single[length-add]
+			}
+		}
 	}
-	return ans * (ans - 1) / 2
-}
-
-func dfs(remain, start int64) int64 {
-	if remain == 0 {
-		return calculate()
-	}
-	if start == 9 {
-		cnt[9] = remain
-		ret := calculate()
-		cnt[9] = 0
-		return ret
-	}
-	ret := int64(0)
-	for i := int64(0); i <= remain; i++ {
-		cnt[start] = i
-		ret += dfs(remain-i, start+1)
-		cnt[start] = 0
-	}
-	return ret
-}
-
-func S(k int64) int64 {
-	total_length = k
-	ans := int64(0)
-	for i := int64(0); i < k; i++ {
-		cnt[0] = i
-		ans += dfs(k-i, 1)
-	}
-	return ans
+	return pairs[n]
 }
 
 func main() {
-	fmt.Println(S(3))
-	fmt.Println(S(12))
+	fmt.Println(solve(12))
 }
