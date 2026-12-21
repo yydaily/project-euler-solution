@@ -1,29 +1,51 @@
 package main
 
-import "strconv"
-import "fmt"
+import (
+	"fmt"
+)
 
-func check(x int64) bool {
-	z := strconv.FormatInt(x*x, 10)
-	if z[len(z)/2] == '0' {
-		return false
+func gcd(a, b int64) int64 {
+	for b != 0 {
+		a, b = b, a%b
 	}
-	a, b := int64(0), int64(0)
-	for i := 0; i < len(z)/2; i++ {
-		a = a*10 + int64(z[i]-'0')
+	return a
+}
+
+func inverse(a, b int64) int64 {
+	if a == 1 {
+		return 1
 	}
-	for i := len(z) / 2; i < len(z); i++ {
-		b = b*10 + int64(z[i]-'0')
+	return (1 - b*inverse(b%a, a)) / a
+}
+
+func solve(digits int) int64 {
+	var limit, total, base int64 = 1, 0, 1
+	for i := 0; i < digits; i++ {
+		limit *= 10
 	}
-	return a+b == x
+	for d := 1; d <= (digits+1)/2; d++ {
+		base *= 10
+		m := base - 1
+		for v := int64(1); v*v <= m; v++ {
+			if m%v != 0 || gcd(v, m/v) != 1 {
+				continue
+			}
+			for _, a := range []int64{v, m / v} {
+				b := m / a
+				x := m
+				if b > 1 {
+					x = a * ((inverse(a%b, b) + b) % b)
+				}
+				square := x * x
+				if square >= base && square < limit && square%base >= base/10 {
+					total += square
+				}
+			}
+		}
+	}
+	return total
 }
 
 func main() {
-	ans := int64(0)
-	for i := int64(9); i < 1e8; i++ {
-		if check(i) {
-			ans += i * i
-		}
-	}
-	fmt.Println(ans)
+	fmt.Println(solve(16))
 }

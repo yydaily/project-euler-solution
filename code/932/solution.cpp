@@ -1,25 +1,30 @@
 #include <iostream>
-using namespace std;
-bool check(long long x) {
-    string z    = to_string(x * x);
-    long long a = 0, b = 0;
-    if (z[z.size() / 2] == '0')
-        return false;
-    for (int i = 0; i < z.size() / 2; i++) {
-        a = a * 10 + z[i] - '0';
-    }
-    for (int i = z.size() / 2; i < z.size(); i++) {
-        b = b * 10 + z[i] - '0';
-    }
-    return a + b == x;
+#include <numeric>
+long long inverse(long long a, long long b) {
+    if (a == 1) return 1;
+    return (1 - b * inverse(b % a, a)) / a;
 }
-int main() {
-    long long ans = 0;
-    for (long long i = 9; i < 1e8; i++) {
-        if (check(i)) {
-            ans += i * i;
+
+long long solve(int digits) {
+    long long limit = 1, total = 0, base = 1;
+    for (int i = 0; i < digits; ++i) limit *= 10;
+    for (int d = 1; d <= (digits+1)/2; ++d) {
+        base *= 10;
+        long long m = base-1;
+        for (long long v = 1; v*v <= m; ++v) {
+            if (m%v != 0 || std::gcd(v, m/v) != 1) continue;
+            for (int side = 0; side < 2; ++side) {
+                long long a = side == 0 ? v : m/v, b = m/a;
+                long long x = b == 1 ? m : a*((inverse(a%b, b)+b)%b);
+                long long square = x*x;
+                if (square >= base && square < limit && square%base >= base/10)
+                    total += square;
+            }
         }
     }
-    cout << ans << endl;
-    return 0;
+    return total;
+}
+
+int main() {
+    std::cout << solve(16) << '\n';
 }
