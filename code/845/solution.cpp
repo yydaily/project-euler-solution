@@ -1,72 +1,35 @@
-#include "../template/prime.cpp"
-#include <iostream>  /*{{{*/
-using namespace std; /*}}}*/
-long long cache[100][300];
+#include <iostream>
 
-void init() {
-    memset(cache, 0, sizeof(cache));
-    for (int i = 0; i <= 9; i++)
-        cache[1][i] = 1;
-    for (int i = 2; i < 100; i++) {
-        for (int j = 0; j < 300; j++) {
-            for (int k = 0; k <= 9 && j + k < 300; k++) {
-                cache[i][j + k] += cache[i - 1][j];
+long long solve(long long rank) {
+    constexpr int digits = 18, limit = 9*digits;
+    long long ways[digits+1][limit+1]{};
+    for (int s = 2; s <= limit; ++s) {
+        ways[0][s] = 1;
+        for (int d = 2; d*d <= s; ++d)
+            if (s%d == 0) ways[0][s] = 0;
+    }
+    for (int r = 1; r <= digits; ++r)
+        for (int s = 0; s+9*r <= limit; ++s)
+            for (int d = 0; d < 10; ++d)
+                ways[r][s] += ways[r-1][s+d];
+
+    if (rank < 1 || rank > ways[digits][0]) return -1;
+    int sum = 0;
+    long long value = 0;
+    for (int r = digits-1; r >= 0; --r) {
+        for (int d = 0; d < 10; ++d) {
+            long long block = ways[r][sum+d];
+            if (rank > block) rank -= block;
+            else {
+                sum += d;
+                value = value*10+d;
+                break;
             }
         }
     }
+    return value;
 }
 
-long long cal2(int length, int sum) {
-    // 长度为length, 之前求和为sum的方案数
-    if (length == 0)
-        return Prime::is_prime(sum) ? 1 : 0;
-    long long ret = 0;
-    for (auto i : Prime::prime) {
-        if (i < sum)
-            continue;
-        if (i - sum > length * 9)
-            break;
-        ret += cache[length][i - sum];
-    }
-    return ret;
-}
-
-long long cal(long long a, long long sum = 0) {
-    // 比a小，各位求和为素数的方案数
-    long long ans = 0;
-
-    string x = to_string(a);
-    int now  = x[0] - '0';
-
-    for (int i = 0; i < now; i++) {
-        ans += cal2(x.length() - 1, sum + i);
-    }
-
-    if (x.length() == 1)
-        ans += Prime::is_prime(sum + a) ? 1 : 0;
-    else
-        ans += cal(stoll(x.substr(1)), sum + now);
-
-    return ans;
-}
-
-long long D(long long query) {
-    long long l = 1, r = 1e18;
-    while (l <= r) {
-        long long mid = (l + r) / 2;
-        if (cal(mid) >= query) {
-            r = mid - 1;
-        } else {
-            l = mid + 1;
-        }
-    }
-    return l;
-}
 int main() {
-    init();
-    Prime::init(500);
-    cout << D(61) << endl;
-    cout << D(1e8) << endl;
-    cout << D(1e16) << endl;
-    return 0;
+    std::cout << solve(10000000000000000) << '\n';
 }
