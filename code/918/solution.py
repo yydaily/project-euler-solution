@@ -1,29 +1,13 @@
-siz = 3 * 10**7
-cache = [0] * siz
+def solve(n):
+    a, b = 1, 2
+    m = (n + 1) // 2
+    for i in range(m.bit_length() - 2, -1, -1):
+        if (m >> i) & 1:
+            a, b = a - 3 * b, 2 * b
+        else:
+            a, b = 2 * a, a - 3 * b
+    return 4 - (3 if n % 2 else 1) * a
 
 
-def a(n):
-    if n < siz and cache[n] > 0:
-        return cache[n]
-    ret = 0
-    if n % 2 == 1:
-        ret = a(n // 2) - 3 * a(n // 2 + 1)
-    else:
-        ret = 2 * a(n // 2)
-    if n < siz:
-        cache[n] = ret
-    return ret
-
-
-def S(n):
-    x = n // 2
-    ret = 1
-    while x % 2 == 0:
-        x //= 2
-        ret *= 2
-    return 4 - ret * a(x)
-
-
-cache[1] = 1
-print(S(10))
-print(S(10**12))
+if __name__ == "__main__":
+    print(solve(1000000000000))

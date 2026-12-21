@@ -1,43 +1,29 @@
-package main /*{{{*/
+package main
 
 import (
 	"fmt"
 )
 
-const siz = int64(3 * 10000 * 1000)
-
-var cache = make([]int64, siz)
-
-func a(n int64) int64 {
-	if n < siz && cache[n] > 0 {
-		return cache[n]
+func solve(n int64) int64 {
+	m := (n + 1) / 2
+	bit := int64(1)
+	for bit <= m/2 {
+		bit *= 2
 	}
-	ret := int64(0)
+	a, b := int64(1), int64(2)
+	for bit /= 2; bit > 0; bit /= 2 {
+		if m&bit != 0 {
+			a, b = a-3*b, 2*b
+		} else {
+			a, b = 2*a, a-3*b
+		}
+	}
 	if n%2 == 1 {
-		ret = a(n/2) - 3*a(n/2+1)
-	} else {
-		ret = 2 * a(n/2)
+		return 4 - 3*a
 	}
-	if n < siz {
-		cache[n] = ret
-	}
-	return ret
-}
-
-func S(n int64) int64 {
-	x := n / 2
-	ret := int64(1)
-	for x%2 == 0 {
-		x /= 2
-		ret *= 2
-	}
-
-	ret *= a(x)
-	return 4 - ret
+	return 4 - a
 }
 
 func main() {
-	cache[1] = 1
-	fmt.Println(S(10))
-	fmt.Println(S(10000 * 10000 * 10000))
+	fmt.Println(solve(1000000000000))
 }

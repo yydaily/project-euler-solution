@@ -1,36 +1,25 @@
-#include <iostream>  /*{{{*/
-using namespace std; /*}}}*/
+#include <iostream>
 
-const long long siz = 3 * 10000 * 1000;
-long long cache[siz];
-long long a(int n) {
-    if (n < siz && cache[n])
-        return cache[n];
-    long long ret;
-    if (n & 1) {
-        ret = a(n / 2) - 3 * a(n / 2 + 1);
-    } else {
-        ret = 2 * a(n / 2);
-    }
-    if (n < siz)
-        cache[n] = ret;
-    return ret;
-}
+long long solve(long long n) {
+    long long m = (n + 1) / 2;
+    long long bit = 1;
+    while (bit <= m / 2) bit *= 2;
 
-long long S(long long n) {
-    long long x   = n / 2;
-    long long ret = 1;
-    while (x % 2 == 0) {
-        x /= 2;
-        ret *= 2;
+    // (a[k], a[k+1]) for the binary prefix k processed so far.
+    long long a = 1, b = 2;
+    for (bit /= 2; bit; bit /= 2) {
+        long long middle = a - 3 * b;
+        if (m & bit) {
+            a = middle;
+            b *= 2;
+        } else {
+            a *= 2;
+            b = middle;
+        }
     }
-    ret *= a(x);
-    return 4 - ret;
+    return 4 - (n % 2 ? 3 : 1) * a;
 }
 
 int main() {
-    cache[1] = 1;
-    cout << S(10) << endl;
-    cout << S(1e12) << endl;
-    return 0;
+    std::cout << solve(1000000000000) << '\n';
 }
