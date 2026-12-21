@@ -1,5 +1,5 @@
 
-# Project Euler solutions (999 solutions)
+# Project Euler solutions (1000 solutions)
 
 
 欧拉计划一些简单题的程序和答案。
@@ -1012,3 +1012,4 @@ I hope you can understand the principle instead of being a cheater.
 |[997](https://github.com/yydaily/project-euler-solution/tree/master/code/997/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/997/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/997/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/997/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/997/solution.java)||5765993594880|
 |[998](https://github.com/yydaily/project-euler-solution/tree/master/code/998/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/998/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/998/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/998/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/998/solution.java)||4439835458570|
 |[999](https://github.com/yydaily/project-euler-solution/tree/master/code/999/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/999/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/999/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/999/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/999/solution.java)||801096743|
+|[1000](https://github.com/yydaily/project-euler-solution/tree/master/code/1000/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/1000/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/1000/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/1000/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/1000/solution.java)||891213201|
