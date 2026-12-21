@@ -1,5 +1,5 @@
 
-# Project Euler solutions (984 solutions)
+# Project Euler solutions (985 solutions)
 
 
 欧拉计划一些简单题的程序和答案。
@@ -997,3 +997,4 @@ I hope you can understand the principle instead of being a cheater.
 |[982](https://github.com/yydaily/project-euler-solution/tree/master/code/982/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/982/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/982/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/982/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/982/solution.java)||4.381944|
 |[983](https://github.com/yydaily/project-euler-solution/tree/master/code/983/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/983/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/983/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/983/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/983/solution.java)||6725|
 |[984](https://github.com/yydaily/project-euler-solution/tree/master/code/984/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/984/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/984/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/984/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/984/solution.java)||885722296|
+|[985](https://github.com/yydaily/project-euler-solution/tree/master/code/985/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/985/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/985/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/985/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/985/solution.java)||1734334|
