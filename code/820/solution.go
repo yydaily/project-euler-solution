@@ -1,34 +1,36 @@
-package main /*{{{*/
+package main
 
 import (
 	"fmt"
 )
 
-func qpow(a, b, mod int64) int64 {
-	ret := int64(1)
-	for b > 0 {
-		if (b & 1) > 0 {
-			ret = ret * a % mod
+func power(n int, mod int64) int64 {
+	result, base := int64(1), int64(10)
+	for n > 0 {
+		if n%2 == 1 {
+			result = result * base % mod
 		}
-		a = a * a % mod
-		b >>= 1
+		base = base * base % mod
+		n /= 2
 	}
-	return ret
+	return result
 }
 
-func S(a int64) int64 {
-	ret := int64(0)
-	cal := func(a, b int64) int64 {
-		return (qpow(10, b, a*10) / a) % 10
+func solve(n int) int64 {
+	var sum int64
+	for k := n/2 + 1; k <= n; k++ {
+		residue := power(n, 10*int64(k))
+		// One residue covers k and all its successive exact halvings.
+		for d := k; ; d /= 2 {
+			sum += residue / int64(d) % 10
+			if d%2 == 1 {
+				break
+			}
+		}
 	}
-	for i := int64(1); i <= a; i++ {
-		ret += cal(i, a)
-	}
-	return ret
+	return sum
 }
 
 func main() {
-	fmt.Println(S(7))
-	fmt.Println(S(100))
-	fmt.Println(S(1000 * 1000 * 10))
+	fmt.Println(solve(10000000))
 }

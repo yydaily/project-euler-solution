@@ -1,20 +1,5 @@
-## $N$ th digit of Reciprocals
+## $N$th Digit of Reciprocals
 
+Let $d_n(x)$ be the digit at decimal place $n$ after the point, padding a terminating decimal with zeros. Write $S(n)=\sum_{k=1}^n d_n(1/k)$. For example the seventh digits for denominators 1 through 7 are 0, 0, 3, 0, 0, 6 and 1, so $S(7)=10$. Given $S(100)=418$, find $S(10^7)$.
 
-Let  $d_n(x)$  be the  $n^{th}$  decimal digit of the fractional part of  $x$, or  $0$  if the fractional part has fewer than  $n$  digits.
-
-For example:
-
--   $d_7(1)=d_7(\frac{1}{2})=d_7(\frac{1}{4})=d_7(\frac{1}{5})=0$
--   $d_7(\frac{1}{3})=3  \text{ since  }  \frac{1}{3}=  0.3333333333...$
--   $d_7(\frac{1}{6})=6  \text{  since  }  \frac{1}{6}=  0.1666666666...$
--   $d_7(\frac{1}{7})=1  \text{  since  }  \frac{1}{7}=  0.1428571428...$
-
-Let  $S(n)=\sum_{k=1}^nd_n\left(\cfrac{1}{k}\right)$.
-
-You are given:
-
--   $S(7)=0+0+3+0+0+6+1=10$
--   $S(100)=418$
-
-Find  $S(10^7)$.
+[Project Euler #820](https://projecteuler.net/problem=820)

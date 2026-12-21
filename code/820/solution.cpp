@@ -1,26 +1,28 @@
 #include <iostream>
-using namespace std;
-inline long long qpow(long long a, long long b, long long mod) {
-    long long ret = 1;
-    while (b) {
-        if (b & 1)
-            ret = ret * a % mod;
-        a = a * a % mod;
-        b >>= 1;
+
+long long power(int n, long long mod) {
+    long long result = 1, base = 10;
+    while (n > 0) {
+        if (n%2 == 1) result = result*base%mod;
+        base = base*base%mod;
+        n /= 2;
     }
-    return ret;
+    return result;
 }
-long long S(long long a) {
-    long long ret = 0;
-    auto cal      = [](long long a, long long b) { return (qpow(10, b, a * 10) / a) % 10; };
-    for (int i = 1; i <= a; i++) {
-        ret += cal(i, a);
+
+long long solve(int n) {
+    long long sum = 0;
+    for (int k = n/2+1; k <= n; ++k) {
+        long long residue = power(n, 10*k);
+        // One residue covers k and all its successive exact halvings.
+        for (int d = k; ; d /= 2) {
+            sum += residue/d%10;
+            if (d%2 == 1) break;
+        }
     }
-    return ret;
+    return sum;
 }
+
 int main() {
-    cout << S(7) << endl;
-    cout << S(100) << endl;
-    cout << S(1000 * 1000 * 10) << endl;
-    return 0;
+    std::cout << solve(10000000) << '\n';
 }
