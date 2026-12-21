@@ -1,23 +1,31 @@
 from math import isqrt
 
-mem = {}
+
+def solve(n):
+    if n < 2:
+        return 0
+    limit = min(n, 5*isqrt(n)+1)
+    small = [i*i//8 - (i-1)**2//8 for i in range(limit+1)]
+    for i in range(1, limit+1):
+        v = small[i]
+        if v:
+            for j in range(3*i, limit+1, 2*i):
+                small[j] -= v
+        small[i] += small[i-1]
+
+    large = [0]*(n//(limit+1)+1)
+    for i in range(len(large)-1, 0, -1):
+        t = n//i
+        total = t*t//8
+        r = isqrt(t)
+        for d in range(3, r+1, 2):
+            q = t//d
+            total -= small[q] if q <= limit else large[i*d]
+        for q in range(3, t//(r+1)+1):
+            total -= ((t//q+1)//2 - (t//(q+1)+1)//2)*small[q]
+        large[i] = total
+    return 1 + 2*(small[n] if n <= limit else large[1])
 
 
-def F(N):
-    if N in mem:
-        return mem[N]
-    s = N**2 // 8
-    z = isqrt(N)
-    for g in range(3, z + 1, 2):
-        s -= F(N // g)
-    for x in range(1, N // (z + 1) + 1):
-        s -= ((N // x + 1) // 2 - (N // (x + 1) + 1) // 2) * F(x)
-    mem[N] = s
-    return s
-
-
-def H(N):
-    return 1 + 2 * F(N)
-
-
-print(H(10**9))
+if __name__ == "__main__":
+    print(solve(10**9))
