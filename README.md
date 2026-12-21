@@ -1,5 +1,5 @@
 
-# Project Euler solutions (968 solutions)
+# Project Euler solutions (969 solutions)
 
 
 欧拉计划一些简单题的程序和答案。
@@ -981,3 +981,4 @@ I hope you can understand the principle instead of being a cheater.
 |[966](https://github.com/yydaily/project-euler-solution/tree/master/code/966/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/966/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/966/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/966/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/966/solution.java)||29337152.09|
 |[967](https://github.com/yydaily/project-euler-solution/tree/master/code/967/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/967/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/967/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/967/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/967/solution.java)||357591131712034236|
 |[968](https://github.com/yydaily/project-euler-solution/tree/master/code/968/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/968/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/968/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/968/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/968/solution.java)||885362394|
+|[969](https://github.com/yydaily/project-euler-solution/tree/master/code/969/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/969/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/969/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/969/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/969/solution.java)||412543690|
