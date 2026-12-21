@@ -1,80 +1,53 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+)
 
-const mod = int64(1e9 + 7)
+const mod int64 = 1000000007
 
-func add(a, b int64) int64 {
-	return (a + b) % mod
-}
-func mul(a, b int64) int64 { /*{{{*/
-	a %= mod
-	b %= mod
-	return a * b % mod
-} /*}}}*/
-var C [][]int64
-
-func init() { /*{{{*/
-	C = make([][]int64, 100)
-	for i := range C {
-		C[i] = make([]int64, 100)
+func solve(n int64) int64 {
+	// m[i][j] sums x^i * popcount(x)^j for 0 <= x < prefix.
+	var m [3][3]int64
+	var prefix, ones int64
+	mask := int64(1)
+	for mask <= (n+1)/2 {
+		mask *= 2
 	}
-	for i := range C {
-		C[i][0] = 1
-		C[i][i] = 1
-		for j := 1; j < i; j++ {
-			C[i][j] = add(C[i-1][j-1], C[i-1][j])
-		}
-	}
-} /*}}}*/
-func cal2(x, a int64) int64 { /*{{{*/
-	ret := int64(0)
-	one := int64(1)
-	for i := int64(0); i < x; i++ {
-		for j := int64(0); j <= i; j++ {
-			if i == j {
-				ret = add(ret, mul(C[x-1][a-1], mul(one<<i, one<<i)))
-			} else if a >= 2 {
-				ret = add(ret, mul(mul(2, C[x-2][a-2]), mul(one<<i, one<<j)))
+	for ; mask > 0; mask /= 2 {
+		var next [3][3]int64
+		for i := 0; i < 3; i++ {
+			var even, odd [3]int64
+			for j := 0; j < 3; j++ {
+				even[j] = (1 << i) * m[i][j]
+				odd[j] = even[j]
+				if i == 1 {
+					odd[j] += m[0][j]
+				}
+				if i == 2 {
+					odd[j] += 4*m[1][j] + m[0][j]
+				}
 			}
+			next[i][0] = (even[0] + odd[0]) % mod
+			next[i][1] = (even[1] + odd[1] + odd[0]) % mod
+			next[i][2] = (even[2] + odd[2] + 2*odd[1] + odd[0]) % mod
 		}
-	}
-	return ret
-} /*}}}*/
-func cal(x, a int64) int64 { /*{{{*/
-	one := int64(1)
-	return mul(C[x-1][a-1], add(one<<x, -1))
-} /*}}}*/
-func Sum(x, add_cnt, add_val int64) int64 {
-	ans := mul(add_cnt, add_val)
-	ans = mul(ans, ans)
-	for i := int64(1); i <= x; i++ {
-		base := mul(add_cnt+i, add_cnt+i)
-		prefix := mul(mul(add_val, add_val), C[x][i])
-		suffix := cal2(x, i)
-		mid := mul(2, mul(add_val, cal(x, i)))
-		ans = add(ans, mul(base, add(prefix, add(suffix, mid))))
-	}
-	return ans
-}
-func main() {
-	upper := int64(10000)
-	upper = upper * upper
-	upper = upper * upper
-	upper = upper + 1
-	lower := int64(0)
-	cnt := int64(0)
-	ans := int64(0)
-	one := int64(1)
-	for upper != lower {
-		diff := int64(0)
-		for upper-lower >= (one << diff) {
-			diff++
+		prefix = 2 * prefix % mod
+		if (n+1)&mask != 0 {
+			power := int64(1)
+			for i := 0; i < 3; i++ {
+				term := power
+				for j := 0; j < 3; j++ {
+					next[i][j] = (next[i][j] + term) % mod
+					term = term * ones % mod
+				}
+				power = power * prefix % mod
+			}
+			prefix++
+			ones++
 		}
-		diff--
-		ans = add(ans, Sum(diff, cnt, lower))
-		cnt++
-		lower += one << diff
+		m = next
 	}
-	fmt.Printf("%d\n", ans)
+	return m[2][2]
 }
+func main() { fmt.Println(solve(10000000000000000)) }

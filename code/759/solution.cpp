@@ -1,62 +1,47 @@
-#include <bits/stdc++.h>
-using namespace std;
-const long long mod = 1e9 + 7;
-long long add(long long a, long long b) { return (a + b) % mod; }
-long long mul(long long a, long long b) { /*{{{*/
-    a %= mod;
-    b %= mod;
-    return a * b % mod;
-} /*}}}*/
-long long C[100][100];
-void init() { /*{{{*/
-    for (int i = 0; i < 100; i++) {
-        C[i][0] = 1;
-        C[i][i] = 1;
-        for (int j = 1; j < i; j++)
-            C[i][j] = add(C[i - 1][j - 1], C[i - 1][j]);
-    }
-} /*}}}*/
-long long cal2(long long x, long long a) { /*{{{*/
-    long long ret = 0;
-    for (long long i = 0; i < x; i++) {
-        for (long long j = 0; j <= i; j++) {
-            if (i == j)
-                ret = add(ret, mul(C[x - 1][a - 1], mul(1LL << i, 1LL << i)));
-            else if (a >= 2) {
-                ret = add(ret, mul(mul(2, C[x - 2][a - 2]), mul(1LL << i, 1LL << j)));
+#include <iostream>
+#include <vector>
+#include <array>
+
+const long long MOD = 1000000007;
+
+long long solve(long long n) {
+    // m[i][j] sums x^i * popcount(x)^j for 0 <= x < prefix.
+    using Table = std::array<std::array<long long, 3>, 3>;
+    Table m{};
+    long long prefix = 0, ones = 0, mask = 1;
+    while (mask <= (n+1)/2) mask *= 2;
+    for (; mask > 0; mask /= 2) {
+        Table next{};
+        for (int i = 0; i < 3; ++i) {
+            long long even[3], odd[3];
+            for (int j = 0; j < 3; ++j) {
+                even[j] = odd[j] = (1 << i) * m[i][j];
+                if (i == 1) odd[j] += m[0][j];
+                if (i == 2) odd[j] += 4*m[1][j] + m[0][j];
             }
+            next[i][0] = (even[0] + odd[0]) % MOD;
+            next[i][1] = (even[1] + odd[1] + odd[0]) % MOD;
+            next[i][2] = (even[2] + odd[2] + 2*odd[1] + odd[0]) % MOD;
         }
+        prefix = 2*prefix % MOD;
+        if (((n+1) & mask) != 0) {
+            long long power = 1;
+            for (int i = 0; i < 3; ++i) {
+                long long term = power;
+                for (int j = 0; j < 3; ++j) {
+                    next[i][j] = (next[i][j] + term) % MOD;
+                    term = term * ones % MOD;
+                }
+                power = power * prefix % MOD;
+            }
+            ++prefix;
+            ++ones;
+        }
+        m = next;
     }
-    return ret;
-} /*}}}*/
-long long cal(long long x, long long a) { /*{{{*/ return mul(C[x - 1][a - 1], add(1LL << x, -1)); } /*}}}*/
-long long Sum(long long x, long long add_cnt, long long add_val) {                                  /*{{{*/
-    long long ans = mul(add_cnt, add_val);
-    ans           = mul(ans, ans);
-    for (long long i = 1; i <= x; i++) {
-        long long base   = mul(add_cnt + i, add_cnt + i);
-        long long prefix = mul(mul(add_val, add_val), C[x][i]);
-        long long suffix = cal2(x, i);
-        long long mid    = mul(2, mul(add_val, cal(x, i)));
-        ans              = add(ans, mul(base, add(prefix, add(suffix, mid))));
-    }
-    return ans;
-} /*}}}*/
+    return m[2][2];
+}
+
 int main() {
-    init();
-    long long upper = 10000LL * 10000 * 10000 * 10000 + 1;
-    long long lower = 0;
-    long long cnt   = 0;
-    long long ans   = 0;
-    while (upper != lower) {
-        long long diff = 0;
-        while (upper - lower >= (1LL << diff))
-            diff++;
-        diff--;
-        ans = add(ans, Sum(diff, cnt, lower));
-        cnt++;
-        lower += 1LL << diff;
-    }
-    cout << ans << endl;
-    return 0;
+    std::cout << solve(10000000000000000LL) << '\n';
 }
