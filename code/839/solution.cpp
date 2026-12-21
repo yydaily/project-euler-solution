@@ -1,56 +1,42 @@
-#include "../template/progress_rate.cpp"
-#include <iostream>/*{{{*/
-#include <stack>
-using namespace std; /*}}}*/
-typedef long long ll;
-ll d[10000000 + 10];
-ll d2[10000000 + 10];
-ll solve(int len) {
-    stack<pair<int, int>> s;
-    s.push(make_pair(0, 1));
-    long long now = 290797;
-    for (int i = 1; i <= len; i++) {
-        d[i]            = now;
-        long long value = now;
-        long long cnt   = 1;
-        while (value / cnt < s.top().first) {
-            auto x = s.top();
-            s.pop();
-            value += x.first * x.second;
-            cnt += x.second;
-        }
+#include <iostream>
+#include <vector>
+using Int = long long;
+struct Run { Int height, count; };
 
-        ll cnt1 = value % cnt;
-        s.push(make_pair(value / cnt, cnt - cnt1));
-        if (cnt1) {
-            s.push(make_pair(value / cnt + 1, cnt1));
+Int solve(int n) {
+    std::vector<Run> stack;
+    auto push = [&](Int height, Int count) {
+        if (!count) return;
+        if (!stack.empty() && stack.back().height == height) stack.back().count += count;
+        else stack.push_back({height, count});
+    };
+    Int seed = 290797;
+    for (int i = 0; i < n; ++i) {
+        Int sum = seed, size = 1;
+        while (!stack.empty() && stack.back().height > sum/size) {
+            auto run = stack.back();
+            stack.pop_back();
+            sum += run.height*run.count;
+            size += run.count;
         }
-
-        now = (now * now) % 50515093;
+        push(sum/size, size-sum%size);
+        push(sum/size+1, sum%size);
+        seed = seed*seed%50515093;
     }
 
-    for (int i = len; i >= 1;) {
-        auto x = s.top();
-        s.pop();
-        for (int j = 0; j < x.second; j++) {
-            d2[i - j] = x.first;
+    // Replay the input. Each prefix surplus crosses its right boundary.
+    seed = 290797;
+    Int surplus = 0, moves = 0;
+    for (auto [height, count] : stack) {
+        for (Int i = 0; i < count; ++i) {
+            surplus += seed-height;
+            moves += surplus;
+            seed = seed*seed%50515093;
         }
-        i -= x.second;
     }
-
-    long long ans = 0;
-    for (int i = 1; i <= len; i++) {
-        if (d2[i] == d[i])
-            continue;
-        ans += d[i] - d2[i];
-        d[i + 1] += d[i] - d2[i];
-    }
-    return ans;
+    return moves;
 }
+
 int main() {
-    cout << solve(5) << endl;
-    cout << solve(6) << endl;
-    cout << solve(100) << endl;
-    cout << solve(1e7) << endl;
-    return 0;
+    std::cout << solve(10000000) << '\n';
 }
