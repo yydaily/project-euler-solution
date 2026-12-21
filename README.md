@@ -1,5 +1,5 @@
 
-# Project Euler solutions (994 solutions)
+# Project Euler solutions (995 solutions)
 
 
 欧拉计划一些简单题的程序和答案。
@@ -1007,3 +1007,4 @@ I hope you can understand the principle instead of being a cheater.
 |[992](https://github.com/yydaily/project-euler-solution/tree/master/code/992/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/992/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/992/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/992/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/992/solution.java)||568021234|
 |[993](https://github.com/yydaily/project-euler-solution/tree/master/code/993/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/993/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/993/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/993/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/993/solution.java)||1661971830985915304|
 |[994](https://github.com/yydaily/project-euler-solution/tree/master/code/994/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/994/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/994/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/994/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/994/solution.java)||350247268|
+|[995](https://github.com/yydaily/project-euler-solution/tree/master/code/995/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/995/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/995/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/995/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/995/solution.java)||2.21322e536280|
