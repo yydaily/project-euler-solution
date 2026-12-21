@@ -1,25 +1,27 @@
-#!/usr/local/bin/python3
-from functools import cache
+from bisect import bisect_right
 
 
-@cache
-def calc(n):
-    # return \sum_{i=1}^n D(i)
-    if n == 0:
-        return 0
-    r = int(n ** (1 / 3))
-    if (r + 1) ** 3 <= n:
-        r += 1
-    r = r**3
-    return calc(r - 1) + calc(n - r) + n - r + 1
+def solve(n):
+    cubes = [0, 1]
+    sums = [0, 0]
+
+    def prefix(m):
+        total = 0
+        high = len(cubes)
+        while m > 1:
+            high = bisect_right(cubes, m, 1, high)
+            m -= cubes[high - 1]
+            total += sums[high - 1] + m
+        return total
+
+    i = 2
+    while i**3 <= n:
+        length = i**3 - cubes[-1]
+        sums.append(sums[-1] + length + prefix(length))
+        cubes.append(i**3)
+        i += 1
+    return prefix(n)
 
 
-def S(N):
-    u = int(N ** (1 / 3))
-    for i in range(u):
-        calc(i**3)
-    return calc(N - 1)
-
-
-print(S(100))
-print(S(10**17))
+if __name__ == "__main__":
+    print(solve(10**17))

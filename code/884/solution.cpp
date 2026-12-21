@@ -1,34 +1,30 @@
-#include <iostream>/*{{{*/
-#include <map>
-#include <math.h>
-const long long e7 = 1e7;
-using namespace std; /*}}}*/
-map<long long, long long> cache;
-long long cal(long long N) {
-    if (N == 0)
-        return 0;
-    if (cache[N])
-        return cache[N];
-    // return \sum_{i=1}^N D(i)
-    long long r = floor(cbrt(N));
-    while ((r + 1) * (r + 1) * (r + 1) <= N)
-        r++;
-    while (r * r * r > N)
-        r--;
-    r = r * r * r;
-    // r*r*r ~ N
-    return cache[N] = cal(N - r) + (N - r + 1) + cal(r - 1);
+#include <iostream>
+#include <algorithm>
+#include <vector>
+using Int = long long;
+
+Int prefix(Int n, const std::vector<Int>& cube, const std::vector<Int>& sums) {
+    Int total = 0;
+    while (n > 1) {
+        int i = std::upper_bound(cube.begin(), cube.end(), n) - cube.begin() - 1;
+        n -= cube[i];
+        total += sums[i] + n;
+    }
+    return total;
 }
 
-long long S(long long N) {
-    N--;
-    for (long long i = 1; i * i * i <= N; i++) {
-        cal(i * i * i);
+Int solve() {
+    const Int n = 100000000000000000LL;
+    std::vector<Int> cube{0, 1}, sums{0, 0};
+    for (Int i = 2; i*i*i <= n; ++i) {
+        Int length = i*i*i - cube.back();
+        Int block = length + prefix(length, cube, sums);
+        sums.push_back(sums.back() + block);
+        cube.push_back(i*i*i);
     }
-    return cal(N);
+    return prefix(n, cube, sums);
 }
+
 int main() {
-    cout << S(100) << endl;
-    cout << S(1e17) << endl;
-    return 0;
+    std::cout << solve() << '\n';
 }
