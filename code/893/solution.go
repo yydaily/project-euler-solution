@@ -1,49 +1,55 @@
-package main /*{{{*/
+package main
 
 import (
 	"fmt"
 )
 
-var cost = [10]int{6, 2, 5, 5, 4, 5, 6, 3, 7, 6}
-
-func cal_origin(a int) int {
-	if a < 10 {
-		return cost[a]
+func solve(n int) int {
+	digits := []int{6, 2, 5, 5, 4, 5, 6, 3, 7, 6}
+	product := make([]int, n+1)
+	for i := 1; i <= n; i++ {
+		product[i] = product[i/10] + digits[i%10]
 	}
-	return cost[a%10] + cal_origin(a/10)
-}
-
-func min(a, b int) int {
-	if a < b {
-		return a
-	}
-	return b
-}
-
-func solve(a int) int {
-	ret := 0
-	add_and_multi := [100*100*100 + 1]int{}
-	multi := [100*100*100 + 1]int{}
-	for i := 1; i <= a; i++ {
-		now := cal_origin(i)
-		for j := 2; j*j <= i; j++ {
-			if i%j == 0 {
-				now = min(now, multi[i/j]+multi[j]+2)
+	for i := 2; i <= n/2; i++ {
+		for j := 2; j <= i && j <= n/i; j++ {
+			if v := product[i] + product[j] + 2; v < product[i*j] {
+				product[i*j] = v
 			}
 		}
-		multi[i] = now
-
-		for j := 1; j+j <= i; j++ {
-			now = min(now, add_and_multi[j]+add_and_multi[i-j]+2)
-		}
-		add_and_multi[i] = now
-		ret += now
 	}
-	return ret
+	largest := 0
+	for _, c := range product {
+		if c > largest {
+			largest = c
+		}
+	}
+	order := []int{}
+	for c := 2; 2*c+2 < largest; c++ {
+		for i, cost := range product {
+			if cost == c {
+				order = append(order, i)
+			}
+		}
+	}
+	total := 0
+	best := make([]int, n+1)
+	for i := 1; i <= n; i++ {
+		value := product[i]
+		for _, a := range order {
+			cost := product[a]
+			if 2*cost+2 >= value {
+				break
+			}
+			if a < i && cost+2+best[i-a] < value {
+				value = cost + 2 + best[i-a]
+			}
+		}
+		best[i] = value
+		total += value
+	}
+	return total
 }
 
 func main() {
-	fmt.Println(solve(100))
-	fmt.Println(solve(10000))
 	fmt.Println(solve(1000000))
 }

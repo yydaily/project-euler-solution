@@ -1,35 +1,37 @@
 #include <iostream>
-using namespace std;
-const long long e6 = 100 * 100 * 100;
-int add_and_multi[e6 + 5], multi[e6 + 5];
-int cost[10] = {6, 2, 5, 5, 4, 5, 6, 3, 7, 6};
-int cal_origin(int a) {
-    if (a < 10)
-        return cost[a];
-    return cal_origin(a / 10) + cost[a % 10];
-}
-long long solve(int a) {
-    long long ret = 0;
-    for (int i = 1; i <= a; i++) {
-        int now = cal_origin(i);
-        for (int j = 2; j * j <= i; j++) {
-            if (i % j == 0) {
-                now = min(now, multi[i / j] + multi[j] + 2);
-            }
-        }
-        multi[i] = now;
+#include <algorithm>
+#include <vector>
+int solve(int n) {
+    int digits[] = {6,2,5,5,4,5,6,3,7,6};
+    std::vector<int> product(n+1);
+    for (int i = 1; i <= n; ++i)
+        product[i] = product[i/10] + digits[i%10];
+    for (int i = 2; i <= n/2; ++i)
+        for (int j = 2; j <= i && j <= n/i; ++j)
+            product[i*j] = std::min(product[i*j], product[i]+product[j]+2);
 
-        for (int j = 1; j + j <= i; j++) {
-            now = min(now, add_and_multi[j] + add_and_multi[i - j] + 2);
+    int largest = 0;
+    for (int c : product) largest = std::max(largest, c);
+    std::vector<int> order(n), best(n+1);
+    int length = 0;
+    for (int c = 2; 2*c+2 < largest; ++c)
+        for (int i = 1; i <= n; ++i)
+            if (product[i] == c) order[length++] = i;
+
+    int total = 0;
+    for (int i = 1; i <= n; ++i) {
+        int value = product[i];
+        for (int k = 0; k < length; ++k) {
+            int a = order[k], cost = product[a];
+            if (2*cost+2 >= value) break;
+            if (a < i) value = std::min(value, cost+2+best[i-a]);
         }
-        add_and_multi[i] = now;
-        ret += now;
+        best[i] = value;
+        total += value;
     }
-    return ret;
+    return total;
 }
+
 int main() {
-    cout << solve(100) << endl;
-    cout << solve(100 * 100) << endl;
-    cout << solve(e6) << endl;
-    return 0;
+    std::cout << solve(1000000) << '\n';
 }
