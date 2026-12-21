@@ -1,5 +1,5 @@
 
-# Project Euler solutions (977 solutions)
+# Project Euler solutions (978 solutions)
 
 
 欧拉计划一些简单题的程序和答案。
@@ -990,3 +990,4 @@ I hope you can understand the principle instead of being a cheater.
 |[975](https://github.com/yydaily/project-euler-solution/tree/master/code/975/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/975/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/975/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/975/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/975/solution.java)||88597366.47748|
 |[976](https://github.com/yydaily/project-euler-solution/tree/master/code/976/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/976/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/976/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/976/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/976/solution.java)||675608326|
 |[977](https://github.com/yydaily/project-euler-solution/tree/master/code/977/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/977/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/977/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/977/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/977/solution.java)||537945304|
+|[978](https://github.com/yydaily/project-euler-solution/tree/master/code/978/README.md)|[c++](https://github.com/yydaily/project-euler-solution/tree/master/code/978/solution.cpp)|[go](https://github.com/yydaily/project-euler-solution/tree/master/code/978/solution.go)|[py](https://github.com/yydaily/project-euler-solution/tree/master/code/978/solution.py)|[java](https://github.com/yydaily/project-euler-solution/tree/master/code/978/solution.java)||254.54470757|
