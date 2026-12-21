@@ -1,12 +1,5 @@
-A and B play a game. A has originally $1$ gram of gold and B has an unlimited amount. Each round goes as follows:
+## Delphi Flip
 
-- A chooses and displays, $x$, a nonnegative real number no larger than the amount of gold that A has.
-- Either B chooses to TAKE. Then A gives B $x$ grams of gold.
-- Or B chooses to GIVE. Then B gives A $x$ grams of gold.
+A starts with one gram of gold and B has unlimited gold. In each round A displays an amount from zero to A's current holdings. B may take that amount from A or give A that amount. The game ends after exactly $n$ takes and $n$ gives. Let $g(X)$ be the smallest $n$ for which A can guarantee at least $X$ grams at the end. Given $g(1.7)=10$, find $g(1.9999)$.
 
-B TAKEs $n$ times and GIVEs $n$ times after which the game finishes.
-
-Define $g(X)$ to be the smallest value of $n$ so that A can guarantee to have at least $X$ grams of gold at the end of the game. You are given $g(1.7)=10$.
-
-Find $g(1.9999)$.
-
+[Project Euler #770](https://projecteuler.net/problem=770)
