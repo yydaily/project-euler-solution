@@ -21,7 +21,7 @@ long long powerOfTen(int exponent, int modulus) {
 int main() {
     int total = 0, count = 0;
     for (int n = 3; count < 25; n += 2) {
-        if (n % 5 == 0 || !isOddComposite(n))
+        if (n % 3 == 0 || n % 5 == 0 || !isOddComposite(n))
             continue;
         // A(n) divides n-1 exactly when 10^(n-1) is 1 modulo 9n.
         if (powerOfTen(n - 1, 9 * n) == 1) {
