@@ -15,6 +15,7 @@ const (
 
 func main() {
 	rng := rand.New(rand.NewSource(84))
+	nextRailway := [40]int{7: 15, 22: 25, 36: 5}
 	var visits [40]int
 	for game := 0; game < 128; game++ {
 		chest := [16]int{0, 10, stay, stay, stay, stay, stay, stay,
@@ -24,8 +25,14 @@ func main() {
 		rng.Shuffle(len(chest), func(i, j int) { chest[i], chest[j] = chest[j], chest[i] })
 		rng.Shuffle(len(chance), func(i, j int) { chance[i], chance[j] = chance[j], chance[i] })
 		pos, doubles, cc, ch := 0, 0, 0, 0
+		// Eight independent pairs of four-sided dice fit in one 32-bit draw.
+		var bits uint32
 		for roll := 0; roll < 100_000; roll++ {
-			a, b := rng.Intn(4)+1, rng.Intn(4)+1
+			if roll%8 == 0 {
+				bits = rng.Uint32()
+			}
+			a, b := int(bits&3)+1, int((bits>>2)&3)+1
+			bits >>= 4
 			if a == b {
 				doubles++
 			} else {
@@ -40,7 +47,7 @@ func main() {
 				ch = (ch + 1) % 16
 				switch card {
 				case railway:
-					pos = map[int]int{7: 15, 22: 25, 36: 5}[pos]
+					pos = nextRailway[pos]
 				case utility:
 					if pos == 22 {
 						pos = 28
