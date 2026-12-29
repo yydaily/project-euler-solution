@@ -17,8 +17,13 @@ class Solver {
             Collections.shuffle(chest, rng);
             Collections.shuffle(chance, rng);
             int pos = 0, doubles = 0, cc = 0, ch = 0;
+            // Eight independent pairs of four-sided dice fit in one 32-bit draw.
+            int bits = 0;
             for (int roll = 0; roll < 100_000; roll++) {
-                int a = rng.nextInt(4) + 1, b = rng.nextInt(4) + 1;
+                if (roll % 8 == 0)
+                    bits = rng.nextInt();
+                int a = (bits & 3) + 1, b = ((bits >>> 2) & 3) + 1;
+                bits >>>= 4;
                 doubles = a == b ? doubles + 1 : 0;
                 pos = (pos + a + b) % 40;
                 if (doubles == 3 || pos == 30) {

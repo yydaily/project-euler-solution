@@ -8,7 +8,6 @@
 int main() {
     constexpr int stay = -1, railway = -2, utility = -3, back = -4;
     std::mt19937 rng(84);
-    std::uniform_int_distribution<int> die(1, 4);
     std::array<int, 40> visits{};
     for (int game = 0; game < 128; ++game) {
         std::array<int, 16> chest;
@@ -20,8 +19,13 @@ int main() {
         std::shuffle(chest.begin(), chest.end(), rng);
         std::shuffle(chance.begin(), chance.end(), rng);
         int pos = 0, doubles = 0, cc = 0, ch = 0;
+        // Eight independent pairs of four-sided dice fit in one 32-bit draw.
+        std::mt19937::result_type bits = 0;
         for (int roll = 0; roll < 100000; ++roll) {
-            int a = die(rng), b = die(rng);
+            if (roll % 8 == 0)
+                bits = rng();
+            int a = (bits & 3) + 1, b = ((bits >> 2) & 3) + 1;
+            bits >>= 4;
             doubles = a == b ? doubles + 1 : 0;
             pos = (pos + a + b) % 40;
             if (doubles == 3 || pos == 30) {
