@@ -18,6 +18,14 @@ class Solver {
         }
     }
 
+    // Intermediate results need exact fractions. Final results need only positive integers.
+    private static void add(Set<Fraction> values, Set<Integer> targets, int num, int den) {
+        if (targets == null)
+            values.add(new Fraction(num, den));
+        else if (num % den == 0 && num / den > 0)
+            targets.add(num / den);
+    }
+
     public static void main(String[] args) {
         List<Set<Fraction>> results = new ArrayList<>();
         for (int i = 0; i < (1 << 10); i++)
@@ -31,6 +39,7 @@ class Solver {
             if (size < 2 || size > 4)
                 continue;
             Set<Fraction> values = results.get(mask);
+            Set<Integer> targets = size == 4 ? new HashSet<>() : null;
             // Split at the last operation, including the two-pair grouping.
             for (int left = (mask - 1) & mask; left != 0; left = (left - 1) & mask) {
                 int right = mask ^ left;
@@ -39,20 +48,20 @@ class Solver {
                 for (Fraction x : results.get(left)) {
                     for (Fraction y : results.get(right)) {
                         int a = x.num, b = x.den, c = y.num, d = y.den;
-                        values.add(new Fraction(a * d + b * c, b * d));
-                        values.add(new Fraction(a * c, b * d));
-                        values.add(new Fraction(a * d - b * c, b * d));
-                        values.add(new Fraction(b * c - a * d, b * d));
+                        add(values, targets, a * d + b * c, b * d);
+                        add(values, targets, a * c, b * d);
+                        add(values, targets, a * d - b * c, b * d);
+                        add(values, targets, b * c - a * d, b * d);
                         if (c != 0)
-                            values.add(new Fraction(a * d, b * c));
+                            add(values, targets, a * d, b * c);
                         if (a != 0)
-                            values.add(new Fraction(b * c, a * d));
+                            add(values, targets, b * c, a * d);
                     }
                 }
             }
             if (size == 4) {
                 int n = 0;
-                while (values.contains(new Fraction(n + 1, 1)))
+                while (targets.contains(n + 1))
                     n++;
                 if (n > longest) {
                     longest = n;

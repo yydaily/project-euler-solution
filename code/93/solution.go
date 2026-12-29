@@ -33,8 +33,19 @@ func main() {
 		if size < 2 || size > 4 {
 			continue
 		}
-		values := make(map[fraction]bool)
-		results[mask] = values
+		var targets map[int]bool
+		if size < 4 {
+			results[mask] = make(map[fraction]bool)
+		} else {
+			targets = make(map[int]bool)
+		}
+		add := func(num, den int) {
+			if size < 4 {
+				results[mask][reduce(num, den)] = true
+			} else if num%den == 0 && num/den > 0 {
+				targets[num/den] = true
+			}
+		}
 		// Split at the last operation, including the two-pair grouping.
 		for left := (mask - 1) & mask; left != 0; left = (left - 1) & mask {
 			right := mask ^ left
@@ -44,22 +55,22 @@ func main() {
 			for x := range results[left] {
 				for y := range results[right] {
 					a, b, c, d := x.num, x.den, y.num, y.den
-					values[reduce(a*d+b*c, b*d)] = true
-					values[reduce(a*c, b*d)] = true
-					values[reduce(a*d-b*c, b*d)] = true
-					values[reduce(b*c-a*d, b*d)] = true
+					add(a*d+b*c, b*d)
+					add(a*c, b*d)
+					add(a*d-b*c, b*d)
+					add(b*c-a*d, b*d)
 					if c != 0 {
-						values[reduce(a*d, b*c)] = true
+						add(a*d, b*c)
 					}
 					if a != 0 {
-						values[reduce(b*c, a*d)] = true
+						add(b*c, a*d)
 					}
 				}
 			}
 		}
 		if size == 4 {
 			n := 0
-			for values[fraction{n + 1, 1}] {
+			for targets[n+1] {
 				n++
 			}
 			if n > longest {
