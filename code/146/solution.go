@@ -61,29 +61,53 @@ func matches(square uint64) bool {
 	return true
 }
 
-func main() {
-	// n = 10k. Sieve k by the forbidden residues of each required offset.
-	const size = 150_000_000 / 10
-	blocked := make([]bool, size)
-	for _, p := range primes {
-		for r := 0; r < p; r++ {
-			for _, offset := range required {
-				if (100*r*r+offset)%p != 0 {
-					continue
-				}
-				for k := r; k < size; k += p {
-					blocked[k] = true
-				}
-				break
-			}
+func smallPrime(p int) bool {
+	for _, d := range primes {
+		if d*d > p {
+			break
+		}
+		if p%d == 0 {
+			return false
 		}
 	}
+	return true
+}
 
+func main() {
+	const size = 150_000_000 / 10
 	var total uint64
-	for k := 1; k < size; k++ {
-		n := uint64(10 * k)
-		if !blocked[k] && matches(n*n) {
-			total += n
+	// For n = 10k, the tests modulo 3 and 7 leave four classes k = r + 21j.
+	for _, r := range []int{1, 8, 13, 20} {
+		length := (size-1-r)/21 + 1
+		blocked := make([]bool, length)
+		for p := 11; p < 1000; p += 2 {
+			if !smallPrime(p) {
+				continue
+			}
+			var forbidden [1000]bool
+			for _, offset := range required {
+				forbidden[(p-offset%p)%p] = true
+			}
+			for j := 0; j < p; j++ {
+				k := (r + 21*j) % p
+				if forbidden[100*k*k%p] {
+					for i := j; i < length; i += p {
+						blocked[i] = true
+					}
+				}
+			}
+		}
+		if r == 1 {
+			blocked[0] = false // A required prime for n = 10 can equal p.
+		}
+		for j, bad := range blocked {
+			if bad {
+				continue
+			}
+			n := uint64(10 * (r + 21*j))
+			if matches(n * n) {
+				total += n
+			}
 		}
 	}
 	fmt.Println(total)

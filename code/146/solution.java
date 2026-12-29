@@ -34,27 +34,45 @@ class Solver {
         return true;
     }
 
+    static boolean smallPrime(int p) {
+        for (int d : PRIMES) {
+            if (d * d > p)
+                break;
+            if (p % d == 0)
+                return false;
+        }
+        return true;
+    }
+
     public static void main(String[] args) {
-        // n = 10k. Sieve k by the forbidden residues of each required offset.
         final int size = 150_000_000 / 10;
-        boolean[] blocked = new boolean[size];
-        for (int p : PRIMES) {
-            for (int r = 0; r < p; r++) {
-                for (int offset : REQUIRED) {
-                    if ((100 * r * r + offset) % p != 0)
-                        continue;
-                    for (int k = r; k < size; k += p)
-                        blocked[k] = true;
-                    break;
+        long total = 0;
+        // For n = 10k, the tests modulo 3 and 7 leave four classes k = r + 21j.
+        for (int r : new int[]{1, 8, 13, 20}) {
+            int length = (size - 1 - r) / 21 + 1;
+            boolean[] blocked = new boolean[length];
+            for (int p = 11; p < 1000; p += 2) {
+                if (!smallPrime(p))
+                    continue;
+                boolean[] forbidden = new boolean[1000];
+                for (int offset : REQUIRED)
+                    forbidden[(p - offset % p) % p] = true;
+                for (int j = 0; j < p; j++) {
+                    int k = (r + 21 * j) % p;
+                    if (forbidden[100 * k * k % p])
+                        for (int i = j; i < length; i += p)
+                            blocked[i] = true;
                 }
             }
-        }
-
-        long total = 0;
-        for (int k = 1; k < size; k++) {
-            long n = 10L * k;
-            if (!blocked[k] && matches(n * n))
-                total += n;
+            if (r == 1)
+                blocked[0] = false; // A required prime for n = 10 can equal p.
+            for (int j = 0; j < length; j++) {
+                if (blocked[j])
+                    continue;
+                long n = 10L * (r + 21 * j);
+                if (matches(n * n))
+                    total += n;
+            }
         }
         System.out.println(total);
     }
