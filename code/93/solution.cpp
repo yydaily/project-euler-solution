@@ -24,7 +24,13 @@ int main() {
         int size = std::bitset<10>(mask).count();
         if (size < 2 || size > 4)
             continue;
-        auto& values = results[mask];
+        std::set<int> targets;
+        auto add = [&](int num, int den) {
+            if (size < 4)
+                results[mask].insert(reduce(num, den));
+            else if (num % den == 0 && num / den > 0)
+                targets.insert(num / den);
+        };
         // Split at the last operation, including the two-pair grouping.
         for (int left = (mask - 1) & mask; left; left = (left - 1) & mask) {
             int right = mask ^ left;
@@ -32,20 +38,20 @@ int main() {
                 continue;
             for (auto [a, b] : results[left]) {
                 for (auto [c, d] : results[right]) {
-                    values.insert(reduce(a * d + b * c, b * d));
-                    values.insert(reduce(a * c, b * d));
-                    values.insert(reduce(a * d - b * c, b * d));
-                    values.insert(reduce(b * c - a * d, b * d));
+                    add(a * d + b * c, b * d);
+                    add(a * c, b * d);
+                    add(a * d - b * c, b * d);
+                    add(b * c - a * d, b * d);
                     if (c != 0)
-                        values.insert(reduce(a * d, b * c));
+                        add(a * d, b * c);
                     if (a != 0)
-                        values.insert(reduce(b * c, a * d));
+                        add(b * c, a * d);
                 }
             }
         }
         if (size == 4) {
             int n = 0;
-            while (values.count({n + 1, 1}))
+            while (targets.count(n + 1))
                 ++n;
             if (n > longest) {
                 longest = n;
