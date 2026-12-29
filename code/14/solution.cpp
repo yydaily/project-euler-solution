@@ -9,18 +9,22 @@ int main() {
     int best = 1;
 
     for (int start = 2; start < limit; ++start) {
-        long long n = start;
-        int steps = 0;
-        // All smaller starting numbers already have a known chain length.
-        while (n >= start) {
-            if (n % 2 == 0)
+        if (start % 2 == 0) {
+            lengths[start] = 1 + lengths[start / 2];
+        } else {
+            // For odd n >= start, 3*n+1 is even and still above start.
+            long long n = (3LL * start + 1) / 2;
+            int steps = 2;
+            while (n >= start) {
+                if (n % 2 != 0) {
+                    n = 3 * n + 1;
+                    ++steps;
+                }
                 n /= 2;
-            else
-                n = 3 * n + 1;
-            ++steps;
+                ++steps;
+            }
+            lengths[start] = steps + lengths[n];
         }
-
-        lengths[start] = steps + lengths[n];
         if (lengths[start] > lengths[best])
             best = start;
     }
