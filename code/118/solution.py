@@ -1,4 +1,4 @@
-from math import isqrt
+from math import gcd, isqrt, prod
 
 FULL = (1 << 9) - 1
 
@@ -15,19 +15,16 @@ def primes_up_to(limit):
 def prime_counts():
     # All nine digits sum to 45, so every possible prime has at most eight digits.
     primes = primes_up_to(10_000)
+    small_primes = set(primes)
+    # The product through 47 fits in 60 bits. Try it before the larger product.
+    first = prod(p for p in primes if p <= 47)
+    rest = prod(p for p in primes if p > 47)
     counts = [0] * (FULL + 1)
 
     def is_prime(n):
-        if n < 10:
-            return n in (2, 3, 5, 7)
-        if n % 10 not in (1, 3, 7, 9) or n % 3 == 0:
-            return False
-        for p in primes:
-            if p * p > n:
-                break
-            if n % p == 0:
-                return False
-        return True
+        if n <= 10_000:
+            return n in small_primes
+        return gcd(n, first) == 1 and gcd(n, rest) == 1
 
     def visit(value, used):
         if value and is_prime(value):
