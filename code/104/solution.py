@@ -31,7 +31,7 @@ def solve():
         if hi >= 10**18:
             prev_lo, lo = prev_lo // 10, lo // 10
             prev_hi, hi = (prev_hi + 9) // 10, (hi + 9) // 10
-        if pandigital(tail) and pandigital(leading(lo, hi)):
+        if tail % 9 == 0 and pandigital(tail) and pandigital(leading(lo, hi)):
             return n
 
 

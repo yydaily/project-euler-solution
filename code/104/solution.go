@@ -43,7 +43,7 @@ func main() {
 			a.scaleDown()
 			b.scaleDown()
 		}
-		if pandigital(tail) && pandigital(b.leading()) {
+		if tail%9 == 0 && pandigital(tail) && pandigital(b.leading()) {
 			fmt.Println(n)
 			return
 		}

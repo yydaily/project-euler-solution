@@ -48,7 +48,7 @@ int main() {
             a.scale_down();
             b.scale_down();
         }
-        if (pandigital(tail) && pandigital(b.leading())) {
+        if (tail % 9 == 0 && pandigital(tail) && pandigital(b.leading())) {
             std::cout << n << '\n';
             return 0;
         }

@@ -40,7 +40,7 @@ class Solver {
                 prevHi = (prevHi + 9) / 10;
                 hi = (hi + 9) / 10;
             }
-            if (pandigital(tail) && pandigital(leading(lo, hi))) {
+            if (tail % 9 == 0 && pandigital(tail) && pandigital(leading(lo, hi))) {
                 System.out.println(n);
                 return;
             }
