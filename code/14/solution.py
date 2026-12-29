@@ -4,17 +4,19 @@ def longest_collatz_start(limit):
     best = 1
 
     for start in range(2, limit):
-        n = start
-        steps = 0
-        # All smaller starting numbers already have a known chain length.
-        while n >= start:
-            if n % 2 == 0:
+        if start % 2 == 0:
+            lengths[start] = 1 + lengths[start // 2]
+        else:
+            # For odd n >= start, 3*n+1 is even and still above start.
+            n = (3 * start + 1) // 2
+            steps = 2
+            while n >= start:
+                if n % 2:
+                    n = 3 * n + 1
+                    steps += 1
                 n //= 2
-            else:
-                n = 3 * n + 1
-            steps += 1
-
-        lengths[start] = steps + lengths[n]
+                steps += 1
+            lengths[start] = steps + lengths[n]
         if lengths[start] > lengths[best]:
             best = start
     return best
