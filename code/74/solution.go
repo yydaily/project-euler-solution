@@ -4,17 +4,27 @@ import "fmt"
 
 var factorial = [...]int{1, 1, 2, 6, 24, 120, 720, 5040, 40320, 362880}
 
+// Seed every member of the three nontrivial cycles given in the problem.
+var lengths = map[int]int{
+	169: 3, 363601: 3, 1454: 3,
+	871: 2, 45361: 2, 872: 2, 45362: 2,
+}
+
 func chainLength(value int) int {
-	seen := make(map[int]bool)
-	for !seen[value] {
-		seen[value] = true
-		sum := 0
-		for ; value > 0; value /= 10 {
-			sum += factorial[value%10]
-		}
-		value = sum
+	if length, ok := lengths[value]; ok {
+		return length
 	}
-	return len(seen)
+
+	sum := 0
+	for n := value; n > 0; n /= 10 {
+		sum += factorial[n%10]
+	}
+	length := 1
+	if sum != value {
+		length += chainLength(sum)
+	}
+	lengths[value] = length
+	return length
 }
 
 func main() {

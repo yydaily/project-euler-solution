@@ -1,19 +1,25 @@
 #include <array>
 #include <iostream>
 #include <unordered_map>
-#include <unordered_set>
 
 constexpr std::array<int, 10> factorial = {1, 1, 2, 6, 24, 120, 720, 5040, 40320, 362880};
 
 int chainLength(int value) {
-    std::unordered_set<int> seen;
-    while (seen.insert(value).second) {
-        int sum = 0;
-        for (; value; value /= 10)
-            sum += factorial[value % 10];
-        value = sum;
-    }
-    return static_cast<int>(seen.size());
+    // Seed every member of the three nontrivial cycles given in the problem.
+    static std::unordered_map<int, int> lengths{
+        {169, 3}, {363601, 3}, {1454, 3},
+        {871, 2}, {45361, 2}, {872, 2}, {45362, 2}
+    };
+    auto it = lengths.find(value);
+    if (it != lengths.end())
+        return it->second;
+
+    int sum = 0;
+    for (int n = value; n; n /= 10)
+        sum += factorial[n % 10];
+    int length = sum == value ? 1 : 1 + chainLength(sum);
+    lengths[value] = length;
+    return length;
 }
 
 int main() {

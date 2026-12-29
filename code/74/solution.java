@@ -1,20 +1,26 @@
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
-import java.util.Set;
 
 class Solver {
     private static final int[] FACTORIAL = {1, 1, 2, 6, 24, 120, 720, 5040, 40320, 362880};
 
+    // Seed every member of the three nontrivial cycles given in the problem.
+    private static final Map<Integer, Integer> lengths = new HashMap<>(Map.of(
+        169, 3, 363601, 3, 1454, 3,
+        871, 2, 45361, 2, 872, 2, 45362, 2
+    ));
+
     static int chainLength(int value) {
-        Set<Integer> seen = new HashSet<>();
-        while (seen.add(value)) {
-            int sum = 0;
-            for (; value > 0; value /= 10)
-                sum += FACTORIAL[value % 10];
-            value = sum;
-        }
-        return seen.size();
+        Integer cached = lengths.get(value);
+        if (cached != null)
+            return cached;
+
+        int sum = 0;
+        for (int n = value; n > 0; n /= 10)
+            sum += FACTORIAL[n % 10];
+        int length = sum == value ? 1 : 1 + chainLength(sum);
+        lengths.put(value, length);
+        return length;
     }
 
     public static void main(String[] args) {

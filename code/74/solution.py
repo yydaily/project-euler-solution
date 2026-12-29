@@ -3,17 +3,24 @@ from math import factorial
 
 FACTORIAL = [factorial(i) for i in range(10)]
 
+# Seed every member of the three nontrivial cycles given in the problem.
+lengths = {
+    169: 3, 363601: 3, 1454: 3,
+    871: 2, 45361: 2, 872: 2, 45362: 2,
+}
+
 
 def chain_length(value):
-    seen = set()
-    while value not in seen:
-        seen.add(value)
-        total = 0
-        while value:
-            value, digit = divmod(value, 10)
-            total += FACTORIAL[digit]
-        value = total
-    return len(seen)
+    if value in lengths:
+        return lengths[value]
+
+    n, total = value, 0
+    while n:
+        n, digit = divmod(n, 10)
+        total += FACTORIAL[digit]
+    length = 1 if total == value else 1 + chain_length(total)
+    lengths[value] = length
+    return length
 
 
 def solve():
