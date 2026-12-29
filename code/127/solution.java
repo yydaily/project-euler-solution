@@ -1,3 +1,4 @@
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 
@@ -21,17 +22,25 @@ class Solver {
                     rad[n] *= p;
         }
 
-        Integer[] candidates = new Integer[limit / 2 - 1];
-        Arrays.setAll(candidates, i -> i + 1);
-        Arrays.sort(candidates, Comparator.comparingInt(a -> rad[a]));
+        ArrayList<Integer> candidates = new ArrayList<>();
+        for (int x = 1; x < limit; x++)
+            if (2L * rad[x] * (rad[x] + 1) < limit)
+                candidates.add(x);
+        candidates.sort(Comparator.comparingInt(x -> rad[x]));
         long total = 0;
         for (int c = 3; c < limit; c++) {
             int bound = c / rad[c];
-            for (int a : candidates) {
-                // b > a >= 1, so rad(b) is at least 2.
-                if (2 * rad[a] >= bound)
+            if (bound <= 2)
+                continue;
+            for (int x : candidates) {
+                // Choose x by its smaller radical, not its numerical value.
+                int r = rad[x];
+                if (r * (r + 1) >= bound)
                     break;
-                if (2 * a < c && (long) rad[a] * rad[c - a] < bound && gcd(a, c) == 1)
+                if (x >= c)
+                    continue;
+                int s = rad[c - x];
+                if (r < s && (long) r * s < bound && gcd(x, c) == 1)
                     total += c;
             }
         }
