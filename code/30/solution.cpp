@@ -1,5 +1,7 @@
 #include <array>
 #include <iostream>
+#include <unordered_map>
+#include <vector>
 using namespace std;
 
 int main() {
@@ -7,15 +9,27 @@ int main() {
     for (int d = 0; d <= 9; ++d)
         fifthPowers[d] = d * d * d * d * d;
 
-    // Seven digits can contribute at most 7 * 9^5, less than 1,000,000.
+    // Split n into two blocks of at most three decimal digits.
+    constexpr int base = 1000;
+    array<int, base> powerSum{};
+    for (int i = 1; i < base; ++i)
+        powerSum[i] = powerSum[i / 10] + fifthPowers[i % 10];
+
     const int limit = 6 * fifthPowers[9];
-    int total       = 0;
-    for (int n = 10; n <= limit; ++n) {
-        int sum = 0;
-        for (int digits = n; digits > 0; digits /= 10)
-            sum += fifthPowers[digits % 10];
-        if (sum == n)
-            total += n;
+    unordered_map<int, vector<int>> highParts;
+    for (int a = 0; a <= limit / base; ++a)
+        highParts[base * a - powerSum[a]].push_back(a);
+
+    int total = 0;
+    for (int b = 0; b < base; ++b) {
+        auto it = highParts.find(powerSum[b] - b);
+        if (it == highParts.end())
+            continue;
+        for (int a : it->second) {
+            int n = base * a + b;
+            if (n >= 10)
+                total += n;
+        }
     }
     cout << total << '\n';
     return 0;
