@@ -1,3 +1,4 @@
+from itertools import combinations
 from math import isqrt
 
 
@@ -16,7 +17,7 @@ def minimum_sum(size, bound):
     scale = {p: 10 ** len(str(p)) for p in candidates}
     best = bound
 
-    def compatible(a, b):
+    def passes(a, b, exact=False):
         if (a + b) % 3 == 0:
             return False
         ab = a * scale[b] + b
@@ -27,16 +28,27 @@ def minimum_sum(size, bound):
         for p in primes:
             if p > limit:
                 break
+            # Only reject composites here. Verify full sets by trial division.
+            if not exact and p > 47:
+                return pow(2, ab - 1, ab) == 1 and pow(2, ba - 1, ba) == 1
             if product % p == 0:
                 return False
         return True
+
+    selected = []
 
     def search(options, need, total):
         nonlocal best
         if len(options) < need:
             return
         if need == 1:
-            best = min(best, total + options[0])
+            for p in options:
+                if total + p >= best:
+                    break
+                pairs = combinations(selected + [p], 2)
+                if all(passes(a, b, exact=True) for a, b in pairs):
+                    best = total + p
+                    break
             return
 
         for i, p in enumerate(options):
@@ -48,9 +60,11 @@ def minimum_sum(size, bound):
             for q in options[i + 1:]:
                 if q >= cutoff:
                     break
-                if compatible(p, q):
+                if passes(p, q):
                     remaining.append(q)
+            selected.append(p)
             search(remaining, need - 1, total + p)
+            selected.pop()
 
     search(candidates, size, 0)
     if best == bound:
