@@ -12,24 +12,47 @@ func gcd(a, b int64) int64 {
 	return a
 }
 
+func squarefreePart(n int64) int64 {
+	for d := int64(2); d*d <= n; d++ {
+		for n%(d*d) == 0 {
+			n /= d * d
+		}
+	}
+	return n
+}
+
 func main() {
 	const limit = 1_000_000_000_000
 	squares := make(map[int64]bool)
-	for a := int64(2); a*a*a+1 < limit; a++ {
-		cube := a * a * a
-		for b := int64(1); b < a && cube*b+b*b < limit; b++ {
-			if gcd(a, b) != 1 {
+	for b := int64(1); ; b++ {
+		minCube := (b + 1) * (b + 1) * (b + 1)
+		if minCube*b+b*b >= limit {
+			break
+		}
+		required := squarefreePart(b)
+		for s := int64(1); s <= b; s++ {
+			// The squarefree part of c must divide b, and vice versa.
+			if b%s != 0 || squarefreePart(s) != s {
 				continue
 			}
-			// The progression is c*b^2, c*a*b, c*a^2.
-			for c := int64(1); ; c++ {
-				n := c * (cube*b*c + b*b)
-				if n >= limit {
+			for t := int64(1); ; t++ {
+				c := s * t * t
+				leading, offset := b*c*c, b*b*c
+				if minCube*leading+offset >= limit {
 					break
 				}
-				root := int64(math.Sqrt(float64(n)))
-				if root*root == n {
-					squares[n] = true
+				if c%required != 0 {
+					continue
+				}
+				for a := b + 1; ; a++ {
+					n := a*a*a*leading + offset
+					if n >= limit {
+						break
+					}
+					root := int64(math.Sqrt(float64(n)))
+					if root*root == n && gcd(a, b) == 1 {
+						squares[n] = true
+					}
 				}
 			}
 		}
