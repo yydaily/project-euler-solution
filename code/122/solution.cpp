@@ -14,6 +14,9 @@ bool search(int chain[], int depth, int target, int remaining) {
     int factor = 1 << (remaining - 1);
     int lower = std::max(chain[depth] + 1, (target + factor - 1) / factor);
     std::bitset<limit + 1> seen;
+    if (remaining == 2)
+        for (int i = 0; i <= depth; ++i)
+            seen[chain[i]] = true;
     for (int i = depth; i >= 0 && 2 * chain[i] >= lower; --i) {
         for (int j = i; j >= 0; --j) {
             int value = chain[i] + chain[j];
@@ -22,6 +25,14 @@ bool search(int chain[], int depth, int target, int remaining) {
             if (value > target || seen[value])
                 continue;
             seen[value] = true;
+            if (value == target)
+                return true;
+            if (remaining == 2) {
+                // The final sum must use value, or it was already a one-step candidate.
+                if (2 * value == target || (target - value <= chain[depth] && seen[target - value]))
+                    return true;
+                continue;
+            }
             chain[depth + 1] = value;
             if (search(chain, depth + 1, target, remaining - 1))
                 return true;
