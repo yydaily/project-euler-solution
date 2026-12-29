@@ -1,6 +1,9 @@
 from pathlib import Path
 
 
+CANDIDATE_COUNT = [bin(mask).count("1") for mask in range(1 << 10)]
+
+
 def solve(grid):
     rows, cols, boxes = [0] * 9, [0] * 9, [0] * 9
     empty = []
@@ -16,22 +19,21 @@ def solve(grid):
 
     def search():
         best, count = None, 10
-        for cell in empty:
+        for index, cell in enumerate(empty):
             pos, r, c, box = cell
-            if grid[pos]:
-                continue
             mask = 0x3FE & ~(rows[r] | cols[c] | boxes[box])
             if not mask:
                 return False
-            size = bin(mask).count("1")
+            size = CANDIDATE_COUNT[mask]
             if size < count:
-                best, choices, count = cell, mask, size
+                best, choices, count = index, mask, size
                 if count == 1:
                     break
         if best is None:
             return True
 
-        pos, r, c, box = best
+        cell = empty.pop(best)
+        pos, r, c, box = cell
         while choices:
             bit = choices & -choices
             choices ^= bit
@@ -45,6 +47,7 @@ def solve(grid):
             cols[c] ^= bit
             boxes[box] ^= bit
             grid[pos] = 0
+        empty.insert(best, cell)
         return False
 
     if not search():
