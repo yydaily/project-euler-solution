@@ -33,6 +33,7 @@ func main() {
 
 	// A factor <= 215 forces n/phi(n) >= 215/214. Require a strict improvement.
 	best, bestPhi := int64(cutoff), int64(cutoff-1)
+	high := 0
 	for i := len(primes) - 1; i >= 0; i-- {
 		p := primes[i]
 		if p*p > limit {
@@ -41,20 +42,23 @@ func main() {
 		if p*bestPhi >= (p-1)*best {
 			break
 		}
-		for _, q := range primes {
-			if q <= p {
-				continue
-			}
+		// As p decreases, the largest feasible q never decreases.
+		for high < len(primes) && p*primes[high] <= limit {
+			high++
+		}
+		for j := high - 1; j > i; j-- {
+			q := primes[j]
 			n := p * q
-			if n > limit {
-				break
-			}
 			phi := (p - 1) * (q - 1)
-			if n*bestPhi >= best*phi || (n-phi)%9 != 0 {
+			if n*bestPhi >= best*phi {
+				break // Smaller q only increases the ratio.
+			}
+			if (n-phi)%9 != 0 {
 				continue
 			}
 			if sameDigits(n, phi) {
 				best, bestPhi = n, phi
+				break
 			}
 		}
 	}
