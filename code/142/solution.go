@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"math"
+	"sort"
 )
 
 func isSquare(n int) bool {
@@ -10,27 +11,58 @@ func isSquare(n int) bool {
 	return root*root == n
 }
 
-func main() {
-	// Both x+z and x-z are squares with square complements in A = x+y.
-	best := 0
-	for h := 1; best == 0 || h*h < best; h++ {
-		a := h * h
-		var legs []int
-		for i := 1; i < h; i++ {
-			c := i * i
-			if !isSquare(a - c) {
+func gcd(a, b int) int {
+	for b != 0 {
+		a, b = b, a%b
+	}
+	return a
+}
+
+func legSquares(low int) [][]int {
+	// Group both squared legs by hypotenuse in [low, 2*low).
+	groups := make([][]int, low)
+	high := 2 * low
+	for m := 2; m*m < high; m++ {
+		for n := 1 + m%2; n < m; n += 2 {
+			base := m*m + n*n
+			if base >= high {
+				break
+			}
+			if gcd(m, n) != 1 {
 				continue
 			}
-			for _, d := range legs {
-				b := c + d - a // x-y
-				if b > 0 && (c-d)%2 == 0 && isSquare(b) {
-					total := a + (c-d)/2
-					if best == 0 || total < best {
-						best = total
+			first := (low + base - 1) / base * base
+			for h := first; h < high; h += base {
+				k := h / base
+				u, v := k*(m*m-n*n), 2*k*m*n
+				groups[h-low] = append(groups[h-low], u*u, v*v)
+			}
+		}
+	}
+	return groups
+}
+
+func main() {
+	best := 0
+	for low := 1; best == 0 || low*low < best; low *= 2 {
+		for offset, legs := range legSquares(low) {
+			h := low + offset
+			a := h * h
+			if best != 0 && a >= best {
+				break
+			}
+			sort.Ints(legs)
+			for i, c := range legs {
+				for _, d := range legs[:i] {
+					b := c + d - a // x-y
+					if b > 0 && (c-d)%2 == 0 && isSquare(b) {
+						total := a + (c-d)/2
+						if best == 0 || total < best {
+							best = total
+						}
 					}
 				}
 			}
-			legs = append(legs, c)
 		}
 	}
 	fmt.Println(best)
