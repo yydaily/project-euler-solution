@@ -10,21 +10,22 @@ func gcd(a, b int) int {
 }
 
 func main() {
-	const limit = 1500000
-	count := make([]byte, limit+1)
-	for m := 2; 2*m*(m+1) <= limit; m++ {
+	// Every perimeter is even, so index by half the perimeter.
+	const halfLimit = 1500000 / 2
+	count := make([]byte, halfLimit+1)
+	for m := 2; m*(m+1) <= halfLimit; m++ {
 		// Opposite parity and coprimality generate each primitive triple once.
 		for n := 1 + m%2; n < m; n += 2 {
-			perimeter := 2 * m * (m + n)
-			if perimeter > limit {
+			half := m * (m + n)
+			if half > halfLimit {
 				break
 			}
 			if gcd(m, n) != 1 {
 				continue
 			}
-			for length := perimeter; length <= limit; length += perimeter {
-				if count[length] < 2 {
-					count[length]++
+			for h := half; h <= halfLimit; h += half {
+				if count[h] < 2 {
+					count[h]++
 				}
 			}
 		}

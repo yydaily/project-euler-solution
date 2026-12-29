@@ -9,19 +9,20 @@ class Solver {
     }
 
     public static void main(String[] args) {
-        final int limit = 1_500_000;
-        byte[] count = new byte[limit + 1];
-        for (int m = 2; 2 * m * (m + 1) <= limit; m++) {
+        // Every perimeter is even, so index by half the perimeter.
+        final int halfLimit = 1_500_000 / 2;
+        byte[] count = new byte[halfLimit + 1];
+        for (int m = 2; m * (m + 1) <= halfLimit; m++) {
             // Opposite parity and coprimality generate each primitive triple once.
             for (int n = 1 + m % 2; n < m; n += 2) {
-                int perimeter = 2 * m * (m + n);
-                if (perimeter > limit)
+                int half = m * (m + n);
+                if (half > halfLimit)
                     break;
                 if (gcd(m, n) != 1)
                     continue;
-                for (int length = perimeter; length <= limit; length += perimeter)
-                    if (count[length] < 2)
-                        count[length]++;
+                for (int h = half; h <= halfLimit; h += half)
+                    if (count[h] < 2)
+                        count[h]++;
             }
         }
         int answer = 0;
