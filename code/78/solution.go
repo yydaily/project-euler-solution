@@ -5,23 +5,29 @@ import "fmt"
 func main() {
 	const mod = 1_000_000
 	partitions := []int64{1} // p(0) = 1
+	var positive, negative []int
+	k, first, second := 1, 1, 2
 	for n := 1; ; n++ {
-		var total int64
-		for k := 1; ; k++ {
-			first := k * (3*k - 1) / 2
-			if first > n {
-				break
-			}
-			// The two offsets for k have the same sign.
-			pair := partitions[n-first]
-			if first+k <= n {
-				pair += partitions[n-first-k]
-			}
+		// Activate each offset once, as soon as p(n - offset) is defined.
+		if n == first || n == second {
 			if k%2 == 1 {
-				total += pair
+				positive = append(positive, n)
 			} else {
-				total -= pair
+				negative = append(negative, n)
 			}
+			if n == second {
+				k++
+				first = k * (3*k - 1) / 2
+				second = first + k
+			}
+		}
+
+		var total int64
+		for _, offset := range positive {
+			total += partitions[n-offset]
+		}
+		for _, offset := range negative {
+			total -= partitions[n-offset]
 		}
 		residue := total % mod
 		if residue == 0 {
