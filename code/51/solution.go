@@ -17,12 +17,12 @@ func familySize(composite []bool, base, step int, leading bool) int {
 }
 
 func main() {
-	// A six-digit family exists, so covering all numbers up to six digits suffices.
+	// The units digit is fixed, so every query is odd. Mark only odd composites.
 	const limit = 1_000_000
 	composite := make([]bool, limit)
-	for p := 2; p*p < limit; p++ {
+	for p := 3; p*p < limit; p += 2 {
 		if !composite[p] {
-			for m := p * p; m < limit; m += p {
+			for m := p * p; m < limit; m += 2 * p {
 				composite[m] = true
 			}
 		}

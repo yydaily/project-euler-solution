@@ -10,12 +10,12 @@ class Solver {
     }
 
     public static void main(String[] args) {
-        // A six-digit family exists, so covering all numbers up to six digits suffices.
+        // The units digit is fixed, so every query is odd. Mark only odd composites.
         final int limit = 1_000_000;
         boolean[] composite = new boolean[limit];
-        for (int p = 2; p * p < limit; p++) {
+        for (int p = 3; p * p < limit; p += 2) {
             if (!composite[p]) {
-                for (int m = p * p; m < limit; m += p) {
+                for (int m = p * p; m < limit; m += 2 * p) {
                     composite[m] = true;
                 }
             }
