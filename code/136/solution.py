@@ -1,16 +1,35 @@
 from math import isqrt
 
-limit = 50_000_000
-# Index i represents the odd number 2i + 1.
-prime = bytearray(b'\x01') * (limit // 2)
-prime[0] = 0
-for p in range(3, isqrt(limit - 1) + 1, 2):
-    if prime[p // 2]:
-        start = p * p // 2
-        prime[start::p] = bytes((len(prime) - 1 - start) // p + 1)
 
-count = 2  # 4 and 16
-count += prime[1::2].count(1)  # p = 3 mod 4
-count += prime.count(1, 0, limit // 8)  # 4p < limit
-count += prime.count(1, 0, limit // 32)  # 16p < limit
-print(count)
+def count_unique(limit):
+    n = limit - 1
+    root = isqrt(n)
+    # Store distinct values of n // i in decreasing order.
+    bounds = [n // i for i in range(1, n // (root + 1) + 1)]
+    bounds.extend(range(root, 0, -1))
+    one = {x: (x - 1) // 4 for x in bounds}
+    three = {x: (x + 1) // 4 for x in bounds}
+
+    for p in range(3, root + 1, 2):
+        base1, base3 = one[p - 1], three[p - 1]
+        if one[p] == base1 and three[p] == base3:
+            continue
+        # Multiplication by 3 mod 4 swaps the two residue classes.
+        target1, target3 = (one, three) if p % 4 == 1 else (three, one)
+        square = p * p
+        for x in bounds:
+            if x < square:
+                break
+            q = x // p
+            target1[x] -= one[q] - base1
+            target3[x] -= three[q] - base3
+
+    count = three.get(n, 0)
+    for factor in (4, 16):
+        if n >= factor:
+            bound = n // factor
+            count += 1 + one[bound] + three[bound]
+    return count
+
+
+print(count_unique(50_000_000))
