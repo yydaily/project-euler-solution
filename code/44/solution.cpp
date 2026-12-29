@@ -1,5 +1,6 @@
 #include <cmath>
 #include <iostream>
+#include <vector>
 
 long long pentagonal(long long n) {
     return n * (3 * n - 1) / 2;
@@ -11,21 +12,37 @@ bool is_pentagonal(long long value) {
     return root * root == discriminant && root % 6 == 5;
 }
 
+std::vector<long long> divisors(long long value) {
+    std::vector<long long> result;
+    for (long long d = 1; d * d <= value; ++d) {
+        if (value % d != 0)
+            continue;
+        result.push_back(d);
+        if (d * d != value)
+            result.push_back(value / d);
+    }
+    return result;
+}
+
 int main() {
-    // Search differences in increasing order, so the first match is minimal.
+    // The first successful difference is minimal.
     for (long long n = 1;; ++n) {
         long long difference = pentagonal(n);
-        // For gap = k - j, P(n) = P(k) - P(j) = P(gap) + 3 * gap * j.
-        // Thus gap < n and gap = n (mod 3), since P(i) = i (mod 3).
-        for (long long gap = n - 3; gap > 0; gap -= 3) {
-            long long remaining = difference - pentagonal(gap);
-            if (remaining % (3 * gap) != 0)
-                continue;
-
-            long long j = remaining / (3 * gap);
-            if (is_pentagonal(2 * pentagonal(j) + difference)) {
-                std::cout << difference << '\n';
-                return 0;
+        // 2P(n) = n(3n-1) = gap * (6j + 3gap - 1).
+        // The two factors n and 3n-1 are coprime.
+        auto right = divisors(3 * n - 1);
+        for (long long a : divisors(n)) {
+            for (long long b : right) {
+                long long gap = a * b;
+                if (gap >= n)
+                    continue;
+                long long six_j = 2 * difference / gap - 3 * gap + 1;
+                if (six_j % 6 != 0)
+                    continue;
+                if (is_pentagonal(2 * pentagonal(six_j / 6) + difference)) {
+                    std::cout << difference << '\n';
+                    return 0;
+                }
             }
         }
     }

@@ -15,22 +15,41 @@ func isPentagonal(value int64) bool {
 	return root*root == discriminant && root%6 == 5
 }
 
+func divisors(value int64) []int64 {
+	var result []int64
+	for d := int64(1); d*d <= value; d++ {
+		if value%d != 0 {
+			continue
+		}
+		result = append(result, d)
+		if d*d != value {
+			result = append(result, value/d)
+		}
+	}
+	return result
+}
+
 func main() {
-	// Search differences in increasing order, so the first match is minimal.
+	// The first successful difference is minimal.
 	for n := int64(1); ; n++ {
 		difference := pentagonal(n)
-		// For gap = k - j, P(n) = P(k) - P(j) = P(gap) + 3 * gap * j.
-		// Thus gap < n and gap = n (mod 3), since P(i) = i (mod 3).
-		for gap := n - 3; gap > 0; gap -= 3 {
-			remaining := difference - pentagonal(gap)
-			if remaining%(3*gap) != 0 {
-				continue
-			}
-
-			j := remaining / (3 * gap)
-			if isPentagonal(2*pentagonal(j) + difference) {
-				fmt.Println(difference)
-				return
+		// 2P(n) = n(3n-1) = gap * (6j + 3gap - 1).
+		// The two factors n and 3n-1 are coprime.
+		right := divisors(3*n - 1)
+		for _, a := range divisors(n) {
+			for _, b := range right {
+				gap := a * b
+				if gap >= n {
+					continue
+				}
+				sixJ := 2*difference/gap - 3*gap + 1
+				if sixJ%6 != 0 {
+					continue
+				}
+				if isPentagonal(2*pentagonal(sixJ/6) + difference) {
+					fmt.Println(difference)
+					return
+				}
 			}
 		}
 	}

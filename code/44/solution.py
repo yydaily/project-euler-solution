@@ -12,16 +12,31 @@ def is_pentagonal(value):
     return root * root == discriminant and root % 6 == 5
 
 
+def divisors(value):
+    result = []
+    for d in range(1, isqrt(value) + 1):
+        if value % d == 0:
+            result.append(d)
+            if d * d != value:
+                result.append(value // d)
+    return result
+
+
 def minimum_difference():
-    # Search differences in increasing order, so the first match is minimal.
+    # The first successful difference is minimal.
     for n in count(1):
         difference = pentagonal(n)
-        # For gap = k - j, P(n) = P(k) - P(j) = P(gap) + 3 * gap * j.
-        # Thus gap < n and gap = n (mod 3), since P(i) = i (mod 3).
-        for gap in range(n - 3, 0, -3):
-            j, remainder = divmod(difference - pentagonal(gap), 3 * gap)
-            if remainder == 0 and is_pentagonal(2 * pentagonal(j) + difference):
-                return difference
+        # 2P(n) = n(3n-1) = gap * (6j + 3gap - 1).
+        # The two factors n and 3n-1 are coprime.
+        right = divisors(3 * n - 1)
+        for a in divisors(n):
+            for b in right:
+                gap = a * b
+                if gap >= n:
+                    continue
+                six_j = 2 * difference // gap - 3 * gap + 1
+                if six_j % 6 == 0 and is_pentagonal(2 * pentagonal(six_j // 6) + difference):
+                    return difference
 
 
 print(minimum_difference())
