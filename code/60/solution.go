@@ -31,6 +31,18 @@ func sieve(limit int) []int {
 	return primes
 }
 
+// A failed Fermat test proves compositeness. Passing is only a filter.
+func passesFermat(n int64) bool {
+	power, value := int64(2), int64(1)
+	for k := n - 1; k > 0; k /= 2 {
+		if k%2 == 1 {
+			value = value * power % n
+		}
+		power = power * power % n
+	}
+	return value == 1
+}
+
 func minimumSum(size, bound int) int {
 	// Every member is below bound. Cover the square root of every concatenation.
 	primes := sieve(int(math.Sqrt(float64(bound) * float64(scale(bound-1)))))
@@ -43,7 +55,7 @@ func minimumSum(size, bound int) int {
 		}
 	}
 
-	compatible := func(a, b int) bool {
+	passes := func(a, b int, exact bool) bool {
 		if (a+b)%3 == 0 {
 			return false
 		}
@@ -56,8 +68,26 @@ func minimumSum(size, bound int) int {
 			if int64(p)*int64(p) > max(ab, ba) {
 				break
 			}
+			if !exact && p > 47 {
+				return passesFermat(ab) && passesFermat(ba)
+			}
 			if product%int64(p) == 0 {
 				return false
+			}
+		}
+		return true
+	}
+
+	var selected []int
+	verify := func(last int) bool {
+		for i, a := range selected {
+			if !passes(a, last, true) {
+				return false
+			}
+			for _, b := range selected[:i] {
+				if !passes(b, a, true) {
+					return false
+				}
 			}
 		}
 		return true
@@ -70,7 +100,15 @@ func minimumSum(size, bound int) int {
 			return
 		}
 		if need == 1 {
-			best = min(best, total+options[0])
+			for _, p := range options {
+				if total+p >= best {
+					break
+				}
+				if verify(p) {
+					best = total + p
+					break
+				}
+			}
 			return
 		}
 		for i, p := range options {
@@ -84,11 +122,13 @@ func minimumSum(size, bound int) int {
 				if q >= cutoff {
 					break
 				}
-				if compatible(p, q) {
+				if passes(p, q, false) {
 					remaining = append(remaining, q)
 				}
 			}
+			selected = append(selected, p)
 			search(remaining, need-1, total+p)
+			selected = selected[:len(selected)-1]
 		}
 	}
 	search(candidates, size, 0)

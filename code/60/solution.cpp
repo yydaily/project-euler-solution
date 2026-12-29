@@ -25,6 +25,17 @@ std::vector<int> sieve(int limit) {
     return primes;
 }
 
+// A failed Fermat test proves compositeness. Passing is only a filter.
+bool passesFermat(long long n) {
+    long long power = 2, value = 1;
+    for (long long k = n - 1; k > 0; k /= 2) {
+        if (k % 2)
+            value = value * power % n;
+        power = power * power % n;
+    }
+    return value == 1;
+}
+
 int minimumSum(int size, int bound) {
     // Every member is below bound. Cover the square root of every concatenation.
     auto primes = sieve(static_cast<int>(std::sqrt(1LL * bound * scale(bound - 1))));
@@ -36,7 +47,7 @@ int minimumSum(int size, int bound) {
         }
     }
 
-    auto compatible = [&](int a, int b) {
+    auto passes = [&](int a, int b, bool exact) {
         if ((a + b) % 3 == 0)
             return false;
         long long ab = 1LL * a * factors[b] + b;
@@ -47,8 +58,22 @@ int minimumSum(int size, int bound) {
         for (int p : primes) {
             if (1LL * p * p > std::max(ab, ba))
                 break;
+            if (!exact && p > 47)
+                return passesFermat(ab) && passesFermat(ba);
             if (product % p == 0)
                 return false;
+        }
+        return true;
+    };
+
+    std::vector<int> selected;
+    auto verify = [&](int last) {
+        for (std::size_t i = 0; i < selected.size(); ++i) {
+            if (!passes(selected[i], last, true))
+                return false;
+            for (std::size_t j = 0; j < i; ++j)
+                if (!passes(selected[j], selected[i], true))
+                    return false;
         }
         return true;
     };
@@ -59,7 +84,14 @@ int minimumSum(int size, int bound) {
         if (n < need)
             return;
         if (need == 1) {
-            best = std::min(best, total + options.front());
+            for (int p : options) {
+                if (total + p >= best)
+                    break;
+                if (verify(p)) {
+                    best = total + p;
+                    break;
+                }
+            }
             return;
         }
 
@@ -71,9 +103,11 @@ int minimumSum(int size, int bound) {
             int cutoff = best - total - (need - 1) * p;
             std::vector<int> remaining;
             for (int j = i + 1; j < n && options[j] < cutoff; ++j)
-                if (compatible(p, options[j]))
+                if (passes(p, options[j], false))
                     remaining.push_back(options[j]);
+            selected.push_back(p);
             self(self, remaining, need - 1, total + p);
+            selected.pop_back();
         }
     };
     search(search, candidates, size, 0);

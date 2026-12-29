@@ -4,6 +4,7 @@ import java.util.List;
 class Solver {
     private final List<Integer> primes = new ArrayList<>();
     private final List<Integer> candidates = new ArrayList<>();
+    private final List<Integer> selected = new ArrayList<>();
     private final long[] factors;
     private int best;
 
@@ -38,7 +39,19 @@ class Solver {
         }
     }
 
-    private boolean compatible(int a, int b) {
+    // A failed Fermat test proves compositeness. Passing is only a filter.
+    private static boolean passesFermat(long n) {
+        long power = 2, value = 1;
+        for (long k = n - 1; k > 0; k /= 2) {
+            if (k % 2 == 1) {
+                value = value * power % n;
+            }
+            power = power * power % n;
+        }
+        return value == 1;
+    }
+
+    private boolean passes(int a, int b, boolean exact) {
         if ((a + b) % 3 == 0) {
             return false;
         }
@@ -51,8 +64,26 @@ class Solver {
             if ((long) p * p > Math.max(ab, ba)) {
                 break;
             }
+            if (!exact && p > 47) {
+                return passesFermat(ab) && passesFermat(ba);
+            }
             if (product % p == 0) {
                 return false;
+            }
+        }
+        return true;
+    }
+
+    private boolean verify(int last) {
+        for (int i = 0; i < selected.size(); i++) {
+            int a = selected.get(i);
+            if (!passes(a, last, true)) {
+                return false;
+            }
+            for (int j = 0; j < i; j++) {
+                if (!passes(selected.get(j), a, true)) {
+                    return false;
+                }
             }
         }
         return true;
@@ -63,7 +94,15 @@ class Solver {
             return;
         }
         if (need == 1) {
-            best = Math.min(best, total + options.get(0));
+            for (int p : options) {
+                if (total + p >= best) {
+                    break;
+                }
+                if (verify(p)) {
+                    best = total + p;
+                    break;
+                }
+            }
             return;
         }
 
@@ -80,11 +119,13 @@ class Solver {
                 if (q >= cutoff) {
                     break;
                 }
-                if (compatible(p, q)) {
+                if (passes(p, q, false)) {
                     remaining.add(q);
                 }
             }
+            selected.add(p);
             search(remaining, need - 1, total + p);
+            selected.remove(selected.size() - 1);
         }
     }
 
