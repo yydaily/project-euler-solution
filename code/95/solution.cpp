@@ -4,27 +4,30 @@
 
 int main() {
     constexpr int limit = 1'000'000;
-    std::vector<int> successor(limit + 1);
-    for (int d = 1; d <= limit / 2; ++d)
-        for (int m = 2 * d; m <= limit; m += d)
-            successor[m] += d;
+    // Add divisors containing p, reusing smaller multiples of p already updated.
+    std::vector<int> sigma(limit + 1, 1);
+    for (int p = 2; p <= limit; ++p)
+        if (sigma[p] == 1)
+            for (int m = 1; m <= limit / p; ++m)
+                sigma[p * m] += p * sigma[m];
 
-    // 0 = unseen, -1 = finished, positive = 1-based position on this path.
-    std::vector<int> position(limit + 1), path;
+    // Positive = divisor sum, negative = negated 1-based position, zero = finished.
+    std::vector<int> path;
     int best_length = 0, best_member = 0;
     for (int start = 1; start <= limit; ++start) {
-        if (position[start] != 0)
+        if (sigma[start] == 0)
             continue;
         path.clear();
         int value = start;
-        while (value > 0 && value <= limit && position[value] == 0) {
+        while (value > 0 && value <= limit && sigma[value] > 0) {
             path.push_back(value);
-            position[value] = static_cast<int>(path.size());
-            value = successor[value];
+            int successor = sigma[value] - value;
+            sigma[value] = -static_cast<int>(path.size());
+            value = successor;
         }
 
-        if (value > 0 && value <= limit && position[value] > 0) {
-            int first = position[value] - 1;
+        if (value > 0 && value <= limit && sigma[value] < 0) {
+            int first = -sigma[value] - 1;
             int length = static_cast<int>(path.size()) - first;
             int member = *std::min_element(path.begin() + first, path.end());
             if (length > best_length || (length == best_length && member < best_member)) {
@@ -33,7 +36,7 @@ int main() {
             }
         }
         for (int node : path)
-            position[node] = -1;
+            sigma[node] = 0;
     }
     std::cout << best_member << '\n';
 }
