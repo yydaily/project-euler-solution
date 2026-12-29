@@ -1,26 +1,40 @@
 from math import gcd, isqrt
 
 
+def squarefree_part(n):
+    for d in range(2, isqrt(n) + 1):
+        while n % (d * d) == 0:
+            n //= d * d
+    return n
+
+
 def progressive_squares(limit):
     squares = set()
-    a = 2
-    while a**3 + 1 < limit:
-        cube = a**3
-        for b in range(1, a):
-            if cube * b + b * b >= limit:
-                break
-            if gcd(a, b) != 1:
+    b = 1
+    while (b + 1)**3 * b + b * b < limit:
+        required = squarefree_part(b)
+        for s in range(1, b + 1):
+            # The squarefree part of c must divide b, and vice versa.
+            if b % s or squarefree_part(s) != s:
                 continue
-            # The progression is c*b^2, c*a*b, c*a^2.
-            c = 1
+            t = 1
             while True:
-                n = c * (cube * b * c + b * b)
-                if n >= limit:
+                c = s * t * t
+                leading, offset = b * c * c, b * b * c
+                if (b + 1)**3 * leading + offset >= limit:
                     break
-                if isqrt(n)**2 == n:
-                    squares.add(n)
-                c += 1
-        a += 1
+                t += 1
+                if c % required:
+                    continue
+                a = b + 1
+                while True:
+                    n = a * a * a * leading + offset
+                    if n >= limit:
+                        break
+                    if isqrt(n)**2 == n and gcd(a, b) == 1:
+                        squares.add(n)
+                    a += 1
+        b += 1
     return squares
 
 
