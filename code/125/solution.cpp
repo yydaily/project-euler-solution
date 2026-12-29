@@ -18,6 +18,9 @@ int main() {
             sum += j * j;
             if (sum >= limit)
                 break;
+            // Every eight-digit palindrome is divisible by 11.
+            if (sum >= 10'000'000 && sum < 100'000'000 && sum % 11 != 0)
+                continue;
             if (isPalindrome(sum))
                 palindromes.insert(sum);
         }
