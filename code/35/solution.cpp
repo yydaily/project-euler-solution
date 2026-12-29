@@ -1,5 +1,20 @@
 #include <iostream>
 
+int rotateRight(int n, int place) {
+    return (n % 10) * place + n / 10;
+}
+
+// Only the smallest member counts the distinct rotations in its group.
+int groupSize(int n, int place) {
+    int size = 1;
+    for (int r = rotateRight(n, place); r != n; r = rotateRight(r, place)) {
+        if (r < n)
+            return 0;
+        ++size;
+    }
+    return size;
+}
+
 bool isCircular(int n, int place) {
     int rotation = n;
     do {
@@ -7,7 +22,7 @@ bool isCircular(int n, int place) {
         for (int d = 3; d * d <= rotation; d += 2)
             if (rotation % d == 0)
                 return false;
-        rotation = (rotation % 10) * place + rotation / 10;
+        rotation = rotateRight(rotation, place);
     } while (rotation != n);
     return true;
 }
@@ -20,8 +35,9 @@ int countExtensions(int prefix, int place) {
     // Every digit eventually becomes the units digit.
     for (int digit : {1, 3, 7, 9}) {
         int n = prefix * 10 + digit;
-        if (place > 1 && isCircular(n, place))
-            ++count;
+        int size = groupSize(n, place);
+        if (place > 1 && size > 0 && isCircular(n, place))
+            count += size;
         count += countExtensions(n, place * 10);
     }
     return count;
