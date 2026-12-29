@@ -12,7 +12,7 @@ func gcd(a, b int) int {
 func main() {
 	const limit = 120_000
 	// An edge u < v requires u^2 + uv + v^2 to be a square.
-	edges := make([]map[int]bool, limit)
+	edges := make([][]int, limit)
 	for m := 2; m*m < 3*limit; m++ {
 		for n := 1; n < m && m*(m+2*n) < 3*limit; n++ {
 			u, v := m*m-n*n, n*(2*m+n)
@@ -22,19 +22,27 @@ func main() {
 			factor := gcd(u, v) // Either 1 or 3.
 			u, v = u/factor, v/factor
 			for k := 1; k*(u+v) < limit; k++ {
-				if edges[k*u] == nil {
-					edges[k*u] = make(map[int]bool)
-				}
-				edges[k*u][k*v] = true
+				edges[k*u] = append(edges[k*u], k*v)
 			}
 		}
 	}
 
 	sums := make([]bool, limit+1)
-	for p, larger := range edges {
-		for q := range larger {
-			for r := range edges[q] {
-				if p+q+r <= limit && larger[r] {
+	marked := make([]int, limit)
+	for p := 1; 3*p < limit; p++ {
+		if len(edges[p]) < 2 {
+			continue
+		}
+		// Use p as a stamp so no clearing is needed between vertices.
+		for _, r := range edges[p] {
+			marked[r] = p
+		}
+		for _, q := range edges[p] {
+			if p+2*q >= limit {
+				continue
+			}
+			for _, r := range edges[q] {
+				if marked[r] == p && p+q+r <= limit {
 					sums[p+q+r] = true
 				}
 			}
