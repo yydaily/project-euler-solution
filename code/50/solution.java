@@ -1,3 +1,4 @@
+import java.util.ArrayList;
 import java.util.BitSet;
 
 class Solver {
@@ -17,19 +18,29 @@ class Solver {
         }
 
         // The first k primes give the smallest possible sum of length k.
-        long[] prefix = new long[primes.cardinality() + 1];
-        int count = 0, maxLength = 0;
-        for (int p = primes.nextSetBit(2); p >= 0; p = primes.nextSetBit(p + 1)) {
-            prefix[count + 1] = prefix[count] + p;
-            count++;
-            if (prefix[count] < limit) {
-                maxLength = count;
-            }
+        ArrayList<Long> prefix = new ArrayList<>();
+        prefix.add(0L);
+        int p = primes.nextSetBit(2);
+        while (p >= 0 && prefix.get(prefix.size() - 1) < limit) {
+            prefix.add(prefix.get(prefix.size() - 1) + p);
+            p = primes.nextSetBit(p + 1);
+        }
+        int maxLength = prefix.size() - 1;
+        if (prefix.get(maxLength) >= limit) {
+            maxLength--;
         }
 
         for (int length = maxLength; length > 0; length--) {
-            for (int end = length; end <= count; end++) {
-                long sum = prefix[end] - prefix[end - length];
+            for (int end = length; ; end++) {
+                // Extend the shared prefix only when the window needs another prime.
+                if (end == prefix.size()) {
+                    if (p < 0) {
+                        break;
+                    }
+                    prefix.add(prefix.get(end - 1) + p);
+                    p = primes.nextSetBit(p + 1);
+                }
+                long sum = prefix.get(end) - prefix.get(end - length);
                 if (sum >= limit) {
                     break;  // Moving a fixed-length window right only increases its sum.
                 }
