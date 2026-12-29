@@ -2,6 +2,9 @@
 #include <vector>
 
 int longestPrimeSum(int limit) {
+    if (limit <= 2)
+        return 0;
+
     std::vector<bool> composite(limit);
     for (int p = 2; p * p < limit; ++p) {
         if (!composite[p]) {
@@ -12,17 +15,27 @@ int longestPrimeSum(int limit) {
 
     // The first k primes give the smallest possible sum of length k.
     std::vector<long long> prefix{0};
-    int maxLength = 0;
-    for (int p = 2; p < limit; ++p) {
-        if (!composite[p]) {
+    int p = 2;
+    while (p < limit && prefix.back() < limit) {
+        if (!composite[p])
             prefix.push_back(prefix.back() + p);
-            if (prefix.back() < limit)
-                ++maxLength;
-        }
+        ++p;
     }
+    int maxLength = static_cast<int>(prefix.size()) - 1;
+    if (prefix.back() >= limit)
+        --maxLength;
 
     for (int length = maxLength; length > 0; --length) {
-        for (std::size_t end = length; end < prefix.size(); ++end) {
+        for (std::size_t end = length; ; ++end) {
+            // Extend the shared prefix only when the window needs another prime.
+            if (end == prefix.size()) {
+                while (p < limit && composite[p])
+                    ++p;
+                if (p == limit)
+                    break;
+                prefix.push_back(prefix.back() + p);
+                ++p;
+            }
             long long sum = prefix[end] - prefix[end - length];
             if (sum >= limit)
                 break;  // Moving a fixed-length window right only increases its sum.
