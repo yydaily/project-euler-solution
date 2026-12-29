@@ -4,12 +4,9 @@ import "fmt"
 
 func rectangles(width, height int) int {
 	count := width * (width + 1) * height * (height + 1) / 4
-	// In doubled coordinates a tilted rectangle has a square bounding box.
-	for s := 2; s <= 2*min(width, height); s++ {
-		positions := (2*width - s + 1) * (2*height - s + 1)
-		count += (s - 1) * positions / 2
-	}
-	return count
+	m, M := min(width, height), max(width, height)
+	// Sum all tilted sizes, correcting for the m odd numerators.
+	return count + m*((2*M-m)*(4*m*m-1)-3)/6
 }
 
 func main() {
