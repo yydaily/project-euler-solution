@@ -53,27 +53,45 @@ bool matches(U64 square) {
     return true;
 }
 
+bool smallPrime(int p) {
+    for (int d : primes) {
+        if (d * d > p)
+            break;
+        if (p % d == 0)
+            return false;
+    }
+    return true;
+}
+
 int main() {
-    // n = 10k. Sieve k by the forbidden residues of each required offset.
     constexpr int size = 150000000 / 10;
-    std::vector<bool> blocked(size);
-    for (int p : primes) {
-        for (int r = 0; r < p; ++r) {
-            for (int offset : required) {
-                if ((100 * r * r + offset) % p != 0)
-                    continue;
-                for (int k = r; k < size; k += p)
-                    blocked[k] = true;
-                break;
+    U64 total = 0;
+    // For n = 10k, the tests modulo 3 and 7 leave four classes k = r + 21j.
+    for (int r : {1, 8, 13, 20}) {
+        int length = (size - 1 - r) / 21 + 1;
+        std::vector<bool> blocked(length);
+        for (int p = 11; p < 1000; p += 2) {
+            if (!smallPrime(p))
+                continue;
+            bool forbidden[1000]{};
+            for (int offset : required)
+                forbidden[(p - offset % p) % p] = true;
+            for (int j = 0; j < p; ++j) {
+                int k = (r + 21 * j) % p;
+                if (forbidden[100 * k * k % p])
+                    for (int i = j; i < length; i += p)
+                        blocked[i] = true;
             }
         }
-    }
-
-    U64 total = 0;
-    for (int k = 1; k < size; ++k) {
-        U64 n = 10 * k;
-        if (!blocked[k] && matches(n * n))
-            total += n;
+        if (r == 1)
+            blocked[0] = false; // A required prime for n = 10 can equal p.
+        for (int j = 0; j < length; ++j) {
+            if (blocked[j])
+                continue;
+            U64 n = 10 * (r + 21 * j);
+            if (matches(n * n))
+                total += n;
+        }
     }
     std::cout << total << '\n';
 }
