@@ -5,8 +5,7 @@ def primes_up_to(limit):
     sieve = bytearray([1]) * (limit + 1)
     for p in range(2, isqrt(limit) + 1):
         if sieve[p]:
-            for i in range(p * p, limit + 1, p):
-                sieve[i] = 0
+            sieve[p * p::p] = bytes((limit - p * p) // p + 1)
     return [p for p in range(2, limit + 1) if sieve[p]]
 
 
@@ -14,8 +13,9 @@ def solve(length):
     primes = primes_up_to(isqrt(10**length - 1))
 
     def is_prime(n):
+        limit = isqrt(n)
         for p in primes:
-            if p * p > n:
+            if p > limit:
                 break
             if n % p == 0:
                 return False
@@ -24,12 +24,13 @@ def solve(length):
     def search(d, left, changes, prefix):
         if not left:
             return prefix if is_prime(prefix) else 0
+        reserved = int(left > 1 and d not in (1, 3, 7, 9))
         total = 0
         for digit in range(0 if prefix else 1, 10):
             if left == 1 and prefix and digit not in (1, 3, 7, 9):
                 continue
             remaining = changes - (digit != d)
-            if 0 <= remaining < left:
+            if reserved <= remaining < left:
                 total += search(d, left - 1, remaining, 10 * prefix + digit)
         return total
 

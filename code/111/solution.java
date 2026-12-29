@@ -33,12 +33,13 @@ class Solver {
         if (left == 0)
             return isPrime(prefix) ? prefix : 0;
 
+        int reserved = left > 1 && (d % 2 == 0 || d == 5) ? 1 : 0;
         long sum = 0;
         for (int digit = prefix == 0 ? 1 : 0; digit <= 9; digit++) {
             if (left == 1 && (digit % 2 == 0 || digit == 5))
                 continue;
             int remaining = changes - (digit == d ? 0 : 1);
-            if (remaining >= 0 && remaining < left)
+            if (remaining >= reserved && remaining < left)
                 sum += search(d, left - 1, remaining, 10 * prefix + digit);
         }
         return sum;

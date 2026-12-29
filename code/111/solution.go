@@ -41,6 +41,10 @@ func search(d, left, changes int, prefix int64) int64 {
 		}
 		return 0
 	}
+	reserved := 0
+	if left > 1 && (d%2 == 0 || d == 5) {
+		reserved = 1
+	}
 	var sum int64
 	for digit := 0; digit <= 9; digit++ {
 		if prefix == 0 && digit == 0 {
@@ -53,7 +57,7 @@ func search(d, left, changes int, prefix int64) int64 {
 		if digit != d {
 			remaining--
 		}
-		if remaining >= 0 && remaining < left {
+		if remaining >= reserved && remaining < left {
 			sum += search(d, left-1, remaining, 10*prefix+int64(digit))
 		}
 	}
