@@ -1,22 +1,30 @@
+#include <algorithm>
 #include <iostream>
-#include <numeric>
 #include <vector>
 using namespace std;
 
 int main() {
-    // Store the units digit first so carries move to the next digit.
-    vector<int> digits{1};
-    for (int i = 0; i < 1000; ++i) {
-        int carry = 0;
-        for (int &digit : digits) {
-            int value = 2 * digit + carry;
-            digit     = value % 10;
-            carry     = value / 10;
+    // Each block holds nine decimal digits, least significant block first.
+    constexpr long long base = 1000000000;
+    vector<int> blocks{1};
+    for (int left = 1000; left > 0; left -= 29) {
+        const long long factor = 1LL << min(left, 29);
+        long long carry = 0;
+        for (int &block : blocks) {
+            const long long value = block * factor + carry;
+            block = value % base;
+            carry = value / base;
         }
         if (carry)
-            digits.push_back(carry);
+            blocks.push_back(carry);
     }
 
-    cout << reduce(digits.begin(), digits.end(), 0) << '\n';
+    int sum = 0;
+    for (int block : blocks)
+        while (block > 0) {
+            sum += block % 10;
+            block /= 10;
+        }
+    cout << sum << '\n';
     return 0;
 }
