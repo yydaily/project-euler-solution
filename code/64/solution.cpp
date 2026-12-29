@@ -3,19 +3,21 @@
 
 int period(int n) {
     int root = static_cast<int>(std::sqrt(n));
-    int firstD = n - root * root;
-    if (firstD == 0)
-        return 0;
+    int m = root, d = n - root * root;
+    if (d <= 1)
+        return d;  // Perfect square or period one.
 
-    // The first complete quotient after the integer part is (sqrt(n) + root) / firstD.
-    int m = root, d = firstD, length = 0;
-    do {
-        int a = (root + m) / d;
-        m = a * d - m;
-        d = (n - m * m) / d;
-        ++length;
-    } while (m != root || d != firstD);
-    return length;
+    // The first unchanged half-step marks the center of the period.
+    for (int length = 2; ; length += 2) {
+        int nextM = (root + m) / d * d - m;
+        if (nextM == m)
+            return length;
+        int nextD = (n - nextM * nextM) / d;
+        if (nextD == d)
+            return length + 1;
+        m = nextM;
+        d = nextD;
+    }
 }
 
 int main() {

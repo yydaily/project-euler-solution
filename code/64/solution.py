@@ -3,20 +3,21 @@ from math import isqrt
 
 def period(n):
     root = isqrt(n)
-    first_d = n - root * root
-    if first_d == 0:
-        return 0
+    m, d = root, n - root * root
+    if d <= 1:
+        return d  # Perfect square or period one.
 
-    # The first complete quotient after the integer part is (sqrt(n) + root) / first_d.
-    m, d = root, first_d
-    length = 0
+    # The first unchanged half-step marks the center of the period.
+    length = 2
     while True:
-        a = (root + m) // d
-        m = a * d - m
-        d = (n - m * m) // d
-        length += 1
-        if m == root and d == first_d:
+        next_m = (root + m) // d * d - m
+        if next_m == m:
             return length
+        next_d = (n - next_m * next_m) // d
+        if next_d == d:
+            return length + 1
+        m, d = next_m, next_d
+        length += 2
 
 
 if __name__ == "__main__":

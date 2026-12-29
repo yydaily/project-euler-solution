@@ -7,20 +7,22 @@ import (
 
 func period(n int) int {
 	root := int(math.Sqrt(float64(n)))
-	firstD := n - root*root
-	if firstD == 0 {
-		return 0
+	m, d := root, n-root*root
+	if d <= 1 {
+		return d // Perfect square or period one.
 	}
 
-	// The first complete quotient after the integer part is (sqrt(n) + root) / firstD.
-	m, d := root, firstD
-	for length := 1; ; length++ {
-		a := (root + m) / d
-		m = a*d - m
-		d = (n - m*m) / d
-		if m == root && d == firstD {
+	// The first unchanged half-step marks the center of the period.
+	for length := 2; ; length += 2 {
+		nextM := (root+m)/d*d - m
+		if nextM == m {
 			return length
 		}
+		nextD := (n - nextM*nextM) / d
+		if nextD == d {
+			return length + 1
+		}
+		m, d = nextM, nextD
 	}
 }
 
