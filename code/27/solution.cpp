@@ -2,11 +2,25 @@
 #include <vector>
 using namespace std;
 
+constexpr int limit = 1000;
+constexpr int bound = 3 * limit + 2;  // Upper bound for f(2).
+const vector<bool> smallPrime = [] {
+    vector<bool> prime(bound + 1, true);
+    prime[0] = prime[1] = false;
+    for (int p = 2; p * p <= bound; ++p)
+        if (prime[p])
+            for (int m = p * p; m <= bound; m += p)
+                prime[m] = false;
+    return prime;
+}();
+
 bool isPrime(int value) {
     if (value < 2)
         return false;
+    if (value <= bound)
+        return smallPrime[value];
     if (value % 2 == 0)
-        return value == 2;
+        return false;
     for (int d = 3; d * d <= value; d += 2)
         if (value % d == 0)
             return false;
@@ -14,7 +28,6 @@ bool isPrime(int value) {
 }
 
 int main() {
-    constexpr int limit = 1000;
     // The first two values are b and 1 + a + b, both at most 2 * limit.
     vector<int> primes;
     for (int value = 2; value <= 2 * limit; ++value)
