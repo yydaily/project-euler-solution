@@ -1,6 +1,9 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"math/big"
+)
 
 func main() {
 	const limit = 28123
@@ -11,27 +14,24 @@ func main() {
 		}
 	}
 
-	var abundant []int
+	var abundant, shifted, canBeSum big.Int
 	for n := 1; n <= limit; n++ {
 		if divisorSums[n] > n {
-			abundant = append(abundant, n)
+			abundant.SetBit(&abundant, n, 1)
 		}
 	}
 
-	// The list is sorted. Keep one order per pair, including equal terms.
-	canBeSum := make([]bool, limit+1)
-	for _, a := range abundant {
-		for _, b := range abundant {
-			if b > a || a+b > limit {
-				break
-			}
-			canBeSum[a+b] = true
+	// At least one term of a valid pair is at most limit / 2.
+	for a := 1; 2*a <= limit; a++ {
+		if abundant.Bit(a) != 0 {
+			shifted.Lsh(&abundant, uint(a))
+			canBeSum.Or(&canBeSum, &shifted)
 		}
 	}
 
 	total := 0
 	for n := 1; n <= limit; n++ {
-		if !canBeSum[n] {
+		if canBeSum.Bit(n) == 0 {
 			total += n
 		}
 	}
