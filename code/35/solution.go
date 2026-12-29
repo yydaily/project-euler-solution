@@ -2,6 +2,22 @@ package main
 
 import "fmt"
 
+func rotateRight(n, place int) int {
+	return (n%10)*place + n/10
+}
+
+// Only the smallest member counts the distinct rotations in its group.
+func groupSize(n, place int) int {
+	size := 1
+	for r := rotateRight(n, place); r != n; r = rotateRight(r, place) {
+		if r < n {
+			return 0
+		}
+		size++
+	}
+	return size
+}
+
 func isCircular(n, place int) bool {
 	rotation := n
 	for {
@@ -11,7 +27,7 @@ func isCircular(n, place int) bool {
 				return false
 			}
 		}
-		rotation = (rotation%10)*place + rotation/10
+		rotation = rotateRight(rotation, place)
 		if rotation == n {
 			return true
 		}
@@ -27,8 +43,9 @@ func countExtensions(prefix, place int) int {
 	// Every digit eventually becomes the units digit.
 	for _, digit := range [...]int{1, 3, 7, 9} {
 		n := prefix*10 + digit
-		if place > 1 && isCircular(n, place) {
-			count++
+		size := groupSize(n, place)
+		if place > 1 && size > 0 && isCircular(n, place) {
+			count += size
 		}
 		count += countExtensions(n, place*10)
 	}
