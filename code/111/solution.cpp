@@ -34,12 +34,13 @@ long long search(int d, int left, int changes, long long prefix) {
     if (left == 0)
         return is_prime(prefix) ? prefix : 0;
 
+    int reserved = left > 1 && (d % 2 == 0 || d == 5) ? 1 : 0;
     long long sum = 0;
     for (int digit = prefix == 0 ? 1 : 0; digit <= 9; ++digit) {
         if (left == 1 && (digit % 2 == 0 || digit == 5))
             continue;
         int remaining = changes - (digit != d);
-        if (remaining >= 0 && remaining < left)
+        if (remaining >= reserved && remaining < left)
             sum += search(d, left - 1, remaining, 10 * prefix + digit);
     }
     return sum;
