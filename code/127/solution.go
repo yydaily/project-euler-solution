@@ -26,20 +26,31 @@ func main() {
 		}
 	}
 
-	candidates := make([]int, limit/2-1)
-	for i := range candidates {
-		candidates[i] = i + 1
+	var candidates []int
+	for x := 1; x < limit; x++ {
+		r := int64(rad[x])
+		if 2*r*(r+1) < limit {
+			candidates = append(candidates, x)
+		}
 	}
 	sort.Slice(candidates, func(i, j int) bool { return rad[candidates[i]] < rad[candidates[j]] })
 	var total int64
 	for c := 3; c < limit; c++ {
 		bound := c / rad[c]
-		for _, a := range candidates {
-			// b > a >= 1, so rad(b) is at least 2.
-			if 2*rad[a] >= bound {
+		if bound <= 2 {
+			continue
+		}
+		for _, x := range candidates {
+			// Choose x by its smaller radical, not its numerical value.
+			r := rad[x]
+			if r*(r+1) >= bound {
 				break
 			}
-			if 2*a < c && int64(rad[a])*int64(rad[c-a]) < int64(bound) && gcd(a, c) == 1 {
+			if x >= c {
+				continue
+			}
+			s := rad[c-x]
+			if r < s && int64(r)*int64(s) < int64(bound) && gcd(x, c) == 1 {
 				total += int64(c)
 			}
 		}

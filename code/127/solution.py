@@ -8,17 +8,21 @@ def sum_hits(limit):
             for n in range(p, limit, p):
                 rad[n] *= p
 
-    candidates = sorted((rad[a], a) for a in range(1, limit // 2))
+    candidates = sorted((rad[x], x) for x in range(1, limit)
+                        if 2 * rad[x] * (rad[x] + 1) < limit)
     total = 0
     for c in range(3, limit):
         bound = c // rad[c]
         if bound <= 2:
             continue
-        for ra, a in candidates:
-            # b > a >= 1, so rad(b) is at least 2.
-            if 2 * ra >= bound:
+        for r, x in candidates:
+            # Choose x by its smaller radical, not its numerical value.
+            if r * (r + 1) >= bound:
                 break
-            if 2 * a < c and ra * rad[c - a] < bound and gcd(a, c) == 1:
+            if x >= c:
+                continue
+            s = rad[c - x]
+            if r < s and r * s < bound and gcd(x, c) == 1:
                 total += c
     return total
 
