@@ -1,18 +1,22 @@
 def first_run(target):
-    limit = 1024
+    counts = bytearray(2)
+    streak = 0
     while True:
-        counts = bytearray(limit)
-        streak = 0
-        for n in range(2, limit):
-            # Only primes are still unmarked. Count each prime once per multiple.
-            if counts[n] == 0:
-                for multiple in range(n, limit, n):
-                    counts[multiple] += 1
-
-            streak = streak + 1 if counts[n] == target else 0
+        low = len(counts)
+        high = 2 * low
+        counts.extend(bytearray(low))
+        # Every proper prime divisor in [low, high) is smaller than low.
+        for p in range(2, low):
+            if counts[p] != 0:
+                continue
+            first = (low + p - 1) // p * p
+            for m in range(first, high, p):
+                counts[m] += 1
+        for n in range(low, high):
+            factors = counts[n] or 1  # Keep primes marked by zero.
+            streak = streak + 1 if factors == target else 0
             if streak == target:
                 return n - target + 1
-        limit *= 2
 
 
 if __name__ == "__main__":
