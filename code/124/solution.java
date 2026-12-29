@@ -1,29 +1,46 @@
-import java.util.Arrays;
+import java.util.ArrayList;
+import java.util.List;
 
 class Solver {
-    public static void main(String[] args) {
-        final int limit = 100_000;
-        int[] rad = new int[limit + 1];
-        Arrays.fill(rad, 1);
-        for (int p = 2; p <= limit; p++) {
-            if (rad[p] == 1)
-                for (int n = p; n <= limit; n += p)
-                    rad[n] *= p;
+    private static List<Integer> group(int value, int limit) {
+        List<Integer> primes = new ArrayList<>();
+        int rest = value;
+        for (int p = 2; p * p <= rest; p++) {
+            if (rest % p != 0)
+                continue;
+            rest /= p;
+            if (rest % p == 0)
+                return List.of();  // A radical cannot contain a squared prime.
+            primes.add(p);
         }
+        if (rest > 1)
+            primes.add(rest);
 
-        int[] count = new int[limit + 1];
-        for (int n = 1; n <= limit; n++)
-            count[rad[n]]++;
-
-        // Skip whole groups, then resolve ties in increasing order of n.
-        int rank = 10_000, value = 1;
-        while (rank > count[value])
-            rank -= count[value++];
-        for (int n = 1; n <= limit; n++) {
-            if (rad[n] == value && --rank == 0) {
-                System.out.println(n);
-                break;
+        List<Integer> members = new ArrayList<>();
+        members.add(value);
+        for (int p : primes) {
+            // Include entries appended during this pass to generate higher powers.
+            int bound = limit / p;
+            for (int i = 0; i < members.size(); i++) {
+                int n = members.get(i);
+                if (n <= bound)
+                    members.add(n * p);
             }
+        }
+        return members;
+    }
+
+    public static void main(String[] args) {
+        final int limit = 100_000, target = 10_000;
+        int rank = target;
+        for (int value = 1; value <= target; value++) {
+            List<Integer> members = group(value, limit);
+            if (rank <= members.size()) {
+                members.sort(null);
+                System.out.println(members.get(rank - 1));
+                return;
+            }
+            rank -= members.size();
         }
     }
 }
