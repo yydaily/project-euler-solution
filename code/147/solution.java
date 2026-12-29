@@ -1,12 +1,9 @@
 class Solver {
     static int rectangles(int width, int height) {
         int count = width * (width + 1) * height * (height + 1) / 4;
-        // In doubled coordinates a tilted rectangle has a square bounding box.
-        for (int s = 2; s <= 2 * Math.min(width, height); s++) {
-            int positions = (2 * width - s + 1) * (2 * height - s + 1);
-            count += (s - 1) * positions / 2;
-        }
-        return count;
+        int m = Math.min(width, height), M = Math.max(width, height);
+        // Sum all tilted sizes, correcting for the m odd numerators.
+        return count + m * ((2 * M - m) * (4 * m * m - 1) - 3) / 6;
     }
 
     public static void main(String[] args) {
