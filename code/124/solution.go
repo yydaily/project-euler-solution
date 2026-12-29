@@ -1,39 +1,50 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"slices"
+)
+
+func group(value, limit int) []int {
+	var primes []int
+	rest := value
+	for p := 2; p*p <= rest; p++ {
+		if rest%p != 0 {
+			continue
+		}
+		rest /= p
+		if rest%p == 0 {
+			return nil // A radical cannot contain a squared prime.
+		}
+		primes = append(primes, p)
+	}
+	if rest > 1 {
+		primes = append(primes, rest)
+	}
+
+	members := []int{value}
+	for _, p := range primes {
+		// Include entries appended during this pass to generate higher powers.
+		bound := limit / p
+		for i := 0; i < len(members); i++ {
+			if members[i] <= bound {
+				members = append(members, members[i]*p)
+			}
+		}
+	}
+	return members
+}
 
 func main() {
-	const limit = 100_000
-	rad := make([]int, limit+1)
-	for n := 1; n <= limit; n++ {
-		rad[n] = 1
-	}
-	for p := 2; p <= limit; p++ {
-		if rad[p] == 1 {
-			for n := p; n <= limit; n += p {
-				rad[n] *= p
-			}
+	const limit, target = 100_000, 10_000
+	rank := target
+	for value := 1; value <= target; value++ {
+		members := group(value, limit)
+		if rank <= len(members) {
+			slices.Sort(members)
+			fmt.Println(members[rank-1])
+			return
 		}
-	}
-
-	count := make([]int, limit+1)
-	for n := 1; n <= limit; n++ {
-		count[rad[n]]++
-	}
-
-	// Skip whole groups, then resolve ties in increasing order of n.
-	rank, value := 10_000, 1
-	for rank > count[value] {
-		rank -= count[value]
-		value++
-	}
-	for n := 1; n <= limit; n++ {
-		if rad[n] == value {
-			rank--
-			if rank == 0 {
-				fmt.Println(n)
-				return
-			}
-		}
+		rank -= len(members)
 	}
 }

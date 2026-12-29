@@ -1,27 +1,42 @@
+#include <algorithm>
 #include <iostream>
 #include <vector>
 
-int main() {
-    constexpr int limit = 100000;
-    std::vector<int> rad(limit + 1, 1);
-    for (int p = 2; p <= limit; ++p) {
-        if (rad[p] == 1)
-            for (int n = p; n <= limit; n += p)
-                rad[n] *= p;
+std::vector<int> group(int value, int limit) {
+    std::vector<int> primes;
+    int rest = value;
+    for (int p = 2; p * p <= rest; ++p) {
+        if (rest % p != 0)
+            continue;
+        rest /= p;
+        if (rest % p == 0)
+            return {};  // A radical cannot contain a squared prime.
+        primes.push_back(p);
     }
+    if (rest > 1)
+        primes.push_back(rest);
 
-    std::vector<int> count(limit + 1);
-    for (int n = 1; n <= limit; ++n)
-        ++count[rad[n]];
+    std::vector<int> members{value};
+    for (int p : primes) {
+        // Include entries appended during this pass to generate higher powers.
+        int bound = limit / p;
+        for (std::size_t i = 0; i < members.size(); ++i)
+            if (members[i] <= bound)
+                members.push_back(members[i] * p);
+    }
+    return members;
+}
 
-    // Skip whole groups, then resolve ties in increasing order of n.
-    int rank = 10000, value = 1;
-    while (rank > count[value])
-        rank -= count[value++];
-    for (int n = 1; n <= limit; ++n) {
-        if (rad[n] == value && --rank == 0) {
-            std::cout << n << '\n';
-            break;
+int main() {
+    constexpr int limit = 100000, target = 10000;
+    std::size_t rank = target;
+    for (int value = 1; value <= target; ++value) {
+        auto members = group(value, limit);
+        if (rank <= members.size()) {
+            std::sort(members.begin(), members.end());
+            std::cout << members[rank - 1] << '\n';
+            return 0;
         }
+        rank -= members.size();
     }
 }
