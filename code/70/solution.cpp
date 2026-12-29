@@ -30,24 +30,29 @@ int main() {
 
     // A factor <= 215 forces n/phi(n) >= 215/214. Require a strict improvement.
     long long best = cutoff, bestPhi = cutoff - 1;
-    for (auto it = primes.rbegin(); it != primes.rend(); ++it) {
-        int p = *it;
+    int high = 0;
+    int count = static_cast<int>(primes.size());
+    for (int i = count - 1; i >= 0; --i) {
+        int p = primes[i];
         if (p * p > limit)
             continue;
         if (p * bestPhi >= (p - 1) * best)
             break;
-        for (int q : primes) {
-            if (q <= p)
-                continue;
+        // As p decreases, the largest feasible q never decreases.
+        while (high < count && p * primes[high] <= limit)
+            ++high;
+        for (int j = high - 1; j > i; --j) {
+            int q = primes[j];
             int n = p * q;
-            if (n > limit)
-                break;
             int phi = (p - 1) * (q - 1);
-            if (n * bestPhi >= best * phi || (n - phi) % 9 != 0)
+            if (n * bestPhi >= best * phi)
+                break;  // Smaller q only increases the ratio.
+            if ((n - phi) % 9 != 0)
                 continue;
             if (sameDigits(n, phi)) {
                 best = n;
                 bestPhi = phi;
+                break;
             }
         }
     }

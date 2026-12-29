@@ -31,24 +31,28 @@ class Solver {
 
         // A factor <= 215 forces n/phi(n) >= 215/214. Require a strict improvement.
         long best = cutoff, bestPhi = cutoff - 1;
+        int high = 0;
         for (int i = primes.size() - 1; i >= 0; i--) {
             int p = primes.get(i);
             if (p * p > limit)
                 continue;
             if (p * bestPhi >= (p - 1) * best)
                 break;
-            for (int q : primes) {
-                if (q <= p)
-                    continue;
+            // As p decreases, the largest feasible q never decreases.
+            while (high < primes.size() && p * primes.get(high) <= limit)
+                high++;
+            for (int j = high - 1; j > i; j--) {
+                int q = primes.get(j);
                 int n = p * q;
-                if (n > limit)
-                    break;
                 int phi = (p - 1) * (q - 1);
-                if (n * bestPhi >= best * phi || (n - phi) % 9 != 0)
+                if (n * bestPhi >= best * phi)
+                    break;  // Smaller q only increases the ratio.
+                if ((n - phi) % 9 != 0)
                     continue;
                 if (sameDigits(n, phi)) {
                     best = n;
                     bestPhi = phi;
+                    break;
                 }
             }
         }
