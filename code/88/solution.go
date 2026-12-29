@@ -5,15 +5,16 @@ import "fmt"
 const limit = 12_000
 
 func extend(best []int, product, k, start int) {
-	for factor := start; product*factor <= 2*limit; factor++ {
+	last := 1 + (limit-k)/(product-1)
+	for factor := start; factor <= last; factor++ {
 		// k = product - sum + number of non-unit factors.
 		nextK := k + (product-1)*(factor-1)
-		if nextK > limit {
-			break
-		}
 		value := product * factor
 		best[nextK] = min(best[nextK], value)
-		extend(best, value, nextK, factor)
+		// Any further factor must be at least this one.
+		if nextK+(value-1)*(factor-1) <= limit {
+			extend(best, value, nextK, factor)
+		}
 	}
 }
 
@@ -23,7 +24,7 @@ func main() {
 	for k := 2; k <= limit; k++ {
 		best[k] = 2 * k
 	}
-	for first := 2; first*first <= 2*limit; first++ {
+	for first := 2; 1+(first-1)*(first-1) <= limit; first++ {
 		extend(best, first, 1, first)
 	}
 
