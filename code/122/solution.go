@@ -17,6 +17,11 @@ func search(chain []int, target, remaining int) bool {
 	factor := 1 << (remaining - 1)
 	lower := max(last+1, (target+factor-1)/factor)
 	var seen [limit + 1]bool
+	if remaining == 2 {
+		for _, v := range chain {
+			seen[v] = true
+		}
+	}
 	for i := len(chain) - 1; i >= 0 && 2*chain[i] >= lower; i-- {
 		for j := i; j >= 0; j-- {
 			value := chain[i] + chain[j]
@@ -27,6 +32,16 @@ func search(chain []int, target, remaining int) bool {
 				continue
 			}
 			seen[value] = true
+			if value == target {
+				return true
+			}
+			if remaining == 2 {
+				// The final sum must use value, or it was already a one-step candidate.
+				if 2*value == target || (target-value <= last && seen[target-value]) {
+					return true
+				}
+				continue
+			}
 			if search(append(chain, value), target, remaining-1) {
 				return true
 			}
