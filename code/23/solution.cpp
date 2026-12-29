@@ -1,3 +1,4 @@
+#include <bitset>
 #include <iostream>
 #include <vector>
 using namespace std;
@@ -9,20 +10,14 @@ int main() {
         for (int multiple = 2 * d; multiple <= limit; multiple += d)
             divisorSums[multiple] += d;
 
-    vector<int> abundant;
+    bitset<limit + 1> abundant, canBeSum;
     for (int n = 1; n <= limit; ++n)
-        if (divisorSums[n] > n)
-            abundant.push_back(n);
+        abundant[n] = divisorSums[n] > n;
 
-    // The list is sorted. Keep one order per pair, including equal terms.
-    bool canBeSum[limit + 1] = {};
-    for (int a : abundant) {
-        for (int b : abundant) {
-            if (b > a || a + b > limit)
-                break;
-            canBeSum[a + b] = true;
-        }
-    }
+    // At least one term of a valid pair is at most limit / 2.
+    for (int a = 1; 2 * a <= limit; ++a)
+        if (abundant[a])
+            canBeSum |= abundant << a;
 
     int total = 0;
     for (int n = 1; n <= limit; ++n)
