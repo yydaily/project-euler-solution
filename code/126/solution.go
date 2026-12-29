@@ -7,16 +7,16 @@ func main() {
 	count := make([]int, limit+1)
 	for a := 1; 6*a*a <= limit; a++ {
 		for b := a; 2*b*(2*a+b) <= limit; b++ {
-			maxC := (limit/2 - a*b) / (a + b)
-			for c := b; c <= maxC; c++ {
-				size := 2 * (a*b + (a+b)*c)
-				// The difference between consecutive layers grows by eight.
-				delta := 4 * (a + b + c)
-				for size <= limit {
+			first, delta := 2*b*(2*a+b), 4*(a+2*b)
+			step := 2 * (a + b)
+			for first <= limit {
+				// With the layer fixed, increase c from b in unit steps.
+				for size := first; size <= limit; size += step {
 					count[size]++
-					size += delta
-					delta += 8
 				}
+				first += delta
+				delta += 8
+				step += 4
 			}
 		}
 	}

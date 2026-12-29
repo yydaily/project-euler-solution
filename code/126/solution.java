@@ -4,16 +4,15 @@ class Solver {
         int[] count = new int[limit + 1];
         for (int a = 1; 6 * a * a <= limit; a++) {
             for (int b = a; 2 * b * (2 * a + b) <= limit; b++) {
-                int maxC = (limit / 2 - a * b) / (a + b);
-                for (int c = b; c <= maxC; c++) {
-                    int size = 2 * (a * b + (a + b) * c);
-                    // The difference between consecutive layers grows by eight.
-                    int delta = 4 * (a + b + c);
-                    while (size <= limit) {
+                int first = 2 * b * (2 * a + b), delta = 4 * (a + 2 * b);
+                int step = 2 * (a + b);
+                while (first <= limit) {
+                    // With the layer fixed, increase c from b in unit steps.
+                    for (int size = first; size <= limit; size += step)
                         count[size]++;
-                        size += delta;
-                        delta += 8;
-                    }
+                    first += delta;
+                    delta += 8;
+                    step += 4;
                 }
             }
         }
