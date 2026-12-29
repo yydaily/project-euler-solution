@@ -6,11 +6,13 @@ import (
 	"strconv"
 )
 
+var powers = [...]int{1, 10, 100, 1000, 10000, 100000, 1000000, 10000000}
 var factorial = [...]int{1, 1, 2, 6, 24, 120, 720, 5040, 40320, 362880}
 
 func search(digits string, sum int) int {
 	total := 0
-	if len(digits) >= 2 {
+	k := len(digits)
+	if k >= 2 && powers[k-1] <= sum && sum < powers[k] {
 		// Every permutation gives the same sum, so only that sum can match.
 		candidate := []byte(strconv.Itoa(sum))
 		slices.Sort(candidate)
@@ -20,7 +22,7 @@ func search(digits string, sum int) int {
 	}
 
 	// 8 * 9! < 10^7, and the smallest number grows tenfold per extra digit.
-	if len(digits) == 7 {
+	if k == 7 {
 		return total
 	}
 
