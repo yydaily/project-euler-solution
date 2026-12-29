@@ -2,11 +2,19 @@ from itertools import count
 from math import isqrt
 
 
+# Only odd numbers >= 3 are queried. Index i represents 2*i + 1.
+composite = bytearray()
+
+
 def is_odd_prime(n):
-    for d in range(3, isqrt(n) + 1, 2):
-        if n % d == 0:
-            return False
-    return True
+    global composite
+    if n // 2 >= len(composite):
+        composite = bytearray(n)  # Sieve odd numbers below 2*n.
+        for p in range(3, isqrt(2 * n - 1) + 1, 2):
+            if not composite[p // 2]:
+                start = p * p // 2
+                composite[start::p] = b"\x01" * ((n - 1 - start) // p + 1)
+    return not composite[n // 2]
 
 
 def is_counterexample(n):

@@ -2,13 +2,22 @@ package main
 
 import "fmt"
 
+// Only odd numbers >= 3 are queried. Index i represents 2*i + 1.
+var composite []bool
+
 func isOddPrime(n int) bool {
-	for d := 3; d*d <= n; d += 2 {
-		if n%d == 0 {
-			return false
+	if n/2 >= len(composite) {
+		composite = make([]bool, n) // Sieve odd numbers below 2*n.
+		for p := 3; p*p < 2*n; p += 2 {
+			if composite[p/2] {
+				continue
+			}
+			for i := p * p / 2; i < n; i += p {
+				composite[i] = true
+			}
 		}
 	}
-	return true
+	return !composite[n/2]
 }
 
 func isCounterexample(n int) bool {

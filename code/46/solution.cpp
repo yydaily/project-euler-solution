@@ -1,10 +1,19 @@
 #include <iostream>
+#include <vector>
 
 bool isOddPrime(int n) {
-    for (int d = 3; d * d <= n; d += 2)
-        if (n % d == 0)
-            return false;
-    return true;
+    // Only odd numbers >= 3 are queried. Index i represents 2*i + 1.
+    static std::vector<bool> composite;
+    if (n / 2 >= static_cast<int>(composite.size())) {
+        composite.assign(n, false);  // Sieve odd numbers below 2*n.
+        for (int p = 3; p * p < 2 * n; p += 2) {
+            if (composite[p / 2])
+                continue;
+            for (int i = p * p / 2; i < n; i += p)
+                composite[i] = true;
+        }
+    }
+    return !composite[n / 2];
 }
 
 bool isCounterexample(int n) {
