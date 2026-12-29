@@ -20,6 +20,10 @@ func main() {
 			if sum >= limit {
 				break
 			}
+			// Every eight-digit palindrome is divisible by 11.
+			if sum >= 10_000_000 && sum < 100_000_000 && sum%11 != 0 {
+				continue
+			}
 			if isPalindrome(sum) {
 				palindromes[sum] = true
 			}
