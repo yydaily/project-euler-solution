@@ -1,13 +1,23 @@
 def max_digit_sum():
     best = 0
-    for a in range(1, 100):
+    threshold = 1
+    for a in range(99, 0, -1):
+        power = a**99
+        if power < threshold:
+            break  # Smaller bases cannot produce enough digits either.
         if a % 10 == 0:
             continue  # (10k)^b only appends zeros to k^b.
 
-        power = 1
-        for b in range(1, 100):
-            power *= a
-            best = max(best, sum(map(int, str(power))))
+        for b in range(99, 0, -1):
+            if power < threshold:
+                break
+            digits = str(power).encode("ascii")
+            digit_sum = sum(digits) - 48 * len(digits)
+            if digit_sum > best:
+                best = digit_sum
+                # At most best // 9 digits cannot beat the current record.
+                threshold = 10 ** (best // 9)
+            power //= a
     return best
 
 
