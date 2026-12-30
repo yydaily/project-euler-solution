@@ -7,16 +7,26 @@ class Solver {
 
     static long solve(long n) {
         final long mod = 1000000007;
-        long volume = 1, area = 6;
-        long total = 3*(n%mod)%mod*((n+1)%mod)%mod - area;
-        for (long side = 1; volume < n; ++side) {
-            for (int phase = 0; phase < 3 && volume < n; ++phase) {
-                long face = (side + phase/2)*(side + (phase+1)/2);
-                long t = Math.min(n-volume, face);
-                total = (total - (area%mod)*(t%mod) - layer(t)) % mod;
-                volume += t;
-                area += 4*side + 2*phase;
-            }
+        long side = 0, high = n+1;
+        while (high-side > 1) {
+            long mid = (side+high)/2;
+            if (mid <= n/mid/mid) side = mid;
+            else high = mid;
+        }
+        // Sum of minimum areas for all volumes through side^3.
+        long sum = (108*side+15)%mod;
+        sum = (sum*side+40)%mod;
+        sum = (sum*side+15)%mod;
+        sum = (sum*side+2)%mod;
+        sum = sum*side%mod*233333335%mod;
+        long total = 3*(n%mod)%mod*((n+1)%mod)%mod - sum;
+        long volume = side*side*side, area = 6*side*side;
+        for (int phase = 0; phase < 3 && volume < n; ++phase) {
+            long face = (side + phase/2)*(side + (phase+1)/2);
+            long t = Math.min(n-volume, face);
+            total = (total - (area%mod)*(t%mod) - layer(t)) % mod;
+            volume += t;
+            area += 4*side + 2*phase;
         }
         return (total + mod) % mod;
     }
