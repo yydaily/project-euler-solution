@@ -19,7 +19,11 @@ func (c *counter) partitions(left, minimum, repeat, depth int) int64 {
 		return value
 	}
 	var total int64
-	for length := minimum; length <= left; length++ {
+	upper := left
+	if depth == 0 {
+		upper = min(upper, c.exponents[len(c.exponents)-1])
+	}
+	for length := minimum; length <= upper; length++ {
 		if length < left && left < 2*length {
 			continue
 		}
@@ -27,16 +31,27 @@ func (c *counter) partitions(left, minimum, repeat, depth int) int64 {
 		if length == minimum {
 			copies += repeat
 		}
-		// Append a factor 1/(1-x^length) to the generating function.
 		row := c.rows[depth+1]
-		for e, v := range c.rows[depth] {
-			if e >= length {
-				v += row[e-length]
+		if length == left {
+			// Only the requested coefficients are read at a leaf.
+			for _, e := range c.exponents {
+				var acc int64
+				for j := e; j >= 0; j -= length {
+					acc += c.rows[depth][j]
+				}
+				row[e] = acc % mod
 			}
-			if v >= mod {
-				v -= mod
+		} else {
+			// Append a factor 1/(1-x^length) to the generating function.
+			for e, v := range c.rows[depth] {
+				if e >= length {
+					v += row[e-length]
+				}
+				if v >= mod {
+					v -= mod
+				}
+				row[e] = v
 			}
-			row[e] = v
 		}
 		value := c.partitions(left-length, length, copies, depth+1)
 		value = value * c.inv[length] % mod * c.inv[copies] % mod

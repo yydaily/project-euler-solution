@@ -13,13 +13,23 @@ long long partitions(int left, int minimum, int repeat, int depth) {
     }
     long long total = 0;
     for (int len = minimum; len <= left; len++) {
+        if (depth == 0 && len > exponents.back()) break;
         if (len < left && left < 2*len) continue;
         int copies = len == minimum ? repeat+1 : 1;
-        // Append a factor 1/(1-x^len) to the generating function.
-        for (int e = 0; e <= exponents[0]; e++) {
-            int v = rows[depth][e];
-            if (e >= len) v += rows[depth+1][e-len];
-            rows[depth+1][e] = v >= MOD ? v-MOD : v;
+        if (len == left) {
+            // Only the requested coefficients are read at a leaf.
+            for (int e : exponents) {
+                long long acc = 0;
+                for (int j = e; j >= 0; j -= len) acc += rows[depth][j];
+                rows[depth+1][e] = (int)(acc%MOD);
+            }
+        } else {
+            // Append a factor 1/(1-x^len) to the generating function.
+            for (int e = 0; e <= exponents[0]; e++) {
+                int v = rows[depth][e];
+                if (e >= len) v += rows[depth+1][e-len];
+                rows[depth+1][e] = v >= MOD ? v-MOD : v;
+            }
         }
         long long value = partitions(left-len, len, copies, depth+1);
         value = value*inv[len]%MOD*inv[copies]%MOD;
