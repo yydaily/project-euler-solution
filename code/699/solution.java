@@ -13,11 +13,22 @@ class Solver {
         return total;
     }
 
+    static long gcd(long a, long b) {
+        while (b != 0) {
+            long r = a%b;
+            a = b;
+            b = r;
+        }
+        return a;
+    }
+
     static long visit(long n, long sigma, long power3, long limit) {
-        if (!seen.add(n) || sigma%power3 == 0) return 0;
-        long total = sigma%(n/power3) == 0 ? n : 0;
+        if (sigma%power3 == 0 || !seen.add(n)) return 0;
+        long m = n/power3, missing = m/gcd(m, sigma);
+        long total = missing == 1 ? n : 0;
         long bound = limit/n;
-        if (bound < 5) return total;
+        // The remaining factor R has sigma(R) < 3*R <= 3*bound.
+        if (bound < 5 || missing >= 3*bound) return total;
 
         // Only new primes dividing the current divisor sum need to be tried.
         long x = sigma;
@@ -33,11 +44,11 @@ class Solver {
     }
 
     static long solve(long limit) {
-        seen.clear();
         long ans = 0;
         for (long three = 3; three <= limit; three *= 3) {
             for (long two = 1; two*three <= limit; two *= 2) {
                 long sigma = (2*two-1)*((3*three-1)/2);
+                seen.clear(); // The exponents of 2 and 3 never change.
                 ans += visit(two*three, sigma, three, limit);
             }
         }
