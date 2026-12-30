@@ -1,5 +1,5 @@
 class Solver {
-    static double probability(int n, double x) {
+    static double[] weights(int n, double x) {
         // Poisson weights relative to the term at n-1.
         double left = 1, right = 0, weight = 1;
         for (int k = n-1; k > 0 && weight >= 1e-18; --k) {
@@ -11,17 +11,24 @@ class Solver {
             weight *= x/k;
             right += weight;
         }
-        return left/(left+right);
+        return new double[]{left, right};
+    }
+
+    static double probability(int n, double x) {
+        double[] w = weights(n, x);
+        return w[0]/(w[0]+w[1]);
     }
 
     static double solve(int n) {
-        double lo = n, hi = n+2*Math.sqrt(n);
-        for (int i = 0; i < 50; ++i) {
-            double mid = (lo+hi)/2;
-            if (probability(n, mid) > 0.25) lo = mid;
-            else hi = mid;
+        double x = n;
+        for (int i = 0; i < 12; ++i) {
+            double[] w = weights(n, x);
+            // The derivative is -1/(left+right).
+            double step = (3*w[0]-w[1])/4;
+            x += step;
+            if (Math.abs(step) < 1e-9) break;
         }
-        return (lo+hi)/(2*Math.log(10.0));
+        return x/Math.log(10.0);
     }
 
     public static void main(String[] args) {
