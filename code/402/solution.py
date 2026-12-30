@@ -3,17 +3,35 @@ from math import gcd
 mod = 1000000000
 
 
-def sum_gcd(n):
-    count = [0] * 25
-    for a in range(1, 25):
-        count[a] = (n + 24 - a) // 24
-    total = 0
+def coefficients():
+    # Add each term where its remainder indicator first becomes true.
+    table = [[0] * 4 for _ in range(25)]
     for a in range(1, 25):
         for b in range(1, 25):
             first = gcd(6 * gcd(4, 6 + a), 2 * (7 + 3 * a + b))
-            pairs = count[a] * count[b] % mod
             for c in range(1, 25):
-                total = (total + (pairs * count[c] % mod) * (gcd(first, 1 + a + b + c))) % mod
+                weight = gcd(first, 1 + a + b + c)
+                lo, mid, hi = sorted((a, b, c))
+                table[0][3] += weight
+                for r in (lo, mid, hi):
+                    table[r][2] += weight
+                table[mid][1] += weight
+                table[hi][1] += 2 * weight
+                table[hi][0] += weight
+    for r in range(1, 24):
+        for j in range(4):
+            table[r][j] += table[r-1][j]
+    return table
+
+
+coeff = coefficients()
+
+
+def sum_gcd(n):
+    h, r = divmod(n, 24)
+    total = 0
+    for value in reversed(coeff[r]):
+        total = (total * h + value) % mod
     return total
 
 

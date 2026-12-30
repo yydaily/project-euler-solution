@@ -10,22 +10,37 @@ class Solver {
         return a;
     }
 
-    static long sumGcd(long n) {
-        long[] count = new long[25];
-        for (int a = 1; a < 25; a++) {
-            count[a] = (n + 24 - (long) a) / 24;
-        }
-        long total = 0L;
-        for (int a = 1; a < 25; a++) {
-            for (int b = 1; b < 25; b++) {
+    static long[][] coefficients() {
+        // Add each term where its remainder indicator first becomes true.
+        long[][] table = new long[25][4];
+        for (int a = 1; a <= 24; ++a) {
+            for (int b = 1; b <= 24; ++b) {
                 int first = gcd(6 * gcd(4, 6 + a), 2 * (7 + 3 * a + b));
-                long pairs = count[a] * count[b] % mod;
-                for (int c = 1; c < 25; c++) {
-                    total = (total + (pairs * count[c] % mod) * (long) (gcd(first, 1 + a + b + c)))
-                        % mod;
+                for (int c = 1; c <= 24; ++c) {
+                    int weight = gcd(first, 1 + a + b + c);
+                    int hi = Math.max(a, Math.max(b, c));
+                    int mid = a + b + c - Math.min(a, Math.min(b, c)) - hi;
+                    table[0][3] += weight;
+                    table[a][2] += weight;
+                    table[b][2] += weight;
+                    table[c][2] += weight;
+                    table[mid][1] += weight;
+                    table[hi][1] += 2 * weight;
+                    table[hi][0] += weight;
                 }
             }
         }
+        for (int r = 1; r < 24; ++r)
+            for (int j = 0; j < 4; ++j) table[r][j] += table[r-1][j];
+        return table;
+    }
+
+    static final long[][] COEFF = coefficients();
+
+    static long sumGcd(long n) {
+        long total = 0;
+        for (int j = 3; j >= 0; --j)
+            total = (total * (n / 24) + COEFF[(int) (n % 24)][j]) % mod;
         return total;
     }
 
