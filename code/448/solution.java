@@ -22,12 +22,15 @@ class Solver {
             long x = n / i, y = x % mod;
             // (mod+1)/6 is the inverse of 6 for this modulus.
             long value = y * (y + 1) % mod * (2 * y + 1) % mod * ((mod + 1) / 6) % mod;
-            for (long d = 2, end; d <= x; d = end + 1) {
+            // Combine both sides of the hyperbola using a single quotient.
+            value -= triangle(x);
+            int d = 2;
+            for (; (long) d * d <= x; ++d) {
                 long q = x / d;
-                end = x / q;
-                long sub = q <= limit ? small[(int) q] : large[(int) (n / q)];
-                value -= (triangle(end) - triangle(d - 1)) * sub % mod;
+                long sub = q <= limit ? small[(int) q] : large[i * d];
+                value -= (d * sub + triangle(q) * (small[d] - small[d - 1])) % mod;
             }
+            value += triangle(d - 1) * small[d - 1] % mod;
             large[i] = (int) ((value % mod + mod) % mod);
             total += large[i];
         }

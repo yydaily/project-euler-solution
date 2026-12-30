@@ -32,18 +32,20 @@ func main() {
 		x := n / i
 		y := x % mod
 		value := y * (y + 1) % mod * (2*y + 1) % mod * ((mod + 1) / 6) % mod
-		for d := int64(2); d <= x; {
+		// Combine both sides of the hyperbola using a single quotient.
+		value -= triangle(x)
+		d := int64(2)
+		for ; d*d <= x; d++ {
 			q := x / d
-			end := x / q
 			var sub int64
 			if q <= limit {
 				sub = small[q]
 			} else {
-				sub = large[n/q]
+				sub = large[i*d]
 			}
-			value -= (triangle(end) - triangle(d-1)) * sub % mod
-			d = end + 1
+			value -= (d*sub + triangle(q)*(small[d]-small[d-1])) % mod
 		}
+		value += triangle(d-1) * small[d-1] % mod
 		large[i] = (value%mod + mod) % mod
 		total += large[i]
 	}
