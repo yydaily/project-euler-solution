@@ -51,6 +51,8 @@ def steps(cap, d):
 
 
 def solve(d):
+    if d == 0:
+        return 0.0
     low, high = corridor(d)
     cap = int(high.max())
     vectors = list(steps(cap, d))
@@ -58,39 +60,45 @@ def solve(d):
     width = int(max(high-low))+1
     levels = np.arange(1, cap+1)
     log = np.log(levels)
-    dist = np.full((d+1, width), np.inf)
+    mid = d//2
+    dist = np.full((mid+1, width), np.inf)
     dist[0, :high[0]] = log[:high[0]]
+    factor = np.hypot(k, h)/h
+    max_step = int(k.max(initial=1))
+    answer = np.inf
 
-    # Translate a step to every possible end height just once.
-    cost = np.full((len(h), cap+1), np.inf)
-    for i, (dx, dy) in enumerate(vectors):
-        y = levels[(levels > dy) & (levels <= cap+dy)]
-        cost[i, y] = math.hypot(dx, dy)*np.log1p(dy/(y-dy))/dy
-
-    for x in range(1, d+1):
+    # Beyond mid consider only the first edge entering the right half.
+    for x in range(1, min(d, mid+max_step)+1):
         y = levels[low[x]-1:high[x]]
-        z = levels[low[x-1]-1:high[x-1]]
-        # Include all steps of width one, including the horizontal step.
-        dy = y[:, None]-z
-        unit = np.divide(np.log1p(dy/z), dy, out=np.broadcast_to(1/z, dy.shape).copy(),
-                         where=dy != 0)
-        best = (dist[x-1, :len(z)]+np.sqrt(1+dy*dy)*unit).min(axis=1)
+        t = log[y-1]
+        if x <= mid+1:
+            z = levels[low[x-1]-1:high[x-1]]
+            dy = y[:, None]-z
+            unit = np.divide(np.log1p(dy/z), dy, out=np.broadcast_to(1/z, dy.shape).copy(),
+                             where=dy != 0)
+            best = (dist[x-1, :len(z)]+np.sqrt(1+dy*dy)*unit).min(axis=1)
+        else:
+            best = np.full(len(y), np.inf)
 
         prev = x-k
         start = low[prev]+h
-        use = np.flatnonzero((prev >= 0) & (start <= high[x]) &
+        use = np.flatnonzero((prev >= 0) & (prev <= mid) & (start <= high[x]) &
                              (high[prev]+h >= low[x]))
         idx = y[:, None]-start[use]
-        price = dist[prev[use], idx.clip(0, width-1)] + cost[use, y[:, None]]
+        z = (y[:, None]-h[use]).clip(1, cap)
+        price = dist[prev[use], idx.clip(0, width-1)] + factor[use]*(t[:, None]-log[z-1])
         price[(idx < 0) | (idx >= width)] = np.inf
         best = np.minimum(best, price.min(axis=1, initial=np.inf))
 
+        if x > mid:
+            # The reversed suffix reflects to a path from the origin to d-x.
+            answer = min(answer, (best+dist[d-x, :len(y)]).min())
+            continue
         # Within a column vertical costs telescope.
-        t = log[y-1]
         up = np.minimum.accumulate(best-t)+t
         down = np.minimum.accumulate((best+t)[::-1])[::-1]-t
         dist[x, :len(y)] = np.minimum(up, down)
-    return dist[d, 0]
+    return answer
 
 
 if __name__ == "__main__":

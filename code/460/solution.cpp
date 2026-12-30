@@ -3,6 +3,7 @@
 #include <iomanip>
 #include <iostream>
 #include <limits>
+#include <utility>
 #include <vector>
 
 constexpr double INF = std::numeric_limits<double>::infinity();
@@ -63,6 +64,7 @@ std::vector<Step> steps(int cap, int d) {
 }
 
 double solve(int d) {
+    if (d == 0) return 0;
     double half = d/2.0, c = std::cosh(upperBound(d)/2);
     c *= c;
     double e = c-1-half*half;
@@ -79,22 +81,28 @@ double solve(int d) {
     std::vector<Step> moves = steps(cap, d);
     std::vector<double> logY(cap+1);
     for (int y = 1; y <= cap; y++) logY[y] = std::log(y);
-    std::vector<std::vector<double>> dist(d+1);
-    for (int x = 0; x <= d; x++) {
-        auto& cur = dist[x];
-        cur.resize(high[x]-low[x]+1);
-        // All unit-width steps, including horizontal ones.
+    std::vector<double> unit(cap+1);
+    for (int h = 1; h <= cap; h++) unit[h] = std::hypot(1, h)/h;
+    int center = d/2, maxStep = moves.empty() ? 1 : moves.back().dx;
+    std::vector<std::vector<double>> dist(center+1);
+    double answer = INF;
+    // Beyond center consider only the first edge entering the right half.
+    for (int x = 0; x <= std::min(d, center+maxStep); x++) {
+        std::vector<double> cur(high[x]-low[x]+1);
         for (int y = low[x]; y <= high[x]; y++) {
             double best = x == 0 ? logY[y] : INF;
-            if (x > 0) {
-                for (int z = low[x-1]; z <= high[x-1]; z++)
-                    best = std::min(best, dist[x-1][z-low[x-1]]+time(1, z, y));
+            if (x > 0 && x <= center+1) {
+                for (int z = low[x-1]; z <= high[x-1]; z++) {
+                    double cost = y == z ? 1.0/y : unit[std::abs(y-z)]*std::abs(logY[y]-logY[z]);
+                    best = std::min(best, dist[x-1][z-low[x-1]]+cost);
+                }
             }
             cur[y-low[x]] = best;
         }
         for (Step s : moves) {
             int p = x-s.dx;
             if (p < 0) break;
+            if (p > center) continue;
             int lo = std::max(low[x], low[p]+s.dy);
             int hi = std::min(high[x], high[p]+s.dy);
             for (int y = lo; y <= hi; y++) {
@@ -102,6 +110,12 @@ double solve(int d) {
                 double t = dist[p][z-low[p]]+s.factor*(logY[y]-logY[z]);
                 if (t < cur[i]) cur[i] = t;
             }
+        }
+        if (x > center) {
+            // The reversed suffix reflects to a path from the origin to d-x.
+            for (int i = 0; i < static_cast<int>(cur.size()); i++)
+                answer = std::min(answer, cur[i]+dist[d-x][i]);
+            continue;
         }
         // All vertical paths are covered by an upward and a downward sweep.
         for (int i = 1; i < static_cast<int>(cur.size()); i++) {
@@ -112,8 +126,9 @@ double solve(int d) {
             int y = low[x]+i;
             cur[i] = std::min(cur[i], cur[i+1]+(logY[y+1]-logY[y]));
         }
+        dist[x] = std::move(cur);
     }
-    return dist[d][0];
+    return answer;
 }
 
 int main() {
