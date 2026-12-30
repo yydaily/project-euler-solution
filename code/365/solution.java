@@ -45,12 +45,25 @@ class Solver {
             }
         }
 
+        // next[k] is the first index at or after k with nonzero residue.
+        int[] next = new int[size + 1];
+        next[size] = size;
+        for (int k = size - 1; k >= 0; --k)
+            next[k] = residue[k] == 0 ? next[k + 1] : k;
+
         // x = residue[i] + p[i] * (digit[i][j] + p[j] * last).
         long total = 0;
         for (int i = 0; i < size; ++i) {
             for (int j = i + 1; j < size; ++j) {
                 int a = digit[i][j];
                 long base = residue[i] + p[i] * a, step = p[i] * p[j];
+                if (base == 0) {
+                    for (int k = next[j + 1]; k < size; k = next[k + 1]) {
+                        int last = digit[i][k] * inv[j][k] % p[k];
+                        total += step * last;
+                    }
+                    continue;
+                }
                 for (int k = j + 1; k < size; ++k) {
                     int last = (digit[i][k] - a + p[k]) * inv[j][k] % p[k];
                     total += base + step * last;

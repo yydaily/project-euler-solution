@@ -24,6 +24,8 @@ def solve():
             inv[i][j] = pow(primes[i], -1, q)
             digit[i][j] = (residues[j] - residues[i]) * inv[i][j] % q
 
+    # Two zero residues need only third primes with nonzero residues.
+    nonzero = [i for i, value in enumerate(residues) if value]
     # x = residue[i] + p * (digit[i][j] + q * last).
     total = 0
     for i, p in enumerate(primes):
@@ -31,8 +33,11 @@ def solve():
         for j in range(i + 1, size - 1):
             a = row[j]
             inverses = inv[j]
-            last = sum((row[k] - a) * inverses[k] % primes[k]
-                       for k in range(j + 1, size))
+            if not residues[i] and not residues[j]:
+                last = sum(row[k] * inverses[k] % primes[k] for k in nonzero if k > j)
+            else:
+                last = sum((row[k] - a) * inverses[k] % primes[k]
+                           for k in range(j + 1, size))
             total += (size - j - 1) * (residues[i] + p*a) + p * primes[j] * last
     return total
 
