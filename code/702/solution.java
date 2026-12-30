@@ -1,12 +1,21 @@
 class Solver {
+    // For f(j) = floor(a*j/q), sum 3*f(j), 3*j*f(j) and 3*f(j)*(f(j)+1)/2.
+    // Keep only the low 64 bits until the final inversion count is formed.
+    static long[] floorSums(long a, long q, long n) {
+        if (n == 0) return new long[3];
+        long t = a/q, b = a%q, h = b*n/q;
+        long tri = n*(n+1)/2;
+        long[] s = floorSums(q, b, h);
+        long x = 3*n*h-s[0];
+        long y = 3*tri*h-s[2];
+        long z = 3*n*(h*(h+1)/2)-s[1];
+        return new long[]{x+3*t*tri, y+t*tri*(2*n+1),
+                          z+t*y+t*t*tri*(n-1)+3*(t*(t+1)/2)*tri};
+    }
+
     static long inversions(long step, long q, long length) {
-        long total = 0, prefix = 0, r = 0;
-        for (long j = 1; j <= length; ++j) {
-            r = (r+step)%q;
-            total += (2*prefix-(j-1)*r)/q;
-            prefix += r;
-        }
-        return total;
+        long[] s = floorSums(step, q, length);
+        return (3*s[1]-(2*length+1)*s[0])/3;
     }
 
     // Lift the inverse of an odd number one binary digit at a time.

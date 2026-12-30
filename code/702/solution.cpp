@@ -1,14 +1,28 @@
 #include <iostream>
-#include <vector>
+#include <cstdint>
+
+// For f(j) = floor(a*j/q), sum 3*f(j), 3*j*f(j) and 3*f(j)*(f(j)+1)/2.
+// Keep only the low 64 bits until the final inversion count is formed.
+using Word = std::uint64_t;
+struct Sums {
+    Word x, y, z;
+};
+
+Sums floorSums(Word a, Word q, Word n) {
+    if (n == 0) return {0, 0, 0};
+    Word t = a/q, b = a%q, h = b*n/q;
+    Word tri = n*(n+1)/2;
+    Sums s = floorSums(q, b, h);
+    Word x = 3*n*h-s.x;
+    Word y = 3*tri*h-s.z;
+    Word z = 3*n*(h*(h+1)/2)-s.y;
+    return {x+3*t*tri, y+t*tri*(2*n+1),
+            z+t*y+t*t*tri*(n-1)+3*(t*(t+1)/2)*tri};
+}
 
 long long inversions(long long step, long long q, long long length) {
-    long long total = 0, prefix = 0, r = 0;
-    for (long long j = 1; j <= length; ++j) {
-        r = (r+step)%q;
-        total += (2*prefix-(j-1)*r)/q;
-        prefix += r;
-    }
-    return total;
+    Sums s = floorSums(step, q, length);
+    return (3*s.y-(2*length+1)*s.x)/3;
 }
 
 // Lift the inverse of an odd number one binary digit at a time.
