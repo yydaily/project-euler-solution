@@ -49,14 +49,16 @@ def recurrence(values):
     # Berlekamp-Massey, with constant coefficient 1.
     c = np.zeros(len(values)+1, dtype=np.int64)
     c[0] = 1
-    old = c.copy()
+    old = c[:1].copy()
     degree, shift, last = 0, 1, 1
     for i in range(len(values)):
         delta = int(((c[:degree+1]*values[i-degree:i+1][::-1]) % MOD).sum() % MOD)
         if delta:
             factor = delta*pow(last, -1, MOD) % MOD
-            saved = c.copy()
-            c[shift:] = (c[shift:] - factor*old[:-shift]) % MOD
+            if 2*degree <= i:
+                saved = c[:degree+1].copy()
+            span = c[shift:shift+len(old)]
+            span[:] = (span - factor*old[:len(span)]) % MOD
             if 2*degree <= i:
                 degree, old, last, shift = i+1-degree, saved, delta, 0
         shift += 1
@@ -77,9 +79,12 @@ def power_x(n, coeff):
         shift = 1 if n & bit else 0
         for i in range(k):
             if result[i]:
-                for j in range(k):
+                # Each off-diagonal product appears twice in a square.
+                diag = 2*i+shift
+                prod[diag] = (prod[diag]+result[i]*result[i]) % MOD
+                for j in range(i+1, k):
                     pos = i+j+shift
-                    prod[pos] = (prod[pos]+result[i]*result[j]) % MOD
+                    prod[pos] = (prod[pos]+2*result[i]*result[j]) % MOD
         for i in range(2*k-1, k-1, -1):
             if prod[i]:
                 for j in range(k):

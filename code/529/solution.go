@@ -61,7 +61,7 @@ func inverse(x int64) int64 {
 
 // Berlekamp-Massey with constant coefficient one.
 func recurrence(v []int64) []int64 {
-	c, old := make([]int64, len(v)+1), make([]int64, len(v)+1)
+	c, old := make([]int64, len(v)+1), make([]int64, 1)
 	c[0], old[0] = 1, 1
 	degree, shift, last := 0, 1, int64(1)
 	for i, delta := range v {
@@ -70,8 +70,11 @@ func recurrence(v []int64) []int64 {
 		}
 		if delta != 0 {
 			factor := delta * inverse(last) % mod
-			saved := slices.Clone(c)
-			for j := shift; j < len(c); j++ {
+			var saved []int64
+			if 2*degree <= i {
+				saved = slices.Clone(c[:degree+1])
+			}
+			for j := shift; j-shift < len(old) && j < len(c); j++ {
 				c[j] = (c[j] + mod - factor*old[j-shift]%mod) % mod
 			}
 			if 2*degree <= i {
@@ -107,9 +110,12 @@ func solve(n int64) int64 {
 			if x == 0 {
 				continue
 			}
-			for j, y := range a[:k] {
+			// Each off-diagonal product appears twice in a square.
+			diag := 2*i + shift
+			b[diag] = (b[diag] + x*x) % mod
+			for j := i + 1; j < k; j++ {
 				pos := i + j + shift
-				b[pos] = (b[pos] + x*y) % mod
+				b[pos] = (b[pos] + 2*x*a[j]) % mod
 			}
 		}
 		for i := 2*k - 1; i >= k; i-- {

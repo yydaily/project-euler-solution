@@ -36,7 +36,7 @@ std::vector<long long> sequence() {
                 next[edges[10*i+d]] += v;
         }
         values[t] %= MOD;
-        dp = next;
+        dp.swap(next);
     }
     return values;
 }
@@ -53,21 +53,23 @@ long long inverse(long long a) {
 // Berlekamp-Massey. c[0] stays equal to one.
 std::vector<long long> recurrence(const std::vector<long long>& v) {
     int n = v.size();
-    std::vector<long long> c(n+1), old(n+1);
+    std::vector<long long> c(n+1), old(1);
     c[0] = old[0] = 1;
-    int degree = 0, shift = 1;
+    int degree = 0, oldDegree = 0, shift = 1;
     long long last = 1;
     for (int i = 0; i < n; ++i) {
         long long delta = v[i];
         for (int j = 1; j <= degree; ++j) delta = (delta+c[j]*v[i-j])%MOD;
         if (delta != 0) {
             long long factor = delta*inverse(last)%MOD;
-            auto saved = c;
-            for (int j = shift; j <= n; ++j)
+            std::vector<long long> saved;
+            if (2*degree <= i) saved.assign(c.begin(), c.begin()+degree+1);
+            for (int j = shift; j <= shift+oldDegree && j <= n; ++j)
                 c[j] = (c[j]+MOD-factor*old[j-shift]%MOD)%MOD;
             if (2*degree <= i) {
+                oldDegree = degree;
                 degree = i+1-degree;
-                old = saved;
+                old.swap(saved);
                 last = delta;
                 shift = 0;
             }
@@ -92,9 +94,12 @@ long long solve(long long n) {
         int shift = (n&bit) != 0 ? 1 : 0;
         for (int i = 0; i < k; i++) {
             if (a[i] == 0) continue;
-            for (int j = 0; j < k; j++) {
+            // Each off-diagonal product appears twice in a square.
+            int diag = 2*i+shift;
+            b[diag] = (b[diag]+a[i]*a[i])%MOD;
+            for (int j = i+1; j < k; j++) {
                 int pos = i+j+shift;
-                b[pos] = (b[pos]+a[i]*a[j])%MOD;
+                b[pos] = (b[pos]+2*a[i]*a[j])%MOD;
             }
         }
         for (int i = 2*k-1; i >= k; --i) {

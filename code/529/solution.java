@@ -51,19 +51,20 @@ class Solver {
     // Berlekamp-Massey. c[0] stays equal to one.
     static long[] recurrence(long[] v) {
         int n = v.length;
-        long[] c = new long[n+1], old = new long[n+1];
+        long[] c = new long[n+1], old = new long[1];
         c[0] = old[0] = 1;
-        int degree = 0, shift = 1;
+        int degree = 0, oldDegree = 0, shift = 1;
         long last = 1;
         for (int i = 0; i < n; ++i) {
             long delta = v[i];
             for (int j = 1; j <= degree; ++j) delta = (delta+c[j]*v[i-j])%MOD;
             if (delta != 0) {
                 long factor = delta*inverse(last)%MOD;
-                long[] saved = c.clone();
-                for (int j = shift; j <= n; ++j)
+                long[] saved = 2*degree <= i ? java.util.Arrays.copyOf(c, degree+1) : null;
+                for (int j = shift; j <= shift+oldDegree && j <= n; ++j)
                     c[j] = (c[j]+MOD-factor*old[j-shift]%MOD)%MOD;
                 if (2*degree <= i) {
+                    oldDegree = degree;
                     degree = i+1-degree;
                     old = saved;
                     last = delta;
@@ -90,9 +91,12 @@ class Solver {
             int shift = (n&bit) != 0 ? 1 : 0;
             for (int i = 0; i < k; i++) {
                 if (a[i] == 0) continue;
-                for (int j = 0; j < k; j++) {
+                // Each off-diagonal product appears twice in a square.
+                int diag = 2*i+shift;
+                b[diag] = (b[diag]+a[i]*a[i])%MOD;
+                for (int j = i+1; j < k; j++) {
                     int pos = i+j+shift;
-                    b[pos] = (b[pos]+a[i]*a[j])%MOD;
+                    b[pos] = (b[pos]+2*a[i]*a[j])%MOD;
                 }
             }
             for (int i = 2*k-1; i >= k; --i) {
