@@ -4,27 +4,40 @@ from math import isqrt
 import numpy as np
 
 
-def contribution(k, u, v, x):
-    # A = 45 degrees, plus its reflection at C.
+def halves(a, n, rounding=-1):
+    # Sum floor(a*t/2) or ceil(a*t/2) for t=1..n.
+    return (a * (n * (n + 1) // 2) + rounding * (a % 2) * ((n + 1) // 2)) // 2
+
+
+def endpoints(k, u, v, x, end):
     p, q = k - u, v - k
-    lo = np.maximum(-x, q - x)
-    hi = (p - 1) // 2
-    total = 2 * np.maximum(0, hi - lo + 1).sum()
+    width = 2 * np.maximum(0, q) - p
+    count = np.minimum(end, (2*x - 1) // width)
+    total = 2 * (x * count - halves(width, count)).sum()
 
-    # B = 45 degrees.
-    low = np.maximum(1 - (k + u + 1) // 2, k + v - x)
-    high = np.minimum((k + v - 1) // 2, x - k - u)
-    total += np.maximum(0, high - low + 1).sum()
-
-    # A second 45-degree angle implies a right angle at B or C.
+    # For each right angle, integrality first restricts t to multiples of step.
     for side, weight in ((p, 1), (q, 2)):
         valid = side < 0
-        r, rem = np.divmod(k[valid] ** 2, -side[valid])
-        twice = p[valid] + q[valid] - r
-        hit = (rem == 0) & (twice % 2 == 0)
-        hit &= (2 * lo[valid] <= twice) & (twice <= 2 * hi[valid])
-        total -= weight * np.count_nonzero(hit)
+        d = -side[valid]
+        square = k[valid]**2
+        g = np.gcd(d, square)
+        step = d // g
+        bound = (width[valid] - q[valid]) * step + square // g
+        hits = np.minimum(end[valid] // step, 2*x // bound)
+        total -= weight * (hits // (1 + bound % 2)).sum()
     return int(total)
+
+
+def middle(k, u, v, x, end):
+    # Reversing u and v gives the same middle-angle count.
+    a, b = k + np.minimum(u, v), k + np.maximum(u, v)
+    last = np.minimum(end, 2*x // (a+b))
+    first = np.minimum(last, (2*x+2) // (a+2*b))
+    second = np.minimum(last, (2*x+2) // (2*a+b))
+    total = halves(a, first, 1) + halves(b, first, 1) - first
+    total += x * (second-first) - halves(b, second) + halves(b, first)
+    total += (2*x+1) * (last-second) - (a+b) * ((last-second) * (last+second+1) // 2)
+    return int(total.sum())
 
 
 def solve(limit, x):
@@ -42,19 +55,9 @@ def solve(limit, x):
             a, b = (small, large) if a_first else (large, small)
             k, u, v = a * b, a * a, 2 * b * b
             counts = np.minimum(limit // k, cap // np.maximum(u, v))
-            # Expand only a bounded batch of scale factors at a time.
-            ends = counts.cumsum()
-            if not ends.size:
-                continue
-            for start in range(0, ends[-1], 100_000):
-                pos = np.arange(start, min(start + 100_000, ends[-1]))
-                i = np.searchsorted(ends, pos, side="right")
-                t = ends[i] - pos
-                h = t * k[i]
-                left = t * (u if a_first else u[i])
-                right = t * (v[i] if a_first else v)
-                total += contribution(h, left, right, x)
-                total += contribution(h, right, left, x)
+            total += endpoints(k, u, v, x, counts)
+            total += endpoints(k, v, u, x, counts)
+            total += 2 * middle(k, u, v, x, counts)
     return total
 
 
