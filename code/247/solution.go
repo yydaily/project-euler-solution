@@ -25,6 +25,7 @@ func smallest(x, y float64, left, below int) float64 {
 
 func rankOfLast(left, below int) int {
 	cutoff := smallest(1, 0, left, below)
+	limit := 1 / (cutoff * cutoff)
 	count := 0
 	stack := []corner{{1, 0}}
 	for len(stack) > 0 {
@@ -34,6 +35,16 @@ func rankOfLast(left, below int) int {
 		s := side(x, y)
 		if s < cutoff {
 			continue
+		}
+		// Past this point on the bottom row, no upper branch can qualify.
+		if y == 0 && x*x*x*cutoff >= 1 {
+			a := x * x
+			estimate := (limit-a)/2 + math.Log(limit/a)/4
+			margin := 1e-10 * (1 + estimate)
+			if math.Floor(estimate-1/(4*a)-margin) == math.Floor(estimate+margin) {
+				count += int(math.Floor(estimate))
+				continue
+			}
 		}
 		count++
 		// Visit the upper branch first so the long bottom row stays off the stack.

@@ -16,6 +16,7 @@ class Solver {
 
     static int rankOfLast(int left, int below) {
         double cutoff = smallest(1, 0, left, below);
+        double limit = 1 / (cutoff * cutoff);
         int count = 0;
         ArrayDeque<Corner> stack = new ArrayDeque<>();
         stack.push(new Corner(1, 0));
