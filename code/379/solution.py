@@ -4,13 +4,21 @@ import numpy as np
 
 
 def small_counts(limit):
-    # Prefix sums of the ordered three-factor divisor function.
-    pairs = np.zeros(limit + 1, dtype=np.int64)
-    for a in range(1, limit+1):
-        pairs[a::a] += 1
-    triples = np.zeros_like(pairs)
-    for a in range(1, limit+1):
-        triples[a::a] += pairs[1:limit//a+1]
+    # Distribute each prime exponent among three ordered factors.
+    triples = np.ones(limit + 1, dtype=np.int64)
+    triples[0] = 0
+    for p in range(2, limit + 1):
+        if triples[p] != 1:
+            continue
+        triples[p::p] *= 3
+        power, e = p * p, 2
+        while power <= limit:
+            # C(e+2,2) / C(e+1,2) = (e+2)/e, so divide only after multiplying.
+            multiples = triples[power::power]
+            multiples *= e + 2
+            multiples //= e
+            power *= p
+            e += 1
     return triples.cumsum()
 
 
