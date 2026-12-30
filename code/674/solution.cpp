@@ -38,7 +38,10 @@ Ref parse(const std::string &s) {
 }
 
 Ref root(Ref p) {
-    while (p->linked == epoch) p = p->parent;
+    while (p->linked == epoch) {
+        if (p->parent->linked == epoch) p->parent = p->parent->parent;
+        p = p->parent;
+    }
     return p;
 }
 
@@ -65,8 +68,10 @@ long long evaluate(Ref p) {
     if (p->visited == epoch) return p->value;
     p->visited = epoch;
     p->value = -1;
-    long long x = evaluate(p->left), y = evaluate(p->right);
-    if (x < 0 || y < 0) return -1;
+    long long x = evaluate(p->left);
+    if (x < 0) return -1;
+    long long y = evaluate(p->right);
+    if (y < 0) return -1;
     long long s = 1+x+y;
     p->value = (s*s+y-x) % MOD;
     return p->value;
