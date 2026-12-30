@@ -25,12 +25,13 @@ func intervals(n int, triangular bool) axis {
 		size *= 2
 	}
 	prefix, seen := make([]int, n+1), make([]int, size)
+	active := 0
 	for i := 1; i <= n; i++ {
+		if active < len(lengths) && lengths[active] == i {
+			active++
+		}
 		prev := prefix[i-1]
-		for _, w := range lengths {
-			if w > i {
-				break
-			}
+		for _, w := range lengths[:active] {
 			seen[prev^prefix[i-w]] = i
 		}
 		mex := 0
