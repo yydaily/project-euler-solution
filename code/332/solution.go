@@ -7,6 +7,13 @@ import (
 
 type point struct{ x, y, z int64 }
 
+func abs(x int64) int64 {
+	if x < 0 {
+		return -x
+	}
+	return x
+}
+
 func smallest(r int64) float64 {
 	square := r * r
 	var points []point
@@ -17,11 +24,9 @@ func smallest(r int64) float64 {
 				continue
 			}
 			z := int64(math.Sqrt(float64(rest)))
-			if z*z == rest {
+			// One point per antipodal pair.
+			if z*z == rest && (z > 0 || y > 0 || (y == 0 && x > 0)) {
 				points = append(points, point{x, y, z})
-				if z != 0 {
-					points = append(points, point{x, y, -z})
-				}
 			}
 		}
 	}
@@ -31,20 +36,27 @@ func smallest(r int64) float64 {
 		if a.x < a.y || a.y < a.z || a.z < 0 {
 			continue
 		}
-		for i, b := range points {
+		// Choose the first vertex with largest absolute coordinate.
+		var choices []point
+		for _, p := range points {
+			if max(abs(p.x), abs(p.y), abs(p.z)) <= a.x {
+				choices = append(choices, p)
+			}
+		}
+		for i, b := range choices {
 			u := a.y*b.z - a.z*b.y
 			v := a.z*b.x - a.x*b.z
 			w := a.x*b.y - a.y*b.x
-			base := square + a.x*b.x + a.y*b.y + a.z*b.z
-			for _, c := range points[i+1:] {
-				det := u*c.x + v*c.y + w*c.z
-				if det == 0 {
+			ab := a.x*b.x + a.y*b.y + a.z*b.z
+			for _, c := range choices[i+1:] {
+				det := abs(u*c.x + v*c.y + w*c.z)
+				if det == 0 || det*bottom >= 4*square*top {
 					continue
 				}
-				if det < 0 {
-					det = -det
-				}
-				den := base + (a.x+b.x)*c.x + (a.y+b.y)*c.y + (a.z+b.z)*c.z
+				ac := a.x*c.x + a.y*c.y + a.z*c.z
+				bc := b.x*c.x + b.y*c.y + b.z*c.z
+				// Maximize over both signs of each other vertex.
+				den := square + max(ab+abs(ac+bc), -ab+abs(ac-bc))
 				if det*bottom < top*den {
 					top, bottom = det, den
 				}
