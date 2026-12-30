@@ -2,7 +2,7 @@ class Solver {
     public static void main(String[] args) {
         int last = 10000000;
         int inf = 1000000000;
-        int[] stack = new int[last + 3];
+        int[] stack = new int[16];
         stack[0] = inf;
         int size = 1;
         long s = 290797, sum = 0;
@@ -16,6 +16,7 @@ class Solver {
                 sum += (long) y * y;
                 x = left == inf || x == inf ? inf : left + x - y;
             }
+            if (size == stack.length) stack = java.util.Arrays.copyOf(stack, 2 * size);
             stack[size++] = x;
         }
         System.out.println(sum);
