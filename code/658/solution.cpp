@@ -13,16 +13,34 @@ long long power(long long a, long long e) {
 }
 
 long long solve(int k, long long n) {
-    std::vector<int> inv(k+1);
-    inv[1] = 1;
+    std::vector<int> work(k+1);
+    std::vector<int> primes, powers;
+    work[1] = 1;
     long long exponent = (n+1)%(MOD-1);
     long long total = 0, choose = 1, t = 0;
     for (int j = 0; j < k; ++j) {
-        if (j >= 2) inv[j] = MOD-(int)((long long)(MOD/j)*inv[MOD%j]%MOD);
-        if (j > 0) choose = choose*(k+2-j)%MOD*inv[j]%MOD;
+        long long value = work[j];
+        if (j >= 2) {
+            // Future slots contain powers, earlier slots contain inverses.
+            if (value == 0) {
+                value = power(j, exponent);
+                if ((long long)j*j < k) {
+                    primes.push_back(j);
+                    powers.push_back((int)value);
+                }
+            }
+            for (int i = 0; i < (int)primes.size(); ++i) {
+                int p = primes[i];
+                if ((long long)p*j >= k) break;
+                work[p*j] = (int)(value*powers[i]%MOD);
+                if (j%p == 0) break;
+            }
+            work[j] = MOD-(int)((long long)(MOD/j)*work[MOD%j]%MOD);
+        }
+        if (j > 0) choose = choose*(k+2-j)%MOD*work[j]%MOD;
         long long words = 1;
         if (j == 1) words = (n+1)%MOD;
-        else if (j >= 2) words = (power(j, exponent)-1)*inv[j-1]%MOD;
+        else if (j >= 2) words = (value-1)*work[j-1]%MOD;
         long long signedTerm = (k-j)%2 == 0 ? choose : -choose;
         t = (t+(j == 0 ? 1 : 0)+signedTerm+MOD)*500000004%MOD;
         long long weight = 1-t;

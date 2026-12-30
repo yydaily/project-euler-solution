@@ -17,23 +17,42 @@ func power(a, e int64) int64 {
 	return result
 }
 func solve(k, n int64) int64 {
-	inv := make([]int32, k+1)
-	inv[1] = 1
+	work := make([]int32, k+1)
+	var primes [][2]int64
+	work[1] = 1
 	exponent := (n + 1) % (mod - 1)
 	total, choose := int64(0), int64(1)
 	var t int64
 	for j := int64(0); j < k; j++ {
+		value := int64(work[j])
 		if j >= 2 {
-			inv[j] = mod - int32((mod/j)*int64(inv[mod%j])%mod)
+			// Future slots contain powers, earlier slots contain inverses.
+			if value == 0 {
+				value = power(j, exponent)
+				if j*j < k {
+					primes = append(primes, [2]int64{j, value})
+				}
+			}
+			for _, entry := range primes {
+				p, w := entry[0], entry[1]
+				if p*j >= k {
+					break
+				}
+				work[p*j] = int32(value * w % mod)
+				if j%p == 0 {
+					break
+				}
+			}
+			work[j] = mod - int32((mod/j)*int64(work[mod%j])%mod)
 		}
 		if j > 0 {
-			choose = choose * (k + 2 - j) % mod * int64(inv[j]) % mod
+			choose = choose * (k + 2 - j) % mod * int64(work[j]) % mod
 		}
 		words := int64(1)
 		if j == 1 {
 			words = (n + 1) % mod
 		} else if j >= 2 {
-			words = (power(j, exponent) - 1) * int64(inv[j-1]) % mod
+			words = (value - 1) * int64(work[j-1]) % mod
 		}
 		signedTerm := choose
 		if (k-j)%2 != 0 {
