@@ -16,9 +16,11 @@ class Solver {
             while (size <= count) size *= 2;
             int[] prefix = new int[n+1], seen = new int[size];
             freq = new long[size];
+            int active = 0;
             for (int i = 1; i <= n; i++) {
+                if (active < count && lengths[active] == i) ++active;
                 int prev = prefix[i-1];
-                for (int j = 0; j < count && lengths[j] <= i; j++)
+                for (int j = 0; j < active; j++)
                     seen[prev ^ prefix[i-lengths[j]]] = i;
                 int mex = 0;
                 while (seen[mex] == i) mex++;

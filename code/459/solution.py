@@ -13,20 +13,25 @@ def intervals(n, triangular):
 
     # All labels are <= the number of lengths. XOR preserves this bit width.
     size = 1 << len(lengths).bit_length()
-    lengths = np.array(lengths, dtype=np.int32)
     prefix = np.zeros(n+1, dtype=np.int32)
     seen = np.zeros(size, dtype=np.int32)
-    count = 0
-    for i in range(1, n+1):
-        if count < len(lengths) and lengths[count] == i:
-            count += 1
-        prev = prefix[i-1]
-        seen[prev ^ prefix[i-lengths[:count]]] = i
-        prefix[i] = prev ^ np.argmax(seen[:count+1] != i)
+    all_indices = np.array(lengths, dtype=np.intp)
+    prev = 0
+    # Between successive lengths the active offsets and mex bound are fixed.
+    for j, (low, high) in enumerate(zip(lengths, lengths[1:] + [n+1])):
+        offsets = all_indices[:j+1]
+        view = seen[:j+2]
+        for i in range(low, high):
+            seen[prev ^ prefix[i-offsets]] = i
+            prev ^= (view != i).argmax()
+            prefix[i] = prev
 
+    # Reuse an index-sized buffer so bincount can read it directly.
+    values = np.empty(n+1, dtype=np.intp)
     freq = np.zeros(size, dtype=np.int64)
     for width in lengths:
-        freq += np.bincount(prefix[width:] ^ prefix[:-width], minlength=size)
+        np.bitwise_xor(prefix[width:], prefix[:-width], out=values[width:])
+        freq += np.bincount(values[width:], minlength=size)
     return int(prefix[n]), {int(i): int(freq[i]) for i in np.flatnonzero(freq)}
 
 

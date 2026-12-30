@@ -19,9 +19,11 @@ struct Axis {
         while (size <= count) size *= 2;
         std::vector<int> prefix(n+1), seen(size);
         freq.resize(size);
+        int active = 0;
         for (int i = 1; i <= n; i++) {
+            if (active < count && lengths[active] == i) ++active;
             int prev = prefix[i-1];
-            for (int j = 0; j < count && lengths[j] <= i; j++)
+            for (int j = 0; j < active; j++)
                 seen[prev ^ prefix[i-lengths[j]]] = i;
             int mex = 0;
             while (seen[mex] == i) mex++;
