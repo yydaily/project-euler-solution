@@ -2,8 +2,10 @@
 #include <vector>
 
 int finish(int x) {
-    std::vector<int> active(x), seen(x);
-    int size = x-2, z = x;
+    if (x <= 3) return x == 2 ? 2 : 4;
+    // y and x-y have identical first squares modulo x.
+    int size = x/2-1, z = x;
+    std::vector<int> active(size), seen(x+x/4);
     for (int i = 0; i < size; ++i) active[i] = i+2;
     while (size > 1) {
         if (z > int(seen.size())) seen.resize(2*z);

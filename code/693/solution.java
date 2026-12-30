@@ -1,7 +1,9 @@
 class Solver {
     static int finish(int x) {
-        int[] active = new int[x], seen = new int[x];
-        int size = x-2, z = x;
+        if (x <= 3) return x == 2 ? 2 : 4;
+        // y and x-y have identical first squares modulo x.
+        int size = x/2-1, z = x;
+        int[] active = new int[size], seen = new int[x+x/4];
         for (int i = 0; i < size; ++i) active[i] = i+2;
         while (size > 1) {
             if (z > seen.length) seen = new int[2*z];
