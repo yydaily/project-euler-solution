@@ -59,6 +59,7 @@ class Solver {
     }
 
     static double solve(int d) {
+        if (d == 0) return 0;
         double half = d/2.0, c = Math.cosh(upperBound(d)/2);
         c *= c;
         double e = c-1-half*half;
@@ -75,22 +76,28 @@ class Solver {
         ArrayList<Step> moves = steps(cap, d);
         double[] logY = new double[cap+1];
         for (int y = 1; y <= cap; y++) logY[y] = Math.log(y);
-        double[][] dist = new double[d+1][];
-        for (int x = 0; x <= d; x++) {
+        double[] unit = new double[cap+1];
+        for (int h = 1; h <= cap; h++) unit[h] = Math.hypot(1, h)/h;
+        int center = d/2, maxStep = moves.isEmpty() ? 1 : moves.get(moves.size()-1).dx;
+        double[][] dist = new double[center+1][];
+        double answer = INF;
+        // Beyond center consider only the first edge entering the right half.
+        for (int x = 0; x <= Math.min(d, center+maxStep); x++) {
             double[] cur = new double[high[x]-low[x]+1];
-            dist[x] = cur;
-            // All unit-width steps, including horizontal ones.
             for (int y = low[x]; y <= high[x]; y++) {
                 double best = x == 0 ? logY[y] : INF;
-                if (x > 0) {
-                    for (int z = low[x-1]; z <= high[x-1]; z++)
-                        best = Math.min(best, dist[x-1][z-low[x-1]]+time(1, z, y));
+                if (x > 0 && x <= center+1) {
+                    for (int z = low[x-1]; z <= high[x-1]; z++) {
+                        double cost = y == z ? 1.0/y : unit[Math.abs(y-z)]*Math.abs(logY[y]-logY[z]);
+                        best = Math.min(best, dist[x-1][z-low[x-1]]+cost);
+                    }
                 }
                 cur[y-low[x]] = best;
             }
             for (Step s : moves) {
                 int p = x-s.dx;
                 if (p < 0) break;
+                if (p > center) continue;
                 int lo = Math.max(low[x], low[p]+s.dy);
                 int hi = Math.min(high[x], high[p]+s.dy);
                 for (int y = lo; y <= hi; y++) {
@@ -98,6 +105,12 @@ class Solver {
                     double t = dist[p][z-low[p]]+s.factor*(logY[y]-logY[z]);
                     if (t < cur[i]) cur[i] = t;
                 }
+            }
+            if (x > center) {
+                // The reversed suffix reflects to a path from the origin to d-x.
+                for (int i = 0; i < cur.length; i++)
+                    answer = Math.min(answer, cur[i]+dist[d-x][i]);
+                continue;
             }
             // All vertical paths are covered by an upward and a downward sweep.
             for (int i = 1; i < cur.length; i++) {
@@ -108,8 +121,9 @@ class Solver {
                 int y = low[x]+i;
                 cur[i] = Math.min(cur[i], cur[i+1]+(logY[y+1]-logY[y]));
             }
+            dist[x] = cur;
         }
-        return dist[d][0];
+        return answer;
     }
 
     public static void main(String[] args) {

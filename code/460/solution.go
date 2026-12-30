@@ -65,6 +65,9 @@ func steps(capY, d int) []step {
 }
 
 func solve(d int) float64 {
+	if d == 0 {
+		return 0
+	}
 	half, c := float64(d)/2, math.Cosh(upperBound(d)/2)
 	c *= c
 	e := c - 1 - half*half
@@ -82,17 +85,36 @@ func solve(d int) float64 {
 	for y := 1; y <= capY; y++ {
 		logY[y] = math.Log(float64(y))
 	}
-	dist := make([][]float64, d+1)
-	for x := 0; x <= d; x++ {
+	unit := make([]float64, capY+1)
+	for h := 1; h <= capY; h++ {
+		unit[h] = math.Hypot(1, float64(h)) / float64(h)
+	}
+	center, maxStep := d/2, 1
+	if len(moves) > 0 {
+		maxStep = moves[len(moves)-1].dx
+	}
+	dist := make([][]float64, center+1)
+	answer := math.Inf(1)
+	// Beyond center consider only the first edge entering the right half.
+	for x := 0; x <= min(d, center+maxStep); x++ {
 		cur := make([]float64, high[x]-low[x]+1)
-		dist[x] = cur
-		// All unit-width steps, including horizontal ones.
 		for y := low[x]; y <= high[x]; y++ {
-			best := logY[y]
-			if x > 0 {
-				best = math.Inf(1)
+			best := math.Inf(1)
+			if x == 0 {
+				best = logY[y]
+			} else if x <= center+1 {
 				for z := low[x-1]; z <= high[x-1]; z++ {
-					best = min(best, dist[x-1][z-low[x-1]]+travel(1, z, y))
+					var cost float64
+					if y == z {
+						cost = 1 / float64(y)
+					} else {
+						h := y - z
+						if h < 0 {
+							h = -h
+						}
+						cost = unit[h] * math.Abs(logY[y]-logY[z])
+					}
+					best = min(best, dist[x-1][z-low[x-1]]+cost)
 				}
 			}
 			cur[y-low[x]] = best
@@ -101,6 +123,9 @@ func solve(d int) float64 {
 			p := x - s.dx
 			if p < 0 {
 				break
+			}
+			if p > center {
+				continue
 			}
 			lo, hi := max(low[x], low[p]+s.dy), min(high[x], high[p]+s.dy)
 			for y := lo; y <= hi; y++ {
@@ -111,6 +136,14 @@ func solve(d int) float64 {
 				}
 			}
 		}
+		if x > center {
+			// The reversed suffix reflects to a path from the origin to d-x.
+			for i, cost := range cur {
+				answer = min(answer, cost+dist[d-x][i])
+			}
+			continue
+		}
+		dist[x] = cur
 		// Vertical costs telescope in each direction.
 		for i := 1; i < len(cur); i++ {
 			y := low[x] + i
@@ -121,7 +154,7 @@ func solve(d int) float64 {
 			cur[i] = min(cur[i], cur[i+1]+(logY[y+1]-logY[y]))
 		}
 	}
-	return dist[d][0]
+	return answer
 }
 
 func main() { fmt.Printf("%.9f\n", solve(10000)) }
