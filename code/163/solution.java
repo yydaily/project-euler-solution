@@ -19,9 +19,11 @@ class Solver {
         }
 
         int total = 0;
-        int[][] cuts = new int[lines.size()][lines.size()];
+        // Bit j records an intersection with earlier line j.
+        long[][] cuts = new long[lines.size()][(lines.size() + 63) / 64];
         for (int i = 0; i < lines.size(); ++i) {
             Line l = lines.get(i);
+            int[] seen = new int[6 * n + 1];
             for (int j = 0; j < i; ++j) {
                 Line r = lines.get(j);
                 int det = l.a * r.b - l.b * r.a;
@@ -30,10 +32,14 @@ class Solver {
                 int x = 6 * (l.c * r.b - l.b * r.c) / det;
                 int y = 6 * (l.a * r.c - l.c * r.a) / det;
                 if (x < 0 || y < 0 || x + y > 6 * n) continue;
-                cuts[i][j] = 1 + x * (6 * n + 1) + y;
-                for (int k = 0; k < j; ++k) {
-                    if (cuts[i][k] != 0 && cuts[j][k] != 0 && cuts[i][k] != cuts[i][j]) ++total;
+                // On this line x determines y unless the line is vertical.
+                int t = l.b != 0 ? x : y;
+                for (int k = 0; k <= j / 64; ++k) {
+                    total += Long.bitCount(cuts[i][k] & cuts[j][k]);
                 }
+                total -= seen[t];
+                ++seen[t];
+                cuts[i][j / 64] |= 1L << (j % 64);
             }
         }
         System.out.println(total);
