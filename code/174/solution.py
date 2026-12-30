@@ -1,14 +1,14 @@
 def count(limit):
     bound = limit // 4
     ways = bytearray(bound + 1)
+    increment = bytes(min(value + 1, 11) for value in range(256))
     a = 1
     while a * (a + 1) <= bound:
-        # Each pair a < b gives one frame with 4*a*b tiles.
-        for product in range(a * (a + 1), bound + 1, a):
-            if ways[product] < 11:
-                ways[product] += 1
+        # Increment all products a*b with b > a, saturating at 11.
+        start = a * (a + 1)
+        ways[start::a] = ways[start::a].translate(increment)
         a += 1
-    return sum(1 <= value <= 10 for value in ways)
+    return len(ways) - ways.count(0) - ways.count(11)
 
 
 if __name__ == "__main__":
