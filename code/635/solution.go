@@ -17,21 +17,21 @@ func inverse(x int64) int64 {
 	return result
 }
 func solve(n int64) int64 {
-	composite := make([]bool, n+1)
-	for p := int64(2); p <= n/p; p++ {
-		if !composite[p] {
-			for j := p * p; j <= n; j += p {
-				composite[j] = true
+	composite := make([]bool, (n+1)/2)
+	for p := int64(3); p <= n/p; p += 2 {
+		if !composite[p/2] {
+			for j := p * p; j <= n; j += 2*p {
+				composite[j/2] = true
 			}
 		}
 	}
 	a, b, c := int64(1), int64(1), int64(1)
-	var total int64
+	total, scale := int64(0), int64(1)
 	for i := int64(1); i <= n; i++ {
 		a = a * i % mod
 		b = b * (2*i - 1) % mod * (2 * i) % mod
 		c = c * (3*i - 2) % mod * (3*i - 1) % mod * (3 * i) % mod
-		if i == 1 || composite[i] {
+		if i != 2 && (i == 1 || i%2 == 0 || composite[i/2]) {
 			continue
 		}
 		// Common denominator i*a^2*b for the two subset counts.
@@ -41,8 +41,11 @@ func solve(n int64) int64 {
 			correction = -5
 		}
 		num := ((b*b+a*c+den*correction)%mod + mod) % mod
-		total += num * inverse(i*den%mod) % mod
+		// Keep the entire sum as a fraction until the last prime.
+		divisor := i * den % mod
+		total = (total*divisor + num*scale) % mod
+		scale = scale * divisor % mod
 	}
-	return total % mod
+	return total * inverse(scale) % mod
 }
 func main() { fmt.Println(solve(100000000)) }
