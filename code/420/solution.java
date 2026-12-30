@@ -12,9 +12,13 @@ class Solver {
         int cap = 2 * limit - 1;
         int largest = (int)Math.sqrt(cap / 5);
         int bound = largest * largest / 4;
-        int[] divisors = new int[bound + 1];
-        for (int d = 1; d <= bound; ++d)
-            for (int i = d; i <= bound; i += d) ++divisors[i];
+        // Add one prime at a time. Ascending indices include higher powers of p.
+        short[] divisors = new short[bound + 1];
+        java.util.Arrays.fill(divisors, (short) 1);
+        for (int p = 2; p <= bound; ++p) {
+            if (divisors[p] != 1) continue;
+            for (int i = 1; i <= bound / p; ++i) divisors[p*i] += divisors[i];
+        }
 
         long total = 0;
         int[] prefix = new int[largest + 1];

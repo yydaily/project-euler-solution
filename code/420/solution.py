@@ -5,10 +5,12 @@ def count(limit):
     cap = 2*limit - 1
     largest = isqrt(cap // 5)
     bound = largest**2 // 4
-    divisors = [0] * (bound + 1)
-    for d in range(1, bound + 1):
-        for i in range(d, bound + 1, d):
-            divisors[i] += 1
+    # Add one prime at a time. Ascending indices include higher powers of p.
+    divisors = [1] * (bound + 1)
+    for p in range(2, bound + 1):
+        if divisors[p] == 1:
+            for i in range(1, bound // p + 1):
+                divisors[p*i] += divisors[i]
 
     total = 0
     for g in range(2, largest + 1):
