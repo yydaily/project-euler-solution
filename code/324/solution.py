@@ -1,3 +1,5 @@
+from struct import Struct
+
 MOD = 100000007
 STATES = 1 << 9
 
@@ -51,15 +53,18 @@ def recurrence(terms):
 
 def multiply(a, b, coeff):
     d = len(coeff)
-    c = [0] * (2 * d - 1)
-    for i, x in enumerate(a):
-        for j, y in enumerate(b):
-            c[i + j] += x * y
+    # Every coefficient including reductions is below 37*(MOD-1)^2 < 2^64.
+    slots = Struct(f'<{d}Q')
+    left = int.from_bytes(slots.pack(*a), 'little')
+    right = left if a is b else int.from_bytes(slots.pack(*b), 'little')
+    rule = int.from_bytes(slots.pack(*reversed(coeff)), 'little')
+    product = left * right
+    mask = (1 << 64) - 1
     for i in range(2 * d - 2, d - 1, -1):
-        x = c[i] % MOD
-        for j, y in enumerate(coeff):
-            c[i - 1 - j] += x * y
-    return [x % MOD for x in c[:d]]
+        value = ((product >> (64 * i)) & mask) % MOD
+        product += (rule * value) << (64 * (i - d))
+    low = product & ((1 << (64 * d)) - 1)
+    return [v % MOD for v in slots.unpack(low.to_bytes(slots.size, 'little'))]
 
 
 def solve(exponent):
