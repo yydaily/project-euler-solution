@@ -54,8 +54,12 @@ class Solver {
             long count = ways(x, y);
             for (int j = 0; j < i; ++j) {
                 int a = points.get(j).x, b = points.get(j).y;
-                if (b <= y) count -= first[j] * ways(x - a, y - b) % MOD;
-                if (b <= x) count -= first[j] * ways(x - b, y - a) % MOD;
+                if (b > y) continue;
+                // Both reflections have the same number of remaining steps.
+                long factors = (long) inv[x - a] * inv[y - b];
+                if (b <= x) factors += (long) inv[x - b] * inv[y - a];
+                long common = first[j] * fac[x + y - a - b] % MOD;
+                count -= common * (factors % MOD) % MOD;
             }
             first[i] = (count % MOD + MOD) % MOD;
             answer -= 2 * first[i] * ways(n - x, n - y) % MOD;
