@@ -10,15 +10,18 @@ i64 isqrt(i64 x) {
     return r;
 }
 
-i64 floorSum(i64 n, i64 k, i64 root) {
-    if (root*root == k) return root*n*(n+1)/2;
+i64 floorSum(i64 n, i64 k, i64 root, i64 low = 0) {
+    if (root*root == k) return root*(n-low)*(n+low+1)/2;
     // The current slope is (sqrt(k) + a) / b.
     i64 a = 0, b = 1, result = 0, sign = 1;
-    while (n) {
+    // Both endpoints share the same slope. Equal endpoints cancel.
+    while (n > low) {
         i64 q = (root + a) / b, c = q*b - a;
         i64 m = (isqrt(k*n*n) - c*n) / b;
-        result += sign * (q*n*(n+1)/2 + n*m);
+        i64 lower = (isqrt(k*low*low) - c*low) / b;
+        result += sign * (q*(n-low)*(n+low+1)/2 + n*m - low*lower);
         n = m;
+        low = lower;
         a = c;
         b = (k - c*c) / b;
         sign = -sign;
@@ -32,7 +35,7 @@ i64 countPoints(i64 low, i64 high) {
         i64 last = isqrt(high*high / k), root = isqrt(k);
         // Perfect squares include an entire line of boundary points.
         i64 points = (last - low) * (high + (root*root == k));
-        points -= floorSum(last, k, root) - floorSum(low, k, root);
+        points -= floorSum(last, k, root, low);
         total += k % 2 ? points : -points;
     }
     return total;
