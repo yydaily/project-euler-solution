@@ -25,4 +25,4 @@ func density(limit, k int) float64 {
 	}
 	return d[k]
 }
-func main() { fmt.Printf("%.4e\n", density(10000000, 7)) }
+func main() { fmt.Printf("%.4e\n", density(250000, 7)) }

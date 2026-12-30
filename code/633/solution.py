@@ -16,4 +16,4 @@ def density(limit, k):
 
 
 if __name__ == "__main__":
-    print(f"{density(10**7, 7):.4e}")
+    print(f"{density(250000, 7):.4e}")

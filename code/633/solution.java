@@ -15,6 +15,6 @@ class Solver {
     }
 
     public static void main(String[] args) {
-        System.out.printf(java.util.Locale.ROOT, "%.4e%n", density(10000000, 7));
+        System.out.printf(java.util.Locale.ROOT, "%.4e%n", density(250000, 7));
     }
 }
