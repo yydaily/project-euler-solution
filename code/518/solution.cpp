@@ -12,6 +12,7 @@ long long gcd(long long a, long long b) {
 
 
 long long solve(int n) {
+    if (n < 2) return 0;
     // Index i represents 2*i+1.
     std::vector<char> composite(n/2);
     composite[0] = true;
@@ -20,18 +21,23 @@ long long solve(int n) {
             for (int i = d*d/2; i < n/2; i += d) composite[i] = true;
 
     long long total = 0;
-    for (int k = 2; k <= n/4; ++k) {
-        // Odd k requires a=2, u=1 and even v.
-        if (k%2 != 0 && k != 3) continue;
-        for (int u = 1; k*(u+1)*(u+1) <= n; ++u) {
-            if (k == 3 && u > 1) break;
-            int a = k*u*u-1;
-            if (a != 2 && composite[a/2]) continue;
-            for (int v = u+1; k*v*v <= n; v += (k == 3 ? 2 : 1)) {
-                int b = k*u*v-1, c = k*v*v-1;
-                if (!composite[b/2] && !composite[c/2] && gcd(u,v) == 1)
-                    total += a+b+c;
+    // The only odd k uses u = 1 and even v.
+    for (int v = 2; 3*v*v <= n; v += 2) {
+        int b = 3*v-1, c = 3*v*v-1;
+        if (!composite[b/2] && !composite[c/2]) total += 2+b+c;
+    }
+    std::vector<int> candidates;
+    for (int k = 2; k <= n/4; k += 2) {
+        candidates.clear();
+        for (int v = 1; k*v*v <= n; ++v) {
+            int c = k*v*v-1;
+            if (composite[c/2]) continue;
+            // Earlier candidates already have a prime first term.
+            for (int u : candidates) {
+                int b = k*u*v-1;
+                if (!composite[b/2] && gcd(u,v) == 1) total += k*u*u-1+b+c;
             }
+            candidates.push_back(v);
         }
     }
     return total;
