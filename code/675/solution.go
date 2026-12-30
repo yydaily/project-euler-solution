@@ -2,35 +2,63 @@ package main
 
 import (
 	"fmt"
+	"math"
 )
 
 const mod int64 = 1000000087
 
 func solve(n int) int64 {
-	num, den := make([]int32, n+1), make([]int32, n+1)
-	seen := make([]bool, n+1)
-	for i := range num {
-		num[i], den[i] = 1, 1
+	root := int(math.Sqrt(float64(n)))
+	factor := make([]int64, root+1)
+	for i := range factor {
+		factor[i] = 1
 	}
-	for p := 2; p <= n; p++ {
-		if seen[p] {
-			continue
-		}
-		factor := int64(1)
-		for i := p; i <= n; i += p {
-			seen[i] = true
-			den[i] = int32(int64(den[i]) * factor % mod)
-			for j := i; j%p == 0; j /= p {
-				factor += 2
+	for p := 2; p <= root; p++ {
+		if factor[p] != 0 {
+			for j := p * p; j <= root; j += p {
+				factor[j] = 0
 			}
-			num[i] = int32(int64(num[i]) * factor % mod)
 		}
 	}
+
+	size := max(8192, root)
+	num, den, rest := make([]int32, size), make([]int32, size), make([]int32, size)
 	var product, denominator, total int64 = 1, 1, 0
-	for i := 2; i <= n; i++ {
-		product = product * int64(num[i]) % mod
-		denominator = denominator * int64(den[i]) % mod
-		total = (total*int64(den[i]) + product) % mod
+	for start := 2; start <= n; start += size {
+		length := min(size, n+1-start)
+		for k := 0; k < length; k++ {
+			num[k], den[k], rest[k] = 1, 1, int32(start+k)
+		}
+		for p := 2; p <= root; p++ {
+			weight := factor[p]
+			if weight == 0 {
+				continue
+			}
+			for k := (p - start%p) % p; k < length; k += p {
+				den[k] = int32(int64(den[k]) * weight % mod)
+				x := int(rest[k]) / p
+				weight += 2
+				for x%p == 0 {
+					x /= p
+					weight += 2
+				}
+				rest[k] = int32(x)
+				num[k] = int32(int64(num[k]) * weight % mod)
+			}
+			factor[p] = weight
+		}
+		for k := 0; k < length; k++ {
+			a, b := int64(num[k]), int64(den[k])
+			if rest[k] > 1 {
+				// The remaining prime exceeds sqrt(n), so its square never occurs.
+				weight := 1 + 2*int64((start+k)/int(rest[k]))
+				a = a * weight % mod
+				b = b * (weight - 2) % mod
+			}
+			product = product * a % mod
+			denominator = denominator * b % mod
+			total = (total*b + product) % mod
+		}
 	}
 	for e := mod - 2; e > 0; e /= 2 {
 		if e%2 == 1 {
