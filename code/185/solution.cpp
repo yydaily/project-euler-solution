@@ -2,7 +2,6 @@
 #include <array>
 #include <iostream>
 #include <string>
-#include <vector>
 
 struct Clue {
     std::string guess;
@@ -47,33 +46,36 @@ bool search(Masks& masks, unsigned remaining) {
 
     // Branch on the clue with the fewest possible sets of matches.
     int best = 1 << 16, chosen = 0, needed = 0;
-    std::vector<int> positions;
+    std::array<int, 16> positions{};
+    int count = 0;
     for (unsigned j = 0; j < std::size(clues); ++j) {
         if (!(remaining & (1u << j))) continue;
         int need = clues[j].matches;
-        std::vector<int> possible;
+        std::array<int, 16> possible{};
+        int size = 0;
         for (int i = 0; i < 16; ++i) {
             int bit = 1 << (clues[j].guess[i] - '0');
             if (masks[i] == bit) --need;
-            else if (masks[i] & bit) possible.push_back(i);
+            else if (masks[i] & bit) possible[size++] = i;
         }
-        if (need < 0 || need > int(possible.size())) return false;
-        int cost = choose(possible.size(), need);
+        if (need < 0 || need > size) return false;
+        int cost = choose(size, need);
         if (cost < best) {
             best = cost;
             chosen = j;
             needed = need;
-            positions.swap(possible);
+            positions = possible;
+            count = size;
             if (best == 1) break;
         }
     }
 
     // Permute a binary vector with exactly 'needed' ones.
-    std::vector<int> match(positions.size());
-    std::fill(match.end() - needed, match.end(), 1);
+    std::array<int, 16> match{};
+    std::fill(match.begin() + count - needed, match.begin() + count, 1);
     do {
         Masks child = masks;
-        for (size_t k = 0; k < positions.size(); ++k) {
+        for (int k = 0; k < count; ++k) {
             int i = positions[k];
             int bit = 1 << (clues[chosen].guess[i] - '0');
             child[i] = match[k] ? bit : masks[i] ^ bit;
@@ -82,7 +84,7 @@ bool search(Masks& masks, unsigned remaining) {
             masks = child;
             return true;
         }
-    } while (std::next_permutation(match.begin(), match.end()));
+    } while (std::next_permutation(match.begin(), match.begin() + count));
     return false;
 }
 
