@@ -1,4 +1,5 @@
 from collections import defaultdict
+from heapq import heappop, heappush
 
 UNIT = 10**16
 DIAG = 14142135623730950
@@ -22,16 +23,21 @@ def refine(left, right, a, b, c, d, best):
 
 def solve(low, high):
     limit = high*UNIT
-    points = sorted(i*UNIT+j*DIAG for j in range(limit//DIAG+1)
-                    for i in range((limit-j*DIAG)//UNIT+1))
-    changes = defaultdict(lambda: defaultdict(int))
+    points = [0]
+    changes = {}
     slopes = defaultdict(int)
     active = defaultdict(int)
     starts = []
     old = -1
-    for x in points:
-        for value, delta in changes.pop(x, {}).items():
-            active[value] += delta
+    while points:
+        x = heappop(points)
+        while points and points[0] == x:
+            heappop(points)
+        # A row is final before its first use, and expires after the second.
+        for row in (changes.get(x-UNIT), changes.pop(x-DIAG, None)):
+            if row:
+                for value, delta in row.items():
+                    active[value] += delta
         g = 0
         while active[g]:
             g += 1
@@ -41,17 +47,23 @@ def solve(low, high):
         for y, h, prev in starts:
             if y > limit-UNIT-x:
                 break
-            # New pair of left endpoints, and old pair of right endpoints.
-            for step in (UNIT, DIAG):
-                changes[x+y+step][g ^ h] += 1
-                if prev >= 0:
-                    changes[x+y+step][old ^ prev] -= 1
+            s = x+y
+            if s not in changes:
+                changes[s] = defaultdict(int)
+                heappush(points, s+UNIT)
+                if s+DIAG <= limit:
+                    heappush(points, s+DIAG)
+            row = changes[s]
+            row[g ^ h] += 1
+            if prev >= 0:
+                row[old ^ prev] -= 1
             dot = (g == h)-(old == h)-(g == prev)+(prev >= 0 and old == prev)
-            slopes[x+y] += dot*(1 if x == y else 2)
+            if dot:
+                slopes[s] += dot*(1 if x == y else 2)
         old = g
 
     events = sorted({low*UNIT, limit} |
-                    {x+s for x in slopes for s in (UNIT, DIAG) if x+s <= limit})
+                    {x+s for x in slopes if slopes[x] for s in (UNIT, DIAG) if x+s <= limit})
     a = b = da = db = last = 0
     best = 0.0
     for x in events:
