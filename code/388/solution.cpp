@@ -1,3 +1,4 @@
+#include <cmath>
 #include <iomanip>
 #include <iostream>
 #include <unordered_map>
@@ -24,12 +25,14 @@ void sieve() {
 
 i64 mertens(i64 x) {
     if (x <= limit) return prefix[x];
-    if (memo.count(x)) return memo.at(x);
-    i64 result = 1;
-    for (i64 left = 2, right; left <= x; left = right+1) {
-        i64 q = x / left;
-        right = x / q;
-        result -= (right-left+1) * mertens(q);
+    if (auto it = memo.find(x); it != memo.end()) return it->second;
+    // Split d*i <= x at the square root and subtract the overlap.
+    int r = (int) sqrt((double) x);
+    i64 result = 1 - x + 1LL * r * prefix[r];
+    for (int i = 2; i <= r; ++i) {
+        i64 q = x / i;
+        i64 value = q <= limit ? prefix[q] : mertens(q);
+        result -= value + q * (prefix[i] - prefix[i - 1]);
     }
     return memo[x] = result;
 }

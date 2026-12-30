@@ -23,12 +23,15 @@ class Solver {
 
     static long mertens(long x) {
         if (x <= LIMIT) return prefix[(int) x];
-        if (memo.containsKey(x)) return memo.get(x);
-        long result = 1;
-        for (long left = 2, right; left <= x; left = right+1) {
-            long q = x / left;
-            right = x / q;
-            result -= (right-left+1) * mertens(q);
+        Long cached = memo.get(x);
+        if (cached != null) return cached;
+        // Split d*i <= x at the square root and subtract the overlap.
+        int r = (int) Math.sqrt(x);
+        long result = 1 - x + (long) r * prefix[r];
+        for (int i = 2; i <= r; ++i) {
+            long q = x / i;
+            long value = q <= LIMIT ? prefix[(int) q] : mertens(q);
+            result -= value + q * (prefix[i] - prefix[i - 1]);
         }
         memo.put(x, result);
         return result;

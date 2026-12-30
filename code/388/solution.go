@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"math"
 	"math/big"
 )
 
@@ -39,12 +40,13 @@ func mertens(x int64) int64 {
 	if v, ok := memo[x]; ok {
 		return v
 	}
-	result := int64(1)
-	for left := int64(2); left <= x; {
-		q := x / left
-		right := x / q
-		result -= (right - left + 1) * mertens(q)
-		left = right + 1
+	// Split d*i <= x at the square root and subtract the overlap.
+	r := int64(math.Sqrt(float64(x)))
+	result := 1 - x + r*prefix[r]
+	for i := int64(2); i <= r; i++ {
+		q := x / i
+		value := mertens(q)
+		result -= value + q*(prefix[i]-prefix[i-1])
 	}
 	memo[x] = result
 	return result
