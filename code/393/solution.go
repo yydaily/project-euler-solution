@@ -3,16 +3,19 @@ package main
 import "fmt"
 
 func count(n int) int64 {
+	if n%2 != 0 {
+		return 0
+	}
 	size := 3
 	for i := 0; i < n; i++ {
 		size *= 3
 	}
-	dp := make([]int64, size)
+	dp, next := make([]int64, size), make([]int64, size)
 	dp[0] = 1
-	for row := 0; row < n; row++ {
+	for row := 0; row < n/2; row++ {
 		place := 3
 		for col := 0; col < n; col++ {
-			next := make([]int64, size)
+			clear(next)
 			for key, ways := range dp {
 				if ways == 0 {
 					continue
@@ -29,19 +32,22 @@ func count(n int) int64 {
 					if col+1 < n {
 						next[base+v] += ways
 					}
-					if row+1 < n {
-						next[base+v*place] += ways
-					}
-				case col+1 < n && row+1 < n:
+					next[base+v*place] += ways
+				case col+1 < n:
 					next[base+1+2*place] += ways
 					next[base+2+place] += ways
 				}
 			}
-			dp = next
+			dp, next = next, dp
 			place *= 3
 		}
 	}
-	return dp[0]
+	// Reflect the top half and reverse all arrows to match the same boundary.
+	var total int64
+	for _, ways := range dp {
+		total += ways * ways
+	}
+	return total
 }
 
 func main() { fmt.Println(count(10)) }
