@@ -3,11 +3,11 @@
 #include <cmath>
 
 long long pairs(long long x) {
-    int limit = (int)std::sqrt(x/2);
+    int limit = (int)std::sqrt(x);
     long long total = 0;
-    for (int a = 1; a <= limit; ++a) {
+    for (int a = 2; a <= limit; a += 2) {
         int b = (int)std::sqrt(x-(long long)a*a);
-        total += (b-a+1)/2;
+        total += (b+1)/2;
     }
     return total;
 }
@@ -15,15 +15,15 @@ long long pairs(long long x) {
 long long solve(long long n) {
     int limit = (int)std::sqrt(n/5);
     int size = limit/2+1;
-    std::vector<signed char> mu(size, 1);
-    std::vector<bool> composite(size);
+    // 2 is the unvisited marker, distinct from every Mobius value.
+    std::vector<signed char> mu(size, 2);
+    mu[0] = 1;
 
     // Index i represents 2*i+1.
     for (int p = 3; p <= limit; p += 2) {
-        if (composite[p/2]) continue;
+        if (mu[p/2] != 2) continue;
         for (int i = p/2; i < size; i += p) {
-            mu[i] = (-mu[i]);
-            composite[i] = true;
+            mu[i] = (mu[i] == 2 ? -1 : -mu[i]);
         }
         long long square = (long long)p*p;
         for (long long i = square/2; i < size; i += square) mu[(int)i] = 0;
