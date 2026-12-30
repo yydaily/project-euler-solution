@@ -11,8 +11,8 @@ const width = 9
 const maskLimit = 1<<width - 1
 
 type move struct {
-	profile            int64
-	mask, cost, weight int
+	profile                     int64
+	mask, cost, weight, minimum int
 }
 
 var cache = make(map[int64][]move)
@@ -46,6 +46,27 @@ func advance(old int64, mask int) int64 {
 	return profile
 }
 
+// Each component needs a contact. Gaps outside all spans must be bridged too.
+func minimumSize(profile int64, cost int) int {
+	if profile <= maskLimit {
+		return cost
+	}
+	covered := 0
+	for ; profile != 0; profile >>= width {
+		group := int(profile) & maskLimit
+		cost++
+		for bit := group & -group; bit <= group; bit <<= 1 {
+			covered |= bit
+		}
+	}
+	for bit := covered & -covered; bit <= covered; bit <<= 1 {
+		if covered&bit == 0 {
+			cost++
+		}
+	}
+	return cost
+}
+
 func moves(old int64) []move {
 	if result, ok := cache[old]; ok {
 		return result
@@ -62,9 +83,10 @@ func moves(old int64) []move {
 				weight += x
 			}
 		}
-		result = append(result, move{profile, mask, bits.OnesCount(uint(mask)), weight})
+		cost := bits.OnesCount(uint(mask))
+		result = append(result, move{profile, mask, cost, weight, minimumSize(profile, cost)})
 	}
-	sort.Slice(result, func(i, j int) bool { return result[i].cost < result[j].cost })
+	sort.Slice(result, func(i, j int) bool { return result[i].minimum < result[j].minimum })
 	cache[old] = result
 	return result
 }
@@ -80,7 +102,7 @@ func rows(symmetric bool) int64 {
 	for used := 0; used < n; used++ {
 		for key, counts := range dp[used] {
 			for _, m := range moves(key >> 1) {
-				if used+m.cost > n {
+				if used+m.minimum > n {
 					break
 				}
 				size, shift := used+m.cost, m.weight
@@ -128,12 +150,16 @@ func columns() int64 {
 	dp := map[state]int64{{}: 1}
 	var total int64
 	for x := 0; x < n; x++ {
+		extra := max(0, width-x)
 		next := make(map[state]int64)
 		for a, ways := range dp {
 			for _, m := range moves(a.profile) {
-				size := a.used + m.cost
-				if size+max(0, width-x) > n {
+				if a.used+m.minimum > n {
 					break
+				}
+				size := a.used + m.cost
+				if size+extra > n {
+					continue
 				}
 				s := a.moment + x*m.cost
 				support := !a.marked && m.mask&1 != 0
@@ -143,11 +169,14 @@ func columns() int64 {
 					}
 					continue
 				}
-				lower := s + (n-size)*(x+1)
-				if !a.marked || lower <= 0 {
+				// Future columns are contiguous, with at least one cell in each.
+				r := n - size
+				lower := s + r*(x+1) + extra*(extra-1)/2
+				upper := s + r*x + r*(r+1)/2
+				if (a.marked && lower <= 0 && upper >= 0) || (!a.marked && upper >= n*(x+1)) {
 					next[state{m.profile, size, s, a.marked}] += ways
 				}
-				if support && lower <= n*x {
+				if support && lower <= n*x && n*x <= upper {
 					next[state{m.profile, size, s - n*x, true}] += ways
 				}
 			}
