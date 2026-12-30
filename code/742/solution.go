@@ -48,10 +48,33 @@ func solve(n int) int {
 			}
 		}
 		dp[0][0] = axis
+		// minWidth uses the processed prefix. minHeight uses the suffix.
+		minWidth, minHeight, freq := make([]int, k+1), make([]int, k+1), make([]int, m+1)
+		for j := 1; j <= k; j++ {
+			minWidth[j] = bound + 1
+		}
+		for _, v := range vectors {
+			freq[v.y]++
+		}
 		for idx, v := range vectors {
 			x, y := v.x, v.y
-			for j := min(k, idx+1); j > 0; j-- {
-				for w := j - 1 + x; w <= bound-(k-j); w++ {
+			freq[y]--
+			available := 0
+			for h := 1; h <= m && available < k; h++ {
+				for i := 0; i < freq[h] && available < k; i++ {
+					available++
+					minHeight[available] = minHeight[available-1] + h
+				}
+			}
+			for j := min(k, idx+1); j >= max(1, k-available); j-- {
+				low := minWidth[j-1] + x
+				minWidth[j] = min(minWidth[j], low)
+				r := k - j
+				high := bound - r
+				if r > 0 {
+					high = min(high, (upper/(2*minHeight[r])-r)/2)
+				}
+				for w := low; w <= high; w++ {
 					cost := dp[j-1][w-x] + 2*((2*w-x+axis)*y+axis*x)
 					if cost < dp[j][w] {
 						dp[j][w] = cost
