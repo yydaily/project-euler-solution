@@ -21,11 +21,14 @@ def obstacles(n):
 def paths(n):
     fac = array("I", [1]) * (2*n + 1)
     inv = array("I", [1]) * (n + 1)
+    value = 1
     for i in range(1, 2*n + 1):
-        fac[i] = fac[i-1] * i % MOD
-    inv[n] = pow(fac[n], -1, MOD)
+        value = value * i % MOD
+        fac[i] = value
+    value = inv[n] = pow(fac[n], -1, MOD)
     for i in range(n, 0, -1):
-        inv[i-1] = inv[i] * i % MOD
+        value = value * i % MOD
+        inv[i-1] = value
 
     def ways(x, y):
         return fac[x+y] * inv[x] * inv[y] % MOD
@@ -35,10 +38,13 @@ def paths(n):
     for x, y in obstacles(n):
         count = ways(x, y)
         for a, b, weight in first:
-            if b <= y:
-                count -= weight * ways(x-a, y-b)
+            if b > y:
+                continue
+            # Both reflections have the same number of remaining steps.
+            factors = inv[x-a] * inv[y-b]
             if b <= x:
-                count -= weight * ways(x-b, y-a)
+                factors += inv[x-b] * inv[y-a]
+            count -= weight * fac[x+y-a-b] * factors
         count %= MOD
         first.append((x, y, count))
         answer -= 2 * count * ways(n-x, n-y)

@@ -67,12 +67,16 @@ func paths(n int) int64 {
 		count := ways(x, y)
 		for j, q := range points[:i] {
 			a, b := q.x, q.y
-			if b <= y {
-				count -= first[j] * ways(x-a, y-b) % mod
+			if b > y {
+				continue
 			}
+			// Both reflections have the same number of remaining steps.
+			factors := int64(inv[x-a]) * int64(inv[y-b])
 			if b <= x {
-				count -= first[j] * ways(x-b, y-a) % mod
+				factors += int64(inv[x-b]) * int64(inv[y-a])
 			}
+			common := first[j] * int64(fac[x+y-a-b]) % mod
+			count -= common * (factors % mod) % mod
 		}
 		first[i] = (count%mod + mod) % mod
 		answer -= 2 * first[i] * ways(n-x, n-y) % mod
