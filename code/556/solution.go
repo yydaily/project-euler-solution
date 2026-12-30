@@ -15,30 +15,42 @@ func lattice(x int64) int64 {
 }
 func solve(n int64) int64 {
 	limit := int(math.Sqrt(float64(n)))
-	coeff := make([]int16, limit+1)
-	composite := make([]bool, limit+1)
+	// Each composite is built once with its least prime factor.
+	coeff := make([]int8, limit+1)
 	for i := range coeff {
-		coeff[i] = 1
+		coeff[i] = -128
 	}
-	for p := 2; p <= limit; p++ {
-		if composite[p] {
-			continue
+	var primes []int
+	coeff[1] = 1
+	for i := 2; i <= limit; i++ {
+		if coeff[i] == -128 {
+			coeff[i] = 0
+			if i == 2 {
+				coeff[i] = -1
+			} else if i%4 == 1 {
+				coeff[i] = -2
+			}
+			if int64(i)*int64(i) <= int64(limit) {
+				primes = append(primes, i)
+			}
 		}
-		first, second := int16(0), int16(-1)
-		if p == 2 {
-			first, second = -1, 0
-		} else if p%4 == 1 {
-			first, second = -2, 1
-		}
-		for j := p; j <= limit; j += p {
-			composite[j] = true
-			t := j / p
-			if t%p != 0 {
-				coeff[j] *= first
-			} else if t/p%p != 0 {
-				coeff[j] *= second
+		for _, p := range primes {
+			j := i * p
+			if j > limit {
+				break
+			}
+			if i%p != 0 {
+				coeff[j] = coeff[i] * coeff[p]
 			} else {
-				coeff[j] = 0
+				t := i / p
+				if t%p == 0 || p == 2 {
+					coeff[j] = 0
+				} else if p%4 == 1 {
+					coeff[j] = coeff[t]
+				} else {
+					coeff[j] = -coeff[t]
+				}
+				break
 			}
 		}
 	}

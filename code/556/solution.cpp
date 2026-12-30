@@ -12,20 +12,26 @@ long long lattice(long long x) {
 
 long long solve(long long n) {
     int limit = (int)std::sqrt(n);
-    std::vector<short> coeff(limit+1, 1);
-    std::vector<bool> composite(limit+1);
-
-    for (int p = 2; p <= limit; ++p) {
-        if (composite[p]) continue;
-        // Local coefficients of the Gaussian Mobius sum grouped by norm.
-        int first = p == 2 ? -1 : (p%4 == 1 ? -2 : 0);
-        int second = p == 2 ? 0 : (p%4 == 1 ? 1 : -1);
-        for (int j = p; j <= limit; j += p) {
-            composite[j] = true;
-            int t = j/p;
-            if (t%p != 0) coeff[j] *= first;
-            else if ((t/p)%p != 0) coeff[j] *= second;
-            else coeff[j] = 0;
+    // Each composite is built once with its least prime factor.
+    std::vector<signed char> coeff(limit+1, -128);
+    std::vector<int> primes;
+    coeff[1] = 1;
+    for (int i = 2; i <= limit; i++) {
+        if (coeff[i] == -128) {
+            coeff[i] = i == 2 ? -1 : (i%4 == 1 ? -2 : 0);
+            if ((long long)i*i <= limit) primes.push_back(i);
+        }
+        for (int p : primes) {
+            long long j = (long long)i*p;
+            if (j > limit) break;
+            if (i%p != 0) {
+                coeff[j] = coeff[i]*coeff[p];
+            } else {
+                int t = i/p;
+                int second = p == 2 ? 0 : (p%4 == 1 ? 1 : -1);
+                coeff[j] = t%p == 0 ? 0 : coeff[t]*second;
+                break;
+            }
         }
     }
     long long total = 0, last = 0, points = 0;

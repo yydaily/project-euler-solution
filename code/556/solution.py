@@ -15,22 +15,29 @@ def lattice(x):
 @njit
 def solve(n):
     limit = int(n**0.5)
-    coeff = np.ones(limit+1, dtype=np.int16)
-    composite = np.zeros(limit+1, dtype=np.bool_)
-    for p in range(2, limit+1):
-        if composite[p]:
-            continue
-        first = -1 if p == 2 else (-2 if p % 4 == 1 else 0)
-        second = 0 if p == 2 else (1 if p % 4 == 1 else -1)
-        for j in range(p, limit+1, p):
-            composite[j] = True
-            t = j//p
-            if t % p:
-                coeff[j] *= first
-            elif t//p % p:
-                coeff[j] *= second
+    # Each composite is built once with its least prime factor.
+    coeff = np.full(limit+1, -128, dtype=np.int8)
+    primes = np.empty(int(limit**0.5)+1, dtype=np.int32)
+    count = 0
+    coeff[1] = 1
+    for i in range(2, limit+1):
+        if coeff[i] == -128:
+            coeff[i] = -1 if i == 2 else (-2 if i % 4 == 1 else 0)
+            if i*i <= limit:
+                primes[count] = i
+                count += 1
+        for k in range(count):
+            p = primes[k]
+            j = i*p
+            if j > limit:
+                break
+            if i % p:
+                coeff[j] = coeff[i]*coeff[p]
             else:
-                coeff[j] = 0
+                t = i//p
+                second = 0 if p == 2 else (1 if p % 4 == 1 else -1)
+                coeff[j] = 0 if t % p == 0 else coeff[t]*second
+                break
     total = last = points = 0
     for d in range(1, limit+1):
         if coeff[d]:
