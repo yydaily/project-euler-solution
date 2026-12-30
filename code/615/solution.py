@@ -1,3 +1,4 @@
+from bisect import bisect_right
 from math import isqrt
 
 MOD = 123454321
@@ -11,30 +12,41 @@ def solve(factors, rank):
     primes = [p for p in range(3, 2*rank+1, 2) if sieve[p]]
     # (3/2)^35 > 10^6, so 34 powers of two suffice for scaling.
     shift = min(34, factors)
-    bound = 1
-    while True:
-        limit = bound << shift
-        values = []
+    unit = 1 << shift
 
+    def count(limit):
         def visit(x, start):
-            values.append(x)
-            if x & 1 or x//2*3 > limit:
-                return
+            if x & 1:
+                return 0
             half = x//2
-            for j in range(start, len(primes)):
-                child = half * primes[j]
-                if child > limit:
-                    break
-                visit(child, j)
+            twice = 2*limit//half
+            end = bisect_right(primes, twice//2, start)
+            total = end-start  # All children, including leaves.
+            if half % 2 == 0:
+                for j in range(start, end):
+                    p = primes[j]
+                    if p*p > twice:
+                        break
+                    total += visit(half*p, j)
+            return total
 
-        x = 1 << shift
+        total = 0
+        x = unit
         while x <= limit:
-            visit(x, 0)
+            total += 1+visit(x, 0)
             x *= 2
-        if len(values) >= rank:
-            values.sort()
-            return values[rank-1] * pow(2, factors-shift, MOD) % MOD
-        bound = min(2*bound, rank)
+        return total
+
+    lo, hi = unit-1, unit
+    while count(hi) < rank:
+        lo, hi = hi, min(2*hi, rank*unit)
+    while hi-lo > 1:
+        mid = (lo+hi)//2
+        if count(mid) >= rank:
+            hi = mid
+        else:
+            lo = mid
+    return hi * pow(2, factors-shift, MOD) % MOD
 
 
 if __name__ == "__main__":
