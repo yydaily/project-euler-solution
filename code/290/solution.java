@@ -25,8 +25,10 @@ class Solver {
             dp = next;
         }
         long total = 0;
-        for (int carry = 0; carry < 137; ++carry)
-            total += dp[carry][offset + digitSum(carry)];
+        for (int carry = 0; carry < 137; ++carry) {
+            int sum = digitSum(carry);
+            if (sum <= offset) total += dp[carry][offset + sum];
+        }
         return total;
     }
 
