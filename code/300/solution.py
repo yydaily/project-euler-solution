@@ -6,7 +6,7 @@ def average(n):
     steps = (1, -1, stride, -stride)
     board = [-1] * (stride * stride)
     start = len(board) // 2
-    board[start], board[start + 1] = 0, 1
+    board[start] = 0
     contacts = []
     patterns = set()
 
@@ -28,7 +28,13 @@ def average(n):
             board[dest] = -1
             del contacts[old:]
 
-    walk(start + 1, 2)
+    # Choose the first turn. Its mirror gives the same edges.
+    for i in range(2, n):
+        board[start + i - 1] = i - 1
+        turn = start + i - 1 + stride
+        board[turn] = i
+        walk(turn, i + 1)
+        board[turn] = -1
     best = [0] * (1 << n)
     for pattern in patterns:
         # Record the minimum set of H positions required by each edge subset.

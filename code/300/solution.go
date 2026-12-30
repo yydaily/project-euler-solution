@@ -48,8 +48,15 @@ func main() {
 		board[i] = -1
 	}
 	start := len(board) / 2
-	board[start], board[start+1] = 0, 1
-	walk(start+1, 2, 0)
+	board[start] = 0
+	// Choose the first turn. Its mirror gives the same edges.
+	for i := 2; i < n; i++ {
+		board[start+i-1] = i - 1
+		turn := start + i - 1 + stride
+		board[turn] = i
+		walk(turn, i+1, 0)
+		board[turn] = -1
+	}
 	// Propagate each feasible contact count to all supersets of its H mask.
 	for bit := 1; bit < 1<<n; bit *= 2 {
 		for mask := range best {
