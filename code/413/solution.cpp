@@ -16,6 +16,29 @@ long long count(int d) {
         image[s] = image[t] | bit;
         multiple[s] = multiple[t] | (image[t] & bit);
     }
+    if (d % 2 && d % 5) {
+        // For k distinct residues, process prefixes of lengths k-1 then k.
+        std::vector<std::vector<int>> layers(d + 1);
+        for (int s = 1; s <= mask; s += 2) layers[__builtin_popcount(s)].push_back(s);
+        std::vector<long long> dp[2] = {
+            std::vector<long long>(1 << (d - 1)), std::vector<long long>(1 << (d - 1))};
+        dp[0][0] = 1;
+        for (int k = 1; k <= d; ++k) {
+            for (int hit = 0; hit <= 1; ++hit) {
+                for (int s : layers[k]) {
+                    long long ways = dp[hit][s >> 1];
+                    if (!ways) continue;
+                    for (int digit = (k == 1 || hit); digit < 10; ++digit) {
+                        int a = rotate(s, digit % d, d);
+                        int used = hit + (a & 1);
+                        if (used <= 1) dp[used][image[a] >> 1] += ways;
+                    }
+                }
+            }
+        }
+        return dp[1][mask >> 1];
+    }
+
     // Two d-bit masks and one flag for an earlier divisible substring.
     std::unordered_map<long long, long long> dp;
     dp[1] = 1;
