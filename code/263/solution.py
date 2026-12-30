@@ -1,4 +1,4 @@
-from itertools import zip_longest
+from heapq import merge
 from math import isqrt
 
 LIMIT = 2_000_000_000
@@ -21,10 +21,13 @@ def practical(n):
     for p in PRIMES:
         if p*p > n:
             break
-        if n % p:
-            continue
+        # Every remaining prime factor is at least p and at most n.
+        if n <= sigma + 1:
+            return True
         if p > sigma + 1:
             return False
+        if n % p:
+            continue
         factor = 1
         while n % p == 0:
             n //= p
@@ -49,17 +52,21 @@ def candidates(start):
     return keep
 
 
+def survivors(start):
+    keep = candidates(start)
+    i = keep.find(1)
+    while i != -1:
+        yield start + STEP * i
+        i = keep.find(1, i + 1)
+
+
 def paradises():
-    left, right = candidates(20), candidates(820)
-    for i, flags in enumerate(zip_longest(left, right, fillvalue=0)):
-        for start, ok in zip((20, 820), flags):
-            if not ok:
-                continue
-            n = i * STEP + start
-            if any(prime(n+j) for j in (-7, -5, -1, 1, 5, 7)):
-                continue
-            if all(practical(n+j) for j in (-8, -4, 0, 4, 8)):
-                yield n
+    # Merge just the survivors of the two sieves in increasing order.
+    for n in merge(survivors(20), survivors(820)):
+        if not all(practical(n+j) for j in (-8, -4, 0, 4, 8)):
+            continue
+        if not any(prime(n+j) for j in (-7, -5, -1, 1, 5, 7)):
+            yield n
 
 
 if __name__ == "__main__":
