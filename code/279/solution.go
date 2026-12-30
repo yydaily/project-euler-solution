@@ -1,49 +1,56 @@
 package main
 
-import "fmt"
-
-func gcd(a, b int) int {
-	for b != 0 {
-		a, b = b, a%b
-	}
-	return a
-}
+import (
+	"fmt"
+	"math"
+)
 
 func main() {
 	const limit = 100000000
-	total := limit / 3 // Equilateral triangles.
-	// 60 degrees: the common divisor is 1 or 3.
-	for n := 2; n*n <= limit; n++ {
-		for m := 1; m < n && n*(n+m) <= limit; m++ {
-			p := n * (n + m)
-			if (n-m)%3 != 0 {
-				p *= 3
-			}
-			if p <= limit && gcd(m, n) == 1 {
-				total += limit / p
-			}
+	bound := int(math.Sqrt(limit))
+	factor := make([]int, bound+1)
+	blocked := make([]int, bound+1)
+	for p := 2; p <= bound; p++ {
+		if factor[p] != 0 {
+			continue
+		}
+		for m := p; m <= bound; m += p {
+			factor[m] = p
 		}
 	}
-	for m := 2; 2*m*m <= limit; m++ {
-		// 90 degrees: coprime parameters of opposite parity.
-		for n := 1 + m%2; n < m; n += 2 {
-			p := 2 * m * (m + n)
-			if p > limit {
-				break
+	total := limit / 3 // Equilateral triangles.
+	for m := 2; m <= bound; m++ {
+		// Mark non-coprime n with this row's m, without clearing previous rows.
+		for value := m; value > 1; {
+			p := factor[value]
+			for n := p; n < m; n += p {
+				blocked[n] = m
 			}
-			if gcd(m, n) == 1 {
-				total += limit / p
+			for value%p == 0 {
+				value /= p
 			}
 		}
-		// 120 degrees: choose the orientation with m-n not divisible by 3.
-		for n := 1; n < m; n++ {
-			p := (2*m + n) * (m + n)
-			if p > limit {
-				break
+		for n := 1; n < m && m*(m+n) <= limit; n++ {
+			if blocked[n] == m {
+				continue
 			}
-			if (m-n)%3 != 0 && gcd(m, n) == 1 {
-				total += limit / p
+			copies := limit / (m * (m + n))
+			different := (m-n)%3 != 0
+			// 60 degrees.
+			if different {
+				total += copies / 3
+			} else {
+				total += copies
 			}
+			if copies < 2 {
+				continue
+			}
+			if (m-n)%2 != 0 {
+				total += copies / 2
+			} // 90 degrees.
+			if different {
+				total += limit / ((2*m + n) * (m + n))
+			} // 120 degrees.
 		}
 	}
 	fmt.Println(total)

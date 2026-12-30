@@ -1,37 +1,32 @@
+#include <cmath>
 #include <iostream>
-
-int gcd(int a, int b) {
-    while (b != 0) {
-        int r = a % b;
-        a = b;
-        b = r;
-    }
-    return a;
-}
+#include <vector>
 
 int main() {
     constexpr int limit = 100000000;
-    long long total = limit / 3;  // Equilateral triangles.
-    // 60 degrees: the common divisor is 1 or 3.
-    for (int n = 2; n * n <= limit; ++n) {
-        for (int m = 1; m < n && n * (n + m) <= limit; ++m) {
-            int p = n * (n + m);
-            if ((n - m) % 3 != 0) p *= 3;
-            if (p <= limit && gcd(m, n) == 1) total += limit / p;
-        }
+    int bound = static_cast<int>(std::sqrt(limit));
+    std::vector<int> factor(bound + 1), blocked(bound + 1);
+    for (int p = 2; p <= bound; ++p) {
+        if (factor[p]) continue;
+        for (int m = p; m <= bound; m += p) factor[m] = p;
     }
-    for (int m = 2; 2 * m * m <= limit; ++m) {
-        // 90 degrees: coprime parameters of opposite parity.
-        for (int n = 1 + m % 2; n < m; n += 2) {
-            int p = 2 * m * (m + n);
-            if (p > limit) break;
-            if (gcd(m, n) == 1) total += limit / p;
+
+    long long total = limit / 3;  // Equilateral triangles.
+    for (int m = 2; m <= bound; ++m) {
+        // Mark non-coprime n with this row's m, without clearing previous rows.
+        for (int value = m; value > 1; ) {
+            int p = factor[value];
+            for (int n = p; n < m; n += p) blocked[n] = m;
+            do { value /= p; } while (value % p == 0);
         }
-        // 120 degrees: choose the orientation with m-n not divisible by 3.
-        for (int n = 1; n < m; ++n) {
-            int p = (2 * m + n) * (m + n);
-            if (p > limit) break;
-            if ((m - n) % 3 != 0 && gcd(m, n) == 1) total += limit / p;
+        for (int n = 1; n < m && m * (m + n) <= limit; ++n) {
+            if (blocked[n] == m) continue;
+            int copies = limit / (m * (m + n));
+            bool different = (m - n) % 3 != 0;
+            total += different ? copies / 3 : copies;  // 60 degrees.
+            if (copies < 2) continue;
+            if ((m - n) % 2 != 0) total += copies / 2;  // 90 degrees.
+            if (different) total += limit / ((2 * m + n) * (m + n));  // 120 degrees.
         }
     }
     std::cout << total << '\n';
