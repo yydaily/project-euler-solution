@@ -28,7 +28,7 @@ func solve() int64 {
 			if 2*d >= mod {
 				break
 			}
-			indices = append(indices, d, 2*d)
+			indices = append(indices, d, min(2*d, mod-1-2*d))
 		}
 	}
 	slices.Sort(indices)
@@ -50,8 +50,14 @@ func solve() int64 {
 				central = 0
 				break
 			}
-			inv := inverse(fact[d])
-			central = central * fact[2*d] % mod * inv % mod * inv % mod
+			den := fact[d] * fact[d] % mod
+			if 4*d < mod {
+				central = central * fact[2*d] % mod * inverse(den) % mod
+			} else {
+				// Wilson: (2d)! * (mod-1-2d)! = -1 modulo mod.
+				den = den * fact[mod-1-2*d] % mod
+				central = central * (mod - inverse(den)) % mod
+			}
 		}
 		n := f % mod
 		total = (total + 8*central - 3*n*n - 2*n - 7) % mod

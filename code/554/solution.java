@@ -20,7 +20,8 @@ class Solver {
                 int d = (int)(x%MOD);
                 if (2*d >= MOD) break;
                 fact.put(d, 0L);
-                fact.put(2*d, 0L);
+                int index = 4*d < MOD ? 2*d : (int)(MOD-1-2*d);
+                fact.put(index, 0L);
             }
         }
         // Compute only the requested factorials in one increasing scan.
@@ -39,8 +40,14 @@ class Solver {
                     central = 0;
                     break;
                 }
-                long inv = inverse(fact.get(d));
-                central = central*fact.get(2*d)%MOD*inv%MOD*inv%MOD;
+                long den = fact.get(d)*fact.get(d)%MOD;
+                if (4*d < MOD) {
+                    central = central*fact.get(2*d)%MOD*inverse(den)%MOD;
+                } else {
+                    // Wilson: (2d)! * (MOD-1-2d)! = -1 modulo MOD.
+                    den = den*fact.get((int)(MOD-1-2*d))%MOD;
+                    central = central*(MOD-inverse(den))%MOD;
+                }
             }
             long n = fib[i]%MOD;
             total = (total+8*central-3*n*n-2*n-7)%MOD;
