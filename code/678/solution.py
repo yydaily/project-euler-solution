@@ -1,36 +1,35 @@
-from math import isqrt
 import numpy as np
 from numba import njit
 
 FILTER = 7*13*19*31*37
 
 
-def cubes(t, factors, f):
+@njit
+def cubes(t, factors, f, i=0, d=1):
     # d = a+b divides t and satisfies t < d^3 < 4t.
-    def visit(i, d):
-        if i == len(factors):
-            if d**3 <= t:
-                return 0
-            delta, rem = divmod(4*(t//d)-d*d, 3)
-            r = isqrt(delta)
-            return int(not rem and r*r == delta and (d-r) % 2 == 0)
-        p, v = factors[i]
-        total = 0
-        for _ in range(v*f+1):
-            if d**3 >= 4*t:
-                break
-            total += visit(i+1, d)
-            d *= p
-        return total
-
-    return visit(0, 1)
+    if i == len(factors):
+        if d**3 <= t:
+            return 0
+        delta, rem = divmod(4*(t//d)-d*d, 3)
+        r = int(delta**0.5)
+        return int(not rem and r*r == delta and (d-r) % 2 == 0)
+    p, v = factors[i]
+    total = 0
+    for _ in range(v*f+1):
+        if d > 1600000 or d**3 >= 4*t:
+            break
+        total += cubes(t, factors, f, i+1, d)
+        d *= p
+    return total
 
 
 @njit
 def higher(n, targets):
     table = np.zeros(FILTER, np.bool_)
+    second = np.zeros(43*61*67, np.bool_)
     for t in targets:
         table[t % FILTER] = True
+        second[t % len(second)] = True
     ans = 0
     for e in range(4, 60):
         powers = [1]
@@ -48,19 +47,20 @@ def higher(n, targets):
                 t = u+v
                 if t > n:
                     break
-                if table[t % FILTER]:
+                if table[t % FILTER] and second[t % len(second)]:
                     ans += np.searchsorted(targets, t, 'right') - np.searchsorted(targets, t)
             powers.append(v)
             b += 1
     return ans
 
 
+@njit
 def solve(n):
     limit = 1
     while (limit+1)**3 <= n:
         limit += 1
-    spf = list(range(limit+1))
-    for p in range(2, isqrt(limit)+1):
+    spf = np.arange(limit+1, dtype=np.int32)
+    for p in range(2, int(limit**0.5)+1):
         if spf[p] == p:
             for j in range(p*p, limit+1, p):
                 spf[j] = p
@@ -88,7 +88,9 @@ def solve(n):
                     ways *= 1+v*f
             ans += ways//2
             if f % 3:
-                ans += cubes(t, factors, f)
+                ans += cubes(t, factors, f, 0, 1)
+            if t > n//c:
+                break
             t *= c
             f += 1
     return ans+higher(n, np.sort(np.array(targets, dtype=np.int64)))
