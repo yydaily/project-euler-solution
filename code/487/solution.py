@@ -7,9 +7,23 @@ def evaluate(k, n, p):
     samples = [0]*(d+1)
     prefix = [1]*(d+1)
     invfact = [1]*(d+1)
+    # Compute i^k once per prime, then generate composites by their least prime.
+    primes = []
+    samples[1] = 1
+    for i in range(2, d+1):
+        if not samples[i]:
+            primes.append(i)
+            samples[i] = pow(i, k, p)
+        for q in primes:
+            if i*q > d:
+                break
+            samples[i*q] = samples[i]*samples[q] % p
+            if i % q == 0:
+                break
+
     running, fact = 0, 1
     for i in range(1, d+1):
-        running = (running+pow(i, k, p)) % p
+        running = (running+samples[i]) % p
         samples[i] = (samples[i-1]+running) % p
         prefix[i] = prefix[i-1]*(x-i+1) % p
         fact = fact*i % p

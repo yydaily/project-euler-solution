@@ -12,9 +12,26 @@ class Solver {
         int d = k+2;
         long x = n%p, running = 0, fact = 1;
         long[] sample = new long[d+1], prefix = new long[d+1], invfact = new long[d+1];
+        // Compute i^k once per prime, then generate composites by their least prime.
+        int[] primes = new int[d];
+        int size = 0;
+        sample[1] = 1;
+        for (int i = 2; i <= d; i++) {
+            if (sample[i] == 0) {
+                primes[size++] = i;
+                sample[i] = power(i,k,p);
+            }
+            for (int t = 0; t < size; t++) {
+                int q = primes[t];
+                if (i*q > d) break;
+                sample[i*q] = sample[i]*sample[q]%p;
+                if (i%q == 0) break;
+            }
+        }
+
         prefix[0] = 1;
         for (int i = 1; i <= d; i++) {
-            running = (running+power(i,k,p))%p;
+            running = (running+sample[i])%p;
             sample[i] = (sample[i-1]+running)%p;
             prefix[i] = prefix[i-1]*(x-i+1)%p;
             fact = fact*i%p;
