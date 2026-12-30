@@ -22,29 +22,37 @@ func orderedTriples(x int64) int64 {
 
 func solve(n int64) int64 {
 	root := int64(math.Sqrt(float64(n)))
-	mu := make([]int64, root+1)
-	composite := make([]bool, root+1)
+	// Sentinel 2 means not visited. Only primes up to sqrt(root) are needed.
+	mu := make([]int8, root+1)
 	for i := range mu {
-		mu[i] = 1
+		mu[i] = 2
 	}
-	for p := int64(2); p <= root; p++ {
-		if composite[p] {
-			continue
-		}
-		for i := p; i <= root; i += p {
-			mu[i] = -mu[i]
-			if i > p {
-				composite[i] = true
+	var primes []int64
+	if root > 0 {
+		mu[1] = 1
+	}
+	for i := int64(2); i <= root; i++ {
+		if mu[i] == 2 {
+			mu[i] = -1
+			if i <= root/i {
+				primes = append(primes, i)
 			}
 		}
-		for i := p * p; i <= root; i += p * p {
-			mu[i] = 0
+		for _, p := range primes {
+			if p > root/i {
+				break
+			}
+			if i%p == 0 {
+				mu[i*p] = 0
+				break
+			}
+			mu[i*p] = -mu[i]
 		}
 	}
 	var total int64
 	for d := int64(1); d <= root; d++ {
 		if mu[d] != 0 {
-			total += mu[d] * orderedTriples(n/(d*d))
+			total += int64(mu[d]) * orderedTriples(n/(d*d))
 		}
 	}
 	return (total + n) / 2 // Each diagonal pair was counted just once.

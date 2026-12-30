@@ -15,16 +15,26 @@ class Solver {
 
     static long solve(long n) {
         int root = (int) Math.sqrt(n);
-        int[] mu = new int[root+1];
-        boolean[] composite = new boolean[root+1];
-        Arrays.fill(mu, 1);
-        for (int p = 2; p <= root; ++p) {
-            if (composite[p]) continue;
-            for (int i = p; i <= root; i += p) {
-                mu[i] = -mu[i];
-                if (i > p) composite[i] = true;
+        // Sentinel 2 means not visited. Only primes up to sqrt(root) are needed.
+        byte[] mu = new byte[root + 1];
+        Arrays.fill(mu, (byte) 2);
+        int[] primes = new int[(int) Math.sqrt(root)];
+        int size = 0;
+        if (root > 0) mu[1] = 1;
+        for (int i = 2; i <= root; ++i) {
+            if (mu[i] == 2) {
+                mu[i] = -1;
+                if (i <= root / i) primes[size++] = i;
             }
-            for (long i = (long) p*p; i <= root; i += (long) p*p) mu[(int) i] = 0;
+            for (int j = 0; j < size; ++j) {
+                int p = primes[j];
+                if (p > root / i) break;
+                if (i % p == 0) {
+                    mu[i * p] = 0;
+                    break;
+                }
+                mu[i * p] = (byte) -mu[i];
+            }
         }
         long total = 0;
         for (int d = 1; d <= root; ++d)

@@ -18,15 +18,23 @@ i64 orderedTriples(i64 x) {
 
 i64 solve(i64 n) {
     int root = sqrt(n);
-    vector<int> mu(root+1, 1);
-    vector<bool> composite(root+1);
-    for (i64 p = 2; p <= root; ++p) {
-        if (composite[p]) continue;
-        for (i64 i = p; i <= root; i += p) {
-            mu[i] = -mu[i];
-            if (i > p) composite[i] = true;
+    // Sentinel 2 means not visited. Only primes up to sqrt(root) are needed.
+    vector<signed char> mu(root + 1, 2);
+    vector<int> primes;
+    if (root > 0) mu[1] = 1;
+    for (int i = 2; i <= root; ++i) {
+        if (mu[i] == 2) {
+            mu[i] = -1;
+            if (i <= root / i) primes.push_back(i);
         }
-        for (i64 i = p*p; i <= root; i += p*p) mu[i] = 0;
+        for (int p : primes) {
+            if (p > root / i) break;
+            if (i % p == 0) {
+                mu[i * p] = 0;
+                break;
+            }
+            mu[i * p] = -mu[i];
+        }
     }
     i64 total = 0;
     for (i64 d = 1; d <= root; ++d)
