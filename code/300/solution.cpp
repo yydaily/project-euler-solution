@@ -43,8 +43,14 @@ double average() {
     fill(board, board + STRIDE * STRIDE, -1);
     int start = STRIDE * STRIDE / 2;
     board[start] = 0;
-    board[start + 1] = 1;
-    walk(start + 1, 2, 0);
+    // Choose the first turn. Its mirror gives the same edges.
+    for (int i = 2; i < N; ++i) {
+        board[start + i - 1] = i - 1;
+        int turn = start + i - 1 + STRIDE;
+        board[turn] = i;
+        walk(turn, i + 1, 0);
+        board[turn] = -1;
+    }
 
     // Propagate each feasible contact count to all supersets of its H mask.
     for (int bit = 1; bit < (1 << N); bit *= 2)
