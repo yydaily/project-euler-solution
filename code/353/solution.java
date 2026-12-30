@@ -56,6 +56,9 @@ class Solver {
 
     static double risk(int r) {
         Point[] a = stations(r);
+        int start = 0;
+        while (a[start].z < 0) ++start;
+        a = Arrays.copyOfRange(a, start, a.length);
         int size = a.length, next = size - 1;
         double[] dist = new double[size];
         Arrays.fill(dist, 1e30);
@@ -67,23 +70,32 @@ class Solver {
                 dist[i] = relax(a[j], a[i], dist[j], dist[i], r);
             }
         }
-        while (true) {
+        while (size > 1) {
             Point p = a[next];
             double cost = dist[next];
-            if (p.z == -r) {
-                double halfCircle = Math.PI * r;
-                return cost / (halfCircle * halfCircle);
-            }
-            // Remove the settled vertex and relax every remaining station.
+            // Keep the settled points and their final distances at the back.
             --size;
             a[next] = a[size];
             dist[next] = dist[size];
+            a[size] = p;
+            dist[size] = cost;
             next = 0;
             for (int j = 0; j < size; ++j) {
                 dist[j] = relax(p, a[j], cost, dist[j], r);
                 if (dist[j] < dist[next]) next = j;
             }
         }
+
+        // Join a northern path to the reflection of another such path.
+        double answer = 1e30;
+        for (int i = 0; i < a.length; ++i) {
+            Point p = new Point(a[i].x, a[i].y, -a[i].z);
+            if (dist[i] + 1.0 * p.z * p.z >= answer) continue;
+            for (int j = 0; j <= i; ++j)
+                answer = relax(p, a[j], dist[i] + dist[j], answer, r);
+        }
+        double halfCircle = Math.PI * r;
+        return answer / (halfCircle * halfCircle);
     }
 
     static double solve() {

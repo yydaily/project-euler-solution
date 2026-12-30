@@ -39,7 +39,8 @@ def stations(r):
 
 def risk(r):
     # Distances are sums of squared arc lengths until the final normalization.
-    x, y, z = np.array(stations(r), dtype=np.float64).T.copy()
+    north = [p for p in stations(r) if p[2] >= 0]
+    x, y, z = np.array(north, dtype=np.float64).T.copy()
     dist = np.full(len(z), np.inf)
     dist[-1] = 0
     # Seed upper bounds with feasible paths. The window does not limit Dijkstra.
@@ -50,11 +51,9 @@ def risk(r):
         arcs = 2 * r * np.arcsin(np.sqrt(chord2) / (2 * r))
         dist[i] = np.min(dist[block] + arcs**2)
     best = dist.copy()
-    while True:
+    for _ in range(len(z) - 1):
         i = dist.argmin()
         cost = dist[i]
-        if i == 0:
-            return cost / (pi * r)**2
         dist[i] = np.inf
         # A chord is shorter than its arc. Prune by vertical separation first.
         candidates = np.flatnonzero((z - z[i])**2 + cost < best)
@@ -64,6 +63,18 @@ def risk(r):
         j = candidates[mask]
         angle = 2 * np.arcsin(np.sqrt(chord2[mask]) / (2 * r))
         best[j] = dist[j] = np.minimum(best[j], cost + (r * angle)**2)
+
+    # One edge joins a northern path to the reflection of another such path.
+    answer = np.min(2 * best + (2 * r * np.arcsin(z / r))**2)
+    lower = best + z*z
+    for i in np.flatnonzero(lower + lower.min() < answer):
+        j = np.flatnonzero(lower[:i] + lower[i] < answer)
+        if not len(j):
+            continue
+        chord2 = (x[j] - x[i])**2 + (y[j] - y[i])**2 + (z[j] + z[i])**2
+        arcs = 2 * r * np.arcsin(np.sqrt(chord2) / (2 * r))
+        answer = min(answer, np.min(best[i] + best[j] + arcs**2))
+    return answer / (pi * r)**2
 
 
 if __name__ == "__main__":
