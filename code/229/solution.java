@@ -56,8 +56,17 @@ class Solver {
                 while (first % 168 != r) first += step;
                 for (long i = first / 168; i < skip.length; i += step) skip[(int) i] = true;
             }
-            for (int i = 0; i < skip.length; ++i) {
-                if (!skip[i]) total += (int) Math.sqrt(limit / (168 * i + r));
+            // Count entire intervals where floor(sqrt(limit / d)) equals t.
+            int end = skip.length;
+            for (int t = 1; end > 0; ++t) {
+                int cutoff = limit / (t + 1) / (t + 1);
+                int start = (cutoff + 168 - r) / 168;
+                int count = 0;
+                for (int i = start; i < end; ++i) {
+                    if (!skip[i]) ++count;
+                }
+                total += t * count;
+                end = start;
             }
         }
         return total;

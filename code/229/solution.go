@@ -88,10 +88,19 @@ func solve(limit int) int {
 				skip[i] = true
 			}
 		}
-		for i, excluded := range skip {
-			if !excluded {
-				total += int(math.Sqrt(float64(limit / (168*i + r))))
+		// Count entire intervals where floor(sqrt(limit / d)) equals t.
+		end := len(skip)
+		for t := 1; end > 0; t++ {
+			cutoff := limit / (t + 1) / (t + 1)
+			start := (cutoff + 168 - r) / 168
+			count := 0
+			for _, excluded := range skip[start:end] {
+				if !excluded {
+					count++
+				}
 			}
+			total += t * count
+			end = start
 		}
 	}
 	return total

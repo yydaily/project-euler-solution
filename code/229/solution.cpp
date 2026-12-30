@@ -49,8 +49,16 @@ int solve(int limit) {
             while (first % 168 != r) first += step;
             for (long long i = first / 168; i < size; i += step) keep[i] = false;
         }
-        for (int i = (r == 1); i < size; ++i) {
-            if (keep[i]) total += static_cast<int>(std::sqrt(limit / (168 * i + r)));
+        if (r == 1) keep[0] = false;
+        // Count entire intervals where floor(sqrt(limit / d)) equals t.
+        int end = size;
+        for (int t = 1; end > 0; ++t) {
+            int cutoff = limit / (t + 1) / (t + 1);
+            int start = (cutoff + 168 - r) / 168;
+            int count = 0;
+            for (int i = start; i < end; ++i) count += keep[i];
+            total += t * count;
+            end = start;
         }
     }
     return total;
