@@ -6,11 +6,13 @@ MOD = 1_000_000_007
 
 def solve(n):
     bound = min(n, 5_000_000)
-    phi = np.arange(bound+1, dtype=np.int64)
+    small = np.arange(bound+1, dtype=np.int64)
     for p in range(2, bound+1):
-        if phi[p] == p:
-            phi[p::p] -= phi[p::p] // p
-    small = phi.cumsum()
+        if small[p] == p:
+            small[p::p] -= small[p::p] // p
+    # Only the hyperbola split needs individual totients, up to sqrt(n).
+    phi = small[:isqrt(n)+1].copy()
+    small.cumsum(out=small)
     large = [0]*(n//(bound+1)+1)
     indices = np.arange(1, isqrt(n)+1, dtype=np.int64)
 

@@ -24,20 +24,22 @@ func power(a, e int64) int64 {
 
 func solve(n int64) int64 {
 	bound := min(n, 5000000)
-	phi := make([]int64, bound+1)
-	for i := range phi {
-		phi[i] = int64(i)
+	small := make([]int64, bound+1)
+	for i := range small {
+		small[i] = int64(i)
 	}
 	for p := int64(2); p <= bound; p++ {
-		if phi[p] == p {
+		if small[p] == p {
 			for j := p; j <= bound; j += p {
-				phi[j] -= phi[j] / p
+				small[j] -= small[j] / p
 			}
 		}
 	}
-	small := make([]int64, bound+1)
+	// Only the hyperbola split needs individual totients, up to sqrt(n).
+	phi := make([]int64, int(math.Sqrt(float64(n)))+1)
+	copy(phi, small)
 	for i := int64(1); i <= bound; i++ {
-		small[i] = small[i-1] + phi[i]
+		small[i] += small[i-1]
 	}
 
 	// Totient prefix sums at floor(n/i), modulo mod and mod-1.

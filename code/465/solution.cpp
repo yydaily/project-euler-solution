@@ -18,13 +18,14 @@ long long power(long long a, long long e) {
 
 long long solve(long long n) {
     int bound = (int)std::min(n, 5000000LL);
-    std::vector<int> phi(bound+1);
-    for (int i = 1; i <= bound; i++) phi[i] = i;
-    for (int p = 2; p <= bound; p++)
-        if (phi[p] == p)
-            for (int j = p; j <= bound; j += p) phi[j] -= phi[j]/p;
     std::vector<long long> small(bound+1);
-    for (int i = 1; i <= bound; i++) small[i] = small[i-1]+phi[i];
+    for (int i = 1; i <= bound; i++) small[i] = i;
+    for (int p = 2; p <= bound; p++)
+        if (small[p] == p)
+            for (int j = p; j <= bound; j += p) small[j] -= (int)small[j]/p;
+    // Only the hyperbola split needs individual totients, up to sqrt(n).
+    std::vector<int> phi(small.begin(), small.begin()+(int)std::sqrt(n)+1);
+    for (int i = 1; i <= bound; i++) small[i] += small[i-1];
 
     // Totient prefix sums at floor(n/i), modulo MOD and MOD-1.
     int limit = (int)(n/(bound+1));

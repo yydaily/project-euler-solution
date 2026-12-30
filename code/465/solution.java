@@ -14,13 +14,14 @@ class Solver {
 
     static long solve(long n) {
         int bound = (int)Math.min(n, 5000000L);
-        int[] phi = new int[bound+1];
-        for (int i = 1; i <= bound; i++) phi[i] = i;
-        for (int p = 2; p <= bound; p++)
-            if (phi[p] == p)
-                for (int j = p; j <= bound; j += p) phi[j] -= phi[j]/p;
         long[] small = new long[bound+1];
-        for (int i = 1; i <= bound; i++) small[i] = small[i-1]+phi[i];
+        for (int i = 1; i <= bound; i++) small[i] = i;
+        for (int p = 2; p <= bound; p++)
+            if (small[p] == p)
+                for (int j = p; j <= bound; j += p) small[j] -= (int)small[j]/p;
+        // Only the hyperbola split needs individual totients, up to sqrt(n).
+        long[] phi = java.util.Arrays.copyOf(small, (int)Math.sqrt(n)+1);
+        for (int i = 1; i <= bound; i++) small[i] += small[i-1];
 
         // Totient prefix sums at floor(n/i), modulo MOD and MOD-1.
         int limit = (int)(n/(bound+1));
