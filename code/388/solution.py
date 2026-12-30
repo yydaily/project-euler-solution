@@ -1,8 +1,9 @@
 from functools import lru_cache
+from math import isqrt
 
 
 def solve(n):
-    limit = min(n, 2_000_000)
+    limit = min(n, max(2_000_000, isqrt(n)))
     prefix = [1] * (limit+1)
     prefix[0] = 0
     composite = bytearray(limit+1)
@@ -19,15 +20,13 @@ def solve(n):
 
     @lru_cache(None)
     def mertens(x):
-        if x <= limit:
-            return prefix[x]
-        result, left = 1, 2
-        while left <= x:
-            q = x // left
-            right = x // q
+        # Split d*i <= x at the square root and subtract the overlap.
+        r = isqrt(x)
+        result = 1 - x + r * prefix[r]
+        for i in range(2, r + 1):
+            q = x // i
             value = prefix[q] if q <= limit else mertens(q)
-            result -= (right-left+1) * value
-            left = right+1
+            result -= value + q * (prefix[i] - prefix[i - 1])
         return result
 
     # Sum mu(d) times the number of nonzero points divisible by d.
@@ -35,7 +34,7 @@ def solve(n):
     while left <= n:
         q = n // left
         right = n // q
-        current = mertens(right)
+        current = prefix[right] if right <= limit else mertens(right)
         total += (current-previous) * ((q+1)**3 - 1)
         previous, left = current, right+1
     return total
