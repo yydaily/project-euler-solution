@@ -9,12 +9,12 @@ func solve(n int64) int64 {
 		return 1
 	}
 	const mod = 1000000007
-	prev, cur, cat, fact := int64(1), int64(3), int64(1), int64(1)
+	// At step i, lag = (i-1)*R[i-2] and negCat = -U[i-1] modulo mod.
+	lag, cur, negCat, fact := int64(1), int64(3), int64(mod-1), int64(1)
 	for i := int64(2); i < n; i++ {
-		nextCat := (4*i - 6) * cat % mod
-		value := (4*cur + (i-1)*prev - 2*cat + 2*mod) % mod
-		prev, cur = cur, (i*value-4*nextCat+4*mod)%mod
-		cat = nextCat
+		next := (i*(4*cur+lag) + (18*i-24)*negCat) % mod
+		lag, cur = i*cur%mod, next
+		negCat = (4*i - 6) * negCat % mod
 		fact = fact * i % mod
 	}
 	// Unscale by (n-1)! with a single modular inverse.
