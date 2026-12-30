@@ -2,31 +2,63 @@ package main
 
 import (
 	"fmt"
+	"math"
 )
 
 func solve(limit int) int64 {
 	const mod = 1000000007
-	// Low bits count distinct primes. Bit 4 flags a squared divisor.
-	flags := make([]byte, limit+1)
-	for p := 2; p <= limit; p++ {
-		if flags[p] != 0 {
+	root := int(math.Sqrt(float64(limit)))
+	composite := make([]bool, root+1)
+	var primes []int
+	for p := 3; p <= root; p += 2 {
+		if composite[p] {
 			continue
 		}
-		for i := p; i <= limit; i += p {
-			flags[i]++
-		}
-		if p <= limit/p {
-			for i := p * p; i <= limit; i += p * p {
-				flags[i] |= 16
-			}
+		primes = append(primes, p)
+		for j := p * p; j <= root; j += 2 * p {
+			composite[j] = true
 		}
 	}
+	block := max(32768, root)
+	factors := make([]int32, block)
+	omega := make([]byte, block)
 	n := int64(limit) * int64(limit)
 	var c [16]int64
-	for d := int64(1); d <= int64(limit); d++ {
-		k := flags[d]
-		if k < 16 {
-			c[k] += n / (d * d)
+	for lo := 1; lo <= limit; lo += 2 * block {
+		size := min(block, (limit-lo)/2+1)
+		for j := 0; j < size; j++ {
+			factors[j], omega[j] = 1, 0
+		}
+		for _, p := range primes {
+			for _, step := range [2]int{p, p * p} {
+				first := (lo + step - 1) / step * step
+				if first%2 == 0 {
+					first += step
+				}
+				for j := (first - lo) / 2; j < size; j += step {
+					if step == p {
+						factors[j] *= int32(p)
+						omega[j]++
+					} else {
+						factors[j] = 0
+					}
+				}
+			}
+		}
+
+		// Pair each odd squarefree d with 2*d. At most one large prime remains.
+		for j := 0; j < size; j++ {
+			if factors[j] == 0 {
+				continue
+			}
+			d := int64(lo + 2*j)
+			k := omega[j]
+			if int64(factors[j]) < d {
+				k++
+			}
+			q := n / (d * d)
+			c[k] += q
+			c[k+1] += q / 4
 		}
 	}
 	for j := 15; j > 0; j-- {
