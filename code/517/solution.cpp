@@ -30,25 +30,25 @@ int ceilRoot(long long x) {
 }
 
 long long solve(int start, int end) {
-    std::vector<int> fact(end), inv(end);
+    std::vector<int> fact(end);
     fact[0] = 1;
     for (int i = 1; i < end; i++)
         fact[i] = (int)((long long)fact[i-1]*i%MOD);
-    inv[end-1] = power(fact[end-1], MOD-2);
-    for (int i = end-1; i > 0; i--)
-        inv[i-1] = (int)((long long)inv[i]*i%MOD);
 
     auto composite = sieve(start+1, end-start-1);
-    long long total = 0;
+    // Accumulate each binomial as a fraction and invert the denominator only once.
+    long long num = 0, den = 1;
     for (int p = start+1; p < end; p++) {
         if (composite[p-start-1]) continue;
-        ++total;
+        num = (num+den)%MOD;
         for (int j = 1; j*j <= p; ++j) {
             int i = p-ceilRoot((long long)p*j*j);
-            total += (long long)fact[i+j]*inv[i]%MOD*inv[j]%MOD;
+            long long divisor = (long long)fact[i]*fact[j]%MOD;
+            num = (num*divisor+den*fact[i+j])%MOD;
+            den = den*divisor%MOD;
         }
     }
-    return total%MOD;
+    return num*power(den, MOD-2)%MOD;
 }
 
 int main() {

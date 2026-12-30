@@ -19,19 +19,18 @@ def solve(start, end):
     fact = array("I", [1]) * end
     for i in range(1, end):
         fact[i] = fact[i-1] * i % MOD
-    inv = array("I", [1]) * end
-    inv[-1] = pow(fact[-1], -1, MOD)
-    for i in range(end-1, 0, -1):
-        inv[i-1] = inv[i] * i % MOD
 
-    total = 0
+    # Accumulate each binomial as a fraction and invert the denominator only once.
+    num, den = 0, 1
     for p in primes(start+1, end-start-1):
-        total += 1
+        num = (num+den) % MOD
         for j in range(1, isqrt(p)+1):
             # Number of unit steps possible after j long steps.
             i = p - 1 - isqrt(p*j*j - 1)
-            total += fact[i+j] * inv[i] % MOD * inv[j] % MOD
-    return total % MOD
+            divisor = fact[i] * fact[j] % MOD
+            num = (num*divisor + den*fact[i+j]) % MOD
+            den = den*divisor % MOD
+    return num * pow(den, -1, MOD) % MOD
 
 
 if __name__ == "__main__":
