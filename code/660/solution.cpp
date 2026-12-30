@@ -18,33 +18,43 @@ long long power(int b, int k) {
     return p;
 }
 
-int digits(long long x, int base) {
+bool uniqueDigits(long long a, long long b, long long c, int base) {
     int bits = 0;
-    while (x != 0) {
-        bits |= 1 << (x%base);
-        x /= base;
+    for (long long x : {a, b, c}) {
+        while (x != 0) {
+            int bit = 1 << (x%base);
+            if (bits & bit) return false;
+            bits |= bit;
+            x /= base;
+        }
     }
-    return bits;
+    return true;
 }
 
 long long scan(int base, long long ua, long long ub, long long uc) {
+    int q = base-1;
+    std::vector<long long> steps(q);
+    for (int r = 0; r < q; ++r) steps[r] = q/gcd(r, q);
     long long total = 0;
     for (long long m = 2; m*m < uc && m < ua; ++m) {
-        long long reach = std::min(m/2, (ua-1)/m);
-        for (long long edge = 1; edge <= reach; ++edge) {
+        for (long long edge = 1; edge <= m/2; ++edge) {
+            if (edge*(2*m-edge) >= ua) break;
             for (int side = 0; side < (2*edge == m ? 1 : 2); ++side) {
                 long long v = side == 0 ? edge : m-edge;
                 if ((m-v)%3 == 0) continue;
                 long long x = m*m-v*v, y = 2*m*v+v*v, c = m*m+m*v+v*v;
                 long long a = std::min(x,y), b = std::max(x,y);
+                if (a >= ua || b >= ub || c >= uc) continue;
                 long long hi = std::min((ua-1)/a, std::min((ub-1)/b, (uc-1)/c));
-                if (hi == 0) continue;
                 long long lo = 1+std::max((ua/base-1)/a, std::max((ub/base-1)/b, (uc/base-1)/c));
+                if (lo > hi) continue;
+                long long step = steps[(int)((a+b+c)%q)];
+                if (base%2 == 1 && step%2 == 1) continue;
+                long long offset = base%2 == 1 ? step/2 : 0;
+                lo += (offset+step-lo%step)%step;
                 if (lo > hi || gcd(m,v) != 1) continue;
-                for (long long t = lo; t <= hi; ++t) {
-                    if ((t*(a+b+c)-base*(base-1)/2)%(base-1) != 0) continue;
-                    int mask = digits(t*a,base) | digits(t*b,base) | digits(t*c,base);
-                    if (mask == (1 << base)-1) total += t*c;
+                for (long long t = lo; t <= hi; t += step) {
+                    if (uniqueDigits(t*a, t*b, t*c, base)) total += t*c;
                 }
             }
         }
