@@ -12,7 +12,7 @@ type key struct {
 	stable                   bool
 }
 
-var memo = map[key]int64{}
+var memo = map[key][]int64{}
 var patterns [124][4]int64
 
 func reduceMask(v, bit int) int {
@@ -27,47 +27,72 @@ func accepts(v, x int) int64 {
 	}
 	return 0
 }
-func dp(length, top, left, right int, stable bool) int64 {
+
+// Each cache entry contains the answers for lengths 1 through length.
+func row(length, top, left, right int, stable bool) []int64 {
+	state := key{length, top, left, right, stable}
+	if result, ok := memo[state]; ok {
+		return result
+	}
+	result := make([]int64, length+1)
 	if left == 0 || right == 0 {
-		return 0
+		return result
 	}
 	if top == 0 {
-		if length == 1 && left == anyMask && right == anyMask {
-			return 1
+		if left == anyMask && right == anyMask {
+			result[1] = 1
 		}
-		return 0
-	}
-	state := key{length, top, left, right, stable}
-	if v, ok := memo[state]; ok {
-		return v
-	}
-	var total int64
-	if stable {
-		for pair, ways := range patterns[length] {
+	} else if stable {
+		for pair := 0; pair < 4; pair++ {
 			a, b := reduceMask(left, pair>>1), reduceMask(right, pair&1)
-			total = (total + ways*dp(length, top/2, a, b, false)) % mod
+			child := row(length, top/2, a, b, false)
+			for k := 1; k <= length; k++ {
+				result[k] = (result[k] + patterns[k][pair]*child[k]) % mod
+			}
 		}
 	} else if top%2 == 0 {
-		total = dp(length, top-1, left, right, false)
-		for i := 0; i < length; i++ {
-			j := length - 1 - i
-			a, b := accepts(left, top), accepts(right, top)
-			if i > 0 {
-				a = dp(i, top-1, left, top, false)
+		base := row(length, top-1, left, right, false)
+		u := row(length, top-1, left, top, false)
+		v := result
+		if left != top {
+			v = row(length, top, top, right, false)
+		}
+		first, last := accepts(left, top), accepts(right, top)
+		for k := 1; k <= length; k++ {
+			total := base[k]
+			for i := 0; i < k; i++ {
+				j := k - 1 - i
+				x, y := u[i], v[j]
+				if i == 0 {
+					x = first
+				}
+				if j == 0 {
+					y = last
+				}
+				total = (total + x*y) % mod
 			}
-			if j > 0 {
-				b = dp(j, top, top, right, false)
-			}
-			total = (total + a*b) % mod
+			result[k] = total
 		}
 	} else {
-		total = dp(length, top, left, right, true)
-		for i := 1; i < length; i++ {
-			total = (total + dp(i, top, left, 1, true)*dp(length-i, top, 1, right, false)) % mod
+		base := row(length, top, left, right, true)
+		u := row(length, top, left, 1, true)
+		v := result
+		if left != 1 {
+			v = row(length, top, 1, right, false)
+		}
+		for k := 1; k <= length; k++ {
+			total := base[k]
+			for i := 1; i < k; i++ {
+				total = (total + u[i]*v[k-i]) % mod
+			}
+			result[k] = total
 		}
 	}
-	memo[state] = total
-	return total
+	memo[state] = result
+	return result
+}
+func dp(length, top, left, right int, stable bool) int64 {
+	return row(length, top, left, right, stable)[length]
 }
 func solve(n, bound int) int64 {
 	patterns[1] = [4]int64{1, 0, 0, 1}
