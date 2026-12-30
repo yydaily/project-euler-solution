@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <iostream>
 #include <numeric>
 #include <unordered_map>
@@ -57,16 +58,28 @@ int main() {
     auto numbers = candidates(80);
     i64 scale = 1;
     for (int d : numbers) scale = std::lcm(scale, d * d);
-    std::vector<i64> left, right;
-    for (unsigned i = 0; i < numbers.size(); ++i) {
-        int d = numbers[i];
-        (i < numbers.size() / 2 ? left : right).push_back(scale / (d * d));
+    std::vector<i64> values;
+    for (int d : numbers) values.push_back(scale / (d * d));
+    // Put two extra weights on the side that benefits from pruning.
+    auto mid = std::min(values.size(), (values.size() + 1) / 2 + 2);
+    i64 remaining = std::accumulate(values.begin(), values.end(), 0LL);
+    std::vector<i64> needs{scale / 2};
+    for (unsigned i = 0; i < mid; ++i) {
+        i64 value = values[i];
+        remaining -= value;
+        std::vector<i64> next;
+        for (i64 s : needs) {
+            if (s <= remaining) next.push_back(s);
+            if (s >= value) next.push_back(s - value);
+        }
+        needs.swap(next);
     }
     std::unordered_map<i64, int> counts;
-    for (i64 s : subset_sums(left)) ++counts[s];
+    for (i64 s : needs) ++counts[s];
     int answer = 0;
+    std::vector<i64> right(values.begin() + mid, values.end());
     for (i64 s : subset_sums(right)) {
-        auto it = counts.find(scale / 2 - s);
+        auto it = counts.find(s);
         if (it != counts.end()) answer += it->second;
     }
     std::cout << answer << '\n';

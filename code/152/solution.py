@@ -38,9 +38,15 @@ def solve(limit):
     numbers = candidates(limit)
     scale = lcm(*numbers) ** 2
     values = [scale // (d * d) for d in numbers]
-    mid = len(values) // 2
-    left = Counter(subset_sums(values[:mid]))
-    return sum(left[scale // 2 - s] for s in subset_sums(values[mid:]))
+    # Put two extra weights on the side that benefits from pruning.
+    mid = min(len(values), (len(values) + 1) // 2 + 2)
+    remaining = sum(values)
+    needs = [scale // 2]
+    for value in values[:mid]:
+        remaining -= value
+        needs = [r for s in needs for r in (s, s - value) if 0 <= r <= remaining]
+    counts = Counter(needs)
+    return sum(counts[s] for s in subset_sums(values[mid:]))
 
 
 if __name__ == "__main__":
