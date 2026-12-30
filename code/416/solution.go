@@ -9,13 +9,20 @@ func multiply(a [][]int64, b [][]int64, size int) [][]int64 {
 	for i := range result {
 		result[i] = make([]int64, size)
 	}
-	for i := 0; i < len(a); i++ {
-		for k := 0; k < size; k++ {
-			var factor int64 = a[i][k]
-			if factor != 0 {
-				for j := 0; j < size; j++ {
-					result[i][j] = (result[i][j] + factor*b[k][j]) % mod
+	for i, row := range result {
+		// Eight products plus one residue fit in a signed 64-bit integer.
+		for start := 0; start < size; start += 8 {
+			for k := start; k < size && k < start+8; k++ {
+				factor := a[i][k]
+				if factor == 0 {
+					continue
 				}
+				for j, value := range b[k][:size] {
+					row[j] += factor * value
+				}
+			}
+			for j := range row {
+				row[j] %= mod
 			}
 		}
 	}
