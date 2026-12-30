@@ -14,18 +14,23 @@ long long solve(int perimeter) {
     int s = perimeter/2, limit = (int)(s/std::sqrt(27));
     std::vector<std::vector<int>> legs(limit+1);
 
-    // Group all Pythagorean triples by their short leg.
-    for (int m = 2; m*m <= 2*s; m++) {
+    // The minimum semiperimeter for this triple occurs when the other tangents are equal.
+    for (int m = 2; m*m < s; m++) {
         for (int n = 1+m%2; n < m; n += 2) {
-            if (gcd(m, n) != 1) continue;
+            int h = m*m+n*n;
+            if (h >= s) break;
             int a = m*m-n*n, b = 2*m*n;
             int r = std::min(a,b), x = std::max(a,b);
-            for (int k = 1; k*r <= limit && k*x <= s; k++) {
+            if (r > limit) continue;
+            long long lower = 1LL*x*x + 2LL*r*(r+h);
+            int copies = (int)(1LL*s*x/lower);
+            if (copies == 0 || gcd(m, n) != 1) continue;
+            for (int k = 1; k <= copies && k*r <= limit; k++) {
                 legs[k*r].push_back(k*x);
-
             }
         }
     }
+
     long long total = 0;
     for (int r = 1; r <= limit; r++) {
         long long rr = (long long)r*r;
