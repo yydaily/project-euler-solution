@@ -2,6 +2,8 @@ from math import isqrt
 import numpy as np
 from numba import njit
 
+CUT = 1800
+
 
 @njit
 def rough(x, i, primes, table):
@@ -16,7 +18,7 @@ def rough(x, i, primes, table):
 @njit
 def count(x, i, cap, primes, pi, mu, least, table):
     # At most two prime factors remain here, possibly equal.
-    if i and primes[i-1] >= 1000:
+    if i and primes[i-1] >= CUT:
         total = 1 + max(0, pi[x]-i)
         j = i
         while j < len(primes) and primes[j]**2 <= x:
@@ -48,7 +50,7 @@ def count(x, i, cap, primes, pi, mu, least, table):
 def sieve(limit, root):
     pi = np.zeros(limit+1, np.int32)
     mu = np.ones(root+1, np.int8)
-    least = np.zeros(root+1, np.int32)
+    least = np.zeros(root+1, np.int16)
     for p in range(2, limit+1):
         if pi[p] == 0:
             for j in range(p*p, limit+1, p):
@@ -57,7 +59,7 @@ def sieve(limit, root):
             for j in range(p, root+1, p):
                 mu[j] = -mu[j]
                 if not least[j]:
-                    least[j] = pi[p]
+                    least[j] = min(CUT, pi[p])
             for j in range(p*p, root+1, p*p):
                 mu[j] = 0
         else:
@@ -67,9 +69,9 @@ def sieve(limit, root):
 
 def solve(n):
     root = isqrt(n)
-    pi, mu, least = sieve(max(1000, root, n//10**6), root)
+    pi, mu, least = sieve(max(CUT, root, n//(CUT*CUT)), root)
     primes = np.flatnonzero(pi[1:root+1] > pi[:root]) + 1
-    table = np.empty((1+pi[min(root, 999)], 50000), np.int32)
+    table = np.empty((1+pi[min(root, CUT-1)], 20000), np.int16)
     index = np.arange(table.shape[1])
     table[0] = index
     for i in range(1, len(table)):

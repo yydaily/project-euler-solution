@@ -5,48 +5,48 @@ import (
 )
 
 const root = 3162277
-const limit = 10000000
-const small = 50000
+const cut = 1800
+const small = 20000
 
-var pi [limit + 1]int32
+var pi [root + 1]int32
 var mu [root + 1]int8
-var least [root + 1]int32
+var least [root + 1]int16
 var primes []int64
-var table [][]int32
+var table [][]int16
 
 func prepare() {
+	if len(primes) > 0 {
+		return
+	}
 	for j := range mu {
 		mu[j] = 1
 	}
-	for p := int64(2); p <= limit; p++ {
+	for p := int64(2); p <= root; p++ {
 		if pi[p] != 0 {
 			pi[p] = pi[p-1]
 			continue
 		}
 		pi[p] = pi[p-1] + 1
-		for j := p * p; j <= limit; j += p {
+		for j := p * p; j <= root; j += p {
 			pi[j] = -1
-		}
-		if p > root {
-			continue
 		}
 		primes = append(primes, p)
 		for j := p; j <= root; j += p {
 			mu[j] = -mu[j]
 			if least[j] == 0 {
-				least[j] = pi[p]
+				least[j] = int16(min(cut, pi[p]))
 			}
 		}
 		for j := p * p; j <= root; j += p * p {
 			mu[j] = 0
 		}
 	}
-	table = make([][]int32, pi[999]+1)
+	table = make([][]int16, pi[cut-1]+1)
 	for i := range table {
-		table[i] = make([]int32, small)
+		table[i] = make([]int16, small)
 		for j := range table[i] {
 			if i == 0 {
-				table[i][j] = int32(j)
+				table[i][j] = int16(j)
 			} else {
 				table[i][j] = table[i-1][j] - table[i-1][int64(j)/primes[i-1]]
 			}
@@ -65,7 +65,7 @@ func rough(x int64, i int) int64 {
 }
 
 func countValid(x int64, i, cap int) int64 {
-	if i > 0 && primes[i-1] >= 1000 {
+	if i > 0 && primes[i-1] >= cut {
 		// At most two prime factors remain, possibly equal.
 		total := int64(1 + max(0, int(pi[x])-i))
 		for j := i; j < len(primes) && primes[j]*primes[j] <= x; j++ {
