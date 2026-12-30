@@ -1,6 +1,9 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"math/bits"
+)
 
 func solve(n int) int64 {
 	a, b := make([]int, n), make([]int, n)
@@ -27,35 +30,42 @@ func solve(n int) int64 {
 		}
 	}
 
-	// LCS lengths use two rows. Keep only the chosen direction per cell.
-	takeA := make([]bool, n*n)
-	below, row := make([]int, n+1), make([]int, n+1)
-	for i := n - 1; i >= 0; i-- {
-		for j := n - 1; j >= 0; j-- {
-			if a[i] == b[j] {
-				row[j] = below[j+1] + 1
-			} else {
-				first := below[j] > row[j+1] || (below[j] == row[j+1] && a[i] < b[j])
-				takeA[i*n+j] = first
-				if first {
-					row[j] = below[j]
-				} else {
-					row[j] = row[j+1]
-				}
-			}
+	// Bit k represents column n-1-k. Store the horizontal differences of LCS.
+	words := (n + 63) / 64
+	var same, greater [10][]uint64
+	for d := 1; d <= 9; d++ {
+		same[d], greater[d] = make([]uint64, words), make([]uint64, words)
+	}
+	for k := 0; k < n; k++ {
+		digit := b[n-1-k]
+		bit := uint64(1) << (k % 64)
+		same[digit][k/64] |= bit
+		for d := 1; d < digit; d++ {
+			greater[d][k/64] |= bit
 		}
-		below, row = row, below
+	}
+	row, takeA := make([]uint64, words), make([]uint64, n*words)
+	for i := n - 1; i >= 0; i-- {
+		var borrow uint64
+		for w, prev := range row {
+			match := same[a[i]][w]
+			diff, next := bits.Sub64(prev, match&^prev, borrow)
+			borrow = next
+			row[w] = (prev | match) & diff
+			takeA[i*words+w] = row[w] | (greater[a[i]][w] &^ diff)
+		}
 	}
 
 	var value int64
 	i, j := 0, 0
 	for i < n || j < n {
+		k := n - 1 - j
 		var digit int
 		if i < n && j < n && a[i] == b[j] {
 			digit = a[i]
 			i++
 			j++
-		} else if j == n || (i < n && takeA[i*n+j]) {
+		} else if j == n || (i < n && takeA[i*words+k/64]>>(k%64)&1 != 0) {
 			digit = a[i]
 			i++
 		} else {
