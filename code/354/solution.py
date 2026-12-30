@@ -1,3 +1,4 @@
+from array import array
 from itertools import accumulate
 from math import isqrt
 
@@ -6,11 +7,20 @@ def solve(limit):
     bound = isqrt(limit * limit // 3)
     # The lightest pair of squared split primes is 7^2 * 13^2.
     top = max(19, bound // (7 * 13)**2)
-    prime = bytearray(b"\x01") * (top + 1)
-    for p in range(2, isqrt(top) + 1):
-        if prime[p]:
-            prime[p*p::p] = bytes((top - p*p) // p + 1)
-    primes = [p for p in range(7, top + 1, 3) if prime[p]]
+    # Only 6*i+1 can be a split prime. Every prime p > 3 has p^2 == 1 mod 6.
+    root = isqrt(top)
+    composite = bytearray(root + 1)
+    size = (top - 1) // 6 + 1
+    keep = bytearray(b"\x01") * size
+    for p in range(2, root + 1):
+        if composite[p]:
+            continue
+        if p * p <= root:
+            composite[p*p::p] = b"\x01" * ((root - p*p) // p + 1)
+        if p > 3:
+            start = p * p // 6
+            keep[start::p] = bytes(len(range(start, size, p)))
+    primes = array('I', (6 * i + 1 for i in range(1, size) if keep[i]))
 
     cap = bound // (7**2 * 13**2 * 19)
     free = bytearray(b"\x01") * (cap + 1)
@@ -19,7 +29,7 @@ def solve(limit):
         if p > cap:
             break
         free[p::p] = bytes(cap // p)
-    prefix = list(accumulate(free))
+    prefix = array('I', accumulate(free))
 
     def count(b):
         total = 0

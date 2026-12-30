@@ -44,14 +44,19 @@ i64 solve() {
     const i64 limit = 500000000000LL;
     const i64 bound = (i64) (limit / sqrt(3.0));
     int top = (int) (bound / (7 * 7 * 13 * 13));
-    vector<bool> composite(top + 1);
-    for (int p = 2; p <= top / p; ++p) {
+    // Only 6*i+1 can be a split prime. Every prime p > 3 has p^2 == 1 mod 6.
+    int root = (int) sqrt(top), size = (top - 1) / 6 + 1;
+    vector<bool> composite(root + 1), excluded(size);
+    for (int p = 2; p <= root; ++p) {
         if (composite[p]) continue;
-        for (int j = p * p; j <= top; j += p) composite[j] = true;
+        for (int j = p * p; j <= root; j += p) composite[j] = true;
+        if (p > 3) {
+            for (int i = p * p / 6; i < size; i += p) excluded[i] = true;
+        }
     }
     vector<int> primes;
-    for (int p = 7; p <= top; p += 3) {
-        if (!composite[p]) primes.push_back(p);
+    for (int i = 1; i < size; ++i) {
+        if (!excluded[i]) primes.push_back(6 * i + 1);
     }
     int cap = top / 19;
     vector<int> prefix(cap + 1);
