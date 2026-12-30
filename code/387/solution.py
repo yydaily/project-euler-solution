@@ -16,16 +16,40 @@ def primes_to(n):
 
 
 def solve(limit):
-    primes = primes_to(isqrt(limit-1))
+    # These seven Miller-Rabin bases are deterministic below 341550071728321.
+    bases = (2, 3, 5, 7, 11, 13, 17)
+    cutoff = 341_550_071_728_321
+    primes = primes_to(isqrt(limit - 1)) if limit > cutoff else ()
 
     def prime(x):
         if x < 2:
             return False
-        bound = isqrt(x)
-        for p in primes:
-            if p > bound:
-                break
+        for p in bases:
             if x % p == 0:
+                return x == p
+        if x >= cutoff:
+            bound = isqrt(x)
+            for p in primes:
+                if p > bound:
+                    break
+                if x % p == 0:
+                    return False
+            return True
+
+        d = x - 1
+        shifts = 0
+        while d % 2 == 0:
+            d //= 2
+            shifts += 1
+        for p in bases:
+            y = pow(p, d, x)
+            if y == 1 or y == x - 1:
+                continue
+            for _ in range(shifts - 1):
+                y = y*y % x
+                if y == x - 1:
+                    break
+            else:
                 return False
         return True
 
