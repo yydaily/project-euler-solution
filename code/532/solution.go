@@ -6,20 +6,10 @@ import (
 )
 
 func length(n int) float64 {
-	const steps = 4096
-	h := math.Asin(0.999) / steps
-	ratio := 1 / math.Tan(math.Pi/float64(n))
-	sum := 0.0
-	for i := 0; i <= steps; i++ {
-		weight := 2.0
-		if i == 0 || i == steps {
-			weight = 1
-		} else if i%2 == 1 {
-			weight = 4
-		}
-		sum += weight * math.Hypot(1, ratio/math.Cos(float64(i)*h))
-	}
-	return sum * h / 3
+	const r = 0.999
+	c := 1 / math.Tan(math.Pi/float64(n))
+	v := r / math.Sqrt(1+c*c-r*r)
+	return math.Atan(v) + c*math.Atanh(c*v)
 }
 func solve() float64 {
 	lo, hi := 2, 4

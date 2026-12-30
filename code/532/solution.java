@@ -1,15 +1,10 @@
 class Solver {
     static double length(int n) {
-        final int steps = 4096;
-        double h = Math.asin(0.999)/steps;
-        double ratio = 1/Math.tan(Math.PI/n);
-        double sum = 0;
-        for (int i = 0; i <= steps; ++i) {
-            int weight = i == 0 || i == steps ? 1 : (i%2 == 0 ? 2 : 4);
-            double t = ratio/Math.cos(i*h);
-            sum += weight*Math.sqrt(1+t*t);
-        }
-        return sum*h/3;
+        final double r = 0.999;
+        double c = 1/Math.tan(Math.PI/n);
+        double v = r/Math.sqrt(1+c*c-r*r);
+        double z = c*v;
+        return Math.atan(v) + 0.5*c*Math.log((1+z)/(1-z));
     }
 
     static double solve() {
