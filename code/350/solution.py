@@ -1,3 +1,6 @@
+from array import array
+
+
 def solve(g, limit, n):
     mod = 101**4
     bound = limit // g
@@ -5,20 +8,24 @@ def solve(g, limit, n):
     weight = [0] + [(powers[e + 1] - 2 * powers[e] + powers[e - 1]) % mod
                     for e in range(1, bound.bit_length())]
 
-    factor = [0] * (bound + 1)
-    ways = [1] * (bound + 1)
+    # Earlier entries hold weights, later entries hold a prime divisor or zero.
+    table = array("I", [0]) * (bound + 1)
+    if bound:
+        table[1] = 1
     total = limit - g + 1
     for k in range(2, bound + 1):
-        if not factor[k]:
-            for j in range(k, bound + 1, k):
-                factor[j] = k
-        p = factor[k]
+        p = table[k]
+        if not p:
+            p = k
+            if p * p <= bound:
+                for j in range(p * p, bound + 1, p):
+                    table[j] = p
         rest, e = k // p, 1
         while rest % p == 0:
             rest //= p
             e += 1
-        ways[k] = ways[rest] * weight[e] % mod
-        total += ways[k] * (limit // k - g + 1)
+        table[k] = table[rest] * weight[e] % mod
+        total += table[k] * (limit // k - g + 1)
     return total % mod
 
 
