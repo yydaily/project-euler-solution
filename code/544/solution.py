@@ -42,18 +42,21 @@ def evaluate(rows, cols, moves, blocks):
             vertical = op % 2 == 0
             if (vertical and row == 0) or op == 1:
                 continue
-            nxt = np.zeros_like(dp)
+            # Every destination is a fixed point. Apply its own contribution first.
+            for i in range(len(blocks)):
+                if moves[op, i] != i:
+                    continue
+                for q in range(1, degree+1):
+                    dp[i, q] = (q-1)*(dp[i, q] % MOD) if vertical else 0
             for i in range(len(blocks)):
                 dest = moves[op, i]
+                if dest == i:
+                    continue
                 for q in range(1, degree+1):
                     v = dp[i, q] % MOD
-                    if vertical:
-                        nxt[i, q] -= v
-                        nxt[dest, q] += q*v if dest == i else v
-                    else:
-                        nxt[i, q] += v
-                        nxt[dest, q] -= v
-            dp = nxt
+                    dp[i, q] = -v if vertical else v
+                    dp[dest, q] -= dp[i, q]
+
 
     values = np.zeros(degree+1, dtype=np.int64)
     for i in range(len(blocks)):
