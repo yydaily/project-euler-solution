@@ -5,14 +5,14 @@ MOD = 1_000_000_007
 
 @njit
 def scaled(n):
-    prev, cur = 1, 3
-    cat = fact = 1
+    # At step i, lag = (i-1)*R[i-2] and neg_cat = -U[i-1] modulo MOD.
+    lag, cur = 1, 3
+    neg_cat, fact = MOD-1, 1
     for i in range(2, n):
-        new_cat = (4*i - 6) * cat % MOD
-        value = (4*cur + (i-1)*prev - 2*cat) % MOD
-        prev, cur = cur, (i*value - 4*new_cat) % MOD
-        cat = new_cat
-        fact = fact * i % MOD
+        next_cur = (i*(4*cur+lag)+(18*i-24)*neg_cat) % MOD
+        lag, cur = i*cur % MOD, next_cur
+        neg_cat = (4*i-6)*neg_cat % MOD
+        fact = fact*i % MOD
     return cur, fact
 
 
