@@ -22,6 +22,7 @@ func solve(n, digits int) int64 {
 	data := [3][]int64{make([]int64, m), make([]int64, m), make([]int64, m)}
 	data[0][digits] = 1
 	composite := make([]bool, n+1)
+	bound := 1 // Each entry is below bound * mod.
 	for p := 2; p <= n; p++ {
 		if composite[p] {
 			continue
@@ -47,6 +48,15 @@ func solve(n, digits int) int64 {
 				continue
 			}
 		}
+		if bound*terms > 900 {
+			for _, i := range units {
+				data[0][i] %= mod
+			}
+			bound = 1
+		}
+		if terms <= 900 {
+			bound *= terms
+		}
 		shift, bit := p%m, 1
 		for 2*bit <= terms {
 			bit *= 2
@@ -62,7 +72,10 @@ func solve(n, digits int) int64 {
 				if extra {
 					v += data[0][i*square%m]
 				}
-				data[out][i] = v % mod
+				if terms > 900 {
+					v %= mod
+				}
+				data[out][i] = v
 			}
 			shift = square
 			if extra {
@@ -72,7 +85,7 @@ func solve(n, digits int) int64 {
 		}
 		data[0], data[row] = data[row], data[0]
 	}
-	return data[0][1]
+	return data[0][1] % mod
 }
 
 func main() { fmt.Println(solve(1000000, 65432)) }

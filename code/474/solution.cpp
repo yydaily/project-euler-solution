@@ -19,6 +19,7 @@ long long solve(int n, int digits) {
     std::vector<long long> b(m);
     dp[digits] = 1;
     std::vector<bool> composite(n+1);
+    int bound = 1;  // Each entry is below bound * mod.
     for (int p = 2; p <= n; p++) {
         if (composite[p]) continue;
         if (p <= n/p)
@@ -32,6 +33,11 @@ long long solve(int n, int digits) {
             if (m%2 == 0) continue;
         }
 
+        if (bound * terms > 900) {
+            for (int j = 0; j < size; j++) dp[units[j]] %= mod;
+            bound = 1;
+        }
+        if (terms <= 900) bound *= terms;
         int shift = p%m, bit = 1;
         while (2*bit <= terms) bit *= 2;
         auto* row = &dp;
@@ -44,14 +50,14 @@ long long solve(int n, int digits) {
                 int i = units[j];
                 long long v = (*row)[i]+(*row)[i*shift%m];
                 if (extra) v += dp[i*square%m];
-                (*out)[i] = v%mod;
+                (*out)[i] = terms > 900 ? v%mod : v;
             }
             shift = extra ? square*(p%m)%m : square;
             row = out;
         }
         dp.swap(*row);
     }
-    return dp[1];
+    return dp[1] % mod;
 }
 
 int main() {
