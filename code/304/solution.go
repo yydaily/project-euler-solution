@@ -24,16 +24,26 @@ func multiply(a, b int64) int64 {
 func sieve(low int64) []bool {
 	high := low + block
 	bound := int64(math.Sqrt(float64(high - 1)))
-	composite, marked := make([]bool, bound+1), make([]bool, block)
-	for p := int64(2); p <= bound; p++ {
-		if composite[p] {
+	// The base sieve stores odd 2*i+1. Keep full offsets in the interval.
+	composite, marked := make([]bool, (bound+1)/2), make([]bool, block)
+	for n := low; n < 2 && n < high; n++ {
+		marked[n-low] = true
+	}
+	for n := max(4, low+(low&1)); n < high; n += 2 {
+		marked[n-low] = true
+	}
+	for p := int64(3); p <= bound; p += 2 {
+		if composite[p/2] {
 			continue
 		}
-		for j := p * p; j <= bound; j += p {
-			composite[j] = true
+		for j := p * p; j <= bound; j += 2 * p {
+			composite[j/2] = true
 		}
 		start := max(p*p, (low+p-1)/p*p)
-		for j := start; j < high; j += p {
+		if start%2 == 0 {
+			start += p
+		}
+		for j := start; j < high; j += 2 * p {
 			marked[j-low] = true
 		}
 	}

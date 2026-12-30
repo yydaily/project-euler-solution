@@ -24,15 +24,19 @@ i64 multiply(i64 a, i64 b) {
 vector<char> sieve(i64 low) {
     i64 high = low + BLOCK;
     int bound = (int) sqrt(high - 1);
-    vector<char> composite(bound + 1), marked(BLOCK);
-    for (int p = 2; p <= bound; ++p) {
-        if (composite[p])
+    // The base sieve stores odd 2*i+1. Keep full offsets in the interval.
+    vector<char> composite((bound + 1) / 2), marked(BLOCK);
+    for (i64 n = low; n < 2 && n < high; ++n) marked[n - low] = true;
+    for (i64 n = max(4LL, low + (low & 1)); n < high; n += 2) marked[n - low] = true;
+    for (int p = 3; p <= bound; p += 2) {
+        if (composite[p / 2])
             continue;
         i64 square = (i64) p * p;
-        for (i64 j = square; j <= bound; j += p)
-            composite[(int) j] = true;
+        for (i64 j = square; j <= bound; j += 2 * p)
+            composite[(int) (j / 2)] = true;
         i64 start = max(square, (low + p - 1) / p * p);
-        for (i64 j = start; j < high; j += p)
+        if (start % 2 == 0) start += p;
+        for (i64 j = start; j < high; j += 2 * p)
             marked[(int) (j - low)] = true;
     }
     return marked;
