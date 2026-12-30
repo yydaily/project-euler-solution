@@ -6,35 +6,40 @@ import (
 
 func expected(m, n int) float64 {
 	low, high := n+5, m+5
-	width, rhs := high-low+1, high+1
-	a := make([][]float64, rhs)
-	for d := 0; d < rhs; d++ {
-		a[d] = make([]float64, rhs+1)
-		a[d][d] = float64(width * width)
-		a[d][rhs] = float64(width*width*(low+high)) / 2
-		for z := -high; z <= high-d-low; z++ {
-			left := max(low, max(low-d, 0)-z)
-			right := min(high, high-d-z)
-			ways := max(0, right-left+1)
-			a[d][max(z, -z)] -= float64(ways)
-			if z > 0 {
-				a[d][rhs] -= float64(z * ways)
+	width := high - low + 1
+	// After halving row zero, a[d][r] stores the symmetric entry (d, d-r).
+	a := make([][]float64, high+1)
+	rhs := make([]float64, high+1)
+	for d := 0; d <= high; d++ {
+		a[d] = make([]float64, width)
+		t := max(0, width-d)
+		rhs[d] = float64(width*width*(low+high))/2 - float64(t*(t*t-1))/6
+		for r := 0; r <= d && r < width; r++ {
+			j := d - r
+			ways := width - d + min(j, low)
+			if j > 0 {
+				ways += max(0, t-j)
 			}
+			a[d][r] = -float64(ways)
 		}
+		a[d][0] += float64(width * width)
 	}
+	a[0][0] *= 0.5
+	rhs[0] *= 0.5
+
+	// Eliminate only the lower triangle inside the band.
 	for k := high; k > 0; k-- {
-		for i := 0; i < k; i++ {
-			if a[i][k] == 0 {
-				continue
+		size := min(k+1, width)
+		for r := 1; r < size; r++ {
+			i := k - r
+			factor := a[k][r] / a[k][0]
+			for j := 0; j < size-r; j++ {
+				a[i][j] -= factor * a[k][r+j]
 			}
-			factor := a[i][k] / a[k][k]
-			for j := 0; j < k; j++ {
-				a[i][j] -= factor * a[k][j]
-			}
-			a[i][rhs] -= factor * a[k][rhs]
+			rhs[i] -= factor * rhs[k]
 		}
 	}
-	return a[0][rhs]/a[0][0] - 5
+	return rhs[0]/a[0][0] - 5
 }
 
 func solve(limit int) float64 {
