@@ -29,22 +29,33 @@ func iterations(target int) int64 {
 		}
 		limit *= 2
 	}
-	var total int64
+	tau := make([]int, limit+1)
+	tau[1] = 1
+	divisorSum, total := int64(1), int64(0)
 	for n := 2; n <= limit; n++ {
-		last := n / spf[n]
+		p := spf[n]
+		last := n / p
+		// Sum of floor(n/d) for d=1..n equals the prefix sum of divisor counts.
+		m, choices := last, 2
+		for m%p == 0 {
+			m /= p
+			choices++
+		}
+		tau[n] = choices * tau[m]
+		divisorSum += int64(tau[n])
 		// Setup, failed divisors, successful divisor, leftover factors of 7.
 		total += int64(3*n-1) + int64(n-1-last)*int64(6*n+2) + int64(4*n+2+last-1)
-		// Group equal values of floor(n/d) for the remaining cost.
-		for d := last; d < n; {
-			q := n / d
-			end := min(n-1, n/q)
-			total += 2 * int64(q) * int64(end-d+1)
-			d = end + 1
-		}
 		if last == 1 {
+			total += 2 * (divisorSum - 1)
 			target--
 			if target == 0 {
 				return total
+			}
+		} else {
+			// Count the layers of floor(n/d), whose maximum is p.
+			total += 2 * int64(p-1)
+			for j := 2; j <= p; j++ {
+				total += 2 * int64(n/j)
 			}
 		}
 	}
