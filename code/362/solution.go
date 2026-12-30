@@ -3,7 +3,6 @@ package main
 import (
 	"fmt"
 	"math"
-	"sort"
 )
 
 func solve(limit int64) int64 {
@@ -28,18 +27,23 @@ func solve(limit int64) int64 {
 		}
 	}
 
-	// Store the distinct floor quotients in increasing order.
-	end := root + limit/(root+1) + 1
-	x, dp := make([]int64, end), make([]int64, end)
-	for i := int64(1); i < end; i++ {
-		x[i] = i
-		if i > root {
-			x[i] = limit / (end - i)
+	high := limit / (root + 1)
+	end := root + high + 1
+	dp := make([]int64, end)
+	// Small x use a prefix count. Index end-i represents floor(limit/i).
+	for x := int64(1); x <= root; x++ {
+		dp[x] = dp[x-1]
+		if mu[x] != 0 {
+			dp[x]++
 		}
-		for d := int64(1); d*d <= x[i]; d++ {
-			if mu[d] != 0 {
-				dp[i] += mu[d] * (x[i] / (d * d))
-			}
+	}
+	for d := int64(1); d <= root; d++ {
+		if mu[d] == 0 {
+			continue
+		}
+		bound := limit / (d * d)
+		for i := int64(1); i <= high && i <= bound; i++ {
+			dp[end-i] += mu[d] * (bound / i)
 		}
 	}
 
@@ -48,14 +52,19 @@ func solve(limit int64) int64 {
 		if mu[f] == 0 {
 			continue
 		}
-		start := sort.Search(len(x), func(i int) bool { return x[i] >= f*f })
-		for i := start; i < len(x); i++ {
-			y := x[i] / f
-			j := y
-			if y > root {
-				j = end - limit/y
+		square, skip := f*f, dp[f-1]
+		for x := square; x <= root; x++ {
+			dp[x] += dp[x/f] - skip
+		}
+		bound, split := limit/f, high/f
+		for i := min(high, limit/square); i >= 1; i-- {
+			var j int64
+			if i <= split {
+				j = end - i*f
+			} else {
+				j = bound / i
 			}
-			dp[i] += dp[j] - dp[f-1]
+			dp[end-i] += dp[j] - skip
 		}
 	}
 	return dp[end-1] - 1

@@ -18,23 +18,30 @@ i64 solve(i64 limit) {
         for (i64 i = 1LL * p * p; i <= root; i += 1LL * p * p) mu[i] = 0;
     }
 
-    // Store the distinct floor quotients in increasing order.
-    int end = root + limit / (root + 1) + 1;
-    vector<i64> x(end), dp(end);
-    for (int i = 1; i < end; ++i) {
-        x[i] = i <= root ? i : limit / (end - i);
-        for (i64 d = 1; d * d <= x[i]; ++d)
-            if (mu[d]) dp[i] += mu[d] * (x[i] / (d * d));
+    int high = limit / (root + 1);
+    int end = root + high + 1;
+    vector<i64> dp(end);
+    // Small x use a prefix count. Index end-i represents floor(limit/i).
+    for (int x = 1; x <= root; ++x)
+        dp[x] = dp[x - 1] + (mu[x] != 0);
+    for (int d = 1; d <= root; ++d) {
+        if (!mu[d]) continue;
+        i64 bound = limit / (1LL * d * d);
+        for (int i = 1; i <= high && i <= bound; ++i)
+            dp[end - i] += mu[d] * (bound / i);
     }
 
-    // Append f to a nonempty tail whose factors are all at least f.
+    // Increasing x allows the smallest factor f to be used repeatedly.
     for (int f = root; f >= 2; --f) {
         if (!mu[f]) continue;
-        int start = lower_bound(x.begin(), x.end(), 1LL * f * f) - x.begin();
-        for (int i = start; i < end; ++i) {
-            i64 y = x[i] / f;
-            int j = y <= root ? y : end - limit / y;
-            dp[i] += dp[j] - dp[f - 1];
+        i64 square = 1LL * f * f, skip = dp[f - 1];
+        for (i64 x = square; x <= root; ++x)
+            dp[x] += dp[x / f] - skip;
+        i64 bound = limit / f;
+        int split = high / f;
+        for (int i = min<i64>(high, limit / square); i >= 1; --i) {
+            int j = i <= split ? end - i * f : bound / i;
+            dp[end - i] += dp[j] - skip;
         }
     }
     return dp.back() - 1;  // Exclude the singleton 1.
