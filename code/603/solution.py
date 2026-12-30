@@ -13,26 +13,36 @@ def concat(a, b):
 
 def prime_block(n):
     limit = 16*n + 100
-    sieve = bytearray([1]) * limit
-    for p in range(2, int(limit**0.5)+1):
-        if sieve[p]:
-            sieve[p*p::p] = bytes((limit-1-p*p)//p+1)
-    length, power, value, geom, pre, suf, total = EMPTY
-    for p in range(2, limit):
-        if not sieve[p]:
-            continue
-        for c in str(p):
-            d = ord(c) - 48
-            length += 1
-            power = power*10 % MOD
-            value = (10*value+d) % MOD
-            geom = (geom + power) % MOD
-            pre = (pre+value) % MOD
-            suf = (10*suf+length*d) % MOD
-            total = (total+suf) % MOD
+    sieve = bytearray([1]) * (limit//2)
+    for p in range(3, int(limit**0.5)+1, 2):
+        if sieve[p//2]:
+            sieve[p*p//2::p] = bytes((len(sieve)-1-p*p//2)//p+1)
+
+    # Short leading blocks and four-digit trailing blocks with leading zeros.
+    digits = [(1, 10, i, 10, i, i, i) for i in range(10)]
+    short = [EMPTY]
+    for i in range(1, min(limit, max(10000, (limit+9999)//10000))):
+        short.append(concat(short[i//10], digits[i%10]))
+    padded = [EMPTY]
+    if limit > 10000:
+        for _ in range(4):
+            padded = [concat(x, d) for x in padded for d in digits]
+
+    state = EMPTY
+    p, index = 2, 0
+    while p < limit:
+        if p < 10000:
+            state = concat(state, short[p])
+        else:
+            head, tail = divmod(p, 10000)
+            state = concat(concat(state, short[head]), padded[tail])
         n -= 1
         if not n:
-            return length, power, value, geom, pre, suf, total
+            return state
+        index = sieve.find(1, index+1)
+        if index < 0:
+            break
+        p = 2*index+1
     raise ValueError("prime bound")
 
 
