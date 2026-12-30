@@ -52,10 +52,10 @@ func transform(a []int64, inverse bool) {
 }
 func solve(n, k int) int64 {
 	size := 1
-	for size <= 2*n {
+	for size <= 3*n {
 		size *= 2
 	}
-	base, a := make([]int64, size), make([]int64, size)
+	base := make([]int64, size)
 	composite := make([]bool, 300000)
 	last, count := 1, 0
 	for p := 2; p < len(composite) && count <= n; p++ {
@@ -73,28 +73,30 @@ func solve(n, k int) int64 {
 	if count <= n {
 		panic("sieve too short")
 	}
+	if k == 0 {
+		if n == 0 {
+			return 1
+		}
+		return 0
+	}
+	a := make([]int64, size)
+	copy(a, base)
 	transform(base, false)
-	a[0] = 1
-	// Square, then optionally multiply by the original polynomial.
+	// The leading bit is already in a. One transform pair covers a^2 or a^2*base.
 	bit := 1
 	for bit <= k/2 {
 		bit *= 2
 	}
-	for ; bit > 0; bit >>= 1 {
+	for bit >>= 1; bit > 0; bit >>= 1 {
 		transform(a, false)
 		for i, x := range a {
 			a[i] = x * x % mod
+			if k&bit != 0 {
+				a[i] = a[i] * base[i] % mod
+			}
 		}
 		transform(a, true)
 		clear(a[n+1:])
-		if k&bit != 0 {
-			transform(a, false)
-			for i, x := range a {
-				a[i] = x * base[i] % mod
-			}
-			transform(a, true)
-			clear(a[n+1:])
-		}
 	}
 	return a[n]
 }

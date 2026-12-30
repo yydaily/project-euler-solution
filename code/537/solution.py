@@ -49,7 +49,7 @@ def transform(a, inverse):
 @njit
 def solve(n, k):
     size = 1
-    while size <= 2*n:
+    while size <= 3*n:
         size *= 2
     base = np.zeros(size, dtype=np.int64)
     sieve = np.ones(300000, dtype=np.bool_)
@@ -63,26 +63,24 @@ def solve(n, k):
                 break
             sieve[p*p::p] = False
     assert i > n
+    if k == 0:
+        return 1 if n == 0 else 0
+    a = base.copy()
     transform(base, False)
 
-    # Read exponent bits left to right, truncating after every product.
-    a = np.zeros_like(base)
-    a[0] = 1
+    # The leading bit is already in a. One transform pair covers a^2 or a^2*base.
     bit = 1
     while bit <= k//2:
         bit *= 2
+    bit >>= 1
     while bit:
         transform(a, False)
         for j in range(size):
             a[j] = a[j]*a[j] % MOD
+            if k & bit:
+                a[j] = a[j]*base[j] % MOD
         transform(a, True)
         a[n+1:] = 0
-        if k & bit:
-            transform(a, False)
-            for j in range(size):
-                a[j] = a[j]*base[j] % MOD
-            transform(a, True)
-            a[n+1:] = 0
         bit >>= 1
     return a[n]
 
