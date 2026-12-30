@@ -14,6 +14,11 @@ def denominator(n, limit):
 
     # Compare the convergent with the last admissible intermediate fraction.
     t = (limit - previous) // q
+    # The tail is strictly between a and a + 1, and previous / q <= 1.
+    if 2 * t < a:
+        return q
+    if 2 * t > a:
+        return t * q + previous
     bound = (2 * t * d - m) * q + d * previous
     if bound > 0 and bound * bound > n * q * q:
         return t * q + previous
