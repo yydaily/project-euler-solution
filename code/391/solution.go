@@ -4,17 +4,17 @@ import "fmt"
 
 func best(n int) int {
 	var maps [][]int
+	scratch := make([]int, n+1)
 	for d := 0; d <= n+1; d++ {
 		block := make([]int, n+1)
 		for t := 0; t+d <= n; t++ {
 			block[t] = t + d
 		}
 		for k, left := range maps {
-			next := make([]int, n+1)
 			for i, t := range block {
-				next[i] = left[t]
+				scratch[i] = left[t]
 			}
-			maps[k], block = block, next
+			maps[k], block, scratch = block, scratch, left // Reuse the old left table.
 		}
 		same := true
 		for _, t := range block {
