@@ -1,5 +1,4 @@
 #include <iostream>
-#include <vector>
 
 constexpr long long MOD = 1000000007;
 
@@ -14,18 +13,16 @@ long long power(long long a, int n) {
 }
 
 long long solve(int n) {
-    std::vector<long long> inv(n+1);
-    inv[1] = 1;
-    long long sum = 0;
+    long long numerator = 0, denominator = 1;
     for (int k = 2; k <= n; k++) {
-        // MOD = q*k+r gives inv(k) = -q*inv(r) modulo MOD.
-        inv[k] = MOD-MOD/k*inv[(int)(MOD%k)]%MOD;
-        long long a = (MOD+1-(long long)k*k%MOD)%MOD;
-        long long factor = inv[k]*inv[k]%MOD;
-        long long series = a*(MOD+1-power(a,n))%MOD;
-        sum = (sum+series*factor)%MOD;
+        long long square = (long long)k*k % MOD;
+        long long a = (MOD+1-square) % MOD;
+        long long term = a*(MOD+1-power(a,n)) % MOD;
+        // Add term / square using a running common denominator.
+        numerator = (numerator*square + denominator*term) % MOD;
+        denominator = denominator*square % MOD;
     }
-    return sum;
+    return numerator*power(denominator, (int)(MOD-2)) % MOD;
 }
 
 int main() {
