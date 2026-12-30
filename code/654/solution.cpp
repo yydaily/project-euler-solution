@@ -4,17 +4,20 @@
 const int MOD = 1000000007;
 using Poly = std::vector<long long>;
 // Keep only coefficients of the specified parity.
-Poly section(const Poly& a, const Poly& b, int odd) {
+Poly section(const Poly& a, const Poly& b, int odd, bool symmetric = false) {
     int n = a.size();
     Poly out(n);
     for (int i = 0; i < n; ++i) {
         int target = 2*i+odd;
         long long total = 0;
         int first = target < n ? 0 : target-n+1;
-        for (int j = first; j < n && j <= target; ++j) {
+        int end = symmetric ? i : (target < n ? target+1 : n);
+        for (int j = first; j < end; ++j) {
             total += a[j]*b[target-j];
             if (j%8 == 7) total %= MOD;
         }
+        // Off-diagonal terms in the even coefficients of Q(z) Q(-z) occur twice.
+        if (symmetric) total = 2*(total%MOD) + a[i]*b[i];
         out[i] = (total%MOD+MOD)%MOD;
     }
     return out;
@@ -34,10 +37,15 @@ long long solve(int n, long long m) {
         prev.swap(curr);
     }
     for (long long k = m+1; k > 0; k /= 2) {
+        if (k < n-1) {
+            n = (int)k+1;
+            curr.resize(n);
+            prev.resize(n);
+        }
         Poly neg = curr;
         for (int i = 1; i < n; i += 2) neg[i] = -neg[i];
         prev = section(prev, neg, (int)(k%2));
-        curr = section(curr, neg, 0);
+        curr = section(curr, neg, 0, true);
     }
     return prev[0];
 }

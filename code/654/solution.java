@@ -3,16 +3,23 @@ class Solver {
 
     // Keep only coefficients of the specified parity.
     static long[] section(long[] a, long[] b, int odd) {
+        return section(a, b, odd, false);
+    }
+
+    static long[] section(long[] a, long[] b, int odd, boolean symmetric) {
         int n = a.length;
         long[] out = new long[n];
         for (int i = 0; i < n; ++i) {
             int target = 2*i+odd;
             long total = 0;
             int first = target < n ? 0 : target-n+1;
-            for (int j = first; j < n && j <= target; ++j) {
+            int end = symmetric ? i : (target < n ? target+1 : n);
+            for (int j = first; j < end; ++j) {
                 total += a[j]*b[target-j];
                 if (j%8 == 7) total %= MOD;
             }
+            // Off-diagonal terms in the even coefficients of Q(z) Q(-z) occur twice.
+            if (symmetric) total = 2*(total%MOD) + a[i]*b[i];
             out[i] = (total%MOD+MOD)%MOD;
         }
         return out;
@@ -32,10 +39,14 @@ class Solver {
             long[] temp = prev; prev = curr; curr = temp;
         }
         for (long k = m+1; k > 0; k /= 2) {
+            if (k < curr.length-1) {
+                curr = java.util.Arrays.copyOf(curr, (int)k+1);
+                prev = java.util.Arrays.copyOf(prev, (int)k+1);
+            }
             long[] neg = curr.clone();
-            for (int i = 1; i < n; i += 2) neg[i] = -neg[i];
+            for (int i = 1; i < curr.length; i += 2) neg[i] = -neg[i];
             prev = section(prev, neg, (int)(k%2));
-            curr = section(curr, neg, 0);
+            curr = section(curr, neg, 0, true);
         }
         return prev[0];
     }
