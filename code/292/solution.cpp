@@ -11,9 +11,9 @@ using i64 = long long;
 const int LIMIT = 120;
 const int HALF = LIMIT / 2;
 
-// Pack displacement and length. The distance bound gives |x|, y <= HALF.
-int key(int x, int y, int length) {
-    return ((x + HALF) * (HALF + 1) + y) * (LIMIT + 1) + length;
+// Each length has its own table, keyed only by displacement.
+int key(int x, int y) {
+    return (x + HALF) * (HALF + 1) + y;
 }
 
 int gcd(int a, int b) {
@@ -38,35 +38,31 @@ i64 solve() {
     }
     sort(dirs.begin(), dirs.end(), [](auto a, auto b) { return a[2] > b[2]; });
 
-    unordered_map<int, i64> dp;
-    dp[key(0, 0, 0)] = 1;
+    vector<unordered_map<int, i64>> dp(LIMIT + 1);
+    dp[0][key(0, 0)] = 1;
     int degenerate = 1;
     for (auto [dx, dy, cost] : dirs) {
         degenerate += HALF / cost;
-        auto next = dp;
-        for (auto [id, ways] : dp) {
-            int point = id / (LIMIT + 1);
-            int x = point / (HALF + 1) - HALF, y = point % (HALF + 1);
-            for (int len = id % (LIMIT + 1) + cost; len <= LIMIT; len += cost) {
-                x += dx;
-                y += dy;
-                if (x * x + y * y > (LIMIT - len) * (LIMIT - len))
-                    break;
-                next[key(x, y, len)] += ways;
+        // Extending in increasing length handles all multiples without copying dp.
+        for (int len = cost; len <= LIMIT; ++len) {
+            int rest = LIMIT - len;
+            for (auto [id, ways] : dp[len - cost]) {
+                int x = id / (HALF + 1) - HALF + dx;
+                int y = id % (HALF + 1) + dy;
+                if (x * x + y * y <= rest * rest)
+                    dp[len][key(x, y)] += ways;
             }
         }
-        dp.swap(next);
     }
 
-    // The other half, after negation, must have the same displacement.
+    // For each displacement, maintain all partners of length at most LIMIT - len.
+    unordered_map<int, i64> remaining;
+    for (const auto& row : dp)
+        for (auto [id, ways] : row) remaining[id] += ways;
     i64 total = -degenerate;
-    for (auto [id, ways] : dp) {
-        int len = id % (LIMIT + 1);
-        for (int j = 0; j + len <= LIMIT; ++j) {
-            auto it = dp.find(id - len + j);
-            if (it != dp.end())
-                total += ways * it->second;
-        }
+    for (int len = 0; len <= LIMIT; ++len) {
+        for (auto [id, ways] : dp[len]) total += ways * remaining[id];
+        for (auto [id, ways] : dp[LIMIT - len]) remaining[id] -= ways;
     }
     return total;
 }

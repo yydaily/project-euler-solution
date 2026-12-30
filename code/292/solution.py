@@ -1,4 +1,4 @@
-from collections import defaultdict
+from collections import Counter
 from math import gcd, isqrt
 
 
@@ -11,37 +11,29 @@ def polygons(limit):
             if length <= half and length * length == x * x + y * y and gcd(x, y) == 1:
                 directions.extend([(x, y, length), (-x, y, length)])
 
-    # Each direction contributes either nothing or one positive multiple.
-    dp = {(0, 0, 0): 1}
+    dp = [Counter() for _ in range(limit + 1)]
+    dp[0][0, 0] = 1
     degenerate = 1  # The empty polygon.
     for dx, dy, cost in sorted(directions, key=lambda v: -v[2]):
         degenerate += half // cost
-        nxt = dp.copy()
-        for (x, y, length), ways in dp.items():
-            while True:
+        # Extending in increasing length handles all multiples without copying dp.
+        for length in range(cost, limit + 1):
+            rest2 = (limit - length) ** 2
+            row = dp[length]
+            for (x, y), ways in dp[length - cost].items():
                 x += dx
                 y += dy
-                length += cost
-                if length > limit or x * x + y * y > (limit - length) ** 2:
-                    break
-                key = x, y, length
-                nxt[key] = nxt.get(key, 0) + ways
-        dp = nxt
+                if x * x + y * y <= rest2:
+                    row[x, y] += ways
 
-    # Negate the lower half. Its displacement must now equal the upper one.
-    groups = defaultdict(list)
-    for (x, y, length), ways in dp.items():
-        groups[x, y].append((length, ways))
+    # For each displacement, maintain all partners of length at most limit - length.
+    remaining = Counter()
+    for row in dp:
+        remaining.update(row)
     total = -degenerate
-    for group in groups.values():
-        group.sort()
-        remaining = sum(w for length, w in group)
-        j = len(group) - 1
-        for length, ways in group:
-            while j >= 0 and group[j][0] + length > limit:
-                remaining -= group[j][1]
-                j -= 1
-            total += remaining * ways
+    for length, row in enumerate(dp):
+        total += sum(ways * remaining[point] for point, ways in row.items())
+        remaining.subtract(dp[limit - length])
     return total
 
 

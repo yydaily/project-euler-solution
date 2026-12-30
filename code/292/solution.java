@@ -4,9 +4,9 @@ class Solver {
     static final int LIMIT = 120;
     static final int HALF = LIMIT / 2;
 
-    // Pack displacement and length. The distance bound gives |x|, y <= HALF.
-    static int key(int x, int y, int length) {
-        return ((x + HALF) * (HALF + 1) + y) * (LIMIT + 1) + length;
+    // Each length has its own table, keyed only by displacement.
+    static int key(int x, int y) {
+        return (x + HALF) * (HALF + 1) + y;
     }
 
     static int gcd(int a, int b) {
@@ -33,38 +33,35 @@ class Solver {
         }
         dirs.sort((a, b) -> b[2] - a[2]);
 
-        Map<Integer, Long> dp = new HashMap<>();
-        dp.put(key(0, 0, 0), 1L);
+        List<Map<Integer, Long>> dp = new ArrayList<>();
+        for (int len = 0; len <= LIMIT; ++len) dp.add(new HashMap<>());
+        dp.get(0).put(key(0, 0), 1L);
         int degenerate = 1;
         for (int[] dir : dirs) {
             int dx = dir[0], dy = dir[1], cost = dir[2];
             degenerate += HALF / cost;
-            Map<Integer, Long> next = new HashMap<>(dp);
-            for (Map.Entry<Integer, Long> entry : dp.entrySet()) {
-                int id = entry.getKey();
-                long ways = entry.getValue();
-                int point = id / (LIMIT + 1);
-                int x = point / (HALF + 1) - HALF, y = point % (HALF + 1);
-                for (int len = id % (LIMIT + 1) + cost; len <= LIMIT; len += cost) {
-                    x += dx;
-                    y += dy;
-                    if (x * x + y * y > (LIMIT - len) * (LIMIT - len))
-                        break;
-                    next.merge(key(x, y, len), ways, Long::sum);
+            // Extending in increasing length handles all multiples without copying dp.
+            for (int len = cost; len <= LIMIT; ++len) {
+                int rest = LIMIT - len;
+                for (Map.Entry<Integer, Long> e : dp.get(len - cost).entrySet()) {
+                    int id = e.getKey();
+                    int x = id / (HALF + 1) - HALF + dx;
+                    int y = id % (HALF + 1) + dy;
+                    if (x * x + y * y <= rest * rest)
+                        dp.get(len).merge(key(x, y), e.getValue(), Long::sum);
                 }
             }
-            dp = next;
         }
 
-        // The other half, after negation, must have the same displacement.
+        // For each displacement, maintain all partners of length at most LIMIT - len.
+        Map<Integer, Long> remaining = new HashMap<>();
+        for (Map<Integer, Long> row : dp)
+            row.forEach((id, ways) -> remaining.merge(id, ways, Long::sum));
         long total = -degenerate;
-        for (Map.Entry<Integer, Long> entry : dp.entrySet()) {
-            int id = entry.getKey();
-            long ways = entry.getValue();
-            int len = id % (LIMIT + 1);
-            for (int j = 0; j + len <= LIMIT; ++j) {
-                total += ways * dp.getOrDefault(id - len + j, 0L);
-            }
+        for (int len = 0; len <= LIMIT; ++len) {
+            for (Map.Entry<Integer, Long> e : dp.get(len).entrySet())
+                total += e.getValue() * remaining.get(e.getKey());
+            dp.get(LIMIT - len).forEach((id, ways) -> remaining.merge(id, -ways, Long::sum));
         }
         return total;
     }

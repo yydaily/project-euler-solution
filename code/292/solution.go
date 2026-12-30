@@ -27,31 +27,42 @@ func polygons(limit int) int64 {
 		}
 	}
 	sort.Slice(dirs, func(i, j int) bool { return dirs[i].length > dirs[j].length })
-	dp := map[edge]int64{{}: 1}
+	type point struct{ x, y int }
+	dp := make([]map[point]int64, limit+1)
+	for i := range dp {
+		dp[i] = make(map[point]int64)
+	}
+	dp[0][point{}] = 1
 	degenerate := int64(1)
 	for _, dir := range dirs {
 		degenerate += int64(half / dir.length)
-		next := make(map[edge]int64, len(dp))
-		for state, ways := range dp {
-			next[state] += ways
-			for {
-				state.x += dir.x
-				state.y += dir.y
-				state.length += dir.length
-				rest := limit - state.length
-				if rest < 0 || state.x*state.x+state.y*state.y > rest*rest {
-					break
+		// Extending in increasing length handles all multiples without copying dp.
+		for length := dir.length; length <= limit; length++ {
+			rest := limit - length
+			for p, ways := range dp[length-dir.length] {
+				p.x += dir.x
+				p.y += dir.y
+				if p.x*p.x+p.y*p.y <= rest*rest {
+					dp[length][p] += ways
 				}
-				next[state] += ways
 			}
 		}
-		dp = next
 	}
-	// The other half, after negation, must have the same displacement.
+
+	// For each displacement, maintain all partners of length at most limit - length.
+	remaining := make(map[point]int64)
+	for _, row := range dp {
+		for p, ways := range row {
+			remaining[p] += ways
+		}
+	}
 	total := -degenerate
-	for state, ways := range dp {
-		for i := 0; i+state.length <= limit; i++ {
-			total += ways * dp[edge{state.x, state.y, i}]
+	for length, row := range dp {
+		for p, ways := range row {
+			total += ways * remaining[p]
+		}
+		for p, ways := range dp[limit-length] {
+			remaining[p] -= ways
 		}
 	}
 	return total
