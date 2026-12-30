@@ -12,6 +12,9 @@ func gcd(a, b int) int {
 }
 
 func solve(n int) int64 {
+	if n < 2 {
+		return 0
+	}
 	composite := make([]bool, n/2)
 	composite[0] = true
 	for d := 3; d*d < n; d += 2 {
@@ -22,28 +25,29 @@ func solve(n int) int64 {
 		}
 	}
 	var total int64
-	for k := 2; k <= n/4; k++ {
-		if k%2 != 0 && k != 3 {
-			continue
+	// The only odd k uses u = 1 and even v.
+	for v := 2; 3*v*v <= n; v += 2 {
+		b, c := 3*v-1, 3*v*v-1
+		if !composite[b/2] && !composite[c/2] {
+			total += int64(2 + b + c)
 		}
-		step := 1
-		if k == 3 {
-			step = 2
-		}
-		for u := 1; k*(u+1)*(u+1) <= n; u++ {
-			if k == 3 && u > 1 {
-				break
-			}
-			a := k*u*u - 1
-			if a != 2 && composite[a/2] {
+	}
+	var candidates []int
+	for k := 2; k <= n/4; k += 2 {
+		candidates = candidates[:0]
+		for v := 1; k*v*v <= n; v++ {
+			c := k*v*v - 1
+			if composite[c/2] {
 				continue
 			}
-			for v := u + 1; k*v*v <= n; v += step {
-				b, c := k*u*v-1, k*v*v-1
-				if !composite[b/2] && !composite[c/2] && gcd(u, v) == 1 {
-					total += int64(a + b + c)
+			// Earlier candidates already have a prime first term.
+			for _, u := range candidates {
+				b := k*u*v - 1
+				if !composite[b/2] && gcd(u, v) == 1 {
+					total += int64(k*u*u - 1 + b + c)
 				}
 			}
+			candidates = append(candidates, v)
 		}
 	}
 	return total
