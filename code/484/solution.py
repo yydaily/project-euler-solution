@@ -11,16 +11,22 @@ def subtotal(n, primes, start):
         power = p*p
         if power > n:
             break
+        # If even p cubed is too large, only p squared can contribute.
+        rest = n//power
+        if rest < p:
+            total += (3 if p == 2 else p-1)*rest
+            continue
         previous = 1
         e = 2
         while True:
-            rest = n//power
             current = power if e % p == 0 else power//p
             if current > previous:
-                total += (current-previous)*subtotal(rest, primes, i+1)
+                tail = rest if rest < p*p else subtotal(rest, primes, i+1)
+                total += (current-previous)*tail
             if rest < p:
                 break
             power *= p
+            rest = n//power
             previous = current
             e += 1
     return total
@@ -28,12 +34,18 @@ def subtotal(n, primes, start):
 
 def solve(n):
     limit = isqrt(n)
-    sieve = np.ones(limit+1, dtype=np.bool_)
-    sieve[:2] = False
-    for p in range(2, isqrt(limit)+1):
-        if sieve[p]:
-            sieve[p*p::p] = False
-    return subtotal(n, np.flatnonzero(sieve), 0)-1
+    if limit < 2:
+        return n-1
+    sieve = np.ones((limit+1)//2, dtype=np.bool_)
+    for p in range(3, isqrt(limit)+1, 2):
+        if sieve[p//2]:
+            sieve[p*p//2::p] = False
+    # Index zero is reserved for the only even prime.
+    primes = np.flatnonzero(sieve)
+    primes *= 2
+    primes += 1
+    primes[0] = 2
+    return subtotal(n, primes, 0)-1
 
 
 if __name__ == "__main__":
