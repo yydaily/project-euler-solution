@@ -28,31 +28,41 @@ func sieve(limit int) []int {
 
 func rowSum(n int, primes []int) int64 {
 	// A triplet touching row n can span at most rows n-2 through n+2.
-	low, high := first(max(1, n-2)), first(n+3)
-	composite := make([]bool, high-low)
+	low, high := first(max(1, n-2))|1, first(n+3)
+	composite := make([]bool, (high-low+1)/2)
 	if low == 1 {
 		composite[0] = true
 	}
 	for _, p := range primes {
+		if p == 2 {
+			continue
+		}
 		step := int64(p)
 		if step*step >= high {
 			break
 		}
 		start := max(step*step, (low+step-1)/step*step)
-		for v := start; v < high; v += step {
-			composite[v-low] = true
+		if start%2 == 0 {
+			start += step
+		}
+		for v := start; v < high; v += 2 * step {
+			composite[(v-low)/2] = true
 		}
 	}
 
+	// Each entry represents low + 2*i. Handle the only even prime separately.
+	isPrime := func(value int64) bool {
+		return value == 2 || value%2 != 0 && !composite[(value-low)/2]
+	}
 	isCentre := func(row, col int) bool {
-		if composite[first(row)+int64(col)-low] {
+		if !isPrime(first(row) + int64(col)) {
 			return false
 		}
 		count := 0
 		for r := row - 1; r <= row+1; r++ {
-			offset := first(r) - low
+			base := first(r)
 			for c := max(0, col-1); c <= min(r-1, col+1); c++ {
-				if !composite[offset+int64(c)] {
+				if isPrime(base + int64(c)) {
 					count++
 				}
 			}
@@ -63,7 +73,7 @@ func rowSum(n int, primes []int) int64 {
 	var total int64
 	for col := 0; col < n; col++ {
 		value := first(n) + int64(col)
-		if composite[value-low] {
+		if !isPrime(value) {
 			continue
 		}
 		member := false
