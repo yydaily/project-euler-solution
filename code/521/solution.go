@@ -19,13 +19,26 @@ func solve(n int64) int64 {
 		y := x % (2 * mod)
 		sums[i] = (y*(y+1)/2 - 1) % mod
 	}
+	active := make([]int64, root)
+	for i := range active {
+		active[i] = int64(i + 1)
+	}
 	var total int64
 	for p := int64(2); p <= root; p++ {
 		if count[p] == count[p-1] {
 			continue
 		}
-		before, end := count[root+1], min(root, n/(p*p))
-		for i := int64(1); i <= end; i++ {
+		before, end := count[root+1], n/(p*p)
+		// Later queries only use denominators free of primes <= p.
+		keep := active[:0]
+		for _, i := range active {
+			if i > end {
+				break
+			}
+			if i%p == 0 {
+				continue
+			}
+			keep = append(keep, i)
 			d := i * p
 			j := root + d
 			if d > root {
@@ -34,6 +47,7 @@ func solve(n int64) int64 {
 			count[root+i] -= count[j] - count[p-1]
 			sums[root+i] = (sums[root+i] - p*(sums[j]-sums[p-1])) % mod
 		}
+		active = keep
 		// Numbers removed at this step have least prime factor p.
 		total += p * (before - count[root+1])
 		for i := root; i >= p*p; i-- {
