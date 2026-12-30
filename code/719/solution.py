@@ -1,13 +1,21 @@
 def possible(x, target):
     if x <= target:
         return x == target
+    if x < 10*(target-9):
+        # Only a cut immediately after the leading digit can still work.
+        place = 1
+        while 10*place <= x:
+            place *= 10
+        return x//place + x%place == target
+    last = -1
     scale = 10
     while scale <= x:
         prefix, suffix = divmod(x, scale)
         if suffix > target:
             break
-        if prefix + suffix >= target and possible(prefix, target - suffix):
+        if suffix != last and prefix + suffix >= target and possible(prefix, target - suffix):
             return True
+        last = suffix
         scale *= 10
     return False
 

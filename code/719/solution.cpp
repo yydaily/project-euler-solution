@@ -3,11 +3,19 @@
 
 bool possible(long long x, long long target) {
     if (x <= target) return x == target;
+    if (x < 10*(target-9)) {
+        // Only a cut immediately after the leading digit can still work.
+        long long place = 1;
+        while (10*place <= x) place *= 10;
+        return x/place + x%place == target;
+    }
+    long long last = -1;
     for (long long scale = 10; scale <= x; scale *= 10) {
         long long prefix = x / scale, suffix = x % scale;
         if (suffix > target) break;
-        if (prefix + suffix >= target && possible(prefix, target - suffix))
+        if (suffix != last && prefix + suffix >= target && possible(prefix, target - suffix))
             return true;
+        last = suffix;
     }
     return false;
 }
