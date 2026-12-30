@@ -2,7 +2,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 class Solver {
-    static final int BOUND = 1000000;
+    static final int BOUND = 630000;  // A second prime square gives 4 * p^3 < 10^18.
     static List<Integer> primes = new ArrayList<>();
     static int[] divisor = new int[BOUND + 1], phi = new int[BOUND + 1];
     static List<Integer> active = new ArrayList<>();
@@ -58,6 +58,16 @@ class Solver {
     static int extend(int p, long budget, int common) {
         int size = active.size();
         int old = phi[p];
+        if (p == 2) {
+            // No smaller prime can follow. Only the exponent of 2 changes.
+            int other = 0, count = 0;
+            for (int q : active)
+                if (q != 2) other = gcd(other, phi[q]);
+            int e = old == 0 ? 3 : 2;
+            for (long left = budget >> e; left > 0; left /= 2, ++e)
+                if (gcd(common, e) == 1 && gcd(other, old + e - 1) == 1) ++count;
+            return count;
+        }
         if (old == 0)
             active.add(p);
         for (int n = p - 1; n > 1; n /= divisor[n]) {
