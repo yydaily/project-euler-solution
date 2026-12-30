@@ -16,8 +16,13 @@ long long solve(int last) {
         if (composite[p]) continue;
         if (p <= n/p)
             for (int j = p*p; j <= n; j += p) composite[j] = true;
-        for (int j = p; j <= n; ++j)
+        // Above n-p only the requested sums can still matter.
+        for (int j = p; j <= n-p; ++j)
             dp[j] = (dp[j]+p*dp[j-p]) % mod;
+        for (int k = last; k >= 2 && fib[k] > n-p && fib[k] >= p; --k) {
+            int j = fib[k];
+            dp[j] = (dp[j]+p*dp[j-p]) % mod;
+        }
     }
     long long answer = 0;
     for (int k = 2; k <= last; ++k) answer += dp[fib[k]];
