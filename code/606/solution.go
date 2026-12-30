@@ -20,35 +20,54 @@ func initial(x int64) int64 {
 
 func solve(limit int64) int64 {
 	root := int64(math.Sqrt(float64(limit)))
-	low, high := make([]int64, root+1), make([]int64, root+1)
+	low, high := make([]int32, root+1), make([]int32, root+1)
 	for i := int64(1); i <= root; i++ {
-		low[i] = initial(i)
-		high[i] = initial(limit / i)
+		low[i] = int32(initial(i))
+		high[i] = int32(initial(limit / i))
+	}
+	// A high denominator can contain at most one already processed prime.
+	active := make([]int32, 0, root)
+	used := make([]bool, root+1)
+	for i := int64(2); i <= root; i++ {
+		active = append(active, int32(i))
 	}
 	for p := int64(2); p <= root; p++ {
-		before := low[p-1]
-		if low[p] == before {
+		before := int64(low[p-1])
+		if int64(low[p]) == before {
 			continue
 		}
 		square, cube := p*p, p*p*p%mod
-		for i := int64(1); i <= min(root, limit/square); i++ {
+		keep, end := active[:0], limit/square
+		for _, item := range active {
+			i := int64(item)
+			if i > end {
+				break
+			}
+			if i%p == 0 {
+				if used[i] || (i/p)%p == 0 {
+					continue
+				}
+				used[i] = true
+			}
+			keep = append(keep, item)
 			j := i * p
 			var value int64
 			if j <= root {
-				value = high[j]
+				value = int64(high[j])
 			} else {
-				value = low[limit/j]
+				value = int64(low[limit/j])
 			}
-			high[i] = (high[i] + mod - cube*(value-before)%mod) % mod
+			high[i] = int32((int64(high[i]) + mod - cube*(value-before)%mod) % mod)
 		}
+		active = keep
 		for x := root; x >= square; x-- {
-			low[x] = (low[x] + mod - cube*(low[x/p]-before)%mod) % mod
+			low[x] = int32((int64(low[x]) + mod - cube*(int64(low[x/p])-before)%mod) % mod)
 		}
 	}
 	var total int64
 	for p := int64(2); p <= root; p++ {
 		if low[p] != low[p-1] {
-			total = (total + (p*p*p%mod)*(high[p]-low[p])) % mod
+			total = (total + (p*p*p%mod)*int64(high[p]-low[p])) % mod
 		}
 	}
 	return (total + mod) % mod
