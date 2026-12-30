@@ -49,13 +49,17 @@ int main() {
     budget.divide(Number::base);
 
     for (int j = 0; j <= 1000; ++j) {
-        bool last = !(ways < budget);
-        Number term = last ? budget : ways;
-        for (int i = 0; i < 1000; ++i) term.multiply(i < j ? 2 : 3);
-        sum.add(term);
-        if (last) break;
+        // Both budget and ways include the factor 2^j.
+        sum.multiply(3);
+        if (!(ways < budget)) {
+            sum.add(budget);
+            for (int i = j; i < 1000; ++i) sum.multiply(3);
+            break;
+        }
+        sum.add(ways);
         budget.add(ways, -1);
-        ways.multiply(1000-j);
+        budget.multiply(2);
+        ways.multiply(2*(1000-j));
         ways.divide(j+1);
     }
     // floor(2 * 10^10 * sum / 5^1000), then round.
