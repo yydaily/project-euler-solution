@@ -23,11 +23,31 @@ def directions(k, bound):
 def minimum(vectors, k, axis, bound, upper):
     dp = np.full((k + 1, bound + 1), upper, dtype=np.int32)
     dp[0, 0] = axis
-    seen = 0
+    # min_width[j] uses the processed prefix. min_height[r] uses the suffix.
+    min_width = np.full(k + 1, bound + 1, dtype=np.int64)
+    min_width[0] = 0
+    min_height = np.zeros(k + 1, dtype=np.int64)
+    freq = np.zeros(k + 2, dtype=np.int64)
     for x, y in vectors:
-        seen += 1
-        for j in range(min(k, seen), 0, -1):
-            for width in range(j - 1 + x, bound - (k - j) + 1):
+        freq[y] += 1
+    for seen, (x, y) in enumerate(vectors, 1):
+        freq[y] -= 1
+        available = 0
+        for height in range(1, len(freq)):
+            for _ in range(min(freq[height], k-available)):
+                available += 1
+                min_height[available] = min_height[available-1] + height
+            if available == k:
+                break
+
+        for j in range(min(k, seen), max(0, k-available-1), -1):
+            low = min_width[j-1] + x
+            min_width[j] = min(min_width[j], low)
+            r = k-j
+            high = bound-r
+            if r:
+                high = min(high, (upper//(2*min_height[r])-r)//2)
+            for width in range(low, high + 1):
                 cost = dp[j-1, width-x] + 2*((2*width-x+axis)*y + axis*x)
                 if cost < dp[j, width]:
                     dp[j, width] = cost
