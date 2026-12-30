@@ -14,18 +14,20 @@ i64 power(i64 a, int n, int p) {
 }
 
 i64 residue(int n, int p) {
-    i64 result = 1;
-    for (int i = 1; i <= n && i <= p; ++i) result = result * i % p;
+    i64 factorial = 1;
+    for (int i = 1; i <= n && i <= p; ++i) factorial = factorial * i % p;
+    // Evaluate both polynomial sums by Horner's rule.
+    int r = n % p;
+    i64 result = 0;
     for (int k = 0; k < p; ++k) {
-        // All falling factorials after i = n mod p vanish.
-        i64 falling = 1, value = 0;
-        for (int i = 0; i <= n % p; ++i) {
-            value += falling * power(k, n - i, p);
+        i64 falling = 1, value = 1;
+        for (int i = 0; i < r; ++i) {
             falling = falling * (n - i) % p;
+            value = (value * k + falling) % p;
         }
-        result -= power(2, p - 1 - k, p) * value;
+        result = (2 * result + value * power(k, n - r, p)) % p;
     }
-    return (result % p + p) % p;
+    return (factorial - result + p) % p;
 }
 
 i64 solve(int n) {
