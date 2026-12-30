@@ -1,4 +1,5 @@
 #include <iostream>
+#include <cmath>
 #include <vector>
 #include <set>
 #include <unordered_map>
@@ -9,9 +10,29 @@ void toggle(std::set<int>& row, int p) {
 
 long long solve(int a, int b) {
     std::vector<int> factor(b+1);
-    for (int p = 2; p <= b; ++p)
-        if (factor[p] == 0)
-            for (int j = p; j <= b; j += p) factor[j] = p;
+    int rank = 0;
+    bool covered = true;
+    for (int p = 2; p <= b; ++p) {
+        if (factor[p] != 0) continue;
+        for (int j = p; j <= b; j += p) factor[j] = p;
+        int lo = (a-1)/p, hi = b/p;
+        if (hi <= lo) continue;
+        ++rank;
+        if (p <= hi) {
+            int t = (int)std::sqrt(hi);
+            if (t*t <= lo) covered = false;
+        }
+    }
+
+    // Small primes have singleton rows. Each larger prime adds its own pivot.
+    if (covered) {
+        long long ways = 1, base = 2;
+        for (int e = b-a+1-rank; e > 0; e /= 2) {
+            if (e%2 == 1) ways = ways*base % 1000000007;
+            base = base*base % 1000000007;
+        }
+        return ways-1;
+    }
 
     std::unordered_map<int, std::set<int>> basis;
     long long ways = 1;
