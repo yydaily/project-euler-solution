@@ -2,10 +2,11 @@ package main
 
 import "fmt"
 
-const dim = 121
+const dim = 8
 const mod int64 = 1000000000
 
 type matrix [][]int64
+type cubic [dim][dim][dim]int64
 
 func zeros(cols int) matrix {
 	a := make(matrix, dim)
@@ -14,73 +15,85 @@ func zeros(cols int) matrix {
 	}
 	return a
 }
+
 func multiply(a, b matrix) matrix {
 	result := zeros(len(b[0]))
-	// Eight products of residues fit in a signed 64-bit accumulator.
 	for i, row := range a {
-		for k, v := range row {
-			for j, w := range b[k] {
-				result[i][j] += v * w
+		for j := range b[0] {
+			// Eight products of residues fit in a signed 64-bit accumulator.
+			for k, v := range row {
+				result[i][j] += v * b[k][j]
 			}
-			if k%8 == 7 || k == dim-1 {
-				for j := range result[i] {
-					result[i][j] %= mod
+			result[i][j] %= mod
+		}
+	}
+	return result
+}
+
+// Substitute the last factor and move it to the front.
+func substitute(coeff *cubic, mat matrix) cubic {
+	var result cubic
+	for i := range coeff {
+		for j := range coeff[i] {
+			for r := 0; r < dim; r++ {
+				var sum int64
+				for k, v := range coeff[i][j] {
+					sum += v * mat[k][r]
 				}
+				result[r][i][j] = sum % mod
 			}
 		}
 	}
 	return result
 }
+
 func solve(limit int64) int64 {
-	initial := [8]int64{1, 1, 1, 2, 6, 14, 28, 56}
-	// The eight-term recurrence comes from the three-stone frontier.
-	var form [8][8]int64
-	for i := 0; i < 7; i++ {
-		form[i][i+1] = 1
+	initial := [dim]int64{1, 1, 1, 2, 6, 14, 28, 56}
+	step, mat := zeros(dim), zeros(dim)
+	for i := 0; i < dim-1; i++ {
+		step[i][i+1] = 1
 	}
-	form[7] = [8]int64{-1, -1, 0, 1, 1, 2, -1, 2}
-	mat, state := zeros(dim), zeros(1)
-	mat[0][0], mat[0][1] = 1, 1 // accumulate the first cube
-	var id [8][8][8]int
-	count := 0
-	for i := 0; i < 8; i++ {
-		for j := i; j < 8; j++ {
-			for k := j; k < 8; k++ {
-				count++
-				id[i][j][k], id[i][k][j], id[j][i][k] = count, count, count
-				id[j][k][i], id[k][i][j], id[k][j][i] = count, count, count
-				state[count][0] = initial[i] * initial[j] * initial[k]
-			}
+	step[7] = []int64{mod - 1, mod - 1, 0, 1, 1, 2, mod - 1, 2}
+	for i := range mat {
+		mat[i][i] = 1
+	}
+	var coeff cubic
+
+	bit := int64(1)
+	for bit <= limit/2 {
+		bit <<= 1
+	}
+	for ; bit != 0; bit >>= 1 {
+		// Two equal blocks contribute P(x) + P(mat*x).
+		shifted := coeff
+		for t := 0; t < 3; t++ {
+			shifted = substitute(&shifted, mat)
 		}
-	}
-	// Expand the product of three linear forms in the cubic basis.
-	for i := 0; i < 8; i++ {
-		for j := i; j < 8; j++ {
-			for k := j; k < 8; k++ {
-				row := mat[id[i][j][k]]
-				for a, x := range form[i] {
-					for b, y := range form[j] {
-						for c, z := range form[k] {
-							row[id[a][b][c]] += x * y * z
-						}
+		mat = multiply(mat, mat)
+		for i := range coeff {
+			for j := range coeff[i] {
+				for k := range coeff[i][j] {
+					sum := coeff[i][j][k] + shifted[i][j][k]
+					if limit&bit != 0 {
+						sum += mat[0][i] * mat[0][j] % mod * mat[0][k]
 					}
-				}
-				for col, v := range row {
-					if v < 0 {
-						row[col] += mod
-					}
+					coeff[i][j][k] = sum % mod
 				}
 			}
 		}
-	}
-	for ; limit > 0; limit >>= 1 {
-		if limit&1 != 0 {
-			state = multiply(mat, state)
-		}
-		if limit > 1 {
-			mat = multiply(mat, mat)
+		if limit&bit != 0 {
+			mat = multiply(step, mat)
 		}
 	}
-	return state[0][0]
+	var total int64
+	for i, x := range initial {
+		for j, y := range initial {
+			for k, z := range initial {
+				total += coeff[i][j][k] * x * y * z
+			}
+		}
+	}
+	return total % mod
 }
+
 func main() { fmt.Println(solve(100000000000000)) }
