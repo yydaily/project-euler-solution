@@ -28,14 +28,15 @@ long long small(int width, int height) {
     }
     long long signedCount = (mod - static_cast<long long>(height % 2)) % mod;
     for (int column = 1; column < width; column++) {
-        long long suffix = signedCount;
-        long long value = signedCount;
+        // Only earlier heights of opposite parity change sign.
+        long long cur = signedCount, other = signedCount;
         signedCount = 0;
         for (int j = 0; j < height; j++) {
-            suffix = (suffix - row[j] + mod) % mod;
-            row[j] = value;
-            signedCount += value;
-            value = (2 * suffix - value + mod) % mod;
+            long long next = other + 2 * (mod - row[j]);
+            row[j] = cur % mod;
+            signedCount += row[j];
+            other = cur;
+            cur = next;
         }
         signedCount = signedCount % mod;
     }
@@ -52,8 +53,12 @@ Matrix multiply(const Matrix& a, const Matrix& b, int size) {
             long long factor = a[i][k];
             if (factor != 0) {
                 for (int j = 0; j < size; j++) {
-                    result[i][j] = (result[i][j] + factor * b[k][j]) % mod;
+                    result[i][j] += factor * b[k][j];
                 }
+            }
+            // Eight products and a reduced residue fit in signed 64 bits.
+            if (k % 8 == 7 || k + 1 == size) {
+                for (int j = 0; j < size; j++) result[i][j] %= mod;
             }
         }
     }

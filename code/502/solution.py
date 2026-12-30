@@ -14,14 +14,14 @@ def signed(width, height):
             row[j] = 1
     signed_count = (mod - (height % 2)) % mod
     for column in range(1, width):
-        suffix = signed_count
-        value = signed_count
+        # Only earlier heights of opposite parity change sign.
+        cur = other = signed_count
         signed_count = 0
         for j in range(height):
-            suffix = (suffix - row[j] + mod) % mod
-            row[j] = value
-            signed_count += value
-            value = (2 * suffix - value + mod) % mod
+            next_value = other + 2*(mod - row[j])
+            row[j] = cur % mod
+            signed_count += row[j]
+            cur, other = next_value, cur
         signed_count = signed_count % mod
     return signed_count
 
