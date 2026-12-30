@@ -4,48 +4,45 @@ import (
 	"fmt"
 )
 
+func isPrime(composite []uint64, x int) bool {
+	return x == 2 || (x%2 == 1 && composite[x>>7]&(1<<((x>>1)&63)) == 0)
+}
+
 func solve(n int) int64 {
-	composite := make([]bool, n+1)
-	composite[0], composite[1] = true, true
-	for p := 2; p*p <= n; p++ {
-		if !composite[p] {
-			for i := p * p; i <= n; i += p {
-				composite[i] = true
+	// One bit per odd number. Bit zero stands for 1.
+	composite := make([]uint64, (n>>7)+1)
+	composite[0] = 1
+	for p := 3; p*p <= n; p += 2 {
+		if isPrime(composite, p) {
+			for i := p * p; i <= n; i += 2 * p {
+				composite[i>>7] |= 1 << ((i >> 1) & 63)
 			}
-		}
-	}
-	size := 0
-	for p := 2; p <= n; p++ {
-		if !composite[p] {
-			size++
-		}
-	}
-	primes, pi := make([]int32, size+1), make([]int32, size+1)
-	index := 0
-	for p := 2; p <= n; p++ {
-		if !composite[p] {
-			primes[index] = int32(p)
-			index++
-		}
-	}
-	primes[size] = int32(n + 1)
-	for i := 1; i <= size; i++ {
-		pi[i] = pi[i-1]
-		if !composite[i] {
-			pi[i]++
 		}
 	}
 	var counts [32]int64
-	for i := 0; i < size; i++ {
-		gap := int64(primes[i+1] - primes[i] - 1)
-		k := 0
-		for x := int32(i + 1); x > 0; x = pi[x] {
-			if composite[x] {
-				k++
+	var chain, nonprime [32]int
+	first, end := 2, 3
+	for first <= n {
+		for end <= n && !isPrime(composite, end) {
+			end += 2
+		}
+		gap := int64(min(end, n+1) - first - 1)
+		// pi(x) only changes when x advances to a prime.
+		for j := 0; ; j++ {
+			chain[j]++
+			if !isPrime(composite, chain[j]) {
+				nonprime[j] = 1
+				break
 			}
+			nonprime[j] = 0
+		}
+		k := 0
+		for j := 0; chain[j] != 0; j++ {
+			k += nonprime[j]
 			counts[k]++
 			counts[k+1] += gap
 		}
+		first, end = end, end+2
 	}
 	const mod = 1000000007
 	product := int64(1)
