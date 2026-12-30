@@ -9,7 +9,7 @@ func solve(n int64) int64 {
 	const first int64 = 290797 * 290797 % mod
 	x, minimum := first, first
 	period, pos := int64(1), int64(1)
-	for {
+	for period < n {
 		x = x * x % mod
 		if x == first {
 			break
@@ -22,6 +22,9 @@ func solve(n int64) int64 {
 
 	// Subtract the global minimum. At a zero the suffix stack resets.
 	answer, suffix := minimum*(n*(n+1)/2), int64(0)
+	cycles, tail := (n-pos)/period, (n-pos)%period
+	var sum int64
+	x = first
 	var stack []group
 	for i := int64(1); i <= n && i <= pos+period; i++ {
 		value, count := x-minimum, int64(1)
@@ -35,14 +38,17 @@ func solve(n int64) int64 {
 			stack = append(stack, group{value, count})
 			suffix += value * count
 		}
-		copies := int64(1)
-		if i > pos {
-			copies += (n - i) / period
+		sum += suffix
+		if i == pos {
+			answer += sum
+			sum = 0
 		}
-		answer += copies * suffix
+		if i == pos+tail {
+			answer += sum
+		}
 		x = x * x % mod
 	}
-	return answer
+	return answer + cycles*sum
 }
 
 func main() { fmt.Println(solve(2_000_000_000)) }
