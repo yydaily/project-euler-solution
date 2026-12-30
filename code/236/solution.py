@@ -28,8 +28,13 @@ def feasible(u, v):
 
 def solve():
     best_u, best_v = 59, 41  # m = 1
-    for v in range(1, 1313):
-        for u in range(1888, best_u * v // best_v, -1):
+    for u in range(1, 1889):
+        # Only factors of 5 and 41 can still cancel against v.
+        b0, d0 = 5 * u // gcd(u, 59), 41 * u // gcd(u, 90)
+        if b0 > 5 * 640:
+            continue
+        step = (5 if b0 > 640 else 1) * (41 if d0 > 3776 else 1)
+        for v in range(step, (u * best_v - 1) // best_u + 1, step):
             if gcd(u, v) == 1 and feasible(u, v):
                 best_u, best_v = u, v
                 break

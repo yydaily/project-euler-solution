@@ -33,8 +33,12 @@ class Solver {
 
     public static void main(String[] args) {
         int bestU = 59, bestV = 41;  // m = 1
-        for (int v = 1; v <= 1312; ++v) {
-            for (int u = 1888; u * bestV > bestU * v; --u) {
+        for (int u = 1; u <= 1888; ++u) {
+            // Only factors of 5 and 41 can still cancel against v.
+            int b0 = 5 * u / gcd(u, 59), d0 = 41 * u / gcd(u, 90);
+            if (b0 > 5 * 640) continue;
+            int step = (b0 > 640 ? 5 : 1) * (d0 > 3776 ? 41 : 1);
+            for (int v = step; u * bestV > bestU * v; v += step) {
                 if (gcd(u, v) == 1 && feasible(u, v)) {
                     bestU = u;
                     bestV = v;

@@ -40,8 +40,20 @@ func feasible(u, v int) bool {
 
 func main() {
 	bestU, bestV := 59, 41 // m = 1
-	for v := 1; v <= 1312; v++ {
-		for u := 1888; u*bestV > bestU*v; u-- {
+	for u := 1; u <= 1888; u++ {
+		// Only factors of 5 and 41 can still cancel against v.
+		b0, d0 := 5*u/gcd(u, 59), 41*u/gcd(u, 90)
+		if b0 > 5*640 {
+			continue
+		}
+		step := 1
+		if b0 > 640 {
+			step *= 5
+		}
+		if d0 > 3776 {
+			step *= 41
+		}
+		for v := step; u*bestV > bestU*v; v += step {
 			if gcd(u, v) == 1 && feasible(u, v) {
 				bestU, bestV = u, v
 				break
