@@ -14,6 +14,7 @@ var choose [degree + 2][degree + 2]int64
 var inv [degree + 2]int64
 var sums [small + 1]vector
 var primes []int64
+var prefix [][degree + 1]int32
 
 func powerSums(q int64, row *vector) {
 	row[0] = q % mod
@@ -41,20 +42,28 @@ func visit(q int64, start int, weights *vector) int64 {
 	for k := 1; k <= degree; k++ {
 		total += row[k] * weights[k] % mod
 	}
-	for i := start; i < len(primes); i++ {
+	for i := start; i < len(primes); {
 		p := primes[i]
-		if p*p > q {
+		child := q / (p * p)
+		if child == 0 {
 			break
 		}
-		v := int64(1)
+		end := i + 1
+		// No higher power or larger prime is possible below these leaves.
+		if child < p {
+			limit := q / child
+			for end < len(primes) && primes[end]*primes[end] <= limit {
+				end++
+			}
+		}
 		for k := 1; k <= degree; k++ {
-			v = v * p % mod
-			factor := (v - v*v%mod + mod) % mod
+			factor := int64(prefix[end][k]-prefix[i][k]) + mod
 			next[k] = weights[k] * factor % mod
 		}
-		for child := q / (p * p); child > 0; child /= p {
-			total += visit(child, i+1, &next)
+		for ; child > 0; child /= p {
+			total += visit(child, end, &next)
 		}
+		i = end
 	}
 	return total % mod
 }
@@ -84,8 +93,20 @@ func solve() int64 {
 			choose[i][j] = (choose[i-1][j] + choose[i-1][j-1]) % mod
 		}
 	}
-	for i := 1; i <= small; i++ {
-		powerSums(int64(i), &sums[i])
+	prefix = make([][degree + 1]int32, len(primes)+1)
+	for i, p := range primes {
+		v := int64(1)
+		for k := 1; k <= degree; k++ {
+			v = v * p % mod
+			prefix[i+1][k] = int32((int64(prefix[i][k]) + v - v*v%mod + mod) % mod)
+		}
+	}
+	for q := 1; q <= small; q++ {
+		value := int64(1)
+		for k := 0; k <= degree; k++ {
+			sums[q][k] = (sums[q-1][k] + value) % mod
+			value = value * int64(q) % mod
+		}
 	}
 	var weights vector
 	for k := 1; k <= degree; k++ {

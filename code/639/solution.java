@@ -8,6 +8,7 @@ class Solver {
     static long[] scratch = new long[DEG+1];
     static int[] primes = new int[1000000];
     static int count;
+    static int[][] prefix;
 
     static void powerSums(long q, long[] row) {
         row[0] = q%MOD;
@@ -26,17 +27,22 @@ class Solver {
         long[] row = q > SMALL ? scratch : sums[(int)q];
         long total = 0;
         for (int k = 1; k <= DEG; ++k) total += row[k]*weights[level][k]%MOD;
-        for (int i = start; i < count; ++i) {
-            long p = primes[i];
-            if (p*p > q) break;
-            long v = 1;
+        for (int i = start; i < count; ) {
+            long p = primes[i], child = q/(p*p);
+            if (child == 0) break;
+            int end = i+1;
+            // No higher power or larger prime is possible below these leaves.
+            if (child < p) {
+                long limit = q/child;
+                while (end < count && (long)primes[end]*primes[end] <= limit) ++end;
+            }
             for (int k = 1; k <= DEG; ++k) {
-                v = v*p%MOD;
-                long factor = (v-v*v%MOD+MOD)%MOD;
+                long factor = prefix[end][k]-prefix[i][k]+MOD;
                 weights[level+1][k] = weights[level][k]*factor%MOD;
             }
-            for (long child = q/(p*p); child > 0; child /= p)
-                total += visit(child, i+1, level+1);
+            for (; child > 0; child /= p)
+                total += visit(child, end, level+1);
+            i = end;
         }
         return total%MOD;
     }
@@ -59,7 +65,21 @@ class Solver {
             for (int j = 1; j <= i; ++j)
                 choose[i][j] = (choose[i-1][j]+choose[i-1][j-1])%MOD;
         }
-        for (int i = 1; i <= SMALL; ++i) powerSums(i, sums[i]);
+        prefix = new int[count+1][DEG+1];
+        for (int i = 0; i < count; ++i) {
+            long v = 1;
+            for (int k = 1; k <= DEG; ++k) {
+                v = v*primes[i]%MOD;
+                prefix[i+1][k] = (int)((prefix[i][k]+v-v*v%MOD+MOD)%MOD);
+            }
+        }
+        for (int q = 1; q <= SMALL; ++q) {
+            long value = 1;
+            for (int k = 0; k <= DEG; ++k) {
+                sums[q][k] = (sums[q-1][k]+value)%MOD;
+                value = value*q%MOD;
+            }
+        }
         for (int k = 1; k <= DEG; ++k) weights[0][k] = 1;
         return visit((long)limit*limit, 0, 0);
     }
