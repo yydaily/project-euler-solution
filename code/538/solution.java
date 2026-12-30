@@ -10,7 +10,29 @@ class Solver {
         for (int i = 1; i < 24; i++) power[i] = 3*power[i-1];
         java.math.BigInteger best = java.math.BigInteger.ZERO;
         long perimeter = 0, total = 0;
-        for (int n = 1; n <= limit; n++) {
+        // Equal low-bit states give the same side for any common high bits.
+        record State(int ones, int triple, int successor, int carry3, int carry1) {}
+        var prefixes = new java.util.ArrayList<Integer>();
+        prefixes.add(0);
+        for (int bit = 1; bit <= limit; bit *= 2) {
+            var counts = new java.util.HashMap<State, Integer>();
+            var kept = new java.util.ArrayList<Integer>();
+            for (int high : new int[]{0, bit}) {
+                for (int low : prefixes) {
+                    int n = low+high;
+                    if (n > limit) break;
+                    var key = new State(pop(n), pop(3*n), pop(n+1), 3*n/(2*bit), (n+1)/(2*bit));
+                    if (counts.merge(key, 1, Integer::sum) <= 4) kept.add(n);
+                }
+            }
+            prefixes = kept;
+        }
+
+        int previous = 1;
+        for (int n : prefixes) {
+            if (n == 0) continue;
+            total += (n-previous)*perimeter;
+            previous = n;
             long x = (1L << pop(3*n))+power[pop(n)]+pop(n+1);
             int i = 0, hi = sides.size();
             while (i < hi) {
@@ -38,9 +60,8 @@ class Solver {
                     }
                 }
             }
-            total += perimeter;
         }
-        return total;
+        return total+(limit-previous+1)*perimeter;
     }
 
     public static void main(String[] args) {
