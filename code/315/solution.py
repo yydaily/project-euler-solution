@@ -34,12 +34,15 @@ def solve():
     for i in range(10, len(tail)):
         tail[i] = saved(i, digits[i]) + tail[digits[i]]
 
+    # The first digit sum has at most two digits, so only the last two overlap.
+    cost = [[saved(i, s) + tail[s] for i in range(100)] for s in range(73)]
     total = 0
-    for index, prime in enumerate(odd):
-        if prime:
-            p = first + 2 * index
-            s = digits[p // 10000] + digits[p % 10000]
-            total += saved(p, s) + tail[s]
+    index = odd.find(1)
+    while index != -1:
+        p = first + 2 * index
+        s = digits[p // 10000] + digits[p % 10000]
+        total += cost[s][p % 100]
+        index = odd.find(1, index + 1)
     return total
 
 
