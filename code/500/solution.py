@@ -5,25 +5,35 @@ MOD = 500500507
 
 def solve(count):
     limit = 16*count
-    candidate = bytearray([1])*(limit+1)
-    for p in range(2, isqrt(limit)+1):
-        if candidate[p]:
-            candidate[p*p::p] = bytes((limit-p*p)//p+1)
+    # Index i represents the odd number 2*i+1.
+    candidate = bytearray([1])*(limit//2)
+    root = isqrt(limit)
+    for p in range(3, root+1, 2):
+        if candidate[p//2]:
+            first = p*p//2
+            candidate[first::p] = bytes((len(candidate)-first+p-1)//p)
 
-    # Visit primes in reverse so newly marked powers are never used as bases.
-    for p in range(isqrt(limit), 1, -1):
-        if candidate[p]:
+    # Restore powers of odd primes, in descending order of the bases.
+    for p in range(root if root%2 else root-1, 2, -2):
+        if candidate[p//2]:
             power = p*p
             while power <= limit:
-                candidate[power] = 1
+                candidate[power//2] = 1
                 power *= power
 
-    result, pos = 1, 1
+    # Merge the even candidates 2, 4, 16, ... into the ordered stream.
+    result, even = 1, 2
+    pos = candidate.find(1, 1)
     for _ in range(count):
-        pos = candidate.find(b"\x01", pos+1)
-        if pos == -1:
+        odd = 2*pos+1 if pos >= 0 else limit+1
+        if even < odd:
+            result = result*even % MOD
+            even *= even
+        elif pos >= 0:
+            result = result*odd % MOD
+            pos = candidate.find(1, pos+1)
+        else:
             raise ValueError("sieve bound too small")
-        result = result*pos % MOD
     return result
 
 
