@@ -20,22 +20,24 @@ class Solver {
             weight[e] = (powers[e + 1] - 2 * powers[e] + powers[e - 1] + 2 * MOD) % MOD;
         }
 
-        int[] factor = new int[bound + 1];
-        long[] ways = new long[bound + 1];
-        ways[1] = 1;
+        // Earlier entries hold weights, later entries hold a prime divisor or zero.
+        int[] table = new int[bound + 1];
+        table[1] = 1;
         long total = (limit - g + 1) % MOD;
         for (int k = 2; k <= bound; ++k) {
-            if (factor[k] == 0) {
-                for (int j = k; j <= bound; j += k) factor[j] = k;
+            int p = table[k];
+            if (p == 0) {
+                p = k;
+                for (long j = (long) p * p; j <= bound; j += p) table[(int) j] = p;
             }
-            int p = factor[k], rest = k / p, e = 1;
+            int rest = k / p, e = 1;
             while (rest % p == 0) {
                 rest /= p;
                 ++e;
             }
-            ways[k] = ways[rest] * weight[e] % MOD;
+            table[k] = (int) (table[rest] * weight[e] % MOD);
             long choices = (limit / k - g + 1) % MOD;
-            total = (total + ways[k] * choices) % MOD;
+            total = (total + table[k] * choices) % MOD;
         }
         return total;
     }
