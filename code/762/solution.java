@@ -1,40 +1,28 @@
 class Solver {
-    static int digit(int s, int i) {
-        return (s >> (2*(i%4))) & 3;
+    static final long MOD = 1000000000;
+
+    // Extract powers of the requested parity from f(x)*g(-x).
+    static long[] parityProduct(long[] f, long[] g, int bit) {
+        long[] out = new long[f.length];
+        for (int i = 0; i < f.length; ++i) {
+            for (int j = bit ^ (i & 1); j < g.length; j += 2) {
+                long term = f[i]*g[j];
+                out[(i+j)/2] += (j & 1) == 1 ? -term : term;
+            }
+        }
+        for (int i = 0; i < out.length; ++i) out[i] %= MOD;
+        return out;
     }
 
     static int solve(int n) {
-        int[] cost = new int[256];
-        int[][] dp = new int[4][256], edges = new int[256][16];
-        int[] size = new int[256];
-        for (int s = 0; s < 256; ++s)
-            for (int i = 0; i < 4; ++i) cost[s] += digit(s, i);
-        for (int s = 1; s < 256; ++s) {
-            if (cost[s] >= 4) continue;
-            for (int t = 0; t < 256; ++t) {
-                if (cost[t] >= 4) continue;
-                int i = 0;
-                for (; i < 4; ++i) {
-                    int left = digit(s,i) + digit(s,i+3) - digit(t,i);
-                    if (left < 0 || left > 1) break;
-                }
-                if (i == 4) edges[s][size[s]++] = t;
-            }
-
+        // Generating function for the states reachable from (1, 0, 0, 0).
+        long[] p = {1, 0, -2, -2, -1, 3, 0, 2};
+        long[] q = {1, -2, -2, 1, 3, 5, -4, 2, -4};
+        for (--n; n > 0; n /= 2) {
+            p = parityProduct(p, q, n & 1);
+            q = parityProduct(q, q, 0);
         }
-        for (int step = 0; step < n; ++step) {
-            for (int s = 1; s < 256; ++s) {
-                if (size[s] == 0) continue;
-                long total = 0;
-                for (int k = 0; k < size[s]; ++k) {
-                    int t = edges[s][k];
-                    if (t == 0) total += step == 0 ? 1 : 0;
-                    else if (step >= cost[t]) total += dp[(step-cost[t])%4][t];
-                }
-                dp[step%4][s] = (int)(total % 1000000000);
-            }
-        }
-        return dp[(n-1)%4][1];
+        return (int)((p[0] + MOD) % MOD);
     }
 
     public static void main(String[] args) {

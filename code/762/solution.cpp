@@ -1,43 +1,31 @@
 #include <iostream>
 #include <vector>
-#include <iomanip>
 
-int digit(int s, int i) {
-    return (s >> (2*(i%4))) & 3;
+using Poly = std::vector<long long>;
+const long long MOD = 1000000000;
+
+// Extract powers of the requested parity from f(x)*g(-x).
+Poly parityProduct(const Poly &f, const Poly &g, int bit) {
+    Poly out(f.size());
+    for (int i = 0; i < (int)f.size(); ++i) {
+        for (int j = bit ^ (i & 1); j < (int)g.size(); j += 2) {
+            long long term = f[i]*g[j];
+            out[(i+j)/2] += (j & 1) ? -term : term;
+        }
+    }
+    for (auto &x : out) x %= MOD;
+    return out;
 }
 
 int solve(int n) {
-    int cost[256] = {}, dp[4][256] = {};
-    std::vector<int> edges[256];
-    int size[256] = {};
-    for (int s = 0; s < 256; ++s)
-        for (int i = 0; i < 4; ++i) cost[s] += digit(s, i);
-    for (int s = 1; s < 256; ++s) {
-        if (cost[s] >= 4) continue;
-        for (int t = 0; t < 256; ++t) {
-            if (cost[t] >= 4) continue;
-            int i = 0;
-            for (; i < 4; ++i) {
-                int left = digit(s,i) + digit(s,i+3) - digit(t,i);
-                if (left < 0 || left > 1) break;
-            }
-            if (i == 4) edges[s].push_back(t);
-        }
-        size[s] = (int)edges[s].size();
+    // Generating function for the states reachable from (1, 0, 0, 0).
+    Poly p = {1, 0, -2, -2, -1, 3, 0, 2};
+    Poly q = {1, -2, -2, 1, 3, 5, -4, 2, -4};
+    for (--n; n > 0; n /= 2) {
+        p = parityProduct(p, q, n & 1);
+        q = parityProduct(q, q, 0);
     }
-    for (int step = 0; step < n; ++step) {
-        for (int s = 1; s < 256; ++s) {
-            if (size[s] == 0) continue;
-            long long total = 0;
-            for (int k = 0; k < size[s]; ++k) {
-                int t = edges[s][k];
-                if (t == 0) total += step == 0 ? 1 : 0;
-                else if (step >= cost[t]) total += dp[(step-cost[t])%4][t];
-            }
-            dp[step%4][s] = (int)(total % 1000000000);
-        }
-    }
-    return dp[(n-1)%4][1];
+    return (p[0] + MOD) % MOD;
 }
 
 int main() {
