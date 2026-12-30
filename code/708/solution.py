@@ -28,6 +28,9 @@ def visit(bound, start, primes, small):
         q = bound//(p*p)
         weight = 1
         while q:
+            if q < p:
+                result += weight*small[q]
+                break
             result += weight*visit(q, i+1, primes, small)
             weight *= 2
             q //= p
@@ -43,9 +46,12 @@ def tables(root):
             sieve[p*p::p] = False
     size = min(root, 1_000_000)
     small = np.zeros(size+1, np.int64)
-    for i in range(1, size+1):
-        for j in range(i, size+1, i):
-            small[j] += 1
+    i = 1
+    while i*i <= size:
+        small[i*i] += 1
+        for j in range(i*i+i, size+1, i):
+            small[j] += 2
+        i += 1
     return np.flatnonzero(sieve), np.cumsum(small)
 
 

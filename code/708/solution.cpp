@@ -21,6 +21,10 @@ long long visit(long long bound, int start, const std::vector<int>& primes, cons
         // At exponent e >= 2 the local convolution weight is 2^(e-2).
         long long weight = 1;
         for (long long q = bound/(p*p); q > 0; q /= p) {
+            if (q < p) {
+                result += weight*small[q];
+                break;
+            }
             result += weight*visit(q, i+1, primes, small);
             weight *= 2;
         }
@@ -41,8 +45,10 @@ long long solve(long long n) {
     }
     int size = std::min(root, 1000000);
     std::vector<long long> small(size+1);
-    for (int i = 1; i <= size; ++i)
-        for (int j = i; j <= size; j += i) ++small[j];
+    for (int i = 1; i*i <= size; ++i) {
+        ++small[i*i];
+        for (int j = i*i+i; j <= size; j += i) small[j] += 2;
+    }
     for (int i = 1; i <= size; ++i) small[i] += small[i-1];
     return visit(n, 0, primes, small);
 }
