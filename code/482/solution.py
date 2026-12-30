@@ -11,13 +11,20 @@ def solve(perimeter):
     offsets = np.zeros(limit+2, dtype=np.int64)
     legs = np.empty(0, dtype=np.int64)
     for phase in range(2):
-        for m in range(2, int(sqrt(2*s))+1):
+        # Minimize the semiperimeter by making the other tangents equal.
+        for m in range(2, int(sqrt(s))+1):
             for n in range(1+(m % 2), m, 2):
-                if gcd(m, n) != 1:
-                    continue
+                h = m*m+n*n
+                if h >= s:
+                    break
                 a, b = m*m-n*n, 2*m*n
                 r, x = min(a, b), max(a, b)
-                for k in range(1, min(limit//r, s//x)+1):
+                if r > limit:
+                    continue
+                copies = s*x//(x*x+2*r*(r+h))
+                if not copies or gcd(m, n) != 1:
+                    continue
+                for k in range(1, min(limit//r, copies)+1):
                     if phase == 0:
                         offsets[k*r] += 1
                     else:

@@ -11,21 +11,27 @@ class Solver {
         int s = perimeter/2, limit = (int)(s/Math.sqrt(27));
         int[][] legs = new int[limit+1][];
         int[] size = new int[limit+1];
-        // Group all Pythagorean triples by their short leg.
-        for (int m = 2; m*m <= 2*s; m++) {
+        // The minimum semiperimeter for this triple occurs when the other tangents are equal.
+        for (int m = 2; m*m < s; m++) {
             for (int n = 1+m%2; n < m; n += 2) {
-                if (gcd(m, n) != 1) continue;
+                int h = m*m+n*n;
+                if (h >= s) break;
                 int a = m*m-n*n, b = 2*m*n;
                 int r = Math.min(a,b), x = Math.max(a,b);
-                for (int k = 1; k*r <= limit && k*x <= s; k++) {
-                    int h = k*r;
-                    if (legs[h] == null) legs[h] = new int[4];
-                    if (size[h] == legs[h].length)
-                        legs[h] = java.util.Arrays.copyOf(legs[h], size[h]*2);
-                    legs[h][size[h]++] = k*x;
+                if (r > limit) continue;
+                long lower = 1L*x*x + 2L*r*(r+h);
+                int copies = (int)(1L*s*x/lower);
+                if (copies == 0 || gcd(m, n) != 1) continue;
+                for (int k = 1; k <= copies && k*r <= limit; k++) {
+                    int radius = k*r;
+                    if (legs[radius] == null) legs[radius] = new int[4];
+                    if (size[radius] == legs[radius].length)
+                        legs[radius] = java.util.Arrays.copyOf(legs[radius], size[radius]*2);
+                    legs[radius][size[radius]++] = k*x;
                 }
             }
         }
+
         long total = 0;
         for (int r = 1; r <= limit; r++) {
             long rr = (long)r*r;

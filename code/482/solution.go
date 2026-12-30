@@ -15,17 +15,25 @@ func solve(perimeter int64) int64 {
 	s := perimeter / 2
 	limit := int64(float64(s) / math.Sqrt(27))
 	legs := make([][]int64, limit+1)
-	// Group all Pythagorean triples by their short leg.
-	for m := 2; int64(m*m) <= 2*s; m++ {
+	// The minimum semiperimeter for this triple occurs when the other tangents are equal.
+	for m := 2; int64(m*m) < s; m++ {
 		for n := 1 + m%2; n < m; n += 2 {
-			if gcd(m, n) != 1 {
-				continue
+			h := int64(m*m + n*n)
+			if h >= s {
+				break
 			}
 			r, x := int64(m*m-n*n), int64(2*m*n)
 			if r > x {
 				r, x = x, r
 			}
-			for k := int64(1); k*r <= limit && k*x <= s; k++ {
+			if r > limit {
+				continue
+			}
+			copies := s * x / (x*x + 2*r*(r+h))
+			if copies == 0 || gcd(m, n) != 1 {
+				continue
+			}
+			for k := int64(1); k <= copies && k*r <= limit; k++ {
 				legs[k*r] = append(legs[k*r], k*x)
 			}
 		}
