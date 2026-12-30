@@ -9,6 +9,19 @@ def possible(a, b):
     return b <= blocks * (a + 1) + slack
 
 
+def enough_rooms(size, tau):
+    # Every divisor a with a^3 <= 2*size gives a tileable room.
+    spare = (tau + 1) // 2 - 200
+    a = 1
+    while a * a * a <= 2 * size:
+        if size % a == 0:
+            spare -= 1
+            if spare < 0:
+                return False
+        a += 1
+    return True
+
+
 def solve(limit):
     primes = []
     for p in range(2, isqrt(limit) + 1):
@@ -19,7 +32,7 @@ def solve(limit):
 
     def search(start, size, tau, factors):
         nonlocal best
-        if tau >= 399:
+        if tau >= 399 and enough_rooms(size, tau):
             sides = [1]
             for p, e in factors:
                 base = sides[:]

@@ -14,6 +14,20 @@ func possible(a, b int64) bool {
 	return b <= blocks*(a+1)+slack
 }
 
+func enoughRooms(size int64, tau int) bool {
+	// Every divisor a with a^3 <= 2*size gives a tileable room.
+	spare := (tau+1)/2 - 200
+	for a := int64(1); a*a*a <= 2*size; a++ {
+		if size%a == 0 {
+			spare--
+			if spare < 0 {
+				return false
+			}
+		}
+	}
+	return true
+}
+
 func freeRooms(size int64) int {
 	rooms := 0
 	for a := int64(3); a*a <= size; a++ {
@@ -25,7 +39,7 @@ func freeRooms(size int64) int {
 }
 
 func search(start int, size int64, tau int) {
-	if tau >= 399 && freeRooms(size) == 200 {
+	if tau >= 399 && enoughRooms(size, tau) && freeRooms(size) == 200 {
 		best = size
 		return
 	}
