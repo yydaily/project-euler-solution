@@ -1,9 +1,15 @@
-from math import asin, cos, hypot, pi, tan, fsum
+from math import asin, atan, atanh, cos, fsum, hypot, pi, sqrt, tan
 
 
-def length(n, steps=4096):
-    h = asin(0.999) / steps
+def length(n, steps=None):
+    r = 0.999
     ratio = 1/tan(pi/n)
+    if steps is None:
+        v = r/sqrt(1+ratio*ratio-r*r)
+        return atan(v) + ratio*atanh(ratio*v)
+
+    # An explicit step count still selects Simpson's rule for cross-checks.
+    h = asin(r) / steps
 
     def speed(i):
         return hypot(1, ratio/cos(i*h))
