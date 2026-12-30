@@ -11,16 +11,23 @@ func solve(limit int64) int64 {
 		if v == len(g) {
 			g = append(g, 1+g[v-g[g[v-1]]])
 		}
-		for r := 0; r < g[v]; r++ {
-			end := position + i*int64(v)
-			for n < limit && n*n*n <= end {
-				answer += last + (n*n*n-position+i-1)/i
-				n++
+		length, step := int64(g[v]), int64(v)
+		end := position + step*length*(2*i+length-1)/2
+		for n < limit && n*n*n <= end {
+			offset := n*n*n - position - 1
+			// Assuming all groups have size i*v overshoots by at most one group.
+			skip := offset / (i * step)
+			used := step * skip * (2*i + skip - 1) / 2
+			if used > offset {
+				skip--
+				used -= step * (i + skip)
 			}
-			position = end
-			last += int64(v)
-			i++
+			answer += last + skip*step + 1 + (offset-used)/(i+skip)
+			n++
 		}
+		position = end
+		last += step * length
+		i += length
 	}
 	return answer
 }
