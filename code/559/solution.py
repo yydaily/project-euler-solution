@@ -27,11 +27,13 @@ def solve(n, rows, first, last):
         inv = inv*i % MOD
 
     total = 0
-    d = np.ones(n+1, dtype=np.int64)
+    d = np.ones(n//2+1, dtype=np.int64)
     for k in range(first, last+1):
         m = (n-1)//k
+        full = n % k == 0
+        end = (m+1)//2 if full else m
         # Coefficients of the reciprocal of sum f[k*i] z^i.
-        for j in range(1, m+1):
+        for j in range(1, end+1):
             v = 0
             for i in range(1, j+1):
                 v += d[j-i]*f[k*i]
@@ -39,8 +41,19 @@ def solve(n, rows, first, last):
                     v %= MOD
             d[j] = (-v) % MOD
         value = 0
-        for i in range(m+1):
-            value = (value + d[i]*f[n-i*k]) % MOD
+        if full:
+            # For k dividing n we only need [z^(m+1)] F(z) D_half(z)^2.
+            for i in range(end+1):
+                v = 0
+                for j in range(i):
+                    v += d[j]*f[n-(i+j)*k]
+                    if j % 8 == 7:
+                        v %= MOD
+                v = (2*(v % MOD) + d[i]*f[n-2*i*k]) % MOD
+                value = (value + d[i]*v) % MOD
+        else:
+            for i in range(m+1):
+                value = (value + d[i]*f[n-i*k]) % MOD
         total += value if m % 2 == 0 else -value
     return total % MOD * factor % MOD
 
