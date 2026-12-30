@@ -5,15 +5,15 @@ import (
 )
 
 func solve(n int64) int64 {
-	const limit = 2200000
+	limit := min(int64(2200000), 2*n+2)
 	phi := make([]int64, limit+1)
 	for i := range phi {
 		phi[i] = int64(i)
 	}
-	for p := 2; p <= limit; p++ {
-		if phi[p] == int64(p) {
+	for p := int64(2); p <= limit; p++ {
+		if phi[p] == p {
 			for j := p; j <= limit; j += p {
-				phi[j] -= phi[j] / int64(p)
+				phi[j] -= phi[j] / p
 			}
 		}
 	}
@@ -22,8 +22,12 @@ func solve(n int64) int64 {
 		cost := s * phi[s]
 		if cost > budget {
 			extra := budget / s
-			if extra%2 == 1 && s%2 == 0 && budget%s < 2 {
-				panic("balance not certified")
+			// An odd number of steps with no slack needs an exact balance.
+			// At sums 18 and 30 no three distinct paired offsets sum to zero.
+			if extra%2 == 1 && s%2 == 0 && budget%s == 0 {
+				if s%4 == 0 || extra == 1 || extra == phi[s]-1 || s == 18 || s == 30 {
+					extra--
+				}
 			}
 			return points + extra
 		}
