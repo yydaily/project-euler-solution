@@ -15,7 +15,17 @@ func main() {
 	const limit = 18
 	layers := make([][]fraction, limit+1)
 	layers[1] = []fraction{{1, 1}}
-	seen := map[fraction]bool{{1, 1}: true}
+	// Both components are at most Fibonacci(limit + 1).
+	prev, bound := 0, 1
+	for n := 1; n <= limit; n++ {
+		prev, bound = bound, prev+bound
+	}
+	seen := make([][]bool, bound+1)
+	for q := 1; q <= bound; q++ {
+		seen[q] = make([]bool, q+1)
+	}
+	seen[1][1] = true
+	pairs := 1
 	for n := 2; n <= limit; n++ {
 		for i := 1; i <= n/2; i++ {
 			for _, x := range layers[i] {
@@ -26,18 +36,18 @@ func main() {
 					if p > q {
 						p, q = q, p
 					}
-					key := fraction{p, q}
-					if seen[key] {
+					if seen[q][p] {
 						continue
 					}
-					seen[key] = true
+					seen[q][p] = true
+					pairs++
 					if n < limit {
-						layers[n] = append(layers[n], key, fraction{q, p})
+						layers[n] = append(layers[n], fraction{p, q}, fraction{q, p})
 					}
 				}
 			}
 		}
 	}
 	// Only unit capacitance is its own reciprocal.
-	fmt.Println(2*len(seen) - 1)
+	fmt.Println(2*pairs - 1)
 }

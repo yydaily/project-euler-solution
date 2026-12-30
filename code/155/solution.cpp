@@ -1,7 +1,6 @@
 #include <algorithm>
 #include <iostream>
 #include <numeric>
-#include <unordered_set>
 #include <utility>
 #include <vector>
 
@@ -11,9 +10,17 @@ int main() {
     std::vector<std::vector<Fraction>> layers(limit + 1);
     layers[1].emplace_back(1, 1);
 
-    // Each component for n capacitors is at most 2^(n-1).
-    auto key = [](int p, int q) { return (static_cast<long long>(p) << limit) | q; };
-    std::unordered_set<long long> seen{key(1, 1)};
+    // Both components are at most Fibonacci(limit + 1).
+    int prev = 0, bound = 1;
+    for (int n = 1; n <= limit; ++n) {
+        int next = prev + bound;
+        prev = bound;
+        bound = next;
+    }
+    std::vector<std::vector<char>> seen(bound + 1);
+    for (int q = 1; q <= bound; ++q) seen[q].resize(q + 1);
+    seen[1][1] = 1;
+    int pairs = 1;
     for (int n = 2; n <= limit; ++n) {
         for (int i = 1; i <= n / 2; ++i) {
             for (auto [a, b] : layers[i]) {
@@ -23,7 +30,10 @@ int main() {
                     p /= factor;
                     q /= factor;
                     if (p > q) std::swap(p, q);
-                    if (seen.insert(key(p, q)).second && n < limit) {
+                    if (seen[q][p]) continue;
+                    seen[q][p] = 1;
+                    ++pairs;
+                    if (n < limit) {
                         layers[n].emplace_back(p, q);
                         layers[n].emplace_back(q, p);
                     }
@@ -32,5 +42,5 @@ int main() {
         }
     }
     // Only unit capacitance is its own reciprocal.
-    std::cout << 2 * seen.size() - 1 << '\n';
+    std::cout << 2 * pairs - 1 << '\n';
 }
