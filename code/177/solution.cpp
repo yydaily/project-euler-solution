@@ -1,30 +1,7 @@
 #include <algorithm>
-#include <array>
 #include <cmath>
 #include <iostream>
 #include <vector>
-
-struct Pair {
-    double value;
-    int a, b;
-};
-
-bool canonical(int t, int a, int b, int c, int d) {
-    int u = 180 - t;
-    std::array<int, 4> angles{a, b, c, d};
-    std::array<int, 4> mirror{u - a, t - d, u - c, t - b};
-    // An odd rotation preserves the chosen intersection angle only at 90 degrees.
-    for (int shift = 0; shift < 4; shift += (t == 90 ? 1 : 2)) {
-        for (const auto& order : {angles, mirror}) {
-            for (int i = 0; i < 4; ++i) {
-                int other = order[(i + shift) % 4];
-                if (other < angles[i]) return false;
-                if (other > angles[i]) break;
-            }
-        }
-    }
-    return true;
-}
 
 int main() {
     constexpr double tolerance = 1e-13;
@@ -35,24 +12,31 @@ int main() {
     int total = 0;
     for (int t = 2; t <= 90; ++t) {
         int u = 180 - t;
-        std::vector<Pair> pairs;
+        std::vector<double> values;
+        values.reserve((u - 1) * (t - 1));
         for (int a = 1; a < u; ++a) {
             for (int b = 1; b < t; ++b) {
-                double value = (logs[a] - logs[u - a]) + (logs[b] - logs[t - b]);
-                pairs.push_back({value, a, b});
+                values.push_back((logs[a] - logs[u - a]) + (logs[b] - logs[t - b]));
             }
         }
-        std::sort(pairs.begin(), pairs.end(), [](const Pair& x, const Pair& y) {
-            return x.value < y.value;
-        });
+        std::sort(values.begin(), values.end());
 
-        // Both paths from A to C must give the same log(OC/OA).
-        size_t start = 0;
-        for (auto [value, a, b] : pairs) {
-            while (value - pairs[start].value > tolerance) ++start;
-            for (size_t j = start; j < pairs.size() && pairs[j].value - value <= tolerance; ++j) {
-                if (canonical(t, a, b, u - pairs[j].a, t - pairs[j].b)) ++total;
-            }
+        // Count fixed labelings under the identity and half-turn.
+        int fixed = 0, start = 0;
+        int size = values.size();
+        for (int i = 0; i < size; ++i) {
+            while (values[i] - values[start] > tolerance) ++start;
+            fixed += 1 + 2 * (i - start);
+            if (std::abs(2 * values[i]) <= tolerance) ++fixed;
+        }
+
+        // Reflections and the extra symmetries at a right angle.
+        if (t % 2 == 0) fixed += (u - 1) + (t - 1);
+        if (t == 90) {
+            fixed += 2 + 2 * size;
+            total += fixed / 8;
+        } else {
+            total += fixed / 4;
         }
     }
     std::cout << total << '\n';
