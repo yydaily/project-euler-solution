@@ -36,27 +36,27 @@ func ceilRoot(x int64) int {
 	return int(y)
 }
 func solve(start, end int) int64 {
-	fact, inv := make([]int32, end), make([]int32, end)
+	fact := make([]int32, end)
 	fact[0] = 1
 	for i := 1; i < end; i++ {
 		fact[i] = int32(int64(fact[i-1]) * int64(i) % mod)
 	}
-	inv[end-1] = int32(power(int64(fact[end-1]), mod-2))
-	for i := end - 1; i > 0; i-- {
-		inv[i-1] = int32(int64(inv[i]) * int64(i) % mod)
-	}
-	var total int64
+
+	// Accumulate each binomial as a fraction and invert the denominator only once.
+	var num, den int64 = 0, 1
 	for offset, marked := range sieve(start+1, end-start-1) {
 		if marked {
 			continue
 		}
 		p := start + 1 + offset
-		total++
+		num = (num + den) % mod
 		for j := 1; j*j <= p; j++ {
 			i := p - ceilRoot(int64(p)*int64(j)*int64(j))
-			total += int64(fact[i+j]) * int64(inv[i]) % mod * int64(inv[j]) % mod
+			divisor := int64(fact[i]) * int64(fact[j]) % mod
+			num = (num*divisor + den*int64(fact[i+j])) % mod
+			den = den * divisor % mod
 		}
 	}
-	return total % mod
+	return num * power(den, mod-2) % mod
 }
 func main() { fmt.Println(solve(10000000, 10010000)) }
