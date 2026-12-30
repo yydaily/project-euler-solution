@@ -12,7 +12,7 @@ func triangle(x int64) int64 {
 }
 func solve(n int64) int64 {
 	n /= 2
-	cutoff := min(n, 10000000)
+	cutoff := min(n, 2000000)
 	small := make([]int32, cutoff+1)
 	for i := int64(1); i <= cutoff; i++ {
 		small[i] = int32(i)
@@ -37,13 +37,18 @@ func solve(n int64) int64 {
 	}
 	for i := last; i >= 1; i-- {
 		x := n / i
-		value := triangle(x)
-		for left := int64(2); left <= x; {
-			q := x / left
-			right := x / q
-			value -= ((right - left + 1) % mod) * prefix(q, i*left) % mod
-			left = right + 1
+		value := triangle(x) - x
+		// Both halves of the hyperbola use the same quotient x/d.
+		d := int64(2)
+		for ; d*d <= x; d++ {
+			q := x / d
+			phi := int64(small[d] - small[d-1])
+			if phi < 0 {
+				phi += mod
+			}
+			value -= prefix(q, i*d) + q*phi
 		}
+		value += (d - 1) * int64(small[d-1])
 		large[i] = (value%mod + mod) % mod
 	}
 	var total int64

@@ -13,7 +13,7 @@ def triangle(x):
 @njit
 def solve(n):
     n //= 2
-    cutoff = min(n, 10**7)
+    cutoff = min(n, 2_000_000)
     small = np.arange(cutoff+1, dtype=np.int32)
     for p in range(2, cutoff+1):
         if small[p] == p:
@@ -26,14 +26,18 @@ def solve(n):
     large = np.zeros(last+1, dtype=np.int64)
     for i in range(last, 0, -1):
         x = n//i
-        value = triangle(x)
-        left = 2
-        while left <= x:
-            q = x//left
-            right = x//q
-            prefix = small[q] if q <= cutoff else large[i*left]
-            value -= ((right-left+1) % MOD)*prefix % MOD
-            left = right+1
+        value = triangle(x) - x
+        # Both halves of the hyperbola use the same quotient x//d.
+        d = 2
+        while d*d <= x:
+            q = x//d
+            prefix = small[q] if q <= cutoff else large[i*d]
+            phi = small[d]-small[d-1]
+            if phi < 0:
+                phi += MOD
+            value -= prefix + q*phi
+            d += 1
+        value += (d-1)*small[d-1]
         large[i] = value % MOD
 
     total = 0
