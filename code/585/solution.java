@@ -11,7 +11,7 @@ class Solver {
 
     static long solve(int n) {
         int root = (int)Math.sqrt(n), limit = n/3;
-        int[] counts = new int[limit+1];
+        long[] counts = new long[limit+1];
         for (int i = 1; i <= limit; ++i) counts[i] = i;
         for (int p = 2; p <= limit; ++p)
             if (counts[p] == p)
@@ -28,11 +28,18 @@ class Solver {
                 if (s <= limit) --counts[s];
             }
         }
+        // Prefix sums let us combine all t with the same floor(n/(s*t)).
+        for (int i = 1; i <= limit; ++i) counts[i] += counts[i-1];
         long twice = 0;
         for (int s = 3; s <= root; ++s) {
-            twice += (long)counts[s]*counts[s]*(n/(s*s));
-            for (int t = s+1; t <= n/s; ++t)
-                twice += 2L*counts[s]*counts[t]*(n/(s*t));
+            long c = counts[s]-counts[s-1];
+            int bound = n/s;
+            twice += c*c*(bound/s);
+            for (int t = s+1; t <= bound; ) {
+                int q = bound/t, end = bound/q;
+                twice += 2*c*(counts[end]-counts[t-1])*q;
+                t = end+1;
+            }
         }
 
         // Store small ratios in order of increasing sum within each kernel.
@@ -59,15 +66,16 @@ class Solver {
                 if (first == 0) continue;
                 int bound = n/value[first];
                 for (int v = 1; e*v*v+d <= bound; ++v) {
+                    if (gcd(d, v) != 1) continue;
                     int b = e*v*v;
                     for (int u = 1; d*u*u+b <= bound; ++u) {
                         int a = d*u*u;
-                        if (gcd(a, b) != 1) continue;
-                        int t = a+b;
+                        if (gcd(u, e*v) != 1) continue;
+                        int t = a+b, cap = n/t;
                         for (int j = first; j != 0; j = link[j]) {
                             int s = value[j];
-                            if (s > t || (long)s*t > n) break;
-                            twice -= (s == t ? 1 : 2)*(n/(s*t));
+                            if (s > t || s > cap) break;
+                            twice -= (s == t ? 1 : 2)*(cap/s);
                         }
                     }
                 }

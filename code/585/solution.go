@@ -14,14 +14,14 @@ func gcd(a, b int) int {
 
 func solve(n int) int64 {
 	root, limit := int(math.Sqrt(float64(n))), n/3
-	counts := make([]int, limit+1)
+	counts := make([]int64, limit+1)
 	for i := range counts {
-		counts[i] = i
+		counts[i] = int64(i)
 	}
 	for p := 2; p <= limit; p++ {
-		if counts[p] == p {
+		if counts[p] == int64(p) {
 			for i := p; i <= limit; i += p {
-				counts[i] -= counts[i] / p
+				counts[i] -= counts[i] / int64(p)
 			}
 		}
 	}
@@ -41,11 +41,20 @@ func solve(n int) int64 {
 			}
 		}
 	}
+	// Prefix sums let us combine all t with the same floor(n/(s*t)).
+	for i := 1; i <= limit; i++ {
+		counts[i] += counts[i-1]
+	}
 	var twice int64
 	for s := 3; s <= root; s++ {
-		twice += int64(counts[s]) * int64(counts[s]) * int64(n/(s*s))
-		for t := s + 1; t <= n/s; t++ {
-			twice += 2 * int64(counts[s]) * int64(counts[t]) * int64(n/(s*t))
+		c := counts[s] - counts[s-1]
+		bound := n / s
+		twice += c * c * int64(bound/s)
+		for t := s + 1; t <= bound; {
+			q := bound / t
+			end := bound / q
+			twice += 2 * c * (counts[end] - counts[t-1]) * int64(q)
+			t = end + 1
 		}
 	}
 
@@ -82,21 +91,25 @@ func solve(n int) int64 {
 			}
 			bound := n / value[first]
 			for v := 1; e*v*v+d <= bound; v++ {
+				if gcd(d, v) != 1 {
+					continue
+				}
 				b := e * v * v
 				for u := 1; d*u*u+b <= bound; u++ {
 					a := d * u * u
-					if gcd(a, b) != 1 {
+					if gcd(u, e*v) != 1 {
 						continue
 					}
 					t := a + b
+					cap := n / t
 					for j := first; j != 0; j = link[j] {
 						s := value[j]
-						if s > t || int64(s)*int64(t) > int64(n) {
+						if s > t || s > cap {
 							break
 						}
-						twice -= int64(n / (s * t))
+						twice -= int64(cap / s)
 						if s != t {
-							twice -= int64(n / (s * t))
+							twice -= int64(cap / s)
 						}
 					}
 				}
