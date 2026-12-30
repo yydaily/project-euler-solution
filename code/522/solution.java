@@ -12,18 +12,16 @@ class Solver {
     }
 
     static long solve(int n) {
-        // Floors without incoming edges, then isolated proper cycles.
-        long total = (long)n*(n-1)%MOD*power(n-2, n-1)%MOD;
-        int[] inv = new int[n];
-        inv[1] = 1;
-        long falling = n;
+        // Keep one fraction for all cycle lengths, starting with the zero-indegree term.
+        long num = (long)n*(n-1)%MOD*power(n-2, n-1)%MOD;
+        long den = 1, falling = n;
         for (int k = 2; k <= n-2; ++k) {
-            inv[k] = MOD-(int)((long)(MOD/k)*inv[MOD%k]%MOD);
             falling = falling*(n-k+1)%MOD;
-            long cycles = falling*inv[k]%MOD;
-            total += cycles*power(n-k-1, n-k)%MOD;
+            long term = falling*power(n-k-1, n-k)%MOD;
+            num = (num*k + den*term)%MOD;
+            den = den*k%MOD;
         }
-        return total%MOD;
+        return num*power(den, MOD-2)%MOD;
     }
 
     public static void main(String[] args) {
