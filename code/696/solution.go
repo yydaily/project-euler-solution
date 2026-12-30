@@ -51,9 +51,18 @@ func oneSuit(n, m int) []int64 {
 		}
 		moves = append(moves, row)
 	}
-	dp, sample := table(len(masks), m+1), table(m+1, m+1)
+	dp := table(len(masks), m+1)
+	ans, inv := make([]int64, m+1), make([]int64, m+1)
+	lo, hi := m, 2*m
+	if n <= hi {
+		lo, hi = n, n
+	}
+	inv[1] = 1
+	for i := int64(2); i <= int64(m); i++ {
+		inv[i] = mod - mod/i*inv[mod%i]%mod
+	}
 	dp[0][0] = 1
-	for length := 1; length <= 2*m; length++ {
+	for length := 1; length <= hi; length++ {
 		next := table(len(masks), m+1)
 		for i, row := range moves {
 			for c, j := range row {
@@ -66,38 +75,30 @@ func oneSuit(n, m int) []int64 {
 			}
 		}
 		dp = next
-		if length < m && length != n {
+		if length < lo {
 			continue
 		}
-		out := sample[max(0, length-m)]
+		// This sample has the same Lagrange weight for every tile count.
+		weight := int64(1)
+		for j := lo; j <= hi; j++ {
+			if j == length {
+				continue
+			}
+			var factor int64
+			if j < length {
+				factor = inv[length-j]
+			} else {
+				factor = mod - inv[j-length]
+			}
+			weight = weight * int64(n-j) % mod * factor % mod
+		}
 		for i, mask := range masks {
 			if mask&3 != 0 {
 				for k, v := range dp[i] {
-					out[k] = (out[k] + v) % mod
+					ans[k] = (ans[k] + weight*v) % mod
 				}
 			}
 		}
-		if length == n {
-			return out
-		}
-	}
-	// Newton interpolation from lengths m through 2m.
-	ans, inv := make([]int64, m+1), make([]int64, m+2)
-	inv[1] = 1
-	for i := int64(2); i <= int64(m+1); i++ {
-		inv[i] = mod - mod/i*inv[mod%i]%mod
-	}
-	weight := int64(1)
-	for j := 0; j <= m; j++ {
-		for k := range ans {
-			ans[k] = (ans[k] + weight*sample[0][k]) % mod
-		}
-		for i := 0; i < m-j; i++ {
-			for k := range ans {
-				sample[i][k] = (sample[i+1][k] - sample[i][k] + mod) % mod
-			}
-		}
-		weight = weight * int64(n-m-j) % mod * inv[j+1] % mod
 	}
 	return ans
 }

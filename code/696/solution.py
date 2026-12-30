@@ -29,8 +29,10 @@ def one_suit(n, m):
 
     dp = [[0]*(m+1) for _ in masks]
     dp[0][0] = 1
-    samples = []
-    for length in range(1, min(n, 2*m)+1):
+    result = [0]*(m+1)
+    lo, hi = (n, n) if n <= 2*m else (m, 2*m)
+    inv = [0]+[pow(i, -1, MOD) for i in range(1, hi-lo+1)]
+    for length in range(1, hi+1):
         new = [[0]*(m+1) for _ in masks]
         for row, moves in zip(dp, edges):
             for c, dest in moves:
@@ -38,20 +40,18 @@ def one_suit(n, m):
                 for i in range(c, m+1):
                     target[i] = (target[i]+row[i-c]) % MOD
         dp = new
-        if length >= m or length == n:
-            samples.append([sum(row[i] for mask, row in zip(masks, dp)
-                                if mask & 3) % MOD for i in range(m+1)])
-    if n <= 2*m:
-        return samples[-1]
-
-    result = [0]*(m+1)
-    weight = 1
-    for j in range(m+1):
-        for i in range(m+1):
-            result[i] = (result[i]+weight*samples[0][i]) % MOD
-        samples = [[(y-x) % MOD for x, y in zip(a, b)]
-                   for a, b in zip(samples, samples[1:])]
-        weight = weight*(n-m-j)*pow(j+1, -1, MOD) % MOD
+        if length < lo:
+            continue
+        # This sample has the same Lagrange weight for every tile count.
+        weight = 1
+        for j in range(lo, hi+1):
+            if j != length:
+                factor = inv[length-j] if j < length else -inv[j-length]
+                weight = weight*(n-j)*factor % MOD
+        for mask, row in zip(masks, dp):
+            if mask & 3:
+                for k, value in enumerate(row):
+                    result[k] = (result[k]+weight*value) % MOD
     return result
 
 
