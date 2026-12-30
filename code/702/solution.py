@@ -1,14 +1,22 @@
-from numba import njit
+def floor_sums(a, q, n):
+    # For f(j) = floor(a*j/q), return three times the sums of
+    # f(j), j*f(j), and f(j)*(f(j)+1)/2 for j = 1..n.
+    if n == 0:
+        return 0, 0, 0
+    t, b = divmod(a, q)
+    h = b*n//q
+    tri = n*(n+1)//2
+    u, v, w = floor_sums(q, b, h)
+    x = 3*n*h-u
+    y = 3*tri*h-w
+    z = 3*n*(h*(h+1)//2)-v
+    return (x+3*t*tri, y+t*tri*(2*n+1),
+            z+t*y+t*t*tri*(n-1)+3*(t*(t+1)//2)*tri)
 
 
-@njit
 def inversions(step, q, length):
-    total = prefix = r = 0
-    for j in range(1, length+1):
-        r = (r+step) % q
-        total += (2*prefix-(j-1)*r)//q
-        prefix += r
-    return total
+    x, y, _ = floor_sums(step, q, length)
+    return (3*y-(2*length+1)*x)//3
 
 
 def solve(n):
