@@ -3,29 +3,37 @@
 #include <algorithm>
 
 long long solve(long long limit) {
-    std::vector<long long> start(1), values;
-
-
-    long long total = 0, edge = 0;
-    while (edge * edge < limit) {
-        edge += 100000;
-        long long high = std::min(edge * edge, limit);
-        values.clear();
-        for (int i = 1; ; ++i) {
-            long long a = (long long)i * (i+1);
+    const int width = 2048;
+    std::vector<long long> start(1);
+    int slots = 0;
+    for (long long i = 1; i*(i+1)*i*(i+1) <= limit; ++i) {
+        start.push_back(i);
+        slots += width/i + 1;
+    }
+    int size = 1;
+    while (size < 2*slots) size *= 2;
+    std::vector<long long> table(size);
+    long long total = 0;
+    for (long long edge = 0; edge*edge < limit; edge += width) {
+        long long low = edge*edge;
+        long long high = std::min((edge+width)*(edge+width), limit);
+        for (long long i = 1; i < (long long)start.size(); ++i) {
+            long long a = i*(i+1);
             if (a*a > high) break;
-            if (i == (int)start.size()) start.push_back(i);
             long long j = start[i];
             while (a*j*(j+1) <= high) {
-
-                values.push_back(a*j*(j+1));
+                long long value = a*j*(j+1);
+                int k = ((value >> 2) ^ (value >> 19)) & (size-1);
+                // Entries from earlier intervals are empty in this interval.
+                while (table[k] > low && table[k] != value) k = (k+1) & (size-1);
+                if (table[k] <= low) {
+                    table[k] = value;
+                    ++total;
+                }
                 ++j;
             }
             start[i] = j;
         }
-        std::sort(values.begin(), values.end());
-        total += std::unique(values.begin(), values.end()) - values.begin();
-
     }
     return total;
 }
