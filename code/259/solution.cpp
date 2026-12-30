@@ -31,6 +31,11 @@ int main() {
                     if (p % q == 0 && p / q > 0) values.insert({p / q, 1});
                     return;
                 }
+                // For non-integers only multiplication or a reciprocal can work.
+                if (len == 8) {
+                    long long digit = (l == 0 ? digits.back() : digits.front()) - '0';
+                    if (digit * p % q != 0 && (l == 0 || digit * q % p != 0)) return;
+                }
                 long long g = std::gcd(p, q);
                 if (q < 0) g = -g;
                 values.insert({p / g, q / g});
