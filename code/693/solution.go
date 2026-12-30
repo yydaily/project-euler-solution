@@ -5,8 +5,15 @@ import (
 )
 
 func finish(x int) int {
-	active, seen := make([]int32, x), make([]int32, x)
-	size, z := x-2, x
+	if x == 2 {
+		return 2
+	}
+	if x == 3 {
+		return 4
+	}
+	// y and x-y have identical first squares modulo x.
+	size, z := x/2-1, x
+	active, seen := make([]int32, size), make([]int32, x+x/4)
 	for i := 0; i < size; i++ {
 		active[i] = int32(i + 2)
 	}

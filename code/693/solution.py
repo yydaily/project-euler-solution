@@ -4,9 +4,12 @@ from numba import njit
 
 @njit
 def finish(x):
-    active = np.arange(2, x, dtype=np.int64)
-    seen = np.zeros(x, dtype=np.int32)
-    size, z = x-2, x
+    if x <= 3:
+        return 2 if x == 2 else 4
+    # y and x-y have identical first squares modulo x.
+    active = np.arange(2, x//2+1, dtype=np.int64)
+    seen = np.zeros(x+x//4, dtype=np.int32)
+    size, z = len(active), x
     while size > 1:
         if z > len(seen):
             seen = np.zeros(2*z, dtype=np.int32)
