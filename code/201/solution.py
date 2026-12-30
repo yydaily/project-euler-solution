@@ -7,7 +7,7 @@ def solve():
     for i in range(1, 101):
         square = i * i
         total += square
-        for k in range(min(i, 50), 0, -1):
+        for k in range(min(i, 50), max(1, i - 50) - 1, -1):
             added = seen[k - 1] << square
             repeated[k] |= (repeated[k - 1] << square) | (seen[k] & added)
             seen[k] |= added

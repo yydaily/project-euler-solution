@@ -15,7 +15,7 @@ func main() {
 	for i := 1; i <= 100; i++ {
 		square := uint(i * i)
 		total += i * i
-		for k := min(i, 50); k > 0; k-- {
+		for k := min(i, 50); k >= max(1, i - 50); k-- {
 			added.Lsh(&seen[k-1], square)
 			duplicates.Lsh(&repeated[k-1], square)
 			overlap.And(&seen[k], &added)
