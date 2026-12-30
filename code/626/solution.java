@@ -43,16 +43,27 @@ class Solver {
         Type empty = new Type();
         empty.parts = new int[0];
         generate(n, 1, 0, 1, empty, types);
+        long[] powers = new long[n*n+2*n+1];
+        powers[0] = 1;
+        for (int i = 1; i < powers.length; i++) powers[i] = 2*powers[i-1]%MOD;
         long total = 0;
-        for (Type a : types) {
-            for (Type b : types) {
+        for (int i = 0; i < types.size(); i++) {
+            Type a = types.get(i);
+            int[] cells = new int[n+1];
+            for (int y = 1; y <= n; y++)
+                for (int x : a.parts) cells[y] += gcd(x, y);
+
+            // Swapping row and column types preserves the contribution.
+            for (int j = 0; j <= i; j++) {
+                Type b = types.get(j);
                 int exponent = a.low == b.low ? 1 : 0;
-                for (int x : a.parts) {
-                    if ((x & -x) < b.low) ++exponent;
-                    for (int y : b.parts) exponent += gcd(x, y);
+                for (int x : a.parts) if ((x & -x) < b.low) ++exponent;
+                for (int y : b.parts) {
+                    exponent += cells[y];
+                    if ((y & -y) < a.low) ++exponent;
                 }
-                for (int y : b.parts) if ((y & -y) < a.low) ++exponent;
-                total += a.weight*b.weight%MOD * power(2, exponent)%MOD;
+                long term = a.weight*b.weight%MOD * powers[exponent]%MOD;
+                total += i == j ? term : 2*term;
             }
         }
         return total%MOD;

@@ -45,16 +45,26 @@ long long solve(int n) {
     Type empty{};
 
     generate(n, 1, 0, 1, empty, types);
+    std::vector<long long> powers(n*n+2*n+1, 1);
+    for (int i = 1; i < (int)powers.size(); i++) powers[i] = 2*powers[i-1]%MOD;
     long long total = 0;
-    for (const Type& a : types) {
-        for (const Type& b : types) {
+    for (int i = 0; i < (int)types.size(); i++) {
+        const Type& a = types[i];
+        std::vector<int> cells(n+1);
+        for (int y = 1; y <= n; y++)
+            for (int x : a.parts) cells[y] += gcd(x, y);
+
+        // Swapping row and column types preserves the contribution.
+        for (int j = 0; j <= i; j++) {
+            const Type& b = types[j];
             int exponent = a.low == b.low ? 1 : 0;
-            for (int x : a.parts) {
-                if ((x & -x) < b.low) ++exponent;
-                for (int y : b.parts) exponent += gcd(x, y);
+            for (int x : a.parts) if ((x & -x) < b.low) ++exponent;
+            for (int y : b.parts) {
+                exponent += cells[y];
+                if ((y & -y) < a.low) ++exponent;
             }
-            for (int y : b.parts) if ((y & -y) < a.low) ++exponent;
-            total += a.weight*b.weight%MOD * power(2, exponent)%MOD;
+            long long term = a.weight*b.weight%MOD * powers[exponent]%MOD;
+            total += i == j ? term : 2*term;
         }
     }
     return total%MOD;
