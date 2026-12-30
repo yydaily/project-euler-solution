@@ -5,7 +5,7 @@
 
 long long solve(int n) {
     const long long mod = 1000000000;
-    int w = (int)std::sqrt(2*n) + 5;
+    int w = (int)std::sqrt(n) + 3;
     std::vector<std::vector<long long>> a(w, std::vector<long long>(w*w/2)), b = a;
     std::vector<long long> history(w);
     long long q = history[0] = 1;
@@ -18,7 +18,7 @@ long long solve(int n) {
         }
         q = (3*q + 3*a[row][0]) % mod;
         history[row] = q;
-        for (int l = 1; (l+2)*(l+3)/2 <= t; ++l) {
+        for (int l = 1; (l+2)*(l+3)/2 <= t && t+(l+1)*(l+2)/2 <= n; ++l) {
             int s = (t-l-2) % w;
             int first = l*(l-1)/2 + 1, last = first+l-1;
             for (int i = first; i <= last; ++i) {

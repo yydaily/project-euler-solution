@@ -7,7 +7,7 @@ import (
 
 func solve(n int) int64 {
 	const mod = 1000000000
-	w := int(math.Sqrt(float64(2*n))) + 5
+	w := int(math.Sqrt(float64(n))) + 3
 	a, b := make([][]int64, w), make([][]int64, w)
 	for i := range a {
 		a[i] = make([]int64, w*w/2)
@@ -25,7 +25,7 @@ func solve(n int) int64 {
 		}
 		q = (3*q + 3*a[row][0]) % mod
 		history[row] = q
-		for l := 1; (l+2)*(l+3)/2 <= t; l++ {
+		for l := 1; (l+2)*(l+3)/2 <= t && t+(l+1)*(l+2)/2 <= n; l++ {
 			s := (t - l - 2) % w
 			first := l*(l-1)/2 + 1
 			last := first + l - 1

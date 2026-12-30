@@ -1,7 +1,7 @@
 class Solver {
     static long solve(int n) {
         final long mod = 1000000000;
-        int w = (int)Math.sqrt(2*n) + 5;
+        int w = (int)Math.sqrt(n) + 3;
         long[][] a = new long[w][w*w/2], b = new long[w][w*w/2];
         long[] history = new long[w];
         long q = history[0] = 1;
@@ -14,7 +14,7 @@ class Solver {
             }
             q = (3*q + 3*a[row][0]) % mod;
             history[row] = q;
-            for (int l = 1; (l+2)*(l+3)/2 <= t; ++l) {
+            for (int l = 1; (l+2)*(l+3)/2 <= t && t+(l+1)*(l+2)/2 <= n; ++l) {
                 int s = (t-l-2) % w;
                 int first = l*(l-1)/2 + 1, last = first+l-1;
                 for (int i = first; i <= last; ++i) {

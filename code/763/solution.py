@@ -6,7 +6,7 @@ MOD = 10**9
 
 @njit
 def solve(n):
-    width = int((2*n)**0.5) + 5
+    width = int(n**0.5) + 3
     a = np.zeros((width, width*width//2), dtype=np.int64)
     b = np.zeros_like(a)
     history = np.zeros(width, dtype=np.int64)
@@ -19,7 +19,8 @@ def solve(n):
         q = (3*q + 3*a[row, 0]) % MOD
         history[row] = q
         level = 1
-        while (level+2)*(level+3)//2 <= t:
+        while ((level+2)*(level+3)//2 <= t
+               and t+(level+1)*(level+2)//2 <= n):
             s = (t-level-2) % width
             first = level*(level-1)//2 + 1
             last = first + level - 1
