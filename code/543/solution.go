@@ -36,9 +36,21 @@ func pi(n int) int {
 }
 
 func count(n int) int64 {
-	pairs := max(0, n/2-1) + max(0, pi(n-2)-1)
+	primes := pi(n)
+	if n < 4 {
+		return int64(primes)
+	}
+	// For n >= 4 only the odd endpoint can contribute to pi(n)-pi(n-2).
+	odd, extra := (n-1)|1, 1
+	for d := 3; d*d <= odd; d += 2 {
+		if odd%d == 0 {
+			extra = 0
+			break
+		}
+	}
+	pairs := (n/2 - 1) + (primes - extra - 1)
 	length := int64(max(0, n/2-2))
-	return int64(pi(n)+pairs) + length*(int64(n)-4-length)
+	return int64(primes+pairs) + length*(int64(n)-4-length)
 }
 func solve() int64 {
 	a, b := 1, 1

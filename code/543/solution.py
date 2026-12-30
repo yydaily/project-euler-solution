@@ -21,9 +21,15 @@ def pi(n):
 
 def count(n):
     # One prime, two primes (even and odd sums), then three or more.
-    pairs = max(0, n//2-1) + max(0, pi(n-2)-1)
+    primes = pi(n)
+    if n < 4:
+        return primes
+    # For n >= 4 only the odd endpoint can contribute to pi(n)-pi(n-2).
+    odd = (n-1) | 1
+    extra = all(odd % d for d in range(3, isqrt(odd)+1, 2))
+    pairs = (n//2-1) + (primes-extra-1)
     length = max(0, n//2-2)
-    return pi(n) + pairs + length*(n-4-length)
+    return primes + pairs + length*(n-4-length)
 
 
 def solve():
