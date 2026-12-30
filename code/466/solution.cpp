@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <iostream>
 #include <map>
 #include <numeric>
@@ -6,9 +7,25 @@
 
 using Terms = std::unordered_map<long long, long long>;
 
+long long avoid(long long limit, const std::vector<int>& single, int start) {
+    long long result = limit;
+    for (int i = start; i < (int)single.size() && single[i] <= limit; i++)
+        result -= avoid(limit/single[i], single, i+1);
+    return result;
+}
+
 long long count(long long n, const std::vector<int>& divisors) {
+    std::vector<int> single;
     Terms coeff{{1, 1}};
     for (int d : divisors) {
+        bool shared = false;
+        for (int x : divisors)
+            if (d != x && std::gcd(d, x) > 1) shared = true;
+        if (!shared) {
+            single.push_back(d);
+            continue;
+        }
+
         Terms change;
         for (auto [k, c] : coeff) {
             long long m = k/std::gcd(k, d)*d;
@@ -17,8 +34,9 @@ long long count(long long n, const std::vector<int>& divisors) {
         for (auto [m, c] : change)
             if ((coeff[m] += c) == 0) coeff.erase(m);
     }
+    std::sort(single.begin(), single.end());
     long long result = 0;
-    for (auto [k, c] : coeff) result += c*(n/k);
+    for (auto [k, c] : coeff) result += c*avoid(n/k, single, 0);
     return result;
 }
 
