@@ -37,9 +37,20 @@ func solve(n int) int64 {
 		weight[i] = weight[2*i] + weight[2*i+1]
 	}
 
+	// Stop below the first ancestor shared with the next changed leaf.
+	pull := func(node, next int) {
+		for node != 0 && node^next > 1 {
+			node /= 2
+			left := 2 * node
+			prod[node] = prod[left] * prod[left+1] % mod
+			weight[node] = (weight[left] + prod[left]*weight[left+1]) % mod
+			next /= 2
+		}
+	}
+
 	total := int64(2 * n)
 	for r := 1; r <= n/2; r++ {
-		a, b := n-r+1, r
+		a, b, pending := n-r+1, r, 0
 		for a > 1 || b > 1 {
 			i := index[a]
 			if a == 1 || (b > 1 && index[b] < i) {
@@ -61,12 +72,10 @@ func solve(n int) int64 {
 			// The leaf stores the exact prime power, at most n.
 			prod[node] = value
 			weight[node] = value * int64(primes[i+1]-p) % mod
-			for node /= 2; node > 0; node /= 2 {
-				left := 2 * node
-				prod[node] = prod[left] * prod[left+1] % mod
-				weight[node] = (weight[left] + prod[left]*weight[left+1]) % mod
-			}
+			pull(pending, node)
+			pending = node
 		}
+		pull(pending, 0)
 		total += weight[1]
 		if 2*r != n {
 			total += weight[1]

@@ -6,6 +6,17 @@ MOD = 1_000_000_993
 
 
 @njit
+def pull(node, following, prod, weight):
+    # Stop below the first ancestor shared with the next changed leaf.
+    while node and (node ^ following) > 1:
+        node //= 2
+        left = 2*node
+        prod[node] = prod[left]*prod[left+1] % MOD
+        weight[node] = (weight[left]+prod[left]*weight[left+1]) % MOD
+        following //= 2
+
+
+@njit
 def solve(n):
     # Store the smallest prime factor as its index in the prime list.
     index = np.full(n+1, -1, dtype=np.int32)
@@ -32,7 +43,7 @@ def solve(n):
 
     total = 2*n  # The two endpoint coefficients are 1.
     for r in range(1, n//2+1):
-        a, b = n-r+1, r
+        a, b, pending = n-r+1, r, 0
         while a > 1 or b > 1:
             i = index[a] if a > 1 else index[b]
             if b > 1:
@@ -51,12 +62,9 @@ def solve(n):
             # The leaf stores the exact prime power, at most n.
             prod[node] = value
             weight[node] = value*(primes[i+1]-p) % MOD
-            node //= 2
-            while node:
-                left = 2*node
-                prod[node] = prod[left]*prod[left+1] % MOD
-                weight[node] = (weight[left]+prod[left]*weight[left+1]) % MOD
-                node //= 2
+            pull(pending, node, prod, weight)
+            pending = node
+        pull(pending, 0, prod, weight)
         total += weight[1] * (1 if 2*r == n else 2)
     return total % MOD
 
