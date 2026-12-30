@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-	"slices"
 )
 
 func gcd(a, b int64) int64 {
@@ -25,38 +24,47 @@ func solve(n int) int64 {
 	for i := range x {
 		x[i], y[i] = next(), next()
 	}
-	keys := make([]int64, 0, n*(n-1)/2)
+	// Each direction stores four times the line count plus 0, 1 or 2 hits.
+	groups := make([]int16, 1<<23)
+	touched := make([]int64, 0, n)
+	duplicate := make([]bool, n)
+	var lines, total int64
 	for i := range x {
+		touched = touched[:0]
 		for j := 0; j < i; j++ {
+			if duplicate[j] {
+				continue
+			}
 			dx, dy := x[i]-x[j], y[i]-y[j]
 			g := gcd(abs(dx), abs(dy))
 			if g == 0 {
-				continue
+				duplicate[i] = true
+				break
 			}
 			if dx < 0 || dx == 0 && dy < 0 {
 				g = -g
 			}
-			dx /= g
-			dy /= g
-			direction := dx*4096 + dy + 2048
-			keys = append(keys, (direction<<23)+dx*y[i]-dy*x[i]+(1<<22))
+			direction := dx/g*4096 + dy/g + 2048
+			hits := groups[direction] % 4
+			if hits == 0 {
+				touched = append(touched, direction)
+			}
+			if hits < 2 {
+				groups[direction]++
+			}
+		}
+		for _, direction := range touched {
+			count, hits := groups[direction]/4, groups[direction]%4
+			// Exactly one earlier point means a new line.
+			if !duplicate[i] && hits == 1 {
+				total += 2 * (lines - int64(count))
+				lines++
+				count++
+			}
+			groups[direction] = 4 * count
 		}
 	}
-	slices.Sort(keys)
-	var lines, parallel, group int64
-	previous := int64(-1)
-	for _, key := range keys {
-		if key == previous {
-			continue
-		}
-		if key>>23 != previous>>23 {
-			parallel += group * group
-			group = 0
-		}
-		previous = key
-		group++
-		lines++
-	}
-	return lines*lines - parallel - group*group
+	return total
 }
+
 func main() { fmt.Println(solve(2500)) }

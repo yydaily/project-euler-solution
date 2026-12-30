@@ -18,34 +18,40 @@ class Solver {
             state = state*state % 50515093;
             y[i] = (int)(state%2000)-1000;
         }
-        long[] keys = new long[n*(n-1)/2];
-        int size = 0;
+        // Each direction stores four times the line count plus 0, 1 or 2 hits.
+        short[] groups = new short[1 << 23];
+        int[] touched = new int[n];
+        boolean[] duplicate = new boolean[n];
+        long lines = 0, total = 0;
         for (int i = 0; i < n; ++i) {
+            int size = 0;
             for (int j = 0; j < i; ++j) {
+                if (duplicate[j]) continue;
                 long dx = x[i]-x[j], dy = y[i]-y[j];
                 long g = gcd(dx < 0 ? -dx : dx, dy < 0 ? -dy : dy);
-                if (g == 0) continue;
+                if (g == 0) {
+                    duplicate[i] = true;
+                    break;
+                }
                 if (dx < 0 || (dx == 0 && dy < 0)) g = -g;
-                dx /= g;
-                dy /= g;
-                long direction = dx*4096+dy+2048;
-                keys[size++] = (direction << 23) + dx*y[i]-dy*x[i] + (1 << 22);
+                int direction = (int)(dx/g*4096 + dy/g + 2048);
+                int hits = groups[direction]%4;
+                if (hits == 0) touched[size++] = direction;
+                if (hits < 2) ++groups[direction];
+            }
+            for (int j = 0; j < size; ++j) {
+                int direction = touched[j];
+                int count = groups[direction]/4, hits = groups[direction]%4;
+                // Exactly one earlier point means a new line.
+                if (!duplicate[i] && hits == 1) {
+                    total += 2*(lines-count);
+                    ++lines;
+                    ++count;
+                }
+                groups[direction] = (short)(4*count);
             }
         }
-        java.util.Arrays.sort(keys, 0, size);
-        long lines = 0, parallel = 0, group = 0, previous = -1;
-        for (int i = 0; i < size; ++i) {
-            long key = keys[i];
-            if (key == previous) continue;
-            if (previous < 0 || (key >> 23) != (previous >> 23)) {
-                parallel += group*group;
-                group = 0;
-            }
-            previous = key;
-            ++group;
-            ++lines;
-        }
-        return lines*lines-parallel-group*group;
+        return total;
     }
 
     public static void main(String[] args) {
