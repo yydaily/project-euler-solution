@@ -10,15 +10,22 @@ func main() {
 	const n = 1000
 	budget := power(2, n)
 	budget.Quo(budget, power(10, 12))
-	var sum, ways, term big.Int
+	var sum, factor big.Int
+	ways := big.NewInt(1)
+	three := big.NewInt(3)
 	for j := int64(0); budget.Sign() > 0; j++ {
-		ways.Binomial(n, j)
-		if ways.Cmp(budget) > 0 {
-			ways.Set(budget)
+		// Both budget and ways include the factor 2^j.
+		sum.Mul(&sum, three)
+		if ways.Cmp(budget) >= 0 {
+			sum.Add(&sum, budget)
+			sum.Mul(&sum, power(3, n-j))
+			break
 		}
-		budget.Sub(budget, &ways)
-		term.Lsh(&ways, uint(j))
-		sum.Add(&sum, term.Mul(&term, power(3, n-j)))
+		sum.Add(&sum, ways)
+		budget.Sub(budget, ways)
+		budget.Lsh(budget, 1)
+		ways.Mul(ways, factor.SetInt64(2*(n-j)))
+		ways.Quo(ways, factor.SetInt64(j+1))
 	}
 	fmt.Println(new(big.Rat).SetFrac(&sum, power(5, n)).FloatString(10))
 }
