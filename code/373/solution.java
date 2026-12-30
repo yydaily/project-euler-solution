@@ -1,34 +1,36 @@
-import java.util.Arrays;
-
 class Solver {
+    static long visit(int[] primes, int n, int start, long d, long pairs, long single, long equal) {
+        long total = 0;
+        for (int i = start; i < primes.length; ++i) {
+            long p = primes[i], value = d * p;
+            if (value > n) break;
+            for (int e = 1; value <= n; ++e, value *= p) {
+                // Local differences from exponent e-1 to e.
+                long h = pairs * 6 * e, g = single * 2;
+                long u = e % 2 == 1 ? 0 : equal * 2;
+                long count = (2*h - 3*g + 3*u) / 6;
+                long q = n / value;
+                total += count * value * (q * (q + 1) / 2);
+                if (q > p) total += visit(primes, n, i + 1, value, h, g, u);
+            }
+        }
+        return total;
+    }
+
     static long solve(int n) {
-        boolean[] composite = new boolean[n+1];
+        boolean[] composite = new boolean[n + 1];
         for (int p = 2; p*p <= n; ++p)
             if (!composite[p])
                 for (int r = p*p; r <= n; r += p) composite[r] = true;
 
-        // Local counts for a pair of angles, one angle, and two equal angles.
-        int[] pairs = new int[n+1], single = new int[n+1], equal = new int[n+1];
-        Arrays.fill(pairs, 1);
-        Arrays.fill(single, 1);
-        Arrays.fill(equal, 1);
-        for (int p = 5; p <= n; p += 4) {
-            if (composite[p]) continue;
-            long power = p;
-            for (int e = 1; power <= n; ++e, power *= p) {
-                for (int r = (int) power; r <= n; r += (int) power) {
-                    pairs[r] = pairs[r] / (3*e*(e-1)+1) * (3*e*(e+1)+1);
-                    single[r] = single[r] / (2*e-1) * (2*e+1);
-                    if (e % 2 == 0) equal[r] = equal[r] / (e-1) * (e+1);
-                }
-            }
-        }
-        long sum = 0;
-        for (int r = 1; r <= n; ++r) {
-            long triangles = (2*pairs[r] - 3*single[r] + 3*equal[r] - 2) / 6;
-            sum += r * triangles;
-        }
-        return sum;
+        int count = 0;
+        for (int p = 5; p <= n; p += 4)
+            if (!composite[p]) ++count;
+        int[] primes = new int[count];
+        int i = 0;
+        for (int p = 5; p <= n; p += 4)
+            if (!composite[p]) primes[i++] = p;
+        return visit(primes, n, 0, 1, 1, 1, 1);
     }
 
     public static void main(String[] args) {
