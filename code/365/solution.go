@@ -58,12 +58,29 @@ func main() {
 		}
 	}
 
+	// next[k] is the first index at or after k with nonzero residue.
+	next := make([]int, size+1)
+	next[size] = size
+	for k := size - 1; k >= 0; k-- {
+		next[k] = k
+		if residue[k] == 0 {
+			next[k] = next[k+1]
+		}
+	}
+
 	// x = residue[i] + p[i] * (digit[i][j] + p[j] * last).
 	var total int64
 	for i := range p {
 		for j := i + 1; j < size; j++ {
 			a := digit[i][j]
 			base, step := int64(residue[i]+p[i]*a), int64(p[i]*p[j])
+			if base == 0 {
+				for k := next[j+1]; k < size; k = next[k+1] {
+					last := digit[i][k] * inv[j][k] % p[k]
+					total += step * int64(last)
+				}
+				continue
+			}
 			for k := j + 1; k < size; k++ {
 				last := (digit[i][k] - a + p[k]) * inv[j][k] % p[k]
 				total += base + step*int64(last)
