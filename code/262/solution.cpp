@@ -52,10 +52,13 @@ int main() {
     double start = tangent(200, level), end = tangent(1400, level);
     Point p = boundary(start, level);
     double length = std::hypot(p.x - 200, p.y - 200);
-    int steps = 32768;
+    int steps = 128;
     for (int i = 1; i <= steps; ++i) {
+        // Two half chords remove the leading error of a full chord.
+        Point mid = boundary(start + (end-start)*(i-0.5)/steps, level);
         Point q = boundary(start + (end-start)*i/steps, level);
-        length += std::hypot(q.x - p.x, q.y - p.y);
+        double halves = std::hypot(mid.x - p.x, mid.y - p.y) + std::hypot(q.x - mid.x, q.y - mid.y);
+        length += (4 * halves - std::hypot(q.x - p.x, q.y - p.y)) / 3;
         p = q;
     }
     length += std::hypot(p.x - 1400, p.y - 1400);

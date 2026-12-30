@@ -60,10 +60,13 @@ func main() {
 	start, end := tangent(200, level), tangent(1400, level)
 	x, y := boundary(start, level)
 	length := math.Hypot(x-200, y-200)
-	const steps = 32768
+	const steps = 128
 	for i := 1; i <= steps; i++ {
+		// Two half chords remove the leading error of a full chord.
+		a, b := boundary(start+(end-start)*(float64(i)-0.5)/steps, level)
 		u, v := boundary(start+(end-start)*float64(i)/steps, level)
-		length += math.Hypot(x-u, y-v)
+		halves := math.Hypot(x-a, y-b) + math.Hypot(a-u, b-v)
+		length += (4*halves - math.Hypot(x-u, y-v)) / 3
 		x, y = u, v
 	}
 	length += math.Hypot(x-1400, y-1400)
