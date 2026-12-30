@@ -1,3 +1,6 @@
+from collections import defaultdict
+
+
 def cuboids(count):
     s = [0] * (6 * count + 1)
     for k in range(1, len(s)):
@@ -28,5 +31,17 @@ def volume(boxes):
     return total
 
 
+def tiled_volume(boxes):
+    # Clip each box to disjoint 800-by-800 cells in the yz-plane.
+    width = 800
+    cells = defaultdict(list)
+    for x, y, z, X, Y, Z in boxes:
+        for j in range(y // width * width, Y, width):
+            for k in range(z // width * width, Z, width):
+                cells[j, k].append((x, max(y, j), max(z, k),
+                                    X, min(Y, j + width), min(Z, k + width)))
+    return sum(volume(sorted(cell)) for cell in cells.values())
+
+
 if __name__ == "__main__":
-    print(volume(sorted(cuboids(50_000))))
+    print(tiled_volume(cuboids(50_000)))

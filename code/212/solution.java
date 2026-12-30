@@ -34,13 +34,29 @@ class Solver {
             else
                 s[k] = (s[k - 24] + s[k - 55]) % 1_000_000;
         }
-        List<Box> boxes = new ArrayList<>();
+        // Clip each box to disjoint 800-by-800 cells in the yz-plane.
+        final int width = 800;
+        final int side = (10000 + 399 + width - 1) / width;
+        List<List<Box>> cells = new ArrayList<>();
+        for (int i = 0; i < side * side; i++) cells.add(new ArrayList<>());
         for (int i = 1; i <= 6 * count; i += 6) {
             int x = s[i] % 10000, y = s[i + 1] % 10000, z = s[i + 2] % 10000;
-            boxes.add(new Box(x, y, z, x + 1 + s[i + 3] % 399,
-                              y + 1 + s[i + 4] % 399, z + 1 + s[i + 5] % 399));
+            int x1 = x + 1 + s[i + 3] % 399;
+            int y1 = y + 1 + s[i + 4] % 399;
+            int z1 = z + 1 + s[i + 5] % 399;
+            for (int j = y / width * width; j < y1; j += width) {
+                for (int k = z / width * width; k < z1; k += width) {
+                    cells.get(j / width * side + k / width).add(new Box(
+                        x, Math.max(y, j), Math.max(z, k),
+                        x1, Math.min(y1, j + width), Math.min(z1, k + width)));
+                }
+            }
         }
-        boxes.sort(Comparator.comparingInt(Box::x));
-        System.out.println(volume(boxes));
+        long total = 0;
+        for (List<Box> cell : cells) {
+            cell.sort(Comparator.comparingInt(Box::x));
+            total += volume(cell);
+        }
+        System.out.println(total);
     }
 }
