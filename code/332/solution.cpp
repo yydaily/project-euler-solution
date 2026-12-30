@@ -1,4 +1,5 @@
 #include <iostream>
+#include <algorithm>
 #include <cmath>
 #include <iomanip>
 #include <vector>
@@ -18,10 +19,9 @@ double smallest(int r) {
             int rest = square - x*x - y*y;
             if (rest < 0) continue;
             int z = (int) sqrt(rest);
-            if (z*z == rest) {
+            // One point per antipodal pair.
+            if (z*z == rest && (z > 0 || y > 0 || (y == 0 && x > 0)))
                 points.push_back({x, y, z});
-                if (z != 0) points.push_back({x, y, -z});
-            }
         }
     }
 
@@ -29,17 +29,24 @@ double smallest(int r) {
     i64 top = r, bottom = 1;
     for (Point a : points) {
         if (a.x < a.y || a.y < a.z || a.z < 0) continue;
-        for (int i = 0; i < (int) points.size(); ++i) {
-            Point b = points[i];
+        // Choose the first vertex with largest absolute coordinate.
+        vector<Point> choices;
+        for (Point p : points)
+            if (max({abs(p.x), abs(p.y), abs(p.z)}) <= a.x) choices.push_back(p);
+        for (int i = 0; i < (int) choices.size(); ++i) {
+            Point b = choices[i];
             int u = a.y*b.z - a.z*b.y;
             int v = a.z*b.x - a.x*b.z;
             int w = a.x*b.y - a.y*b.x;
-            int base = square + a.x*b.x + a.y*b.y + a.z*b.z;
-            for (int j = i + 1; j < (int) points.size(); ++j) {
-                Point c = points[j];
+            int ab = a.x*b.x + a.y*b.y + a.z*b.z;
+            for (int j = i + 1; j < (int) choices.size(); ++j) {
+                Point c = choices[j];
                 int det = abs(u*c.x + v*c.y + w*c.z);
-                if (det == 0) continue;
-                int den = base + (a.x+b.x)*c.x + (a.y+b.y)*c.y + (a.z+b.z)*c.z;
+                if (det == 0 || det * bottom >= 4 * square * top) continue;
+                int ac = a.x*c.x + a.y*c.y + a.z*c.z;
+                int bc = b.x*c.x + b.y*c.y + b.z*c.z;
+                // Maximize over both signs of each other vertex.
+                int den = square + max(ab + abs(ac + bc), -ab + abs(ac - bc));
                 if (det * bottom < top * den) {
                     top = det;
                     bottom = den;
