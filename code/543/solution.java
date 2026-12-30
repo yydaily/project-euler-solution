@@ -20,9 +20,20 @@ class Solver {
     }
 
     static long count(int n) {
-        int pairs = Math.max(0, n/2-1)+Math.max(0, pi(n-2)-1);
+        int primes = pi(n);
+        if (n < 4) return primes;
+        // For n >= 4 only the odd endpoint can contribute to pi(n)-pi(n-2).
+        int odd = (n-1) | 1;
+        int extra = 1;
+        for (int d = 3; d*d <= odd; d += 2) {
+            if (odd%d == 0) {
+                extra = 0;
+                break;
+            }
+        }
+        int pairs = (n/2-1)+(primes-extra-1);
         long length = Math.max(0, n/2-2);
-        return pi(n)+pairs+length*(n-4-length);
+        return primes+pairs+length*(n-4-length);
     }
 
     static long solve() {
