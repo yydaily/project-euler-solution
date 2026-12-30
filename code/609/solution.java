@@ -1,29 +1,37 @@
 class Solver {
-    static long solve(int n) {
-        boolean[] composite = new boolean[n+1];
-        composite[0] = composite[1] = true;
-        for (int p = 2; p*p <= n; ++p)
-            if (!composite[p])
-                for (int i = p*p; i <= n; i += p) composite[i] = true;
-        int size = 0;
-        for (int p = 2; p <= n; ++p) if (!composite[p]) ++size;
-        int[] primes = new int[size+1], pi = new int[size+1];
-        int index = 0;
-        for (int p = 2; p <= n; ++p)
-            if (!composite[p]) primes[index++] = p;
-        primes[size] = n+1;
-        for (int i = 1; i <= size; ++i)
-            pi[i] = pi[i-1] + (composite[i] ? 0 : 1);
+    static boolean isPrime(java.util.BitSet composite, int x) {
+        return x == 2 || (x%2 == 1 && !composite.get(x/2));
+    }
 
-        // The prime and all following composites up to the next prime share a tail.
+    static long solve(int n) {
+        // One bit per odd number. Bit zero stands for 1.
+        java.util.BitSet composite = new java.util.BitSet(n/2+1);
+        composite.set(0);
+        for (int p = 3; p*p <= n; p += 2)
+            if (isPrime(composite, p))
+                for (int i = p*p; i <= n; i += 2*p) composite.set(i/2);
+
         long[] counts = new long[32];
-        for (int i = 0; i < size; ++i) {
-            int gap = primes[i+1]-primes[i]-1, k = 0;
-            for (int x = i+1; x > 0; x = pi[x]) {
-                if (composite[x]) ++k;
+        int[] chain = new int[32], nonprime = new int[32];
+        int first = 2, end = 3;
+        while (first <= n) {
+            while (end <= n && !isPrime(composite, end)) end += 2;
+            int gap = (end <= n ? end : n+1)-first-1;
+
+            // pi(x) only changes when x advances to a prime.
+            for (int j = 0; ; ++j) {
+                ++chain[j];
+                nonprime[j] = isPrime(composite, chain[j]) ? 0 : 1;
+                if (nonprime[j] != 0) break;
+            }
+            int k = 0;
+            for (int j = 0; chain[j] != 0; ++j) {
+                k += nonprime[j];
                 ++counts[k];
                 counts[k+1] += gap;
             }
+            first = end;
+            end += 2;
         }
 
         final long mod = 1000000007;
