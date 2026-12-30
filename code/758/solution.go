@@ -17,26 +17,35 @@ func power2(e int64) int64 {
 	return y
 }
 
-func quotient(u, v int64) int64 {
-	var base, block, total int64 = power2(v), 1, 0
-	for q := u / v; q > 0; q /= 2 {
+func geometric(base, q int64) int64 {
+	var block, total int64 = 1, 0
+	for ; q > 0; q /= 2 {
 		if q%2 == 1 {
 			total = (total*base + block) % mod
 		}
 		block = block * (1 + base) % mod
 		base = base * base % mod
 	}
-	return power2(u%v) * total % mod
+	return total
 }
 
-// Capacities 2^u - 1 and 2^v - 1, u > v, gcd(u, v) = 1.
-func pours(u, v int64) int64 {
-	var a, b int64 = 1, 1
-	for v > 1 {
-		a, b = b, (a+quotient(u, v)*b)%mod
-		u, v = v, u%v
+func quotient(u, v int64) int64 {
+	return power2(u%v) * geometric(power2(v), u/v) % mod
+}
+
+// Return 2^u, 2^v and the coefficients of the final count.
+func lift(u, v int64) (int64, int64, int64, int64) {
+	if v == 1 {
+		return power2(u), 2, 0, 1
 	}
-	return (2*b + mod - 2) % mod
+	x, y, a, b := lift(v, u%v)
+	q := y * geometric(x, u/v) % mod
+	return (q*(x-1) + y) % mod, x, b, (a + q*b) % mod
+}
+
+func pours(u, v int64) int64 {
+	_, _, a, b := lift(u, v)
+	return (2*(a+b) + mod - 2) % mod
 }
 
 func solve(limit int64) int64 {

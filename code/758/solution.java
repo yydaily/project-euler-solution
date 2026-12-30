@@ -10,28 +10,47 @@ class Solver {
         return y;
     }
 
-    static long quotient(long u, long v) {
-        long base = power2(v), block = 1, total = 0;
-        for (long q = u/v; q > 0; q /= 2) {
+    static long geometric(long base, long q) {
+        long block = 1, total = 0;
+        for (; q > 0; q /= 2) {
             if (q % 2 == 1) total = (total*base + block) % MOD;
             block = block * (1 + base) % MOD;
             base = base*base % MOD;
         }
-        return power2(u%v) * total % MOD;
+        return total;
     }
 
-    // Capacities 2^u - 1 and 2^v - 1, u > v, gcd(u, v) = 1.
-    static long pours(long u, long v) {
-        long a = 1, b = 1;
-        while (v > 1) {
-            long c = (a + quotient(u, v)*b) % MOD;
-            long r = u % v;
-            a = b;
-            b = c;
-            u = v;
-            v = r;
+    static long quotient(long u, long v) {
+        return power2(u%v) * geometric(power2(v), u/v) % MOD;
+    }
+
+    // Powers 2^u, 2^v and the coefficients of the final count.
+    static class State {
+        long x, y, a, b;
+    }
+
+    static State lift(long u, long v) {
+        if (v == 1) {
+            State s = new State();
+            s.x = power2(u);
+            s.y = 2;
+            s.b = 1;
+            return s;
         }
-        return (2*b + MOD - 2) % MOD;
+        State s = lift(v, u%v);
+        long q = s.y * geometric(s.x, u/v) % MOD;
+        long first = (q*(s.x-1)+s.y) % MOD;
+        long last = (s.a+q*s.b) % MOD;
+        s.y = s.x;
+        s.x = first;
+        s.a = s.b;
+        s.b = last;
+        return s;
+    }
+
+    static long pours(long u, long v) {
+        State s = lift(u, v);
+        return (2*(s.a+s.b) + MOD - 2) % MOD;
     }
 
     static long solve(int limit) {

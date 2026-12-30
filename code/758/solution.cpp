@@ -12,28 +12,35 @@ long long power2(long long e) {
     return y;
 }
 
-long long quotient(long long u, long long v) {
-    long long base = power2(v), block = 1, total = 0;
-    for (long long q = u/v; q > 0; q /= 2) {
+long long geometric(long long base, long long q) {
+    long long block = 1, total = 0;
+    for (; q > 0; q /= 2) {
         if (q % 2 == 1) total = (total*base + block) % MOD;
         block = block * (1 + base) % MOD;
         base = base*base % MOD;
     }
-    return power2(u%v) * total % MOD;
+    return total;
 }
 
-// Capacities 2^u - 1 and 2^v - 1, u > v, gcd(u, v) = 1.
+long long quotient(long long u, long long v) {
+    return power2(u%v) * geometric(power2(v), u/v) % MOD;
+}
+
+// Powers 2^u, 2^v and the coefficients of the final count.
+struct State {
+    long long x, y, a, b;
+};
+
+State lift(long long u, long long v) {
+    if (v == 1) return {power2(u), 2, 0, 1};
+    State s = lift(v, u%v);
+    long long q = s.y * geometric(s.x, u/v) % MOD;
+    return {(q*(s.x-1)+s.y) % MOD, s.x, s.b, (s.a+q*s.b) % MOD};
+}
+
 long long pours(long long u, long long v) {
-    long long a = 1, b = 1;
-    while (v > 1) {
-        long long c = (a + quotient(u, v)*b) % MOD;
-        long long r = u % v;
-        a = b;
-        b = c;
-        u = v;
-        v = r;
-    }
-    return (2*b + MOD - 2) % MOD;
+    State s = lift(u, v);
+    return (2*(s.a+s.b) + MOD - 2) % MOD;
 }
 
 long long solve(int limit) {
