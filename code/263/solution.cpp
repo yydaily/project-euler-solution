@@ -19,8 +19,10 @@ bool practical(int n) {
     for (int i = 0; i < size; ++i) {
         int p = primes[i];
         if (p > n / p) break;
-        if (n % p != 0) continue;
+        // Every remaining prime factor is at least p and at most n.
+        if (n <= sigma + 1) return true;
         if (p > sigma + 1) return false;
+        if (n % p != 0) continue;
         long long factor = 1;
         while (n % p == 0) {
             n /= p;
@@ -50,11 +52,11 @@ std::vector<bool> sieve(int start) {
 }
 
 bool valid(int n) {
-    for (int j = 1; j <= 7; j += 2) {
-        if (j != 3 && (prime(n - j) || prime(n + j))) return false;
-    }
     for (int j = -8; j <= 8; j += 4) {
         if (!practical(n + j)) return false;
+    }
+    for (int j = 1; j <= 7; j += 2) {
+        if (j != 3 && (prime(n - j) || prime(n + j))) return false;
     }
     return true;
 }

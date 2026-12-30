@@ -25,11 +25,15 @@ func practical(n int) bool {
 		if p > n/p {
 			break
 		}
-		if n%p != 0 {
-			continue
+		// Every remaining prime factor is at least p and at most n.
+		if int64(n) <= sigma+1 {
+			return true
 		}
 		if int64(p) > sigma+1 {
 			return false
+		}
+		if n%p != 0 {
+			continue
 		}
 		factor := int64(1)
 		for n%p == 0 {
@@ -67,13 +71,13 @@ func sieve(start int) []bool {
 }
 
 func valid(n int) bool {
-	for _, j := range []int{1, 5, 7} {
-		if prime(n-j) || prime(n+j) {
+	for j := -8; j <= 8; j += 4 {
+		if !practical(n + j) {
 			return false
 		}
 	}
-	for j := -8; j <= 8; j += 4 {
-		if !practical(n + j) {
+	for _, j := range []int{1, 5, 7} {
+		if prime(n-j) || prime(n+j) {
 			return false
 		}
 	}
