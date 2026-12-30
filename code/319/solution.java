@@ -7,6 +7,7 @@ class Solver {
     static final HashMap<Long, Long> memo = new HashMap<>();
 
     static void prepare() {
+        if (prefix[1] != 0) return;
         long two = 1, three = 1;
         for (int i = 1; i <= CUTOFF; ++i) {
             two = 2 * two % MOD;
@@ -32,10 +33,16 @@ class Solver {
         if (memo.containsKey(n)) return memo.get(n);
         // Divide the odd-base geometric sum before reducing modulo MOD.
         long result = (power(3, n + 1, 2 * MOD) + 1) / 2 - power(2, n + 1, MOD);
-        for (long left = 2, right; left <= n; left = right + 1) {
-            long q = n / left;
-            right = n / q;
-            result = (result - (right - left + 1) * total(q)) % MOD;
+        // For k > root, count multiples of d by floor(n/d) - root.
+        long root = (long) Math.sqrt(n);
+        result -= n - root;  // d = 1, U(1) = 1.
+        long previous = 1;
+        for (long d = 2; d <= root; ++d) {
+            long q = n / d;
+            long current = d <= CUTOFF ? prefix[(int) d] : total(d);
+            long head = q <= CUTOFF ? prefix[(int) q] : total(q);
+            result = (result - head - (q - root) * (current - previous)) % MOD;
+            previous = current;
         }
         result = (result + MOD) % MOD;
         memo.put(n, result);

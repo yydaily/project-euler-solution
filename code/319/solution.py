@@ -24,15 +24,15 @@ def count(limit):
         # Sum of 3^i - 2^i for 1 <= i <= n. Divide before reducing mod MOD.
         result = (pow(3, n + 1, 2 * MOD) + 1) // 2 - pow(2, n + 1, MOD)
         root = isqrt(n)
+        # For k > root, count multiples of d by floor(n/d) - root.
+        result -= n - root  # d = 1, U(1) = 1.
+        previous = 1
         for d in range(2, root + 1):
             q = n // d
+            current = prefix[d] if d <= cutoff else total(d)
             result -= prefix[q] if q <= cutoff else total(q)
-        # For d > root the quotients are small. Group equal values.
-        last = n
-        for q in range(1, n // (root + 1) + 1):
-            end = max(root, n // (q + 1))
-            result -= (last - end) * prefix[q]
-            last = end
+            result -= (q - root) * (current - previous)
+            previous = current
         return result % MOD
 
     return total(limit)

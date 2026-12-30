@@ -1,6 +1,9 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"math"
+)
 
 const mod int64 = 1000000000
 const cutoff = 500000
@@ -41,11 +44,15 @@ func solve(limit int64) int64 {
 		}
 		// Divide the odd-base geometric sum before reducing modulo mod.
 		result := (power(3, n+1, 2*mod)+1)/2 - power(2, n+1, mod)
-		for left := int64(2); left <= n; {
-			q := n / left
-			right := n / q
-			result = (result - (right-left+1)*total(q)) % mod
-			left = right + 1
+		// For k > root, count multiples of d by floor(n/d) - root.
+		root := int64(math.Sqrt(float64(n)))
+		result -= n - root // d = 1, U(1) = 1.
+		previous := int64(1)
+		for d := int64(2); d <= root; d++ {
+			q := n / d
+			current := total(d)
+			result = (result - total(q) - (q-root)*(current-previous)) % mod
+			previous = current
 		}
 		result = (result + mod) % mod
 		memo[n] = result
