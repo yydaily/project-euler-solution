@@ -1,29 +1,35 @@
 class Solver {
     static double expected(int m, int n) {
-        int low = n+5, high = m+5, width = high-low+1, rhs = high+1;
-        double[][] a = new double[rhs][rhs+1];
+        int low = n+5, high = m+5, width = high-low+1;
+        // After halving row zero, a[d][r] stores the symmetric entry (d, d-r).
+        double[][] a = new double[high+1][width];
+        double[] rhs = new double[high+1];
         for (int d = 0; d <= high; ++d) {
-            a[d][d] = width*width;
-            a[d][rhs] = width*width*(low+high)/2.0;
-            for (int z = -high; z <= high-d-low; ++z) {
-                int left = Math.max(low, Math.max(low-d, 0)-z);
-                int right = Math.min(high, high-d-z);
-                int ways = Math.max(0, right-left+1);
-                a[d][Math.abs(z)] -= ways;
-                if (z > 0) a[d][rhs] -= z*ways;
+            int t = Math.max(0, width-d);
+            rhs[d] = width*width*(low+high)/2.0 - t*(t*t-1)/6.0;
+            for (int r = 0; r <= d && r < width; ++r) {
+                int j = d-r;
+                int ways = width-d+Math.min(j, low);
+                if (j > 0) ways += Math.max(0, t-j);
+                a[d][r] = -ways;
             }
+            a[d][0] += width*width;
         }
-        // Eliminate every variable except the zero gap.
+        a[0][0] *= 0.5;
+        rhs[0] *= 0.5;
+
+        // Eliminate only the lower triangle inside the band.
         for (int k = high; k > 0; --k) {
-            for (int i = 0; i < k; ++i) {
-                if (a[i][k] == 0) continue;
-                double factor = a[i][k]/a[k][k];
-                for (int j = 0; j < k; ++j)
-                    a[i][j] -= factor*a[k][j];
-                a[i][rhs] -= factor*a[k][rhs];
+            int size = Math.min(k+1, width);
+            for (int r = 1; r < size; ++r) {
+                int i = k-r;
+                double factor = a[k][r]/a[k][0];
+                for (int j = 0; j < size-r; ++j)
+                    a[i][j] -= factor*a[k][r+j];
+                rhs[i] -= factor*rhs[k];
             }
         }
-        return a[0][rhs]/a[0][0] - 5;
+        return rhs[0]/a[0][0] - 5;
     }
 
     static double solve(int limit) {

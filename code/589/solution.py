@@ -6,29 +6,32 @@ from numba import njit
 def expected(m, n):
     low, high = n+5, m+5
     width = high-low+1
-    rhs = high+1
-    a = np.zeros((rhs, rhs+1))
-    for d in range(rhs):
-        a[d, d] = width**2
-        a[d, rhs] = width**2*(low+high)/2
-        for z in range(-high, high-d-low+1):
-            left = max(low, max(low-d, 0)-z)
-            right = min(high, high-d-z)
-            ways = max(0, right-left+1)
-            a[d, abs(z)] -= ways
-            if z > 0:
-                a[d, rhs] -= z*ways
+    # After halving row zero, a[d, r] stores the symmetric entry (d, d-r).
+    a = np.empty((high+1, width))
+    rhs = np.empty(high+1)
+    for d in range(high+1):
+        t = max(0, width-d)
+        rhs[d] = width**2*(low+high)/2 - t*(t*t-1)/6
+        for r in range(min(d+1, width)):
+            j = d-r
+            ways = width-d+min(j, low)
+            if j > 0:
+                ways += max(0, t-j)
+            a[d, r] = -ways
+        a[d, 0] += width**2
+    a[0, 0] *= 0.5
+    rhs[0] *= 0.5
 
-    # Eliminate every variable except the zero gap.
+    # Eliminate only the lower triangle inside the band.
     for k in range(high, 0, -1):
-        for i in range(k):
-            if not a[i, k]:
-                continue
-            factor = a[i, k]/a[k, k]
-            for j in range(k):
-                a[i, j] -= factor*a[k, j]
-            a[i, rhs] -= factor*a[k, rhs]
-    return a[0, rhs]/a[0, 0] - 5
+        size = min(k+1, width)
+        for r in range(1, size):
+            i = k-r
+            factor = a[k, r]/a[k, 0]
+            for j in range(size-r):
+                a[i, j] -= factor*a[k, r+j]
+            rhs[i] -= factor*rhs[k]
+    return rhs[0]/a[0, 0] - 5
 
 
 def solve(k):
