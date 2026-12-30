@@ -4,43 +4,69 @@ import "fmt"
 
 const modulus int = 10000019
 
+func enumerateDigits(weights []int, r int, count []int32) {
+	if len(weights) == 0 {
+		count[r]++
+		return
+	}
+	for d := 0; d < 10; d++ {
+		enumerateDigits(weights[1:], r, count)
+		r += weights[0]
+		if r >= modulus {
+			r -= modulus
+		}
+	}
+}
+
+func histogram(weights []int) []int32 {
+	split := min(7, len(weights))
+	count := make([]int32, modulus)
+	enumerateDigits(weights[:split], 0, count)
+	for _, w := range weights[split:] {
+		next := make([]int32, modulus)
+		copy(next, count)
+		shift := 0
+		for d := 1; d < 10; d++ {
+			shift = (shift + w) % modulus
+			// Split the cyclic shift into two sequential reads.
+			for r := 0; r < shift; r++ {
+				next[r] += count[r+modulus-shift]
+			}
+			for r := shift; r < modulus; r++ {
+				next[r] += count[r-shift]
+			}
+		}
+		count = next
+	}
+	return count
+}
+
 func divisible(length int) int64 {
 	ten := make([]int, length)
 	ten[0] = 1
 	for i := 1; i < length; i++ {
 		ten[i] = ten[i-1] * 10 % modulus
 	}
-	ways := make([]int64, modulus)
-	next := make([]int64, modulus)
-	ways[0] = 1
-	for i := 0; i < (length+1)/2; i++ {
+	weights := make([]int, (length+1)/2)
+	mid := len(weights) / 2
+	for i := range weights {
 		j := length - 1 - i
-		weight := ten[i]
+		w := ten[i]
 		if i != j {
-			weight = (weight + ten[j]) % modulus
+			w = (w + ten[j]) % modulus
 		}
-		// 沿余数环移动一个权重，长度为 10 的窗口对应数字 0 至 9。
-		add := 0
-		remove := (modulus - (10*weight)%modulus) % modulus
-		var window int64 = 0
-		for digit := 1; digit < 11; digit++ {
-			window += ways[(modulus-(digit*weight)%modulus)%modulus]
+		if i >= mid {
+			w = (modulus - w) % modulus
 		}
-		for k := 0; k < modulus; k++ {
-			window += ways[add] - ways[remove]
-			next[add] = window
-			add += weight
-			remove += weight
-			if add >= modulus {
-				add -= modulus
-			}
-			if remove >= modulus {
-				remove -= modulus
-			}
-		}
-		ways, next = next, ways
+		weights[i] = w
 	}
-	return ways[0]
+	left := histogram(weights[:mid])
+	right := histogram(weights[mid:])
+	var total int64
+	for r, v := range left {
+		total += int64(v) * int64(right[r])
+	}
+	return total
 }
 
 func main() {
