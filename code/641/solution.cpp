@@ -28,7 +28,8 @@ long long root(long long x) {
 }
 
 long long solve(long long bound) {
-    std::vector<int> mu(LIMIT+1, 1), positive(LIMIT+1);
+    std::vector<signed char> mu(LIMIT+1, 1);
+    int positive = 0, hi = LIMIT;
 
     std::vector<bool> composite(LIMIT+1);
     for (int p = 2; p <= LIMIT; ++p) {
@@ -42,13 +43,16 @@ long long solve(long long bound) {
     }
     for (int i = 1; i <= LIMIT; ++i) {
         prefix[i] = prefix[i-1]+mu[i];
-        positive[i] = positive[i-1]+(mu[i] == 1 ? 1 : 0);
+        if (mu[i] == 1) positive++;
     }
     long long total = 0;
     for (long long a = 1; a*a*a <= bound; ++a) {
         long long x = root(bound/(a*a*a));
-        if (x <= LIMIT) total += positive[(int)x];
-        else {
+        if (x <= LIMIT) {
+            // The requested upper bounds decrease with a.
+            while (hi > x) if (mu[hi--] == 1) positive--;
+            total += positive;
+        } else {
             long long free = 0;
             for (int d = 1; d*d <= x; ++d) free += mu[d]*(x/(d*d));
             total += (free+mertens(x))/2;
