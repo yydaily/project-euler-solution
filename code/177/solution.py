@@ -1,18 +1,6 @@
 from math import log, radians, sin
 
 
-def canonical(t, a, b, c, d):
-    u = 180 - t
-    angles = (a, b, c, d)
-    mirror = (u - a, t - d, u - c, t - b)
-    # An odd rotation preserves the chosen intersection angle only at 90 degrees.
-    for shift in range(0, 4, 1 if t == 90 else 2):
-        for order in (angles, mirror):
-            if order[shift:] + order[:shift] < angles:
-                return False
-    return True
-
-
 def count():
     tolerance = 1e-13
     # log(sin(a) / sin(s-a)) for a triangle with base angles a and s-a.
@@ -22,20 +10,25 @@ def count():
         u = 180 - t
         left = [logs[a] - logs[u - a] for a in range(1, u)]
         right = [logs[b] - logs[t - b] for b in range(1, t)]
-        pairs = sorted((x + y, a, b) for a, x in enumerate(left, 1)
-                       for b, y in enumerate(right, 1))
+        values = sorted(x + y for x in left for y in right)
 
-        # Both paths from A to C must give the same log(OC/OA).
-        start = 0
-        for value, a, b in pairs:
-            while value - pairs[start][0] > tolerance:
+        # Count fixed labelings under the identity and half-turn.
+        fixed = start = 0
+        for i, value in enumerate(values):
+            while value - values[start] > tolerance:
                 start += 1
-            j = start
-            while j < len(pairs) and pairs[j][0] - value <= tolerance:
-                _, x, y = pairs[j]
-                if canonical(t, a, b, u - x, t - y):
-                    total += 1
-                j += 1
+            fixed += 1 + 2 * (i - start)
+            if abs(2 * value) <= tolerance:
+                fixed += 1
+
+        # Two reflections are possible for even t. Right angles allow four more symmetries.
+        if t % 2 == 0:
+            fixed += (u - 1) + (t - 1)
+        if t == 90:
+            fixed += 2 + 2 * len(values)
+            total += fixed // 8
+        else:
+            total += fixed // 4
     return total
 
 
