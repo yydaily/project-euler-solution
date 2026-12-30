@@ -12,18 +12,16 @@ class Solver {
     }
 
     static long solve(int n) {
-        long[] inv = new long[n+1];
-        inv[1] = 1;
-        long sum = 0;
+        long numerator = 0, denominator = 1;
         for (int k = 2; k <= n; k++) {
-            // MOD = q*k+r gives inv(k) = -q*inv(r) modulo MOD.
-            inv[k] = MOD-MOD/k*inv[(int)(MOD%k)]%MOD;
-            long a = (MOD+1-(long)k*k%MOD)%MOD;
-            long factor = inv[k]*inv[k]%MOD;
-            long series = a*(MOD+1-power(a,n))%MOD;
-            sum = (sum+series*factor)%MOD;
+            long square = (long)k*k % MOD;
+            long a = (MOD+1-square) % MOD;
+            long term = a*(MOD+1-power(a,n)) % MOD;
+            // Add term / square using a running common denominator.
+            numerator = (numerator*square + denominator*term) % MOD;
+            denominator = denominator*square % MOD;
         }
-        return sum;
+        return numerator*power(denominator, (int)(MOD-2)) % MOD;
     }
 
     public static void main(String[] args) {

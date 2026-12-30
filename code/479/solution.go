@@ -17,18 +17,16 @@ func power(a, n int64) int64 {
 }
 
 func solve(n int64) int64 {
-	inv := make([]int64, n+1)
-	inv[1] = 1
-	var sum int64
+	numerator, denominator := int64(0), int64(1)
 	for k := int64(2); k <= n; k++ {
-		// mod = q*k+r gives inv(k) = -q*inv(r) modulo mod.
-		inv[k] = mod - mod/k*inv[mod%k]%mod
-		a := (mod + 1 - k*k%mod) % mod
-		factor := inv[k] * inv[k] % mod
-		series := a * (mod + 1 - power(a, n)) % mod
-		sum = (sum + series*factor) % mod
+		square := k * k % mod
+		a := (mod + 1 - square) % mod
+		term := a * (mod + 1 - power(a, n)) % mod
+		// Add term / square using a running common denominator.
+		numerator = (numerator*square + denominator*term) % mod
+		denominator = denominator * square % mod
 	}
-	return sum
+	return numerator * power(denominator, mod-2) % mod
 }
 
 func main() { fmt.Println(solve(1000000)) }
