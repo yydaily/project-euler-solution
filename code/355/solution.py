@@ -2,37 +2,35 @@ from math import isqrt
 
 
 def solve(n):
-    factor = [0] * (n + 1)
+    composite = bytearray(n + 1)
+    large = []
     base = [0] * (n + 1)
     edges = {}
     root = isqrt(n)
     for p in range(2, n + 1):
-        if factor[p]:
+        if composite[p]:
             continue
-        for j in range(p, n + 1, p):
-            factor[j] = p
+        if p <= root:
+            composite[p*p::p] = bytes([1]) * ((n - p*p) // p + 1)
         power = p
         while power * p <= n:
             power *= p
         base[p] = power
         if p <= root:
             edges[p] = {p: 0}  # Private dummy column for an unused row.
+        else:
+            large.append(p)
 
-    def support(x):
-        while x > 1:
-            p = factor[x]
-            yield p
-            while x % p == 0:
-                x //= p
-
-    for x in range(2, n + 1):
-        q = factor[x]
-        if q > root and 1 < x // q <= root:
-            p = factor[x // q]
-            if all(t == p for t in support(x // q)):
-                gain = x - base[p] - q
-                if gain > 0:
-                    edges[p][q] = gain
+    for p, adj in edges.items():
+        for q in large:
+            x = p * q
+            if x > n:
+                break
+            while x * p <= n:
+                x *= p
+            gain = x - base[p] - q
+            if gain > 0:
+                adj[q] = gain
 
     # Sparse Hungarian algorithm. Prices give a certificate for all supports.
     price = [0] * (n + 1)
@@ -64,9 +62,15 @@ def solve(n):
     total = 1 + sum(base) + sum(edges[p][q] for q, p in enumerate(owner) if q and p)
     for p in row:
         price[p] = row[p]
-    budget = [a + b for a, b in zip(base, price)]
-    if total != 1 + sum(budget[1:]) or any(
-            sum(budget[p] for p in support(x)) < x for x in range(2, n + 1)):
+    # Each distinct prime contributes once to every multiple, including its powers.
+    budget = [0] * (n + 1)
+    upper = 1
+    for p in list(edges) + large:
+        value = base[p] + price[p]
+        upper += value
+        for x in range(p, n + 1, p):
+            budget[x] += value
+    if total != upper or any(budget[x] < x for x in range(2, n + 1)):
         raise ValueError("Matching does not certify this bound")
     return total
 
