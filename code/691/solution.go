@@ -7,9 +7,9 @@ import (
 
 func solve(n int) int64 {
 	capacity := 2*n + 1
-	length, link, occ := make([]int32, capacity), make([]int32, capacity), make([]int32, capacity)
+	length, link := make([]int32, capacity), make([]int32, capacity)
 	zero, one := make([]int32, capacity), make([]int32, capacity)
-	last, size := int32(1), int32(1)
+	last, size := int32(1), int32(n+1)
 	rem := 0
 	for i := 0; i < n; i++ {
 		rem += 9227465
@@ -23,10 +23,8 @@ func solve(n int) int64 {
 			edge = one
 		}
 		p := last
-		size++
-		cur := size
+		cur := int32(i + 2)
 		length[cur] = length[last] + 1
-		occ[cur] = 1
 		for p != 0 && edge[p] == 0 {
 			edge[p] = cur
 			p = link[p]
@@ -52,29 +50,29 @@ func solve(n int) int64 {
 		}
 		last = cur
 	}
-	// Reuse transitions for child counts and a leaf queue.
-	clear(zero)
-	best := make([]int32, n+1)
+	// Prefix states are 2..n+1. All subsequent states are clones.
+	degree, occ := zero, one
+	clear(degree)
+	clear(occ)
 	for i := int32(2); i <= size; i++ {
-		zero[link[i]]++
-	}
-	tail := 0
-	for i := int32(2); i <= size; i++ {
-		if zero[i] == 0 {
-			one[tail] = i
-			tail++
+		degree[link[i]]++
+		if i <= int32(n+1) {
+			occ[i] = 1
 		}
 	}
-	for i := 0; i < tail; i++ {
-		v := one[i]
-		p := link[v]
+	for i := int32(2); i <= size; i++ {
+		for v := i; v != 1 && degree[v] == 0; {
+			degree[v] = -1
+			p := link[v]
+			occ[p] += occ[v]
+			degree[p]--
+			v = p
+		}
+	}
+	best := degree[:n+1]
+	clear(best)
+	for v := int32(2); v <= size; v++ {
 		best[occ[v]] = max(best[occ[v]], length[v])
-		occ[p] += occ[v]
-		zero[p]--
-		if zero[p] == 0 && p != 1 {
-			one[tail] = p
-			tail++
-		}
 	}
 	var ans int64
 	var longest int32
