@@ -1,62 +1,68 @@
+#include <array>
 #include <iostream>
 #include <vector>
 
-const int D = 121;
+const int D = 8;
 const long long MOD = 1000000000;
 using Matrix = std::vector<std::vector<long long>>;
+using Cubic = std::array<std::array<std::array<long long, D>, D>, D>;
+
 Matrix multiply(const Matrix& a, const Matrix& b) {
     int cols = b[0].size();
     Matrix result(D, std::vector<long long>(cols));
-    // Eight products of residues fit in a signed 64-bit accumulator.
-    for (int i = 0; i < D; i++) {
-        for (int k = 0; k < D; k++) {
-            for (int j = 0; j < cols; j++)
-                result[i][j] += a[i][k]*b[k][j];
-            if (k%8 == 7 || k == D-1)
-                for (int j = 0; j < cols; j++) result[i][j] %= MOD;
+    for (int i = 0; i < D; i++)
+        for (int j = 0; j < cols; j++) {
+            // Eight products of residues fit in a signed 64-bit accumulator.
+            for (int k = 0; k < D; k++) result[i][j] += a[i][k]*b[k][j];
+            result[i][j] %= MOD;
         }
-    }
+    return result;
+}
+
+// Substitute the last factor and move it to the front.
+Cubic substitute(const Cubic& coeff, const Matrix& mat) {
+    Cubic result{};
+    for (int i = 0; i < D; i++)
+        for (int j = 0; j < D; j++)
+            for (int r = 0; r < D; r++) {
+                long long sum = 0;
+                for (int k = 0; k < D; k++) sum += coeff[i][j][k]*mat[k][r];
+                result[r][i][j] = sum%MOD;
+            }
     return result;
 }
 
 long long solve(long long limit) {
     int initial[] = {1,1,1,2,6,14,28,56};
-    // The eight-term recurrence comes from the three-stone frontier.
-    int coeff[] = {-1,-1,0,1,1,2,-1,2};
-    int form[8][8] = {};
-    for (int i = 0; i < 7; i++) form[i][i+1] = 1;
-    for (int i = 0; i < 8; i++) form[7][i] = coeff[i];
+    Matrix step(D, std::vector<long long>(D)), mat = step;
+    for (int i = 0; i < D-1; i++) step[i][i+1] = 1;
+    step[7] = {MOD-1,MOD-1,0,1,1,2,MOD-1,2};
+    for (int i = 0; i < D; i++) mat[i][i] = 1;
+    Cubic coeff{};
 
-    Matrix mat(D, std::vector<long long>(D)), state(D, std::vector<long long>(1));
-    mat[0][0] = mat[0][1] = 1; // accumulate the first cube
-    int id[8][8][8];
-    int count = 0;
-    for (int i = 0; i < 8; i++)
-        for (int j = i; j < 8; j++)
-            for (int k = j; k < 8; k++) {
-                id[i][j][k] = id[i][k][j] = id[j][i][k] = ++count;
-                id[j][k][i] = id[k][i][j] = id[k][j][i] = count;
-                state[count][0] = initial[i]*initial[j]*initial[k];
-            }
-
-    // Expand the product of three linear forms in the cubic basis.
-    for (int i = 0; i < 8; i++)
-        for (int j = i; j < 8; j++)
-            for (int k = j; k < 8; k++) {
-                auto& row = mat[id[i][j][k]];
-                for (int a = 0; a < 8; a++)
-                    for (int b = 0; b < 8; b++)
-                        for (int c = 0; c < 8; c++)
-                            row[id[a][b][c]] += form[i][a]*form[j][b]*form[k][c];
-                for (int col = 1; col < D; col++)
-                    if (row[col] < 0) row[col] += MOD;
-            }
-
-    for (; limit > 0; limit >>= 1) {
-        if ((limit&1) != 0) state = multiply(mat, state);
-        if (limit > 1) mat = multiply(mat, mat);
+    long long bit = 1;
+    while (bit <= limit/2) bit <<= 1;
+    for (; bit; bit >>= 1) {
+        // Two equal blocks contribute P(x) + P(mat*x).
+        Cubic shifted = coeff;
+        for (int t = 0; t < 3; t++) shifted = substitute(shifted, mat);
+        mat = multiply(mat, mat);
+        for (int i = 0; i < D; i++)
+            for (int j = 0; j < D; j++)
+                for (int k = 0; k < D; k++) {
+                    long long sum = coeff[i][j][k]+shifted[i][j][k];
+                    if (limit&bit) sum += mat[0][i]*mat[0][j]%MOD*mat[0][k];
+                    coeff[i][j][k] = sum%MOD;
+                }
+        if (limit&bit) mat = multiply(step, mat);
     }
-    return state[0][0];
+
+    long long total = 0;
+    for (int i = 0; i < D; i++)
+        for (int j = 0; j < D; j++)
+            for (int k = 0; k < D; k++)
+                total += coeff[i][j][k]*initial[i]*initial[j]*initial[k];
+    return total%MOD;
 }
 
 int main() {
