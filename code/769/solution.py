@@ -15,17 +15,32 @@ def count(bound, special, mu):
     total = 0
     # On the special branch 5q-2p is a positive multiple of 13.
     first = 9 if special else 1
-    for d in range(1, root(bound//(2*first*first))+1):
+    end = root(50*bound//(133*first*first))
+    next_q = first
+    prefix = 0
+    for d in range(end, 0, -1):
         if mu[d] == 0 or (special and d % 13 == 0):
             continue
         limit = bound // (d*d)
-        subtotal = 0
-        for q in range(first, root(limit//2)+1):
+        # Rows with 13*q*q <= 4*limit remain complete as d decreases.
+        full = root(4*limit//13)
+        while next_q <= full:
+            q = next_q
+            next_q += 1
             if special and q % 13 == 0:
                 continue
             lo = root(3*q*q)
-            disc = 13*q*q - 4*limit
-            gap = 1 if disc <= 0 else 1 + root(disc-1)
+            hi = (5*q-1)//2
+            if special:
+                prefix += (hi+4*q)//13 - (lo+4*q)//13
+            else:
+                prefix += hi-lo
+        subtotal = prefix
+        for q in range(next_q, root(50*limit//133)+1):
+            if special and q % 13 == 0:
+                continue
+            lo = root(3*q*q)
+            gap = 1 + root(13*q*q - 4*limit - 1)
             hi = (5*q-gap)//2
             if hi <= lo:
                 continue
