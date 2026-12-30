@@ -6,7 +6,10 @@ func main() {
 	const side = 30
 	const cells = side * side
 	neighbors := make([][]int, cells)
+	var groups [2][]int
 	for i := range neighbors {
+		color := (i/side + i%side) % 2
+		groups[color] = append(groups[color], i)
 		if i >= side {
 			neighbors[i] = append(neighbors[i], i-side)
 		}
@@ -25,21 +28,24 @@ func main() {
 	for r := 0; r < side/2; r++ {
 		for c := 0; c <= r; c++ {
 			// prob[i] is the chance to reach this target starting from i.
-			prob, next := make([]float64, cells), make([]float64, cells)
+			prob := make([]float64, cells)
+			color := (r + c) % 2
 			prob[r*side+c] = 1
 			for step := 0; step < 50; step++ {
-				for i, adj := range neighbors {
+				// Each update reads only the opposite color.
+				color ^= 1
+				for _, i := range groups[color] {
+					adj := neighbors[i]
 					sum := 0.0
 					for _, j := range adj {
 						sum += prob[j]
 					}
-					next[i] = sum / float64(len(adj))
+					prob[i] = sum / float64(len(adj))
 				}
-				prob, next = next, prob
 			}
 			empty := 1.0
-			for _, p := range prob {
-				empty *= 1 - p
+			for _, i := range groups[color] {
+				empty *= 1 - prob[i]
 			}
 			if r == c {
 				expected += 4 * empty

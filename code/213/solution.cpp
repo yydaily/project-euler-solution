@@ -6,7 +6,9 @@
 int main() {
     constexpr int side = 30, cells = side * side;
     std::array<std::vector<int>, cells> neighbors;
+    std::array<std::vector<int>, 2> groups;
     for (int i = 0; i < cells; ++i) {
+        groups[(i / side + i % side) % 2].push_back(i);
         if (i >= side) neighbors[i].push_back(i - side);
         if (i + side < cells) neighbors[i].push_back(i + side);
         if (i % side > 0) neighbors[i].push_back(i - 1);
@@ -18,18 +20,20 @@ int main() {
     for (int r = 0; r < side / 2; ++r) {
         for (int c = 0; c <= r; ++c) {
             // prob[i] is the chance to reach this target starting from i.
-            std::array<double, cells> prob{}, next{};
+            std::array<double, cells> prob{};
+            int color = (r + c) % 2;
             prob[r * side + c] = 1;
             for (int step = 0; step < 50; ++step) {
-                for (int i = 0; i < cells; ++i) {
+                // Each update reads only the opposite color.
+                color ^= 1;
+                for (int i : groups[color]) {
                     double sum = 0;
                     for (int j : neighbors[i]) sum += prob[j];
-                    next[i] = sum / neighbors[i].size();
+                    prob[i] = sum / neighbors[i].size();
                 }
-                prob.swap(next);
             }
             double empty = 1;
-            for (double p : prob) empty *= 1 - p;
+            for (int i : groups[color]) empty *= 1 - prob[i];
             expected += (r == c ? 4 : 8) * empty;
         }
     }
