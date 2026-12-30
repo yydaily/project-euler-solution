@@ -1,8 +1,7 @@
-import java.util.HashMap;
-import java.util.Map;
-
 class Solver {
     static int grids(int s) {
+        if (s > 18) return grids(36 - s);
+        final int base = 19, stride = base * base;
         // Three columns suffice. The final two fields are the diagonals.
         int[] outer = new int[1000], inner = new int[1000];
         int rows = 0;
@@ -11,25 +10,33 @@ class Solver {
                 for (int c = 0; c <= 9; ++c) {
                     int d = s - a - b - c;
                     if (d < 0 || d > 9) continue;
-                    int columns = (a << 24) | (b << 18) | (c << 12);
-                    outer[rows] = columns | (a << 6) | d;
-                    inner[rows] = columns | (b << 6) | c;
+                    int columns = ((a * base + b) * base + c) * stride;
+                    outer[rows] = columns + a * base + d;
+                    inner[rows] = columns + b * base + c;
                     ++rows;
                 }
             }
         }
 
-        Map<Integer, Integer> counts = new HashMap<>();
+        // Fixing the five sums and the top-left cell determines both rows.
+        byte[] counts = new byte[stride * stride * base];
         for (int i = 0; i < rows; ++i) {
-            for (int j = 0; j < rows; ++j) counts.merge(outer[i] + inner[j], 1, Integer::sum);
+            for (int j = 0; j < rows; ++j) ++counts[outer[i] + inner[j]];
         }
         int target = 0, total = 0;
-        for (int i = 0; i < 5; ++i) target = target * 64 + s;
-        for (var entry : counts.entrySet()) {
-            // Reflect the lower half vertically, swapping diagonal contributions.
-            int key = entry.getKey();
-            int flipped = (key & ~4095) | ((key & 63) << 6) | ((key >> 6) & 63);
-            total += entry.getValue() * counts.getOrDefault(target - flipped, 0);
+        for (int i = 0; i < 5; ++i) target = target * base + s;
+        // Only query fields in [0, s] so subtraction cannot borrow.
+        for (int x = 0; x <= s; ++x) {
+            for (int y = 0; y <= s; ++y) {
+                for (int z = 0; z <= s; ++z) {
+                    int col = ((x * base + y) * base + z) * stride;
+                    for (int p = 0; p <= s; ++p) {
+                        for (int q = 0; q <= s; ++q) {
+                            total += counts[col + p * base + q] * counts[target - col - q * base - p];
+                        }
+                    }
+                }
+            }
         }
         return total;
     }
