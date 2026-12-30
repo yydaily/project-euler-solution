@@ -2,9 +2,12 @@ def expected(n):
     s = str(n)
     # At the first match, exactly the matching prefixes survive as suffixes.
     total = 10**len(s) - len(s) + 1
-    for j in range(1, len(s)):
-        if s.endswith(s[:j]):
-            total += 10**j
+    # A proper suffix can match only if it starts with the first digit.
+    start = s.find(s[0], 1)
+    while start != -1:
+        if s.startswith(s[start:]):
+            total += 10**(len(s) - start)
+        start = s.find(s[0], start + 1)
     return total
 
 
