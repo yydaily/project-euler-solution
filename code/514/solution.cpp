@@ -22,18 +22,22 @@ double expected(int n) {
             span[k] += (1-empty[j])*(1-empty[k-j]);
 
     double area = 0;
-    std::vector<int> counts(2*n*n+1);
+    std::vector<int> counts(n*n+1);
     for (int u = 1; u <= n; ++u) {
-        for (int v = 0; v <= n; ++v) {
+        for (int v = 0; v <= u; ++v) {
             if (gcd(u,v) != 1) continue;
-            // Bin grid points by their line parallel to (u,v).
-            for (int y = 0; y <= n; ++y)
-                for (int x = 0; x <= n; ++x)
-                    ++counts[u*y + v*(n-x)];
+            // Pair opposite lines i and height-i, and swap u and v.
+            int height = (u+v)*n, factor = v > 0 && v < u ? 2 : 1;
+            for (int y = 0; y <= n && 2*u*y < height; ++y)
+                for (int x = 0; x <= n && 2*(u*y+v*x) < height; ++x)
+                    ++counts[u*y+v*x];
             int below = 0;
-            for (int i = 0; i <= (u+v)*n; ++i) {
+            for (int i = 0; 2*i < height; ++i) {
                 int k = counts[i];
-                if (k >= 2) area += ((u+v)*n-2*i)*empty[below]*span[k];
+                if (k >= 2) {
+                    int above = size*size-below-k;
+                    area += factor*(height-2*i)*(empty[below]-empty[above])*span[k];
+                }
                 below += k;
                 counts[i] = 0;
             }
