@@ -15,8 +15,10 @@ def flatter(dx, dy, width, rise):
 @njit
 def count(peaks):
     n = len(peaks) // 2
+    if n < 2:
+        return 0
     x = np.zeros(n, np.int64)
-    y = np.zeros(n, np.int64)
+    y = np.zeros(n, np.int32)
     start = np.zeros(n + 1, np.int32)
     visible = np.empty(8*n, np.int32)
     size = 0
@@ -25,27 +27,31 @@ def count(peaks):
         x[i] = x[i-1] + up + down
         y[i] = y[i-1] + up - down
         j = i - 1
-        while True:
+        # The first entry of every nonempty list is implicit.
+        while j > 0:
+            width, rise = x[i] - x[j], y[i] - y[j]
+            if flatter(x[j]-x[j-1], y[j]-y[j-1], width, rise):
+                j -= 1
+            else:
+                lo, hi = start[j], start[j+1]
+                while lo < hi:
+                    mid = (lo + hi) // 2
+                    k = visible[mid]
+                    if flatter(x[j]-x[k], y[j]-y[k], width, rise):
+                        hi = mid
+                    else:
+                        lo = mid + 1
+                if lo == start[j+1]:
+                    break
+                j = visible[lo]
             if size == len(visible):
                 more = np.empty(2*size, np.int32)
                 more[:size] = visible
                 visible = more
             visible[size] = j
             size += 1
-            lo, hi = start[j], start[j+1]
-            width, rise = x[i] - x[j], y[i] - y[j]
-            while lo < hi:
-                mid = (lo + hi) // 2
-                k = visible[mid]
-                if flatter(x[j]-x[k], y[j]-y[k], width, rise):
-                    hi = mid
-                else:
-                    lo = mid + 1
-            if lo == start[j+1]:
-                break
-            j = visible[lo]
         start[i+1] = size
-    return size
+    return size + n - 1
 
 
 def solve(n):
@@ -55,9 +61,10 @@ def solve(n):
     for p in range(3, int(limit**0.5)+1, 2):
         if sieve[p//2]:
             sieve[p*p//2::p] = False
-    primes = np.empty(2*n, np.int64)
+    primes = np.empty(2*n, np.int32)
     primes[0] = 2
     primes[1:] = 2*np.flatnonzero(sieve)[:2*n-1] + 1
+    del sieve
     return count(primes)
 
 
