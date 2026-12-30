@@ -4,6 +4,20 @@ import numpy as np
 PI = 3141592653589793238
 
 
+def pairs(v, lo, hi):
+    starts = np.maximum(np.arange(len(v)), np.searchsorted(v, lo-v))
+    ends = np.searchsorted(v, hi-v, side="right")
+    counts = np.maximum(ends-starts, 0)
+    sums = np.empty(counts.sum(), dtype=np.int64)
+    pos = 0
+    for i in np.flatnonzero(counts):
+        size = counts[i]
+        sums[pos:pos+size] = v[i]+v[starts[i]:ends[i]]
+        pos += size
+    sums.sort()
+    return sums
+
+
 def solve(n):
     values = [0]
     with localcontext() as ctx:
@@ -11,29 +25,26 @@ def solve(n):
         while values[-1] <= PI:
             values.append(int(((Decimal(len(values))/n).exp()-1)*10**18))
     v = np.array(values, dtype=np.int64)
-    # The first single term above pi already gives a feasible upper bound.
-    ends = np.searchsorted(v, v[-1]-v, side="right")
-    size = np.maximum(ends-np.arange(len(v)), 0).sum()
-    sums = np.empty(size, dtype=np.int64)
-    pos = 0
-    for i, end in enumerate(ends):
-        if end <= i:
-            break
-        sums[pos:pos+end-i] = v[i]+v[i:end]
-        pos += end-i
-    sums.sort()
-
-    best = PI
-    for start in range(0, sums.searchsorted(PI//2, side="right"), 250000):
-        block = sums[start:start+250000]
-        target = PI-block
-        idx = sums.searchsorted(target).clip(1, len(sums)-1)
-        for j in (idx, idx-1):
-            errors = np.abs(sums[j]-target)
+    limit = values[-1]
+    best, left, right = limit-PI, 0, limit
+    # Only the smaller pair needs to be partitioned.
+    step = limit//2//(1+n//160)+1
+    for lo in range(0, limit//2+1, step):
+        hi = min(limit//2, lo+step-1)
+        a = pairs(v, lo, hi)
+        b = pairs(v, PI-hi-best, PI-lo+best)
+        if not len(a) or not len(b):
+            continue
+        target = PI-a
+        idx = b.searchsorted(target)
+        for j in (idx.clip(max=len(b)-1), (idx-1).clip(min=0)):
+            errors = np.abs(b[j]-target)
             k = errors.argmin()
             if errors[k] < best:
-                best = errors[k]
-                left, right = block[k], sums[j[k]]
+                best = int(errors[k])
+                left, right = int(a[k]), int(b[j[k]])
+        if not best:
+            break
 
     def squares(total):
         j = len(values)-1
