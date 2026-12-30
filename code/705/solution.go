@@ -2,15 +2,17 @@ package main
 
 import (
 	"fmt"
+	"math"
 )
 
 func solve(n int) int64 {
 	const mod, inverse144 int64 = 1000000007, 506944448
-	composite := make([]bool, n)
-	for p := 2; p*p < n; p++ {
-		if !composite[p] {
-			for j := p * p; j < n; j += p {
-				composite[j] = true
+	root := int(math.Sqrt(float64(n)))
+	small := make([]bool, root+1)
+	for p := 2; p*p <= root; p++ {
+		if !small[p] {
+			for j := p * p; j <= root; j += p {
+				small[j] = true
 			}
 		}
 	}
@@ -35,21 +37,46 @@ func solve(n int) int64 {
 			}
 		}
 	}
-	var ways, scaled int64 = 1, 0
-	for p := n - 1; p >= 2; p-- {
-		if composite[p] {
-			continue
-		}
-		for x := p; x > 0; x /= 10 {
-			d := x % 10
-			if d == 0 {
+	size := max(65536, root)
+	composite := make([]bool, size)
+	var scaled int64
+	for high := n; high > 2; high -= size {
+		low := max(2, high-size)
+		length := high - low
+		clear(composite[:length])
+		for p := 2; p*p < high; p++ {
+			if small[p] {
 				continue
 			}
-			for b := 1; b <= 9; b++ {
-				scaled += weight[d][b] * right[b]
+			start := max(p*p-low, (p-low%p)%p)
+			for j := start; j < length; j += p {
+				composite[j] = true
 			}
-			right[d]++
-			ways = ways * choices[d] % mod
+		}
+		for k := length - 1; k >= 0; k-- {
+			if composite[k] {
+				continue
+			}
+			for x := low + k; x > 0; x /= 10 {
+				d := x % 10
+				if d == 0 {
+					continue
+				}
+				for b := 1; b <= 9; b++ {
+					scaled += weight[d][b] * right[b]
+				}
+				right[d]++
+			}
+		}
+	}
+	ways := int64(1)
+	for d := 1; d <= 9; d++ {
+		value := choices[d]
+		for count := right[d]; count > 0; count /= 2 {
+			if count%2 == 1 {
+				ways = ways * value % mod
+			}
+			value = value * value % mod
 		}
 	}
 	return scaled % mod * ways % mod * inverse144 % mod
