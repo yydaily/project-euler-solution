@@ -10,11 +10,14 @@ class Solver {
 
     static long axes(long limit) {
         long total = 0;
-        for (long r = 3; r <= limit; r++) {
-            long half = (r - 1) / 2, step = r & -r;
-            long s = step * triangle(half / step);
-            total += 4 * r * half - 2 * s;
-            if (step > 1) total -= 4 * (step / 2 * triangle(half / (step / 2)) - s);
+        // Group R = q*(2*j+1) by its largest power-of-two divisor q.
+        for (long q = 1; q <= limit; q *= 2) {
+            long n = (limit / q - 1) / 2, h = (q - 1) / 2;
+            long linear = triangle(n);
+            long square = n * (n + 1) * (2 * n + 1) / 6;
+            long base = q * (2 * square + linear) + h * (2 * linear + n + 1);
+            total += 4 * q * base - q * (square + linear);
+            if (q > 1) total -= 2 * q * square;
         }
         return total;
     }

@@ -6,12 +6,15 @@ func triangle(n int64) int64 { return n * (n + 1) / 2 }
 
 func axes(limit int64) int64 {
 	var total int64
-	for r := int64(3); r <= limit; r++ {
-		half, step := (r-1)/2, r&-r
-		s := step * triangle(half/step)
-		total += 4*r*half - 2*s
-		if step > 1 {
-			total -= 4 * (step/2*triangle(half/(step/2)) - s)
+	// Group R = q*(2*j+1) by its largest power-of-two divisor q.
+	for q := int64(1); q <= limit; q *= 2 {
+		n, h := (limit/q-1)/2, (q-1)/2
+		linear := triangle(n)
+		square := n * (n + 1) * (2*n + 1) / 6
+		base := q*(2*square+linear) + h*(2*linear+n+1)
+		total += 4*q*base - q*(square+linear)
+		if q > 1 {
+			total -= 2 * q * square
 		}
 	}
 	return total
