@@ -25,6 +25,8 @@ int main() {
     int last = (int) (n / (limit + 1));
     std::vector<int> large(last + 1);
     for (int i = last; i >= 1; i--) {
+        // Starting at i = 1, only coprime multipliers d lead to i*d.
+        if (prefix[i] == prefix[i - 1]) continue;
         long long x = n / i;
         long long value = (x % (2 * mod)) * ((x + 1) % (2 * mod)) / 2 % mod;
         long long previous = 1;
@@ -32,6 +34,7 @@ int main() {
             long long q = x / d;
             end = x / q;
             long long count = end / k * prefix[k] + prefix[(int) (end % k)];
+            if (count == previous) continue;
             long long sub = q <= limit ? small[(int) q] : large[(int) (n / q)];
             value -= (count - previous) % mod * sub % mod;
             previous = count;
