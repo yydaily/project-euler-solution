@@ -9,10 +9,11 @@ func solve(limit int) float64 {
 	// Duval's enumeration, with 0 denoting the positive inverse.
 	word := make([]int, limit)
 	size := 1
+	// Consecutive Lyndon words often share a long prefix.
+	x := 0.0
 	total, err := 0.0, 0.0
 	for size > 0 {
 		if size > 1 {
-			x := 0.0
 			for {
 				old := x
 				for j := size - 1; j >= 0; j-- {

@@ -9,10 +9,11 @@ def solve(limit):
     # Duval's enumeration, with 0 denoting the positive inverse.
     word = np.zeros(limit, dtype=np.int32)
     size = 1
+    # Consecutive Lyndon words often share a long prefix.
+    x = 0.0
     total = error = 0.0
     while size:
         if size > 1:
-            x = 0.0
             while True:
                 old = x
                 for j in range(size - 1, -1, -1):
