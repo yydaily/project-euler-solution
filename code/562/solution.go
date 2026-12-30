@@ -33,26 +33,54 @@ func inverse(x, y int64) int64 {
 	}
 	return (a + mod) % mod
 }
+func isqrt(x int64) int64 {
+	y := int64(math.Sqrt(float64(x)))
+	if y*y > x {
+		return y - 1
+	}
+	if (y+1)*(y+1) <= x {
+		return y + 1
+	}
+	return y
+}
 func solve(r int64) int64 {
 	cap := 4 * r * r
 	best, projection := cap-min(10000, 4*r-2), cap
 	var side1, side2 int64
-	for x := int64(1); 2*x*x <= cap; x++ {
-		for y := int64(math.Sqrt(float64(cap - x*x))); y >= x; y-- {
-			length := x*x + y*y
-			if length < best {
-				break
-			}
-			v := inverse(x, y)
-			if v < 0 || !fits(x, y, cap-length) {
+	gap, maxX := cap-best, isqrt(cap/2)
+	// For a possible doubled midpoint (a,-b), bound t = b*x+a*y first.
+	for a := int64(0); a*a <= gap; a++ {
+		for b := int64(0); a*a+b*b <= gap; b++ {
+			h := a*a + b*b
+			if h == 0 {
 				continue
 			}
-			u := (x*v - 1) / y
-			dot := x*u + y*v
-			near := min(dot, length-dot)
-			if length > best || near < projection {
-				best, projection = length, near
-				side1, side2 = u*u+v*v, (x-u)*(x-u)+(y-v)*(y-v)
+			limit := (gap - h) / 2
+			lower := h*(cap-gap) - limit*limit
+			upper := isqrt(h * (cap - h))
+			if upper*upper < lower {
+				continue
+			}
+			lo := max(1, (b*isqrt(lower)-a*limit)/h)
+			hi := min(maxX, (b*upper+a*limit)/h)
+			for x := lo; x <= hi; x++ {
+				for y := isqrt(cap - x*x); y >= x; y-- {
+					length := x*x + y*y
+					if length < best {
+						break
+					}
+					v := inverse(x, y)
+					if v < 0 || !fits(x, y, cap-length) {
+						continue
+					}
+					u := (x*v - 1) / y
+					dot := x*u + y*v
+					near := min(dot, length-dot)
+					if length > best || near < projection {
+						best, projection = length, near
+						side1, side2 = u*u+v*v, (x-u)*(x-u)+(y-v)*(y-v)
+					}
+				}
 			}
 		}
 	}
