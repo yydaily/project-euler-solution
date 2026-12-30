@@ -12,16 +12,29 @@ func layer(t int64) int64 {
 }
 func solve(n int64) int64 {
 	const mod int64 = 1000000007
-	volume, area := int64(1), int64(6)
-	total := 3*(n%mod)%mod*((n+1)%mod)%mod - area
-	for side := int64(1); volume < n; side++ {
-		for phase := int64(0); phase < 3 && volume < n; phase++ {
-			face := (side + phase/2) * (side + (phase+1)/2)
-			t := min(n-volume, face)
-			total = (total - (area%mod)*(t%mod) - layer(t)) % mod
-			volume += t
-			area += 4*side + 2*phase
+	side, high := int64(0), n+1
+	for high-side > 1 {
+		mid := (side + high) / 2
+		if mid <= n/mid/mid {
+			side = mid
+		} else {
+			high = mid
 		}
+	}
+	// Sum of minimum areas for all volumes through side^3.
+	sum := (108*side + 15) % mod
+	sum = (sum*side + 40) % mod
+	sum = (sum*side + 15) % mod
+	sum = (sum*side + 2) % mod
+	sum = sum * side % mod * 233333335 % mod
+	total := 3*(n%mod)%mod*((n+1)%mod)%mod - sum
+	volume, area := side*side*side, 6*side*side
+	for phase := int64(0); phase < 3 && volume < n; phase++ {
+		face := (side + phase/2) * (side + (phase+1)/2)
+		t := min(n-volume, face)
+		total = (total - (area%mod)*(t%mod) - layer(t)) % mod
+		volume += t
+		area += 4*side + 2*phase
 	}
 	return (total + mod) % mod
 }
