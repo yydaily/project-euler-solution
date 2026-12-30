@@ -15,23 +15,28 @@ int solve(int n, int k) {
         if (!composite[i]) f[i] = 1;
     ++f[1];  // 2 and 3 both map to 1
     for (int bit = 1; bit < size; bit *= 2)
-        for (int i = 0; i < size; ++i)
-            if ((i & bit) != 0) f[i] += f[i - bit];
+        for (int base = bit; base < size; base += 2*bit)
+            for (int i = base; i < base+bit; ++i)
+                f[i] += f[i-bit];
 
-    std::vector<int> powers(f[size - 1] + 1);
-    for (int i = 1; i <= f[size - 1]; ++i) {
-        long long x = i, y = 1;
-        for (int e = k; e > 0; e >>= 1) {
-            if ((e & 1) != 0) y = y * x % mod;
-            x = x * x % mod;
+    // Every positive count is below the prime modulus, so its power is nonzero.
+    std::vector<int> powers(f[size-1]+1);
+    for (int i = 0; i < size; ++i) {
+        int v = f[i];
+        if (v > 0 && powers[v] == 0) {
+            long long x = v, y = 1;
+            for (int e = k; e > 0; e >>= 1) {
+                if ((e & 1) != 0) y = y*x % mod;
+                x = x*x % mod;
+            }
+            powers[v] = (int)y;
         }
-        powers[i] = (int) y;
+        f[i] = powers[v];
     }
-    for (int i = 0; i < size; ++i) f[i] = powers[f[i]];
     for (int bit = 1; bit < size; bit *= 2)
-        for (int i = 0; i < size; ++i)
-            if ((i & bit) != 0) {
-                f[i] -= f[i - bit];
+        for (int base = bit; base < size; base += 2*bit)
+            for (int i = base; i < base+bit; ++i) {
+                f[i] -= f[i-bit];
                 if (f[i] < 0) f[i] += mod;
             }
     long long total = 0;
