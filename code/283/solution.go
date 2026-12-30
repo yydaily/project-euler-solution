@@ -9,10 +9,16 @@ func gcd(x, y int) int {
 	return x
 }
 
-func divisors(n int, factor []int32, values []int) []int {
+func divisors(n int, factor []uint16, values []int) []int {
 	values = append(values[:0], 1)
 	for n > 1 {
-		p, size := int(factor[n]), len(values)
+		p, size := 2, len(values)
+		if n%2 != 0 {
+			p = int(factor[n/2])
+			if p == 0 {
+				p = n
+			}
+		}
 		for n%p == 0 {
 			n /= p
 			for _, d := range values[len(values)-size:] {
@@ -25,14 +31,12 @@ func divisors(n int, factor []int32, values []int) []int {
 
 func solve(limit int) int64 {
 	bound := 4 * limit * limit
-	factor := make([]int32, bound+1)
-	for i := 2; i <= bound; i++ {
-		factor[i] = int32(i)
-	}
-	for p := 2; p*p <= bound; p++ {
-		if factor[p] == int32(p) {
-			for i := p * p; i <= bound; i += p {
-				factor[i] = int32(p)
+	// Only odd composites need a stored factor, at most sqrt(bound).
+	factor := make([]uint16, bound/2+1)
+	for p := 3; p*p <= bound; p += 2 {
+		if factor[p/2] == 0 {
+			for i := p * p; i <= bound; i += 2 * p {
+				factor[i/2] = uint16(p)
 			}
 		}
 	}

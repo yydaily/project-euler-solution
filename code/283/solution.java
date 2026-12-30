@@ -11,11 +11,13 @@ class Solver {
         return x;
     }
 
-    static void divisors(int n, int[] factor, ArrayList<Integer> values) {
+    static void divisors(int n, char[] factor, ArrayList<Integer> values) {
         values.clear();
         values.add(1);
         while (n > 1) {
-            int p = factor[n], size = values.size();
+            int p = n % 2 == 0 ? 2 : factor[n / 2];
+            if (p == 0) p = n;
+            int size = values.size();
             while (n % p == 0) {
                 n /= p;
                 int end = values.size();
@@ -27,13 +29,12 @@ class Solver {
 
     static long solve(int limit) {
         int bound = 4 * limit * limit;
-        int[] factor = new int[bound + 1];
-        for (int i = 2; i <= bound; ++i)
-            factor[i] = i;
-        for (int p = 2; p * p <= bound; ++p)
-            if (factor[p] == p)
-                for (int i = p * p; i <= bound; i += p)
-                    factor[i] = p;
+        // Only odd composites need a stored factor, at most sqrt(bound).
+        char[] factor = new char[bound / 2 + 1];
+        for (int p = 3; p * p <= bound; p += 2)
+            if (factor[p / 2] == 0)
+                for (int i = p * p; i <= bound; i += 2 * p)
+                    factor[i / 2] = (char) p;
 
         int[] head = new int[2 * limit];
         Arrays.fill(head, -1);
