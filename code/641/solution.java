@@ -24,27 +24,31 @@ class Solver {
     }
 
     static long solve(long bound) {
-        int[] mu = new int[LIMIT+1], positive = new int[LIMIT+1];
-        java.util.Arrays.fill(mu, 1);
+        byte[] mu = new byte[LIMIT+1];
+        java.util.Arrays.fill(mu, (byte)1);
+        int positive = 0, hi = LIMIT;
         boolean[] composite = new boolean[LIMIT+1];
         for (int p = 2; p <= LIMIT; ++p) {
             if (composite[p]) continue;
             for (int j = p; j <= LIMIT; j += p) {
                 composite[j] = true;
-                mu[j] = -mu[j];
+                mu[j] = (byte)-mu[j];
             }
             if (p <= LIMIT/p)
                 for (int j = p*p; j <= LIMIT; j += p*p) mu[j] = 0;
         }
         for (int i = 1; i <= LIMIT; ++i) {
             prefix[i] = prefix[i-1]+mu[i];
-            positive[i] = positive[i-1]+(mu[i] == 1 ? 1 : 0);
+            if (mu[i] == 1) positive++;
         }
         long total = 0;
         for (long a = 1; a*a*a <= bound; ++a) {
             long x = root(bound/(a*a*a));
-            if (x <= LIMIT) total += positive[(int)x];
-            else {
+            if (x <= LIMIT) {
+                // The requested upper bounds decrease with a.
+                while (hi > x) if (mu[hi--] == 1) positive--;
+                total += positive;
+            } else {
                 long free = 0;
                 for (int d = 1; d*d <= x; ++d) free += mu[d]*(x/(d*d));
                 total += (free+mertens(x))/2;

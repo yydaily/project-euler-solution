@@ -17,7 +17,8 @@ func root(x int64) int64 {
 }
 func solve(bound int64) int64 {
 	const limit = 1000000
-	mu, positive, prefix := make([]int64, limit+1), make([]int64, limit+1), make([]int64, limit+1)
+	mu, prefix := make([]int8, limit+1), make([]int32, limit+1)
+	positive, hi := int64(0), int64(limit)
 	for i := range mu {
 		mu[i] = 1
 	}
@@ -37,17 +38,16 @@ func solve(bound int64) int64 {
 		}
 	}
 	for i := 1; i <= limit; i++ {
-		prefix[i] = prefix[i-1] + mu[i]
-		positive[i] = positive[i-1]
+		prefix[i] = prefix[i-1] + int32(mu[i])
 		if mu[i] == 1 {
-			positive[i]++
+			positive++
 		}
 	}
 	memo := make(map[int64]int64)
 	var mertens func(int64) int64
 	mertens = func(x int64) int64 {
 		if x <= limit {
-			return prefix[x]
+			return int64(prefix[x])
 		}
 		if v, ok := memo[x]; ok {
 			return v
@@ -66,11 +66,18 @@ func solve(bound int64) int64 {
 	for a := int64(1); a*a*a <= bound; a++ {
 		x := root(bound / (a * a * a))
 		if x <= limit {
-			total += positive[x]
+			// The requested upper bounds decrease with a.
+			for hi > x {
+				if mu[hi] == 1 {
+					positive--
+				}
+				hi--
+			}
+			total += positive
 		} else {
 			var free int64
 			for d := int64(1); d*d <= x; d++ {
-				free += mu[d] * (x / (d * d))
+				free += int64(mu[d]) * (x / (d * d))
 			}
 			total += (free + mertens(x)) / 2
 		}
