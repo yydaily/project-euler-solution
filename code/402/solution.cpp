@@ -1,3 +1,5 @@
+#include <algorithm>
+#include <array>
 #include <iostream>
 #include <vector>
 using namespace std;
@@ -14,23 +16,33 @@ int gcd(int a, int b) {
     return a;
 }
 
-long long sumGcd(long long n) {
-    vector<long long> count(25);
-    for (int a = 1; a < 25; a++) {
-        count[a] = (n + 24 - static_cast<long long>(a)) / 24;
-    }
-    long long total = 0LL;
-    for (int a = 1; a < 25; a++) {
-        for (int b = 1; b < 25; b++) {
+auto coefficients() {
+    // Add each term where its remainder indicator first becomes true.
+    array<array<long long, 4>, 25> table{};
+    for (int a = 1; a <= 24; ++a) {
+        for (int b = 1; b <= 24; ++b) {
             int first = gcd(6 * gcd(4, 6 + a), 2 * (7 + 3 * a + b));
-            long long pairs = count[a] * count[b] % mod;
-            for (int c = 1; c < 25; c++) {
-                total = (total + (pairs * count[c] % mod) *
-                                     static_cast<long long>(gcd(first, 1 + a + b + c))) %
-                        mod;
+            for (int c = 1; c <= 24; ++c) {
+                int weight = gcd(first, 1 + a + b + c);
+                int hi = max({a, b, c}), mid = a + b + c - min({a, b, c}) - hi;
+                table[0][3] += weight;
+                for (int r : {a, b, c}) table[r][2] += weight;
+                table[mid][1] += weight;
+                table[hi][1] += 2 * weight;
+                table[hi][0] += weight;
             }
         }
     }
+    for (int r = 1; r < 24; ++r)
+        for (int j = 0; j < 4; ++j) table[r][j] += table[r-1][j];
+    return table;
+}
+
+long long sumGcd(long long n) {
+    static const auto coeff = coefficients();
+    long long total = 0;
+    for (int j = 3; j >= 0; --j)
+        total = (total * (n / 24) + coeff[n % 24][j]) % mod;
     return total;
 }
 

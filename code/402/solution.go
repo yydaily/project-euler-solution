@@ -13,20 +13,40 @@ func gcd(a int, b int) int {
 	return a
 }
 
-func sumGcd(n int64) int64 {
-	count := make([]int64, 25)
-	for a := 1; a < 25; a++ {
-		count[a] = (n + 24 - int64(a)) / 24
-	}
-	var total int64 = 0
-	for a := 1; a < 25; a++ {
-		for b := 1; b < 25; b++ {
+func coefficients() [25][4]int64 {
+	// Add each term where its remainder indicator first becomes true.
+	var table [25][4]int64
+	for a := 1; a <= 24; a++ {
+		for b := 1; b <= 24; b++ {
 			first := gcd(6*gcd(4, 6+a), 2*(7+3*a+b))
-			var pairs int64 = count[a] * count[b] % mod
-			for c := 1; c < 25; c++ {
-				total = (total + (pairs*count[c]%mod)*int64(gcd(first, 1+a+b+c))) % mod
+			for c := 1; c <= 24; c++ {
+				weight := int64(gcd(first, 1+a+b+c))
+				hi := max(a, b, c)
+				mid := a + b + c - min(a, b, c) - hi
+				table[0][3] += weight
+				table[a][2] += weight
+				table[b][2] += weight
+				table[c][2] += weight
+				table[mid][1] += weight
+				table[hi][1] += 2 * weight
+				table[hi][0] += weight
 			}
 		}
+	}
+	for r := 1; r < 24; r++ {
+		for j := 0; j < 4; j++ {
+			table[r][j] += table[r-1][j]
+		}
+	}
+	return table
+}
+
+var coeff = coefficients()
+
+func sumGcd(n int64) int64 {
+	var total int64
+	for j := 3; j >= 0; j-- {
+		total = (total*(n/24) + coeff[n%24][j]) % mod
 	}
 	return total
 }
