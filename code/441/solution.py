@@ -1,20 +1,20 @@
-from math import isqrt
-
-
 def solve(n):
+    if n < 2:
+        return 0.0
     limit = n // 2
-    prime = bytearray(b'\x01') * (limit+1)
-    mu = [1] * (limit+1)
-    for p in range(2, limit+1):
-        if prime[p]:
-            prime[p+p::p] = bytes(limit//p-1)
-            for i in range(p, limit+1, p):
-                mu[i] = -mu[i]
-            if p <= isqrt(limit):
-                mu[p*p::p*p] = [0] * (limit//(p*p))
+    # Byte codes 0, 1, 2 denote 0, +1, -1. Code 3 has no prime factor yet.
+    mu = bytearray([3]) * (limit + 1)
+    mu[1] = 1
+    flip = bytes.maketrans(bytes((1, 2, 3)), bytes((2, 1, 2)))
+    for p in range(2, limit + 1):
+        if mu[p] == 3:
+            mu[p::p] = mu[p::p].translate(flip)
+            if p*p <= limit:
+                mu[p*p::p*p] = bytes(limit // (p*p))
 
-    last = half = 0
-    h = h2 = a = a2 = total = 0.0
+    # Adding pairs with larger coordinate j increases A by H(j-1)/j.
+    last = 0
+    h = a = total = 0.0
     for d in range(limit, 0, -1):
         if not mu[d]:
             continue
@@ -22,15 +22,10 @@ def solve(n):
         while last < t:
             last += 1
             u = 1 / last
+            a += h * u
             h += u
-            h2 += u*u
-        while half < t//2:
-            half += 1
-            u = 1 / half
-            a += u
-            a2 += u*u
-        total += mu[d] * ((h*h - h2 + n*a2)/2 - d*a) / (d*d)
-    return total
+        total += (a if mu[d] == 1 else -a) / (d*d)
+    return n/2 - 1 + total
 
 
 if __name__ == "__main__":
