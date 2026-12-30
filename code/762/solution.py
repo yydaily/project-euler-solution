@@ -1,28 +1,25 @@
-from itertools import product
-
 MOD = 10**9
 
 
-def solve(n):
-    states = [s for s in product(range(4), repeat=4) if sum(s) < 4]
-    edges = [[] for _ in states]
-    for i, s in enumerate(states):
-        for j, t in enumerate(states):
-            if all(s[k] + s[k-1] - t[k] in (0, 1) for k in range(4)):
-                edges[i].append((j, sum(t)))
+def parity_product(f, g, bit):
+    # Extract powers of the requested parity from f(x)*g(-x).
+    out = [0]*len(f)
+    for i, a in enumerate(f):
+        for j in range(bit ^ (i & 1), len(g), 2):
+            out[(i+j)//2] += a * (-g[j] if j & 1 else g[j])
+    return [x % MOD for x in out]
 
-    dp = [[0]*len(states) for _ in range(4)]
-    for step in range(n):
-        row = dp[step % 4]
-        for i, out in enumerate(edges):
-            total = 0
-            for j, cost in out:
-                if cost == 0:
-                    total += step == 0
-                elif step >= cost:
-                    total += dp[(step-cost) % 4][j]
-            row[i] = total % MOD
-    return row[states.index((1, 0, 0, 0))]
+
+def solve(n):
+    # Generating function for the states reachable from (1, 0, 0, 0).
+    p = [1, 0, -2, -2, -1, 3, 0, 2]
+    q = [1, -2, -2, 1, 3, 5, -4, 2, -4]
+    n -= 1
+    while n > 0:
+        p = parity_product(p, q, n & 1)
+        q = parity_product(q, q, 0)
+        n //= 2
+    return p[0]
 
 
 if __name__ == "__main__":
