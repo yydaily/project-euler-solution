@@ -4,7 +4,9 @@ import "fmt"
 
 func main() {
 	const w, h = 9, 12
-	states := map[int]int64{0: 1}
+	states := make([]int64, 1<<(2*w))
+	states[0] = 1
+	active, next := []int{0}, []int{}
 	for pos := 0; pos < w*h; pos++ {
 		row, col := pos/w, pos%w
 		// Bit zero is the current cell. Store the two other squares.
@@ -22,19 +24,28 @@ func main() {
 			pieces = append(pieces, 1<<(w-1)|1<<w)
 		}
 
-		next := make(map[int]int64)
-		for mask, ways := range states {
+		next = next[:0]
+		add := func(target int, ways int64) {
+			if states[target] == 0 {
+				next = append(next, target)
+			}
+			states[target] += ways
+		}
+		for _, mask := range active {
+			// pos + popcount(mask) is a multiple of 3, so adjacent layers are disjoint.
+			ways := states[mask]
+			states[mask] = 0
 			if mask&1 != 0 {
-				next[mask>>1] += ways
+				add(mask>>1, ways)
 				continue
 			}
 			for _, piece := range pieces {
 				if mask&piece == 0 {
-					next[(mask|piece)>>1] += ways
+					add((mask|piece)>>1, ways)
 				}
 			}
 		}
-		states = next
+		active, next = next, active
 	}
 	fmt.Println(states[0])
 }
