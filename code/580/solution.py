@@ -5,33 +5,50 @@ from numba import njit
 
 @njit
 def solve(limit, root):
-    # Index i represents 2*i+1. The value 2 marks an untouched number.
+    bound = int(root**0.5)
+    composite = np.zeros(bound+1, dtype=np.bool_)
+    for p in range(3, bound+1, 2):
+        if not composite[p]:
+            composite[p*p::2*p] = True
+
+    block = 1 << 16
     size = (root+1)//2
-    mu = np.full(size, 2, np.int8)
-    coeff = np.ones(size, np.int8)
-    mu[0] = 1
-    for i in range(1, size):
-        if mu[i] != 2:
-            continue
-        p = 2*i+1
-        extra = 1 if p % 4 == 3 else 0
-        for j in range(i, size, p):
-            prev = 1 if mu[j] == 2 else mu[j]
-            coeff[j] = -coeff[j] + extra*prev
-            mu[j] = -prev
-        if p*p <= root:
-            for j in range(p*p//2, size, p*p):
+    mu = np.empty(block, np.int8)
+    coeff = np.empty(block, np.int8)
+    product = np.empty(block, np.int32)
+    total = 0
+    for lo in range(0, size, block):
+        length = min(block, size-lo)
+        mu.fill(1)
+        coeff.fill(1)
+        product.fill(1)
+        # A local index j represents the odd number 2*(lo+j)+1.
+        for p in range(3, bound+1, 2):
+            if composite[p]:
+                continue
+            extra = 1 if p % 4 == 3 else 0
+            for j in range((p//2-lo) % p, length, p):
+                product[j] *= p
+                coeff[j] = -coeff[j] + extra*mu[j]
+                mu[j] = -mu[j]
+            square = p*p
+            for j in range((square//2-lo) % square, length, square):
+                product[j] *= p
                 coeff[j] = extra*mu[j]
                 mu[j] = 0
-            if p**3 <= root:
-                for j in range(p**3//2, size, p**3):
+            cube = square*p
+            if cube <= root:
+                for j in range((cube//2-lo) % cube, length, cube):
                     coeff[j] = 0
 
-    total = 0
-    for i in range(size):
-        if coeff[i]:
-            d = 2*i+1
-            total += coeff[i] * ((limit//(d*d) + 3)//4)
+        for j in range(length):
+            d = 2*(lo+j)+1
+            value = coeff[j]
+            # Unless both coefficients vanished, at most one prime is missing.
+            if product[j] != d:
+                value = -value + (mu[j] if (d//product[j]) % 4 == 3 else 0)
+            if value:
+                total += value * ((limit//(d*d) + 3)//4)
     return total
 
 
