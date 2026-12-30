@@ -26,14 +26,21 @@ func solve(m int) int {
 	for a := 1; a <= m; a++ {
 		for c := a; c <= m; c++ {
 			// Twice the interior count is part[b]+part[d]+2.
-			for t := 1; t <= m; t++ {
+			for t := a; t <= m; t++ {
 				part[t] = (a+c)*t - g[a][t] - g[c][t]
 			}
-			ways := 0
-			for b := 1; b <= m; b++ {
-				ways += square[2*part[b]+2]
+			// Keep (a,c) <= (b,d) lexicographically, doubling distinct pairs.
+			ways := square[part[a]+part[c]+2]
+			if a != c {
+				ways *= 2
+			}
+			for d := c + 1; d <= m; d++ {
+				ways += 4 * square[part[a]+part[d]+2]
+			}
+			for b := a + 1; b <= m; b++ {
+				ways += 2 * square[2*part[b]+2]
 				for d := b + 1; d <= m; d++ {
-					ways += 2 * square[part[b]+part[d]+2]
+					ways += 4 * square[part[b]+part[d]+2]
 				}
 			}
 			total += ways
