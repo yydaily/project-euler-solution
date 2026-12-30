@@ -38,19 +38,24 @@ class Solver {
         final long limit = 500000000000L;
         final long bound = (long) (limit / Math.sqrt(3.0));
         int top = (int) (bound / (7 * 7 * 13 * 13));
-        boolean[] composite = new boolean[top + 1];
-        for (int p = 2; p <= top / p; ++p) {
+        // Only 6*i+1 can be a split prime. Every prime p > 3 has p^2 == 1 mod 6.
+        int root = (int) Math.sqrt(top), size = (top - 1) / 6 + 1;
+        boolean[] composite = new boolean[root + 1], excluded = new boolean[size];
+        for (int p = 2; p <= root; ++p) {
             if (composite[p]) continue;
-            for (int j = p * p; j <= top; j += p) composite[j] = true;
+            for (int j = p * p; j <= root; j += p) composite[j] = true;
+            if (p > 3) {
+                for (int i = p * p / 6; i < size; i += p) excluded[i] = true;
+            }
         }
         int count = 0;
-        for (int p = 7; p <= top; p += 3) {
-            if (!composite[p]) ++count;
+        for (int i = 1; i < size; ++i) {
+            if (!excluded[i]) ++count;
         }
         int[] primes = new int[count];
         count = 0;
-        for (int p = 7; p <= top; p += 3) {
-            if (!composite[p]) primes[count++] = p;
+        for (int i = 1; i < size; ++i) {
+            if (!excluded[i]) primes[count++] = 6 * i + 1;
         }
         int cap = top / 19;
         int[] prefix = new int[cap + 1];

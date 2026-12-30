@@ -57,19 +57,26 @@ func main() {
 	const limit = 500000000000
 	bound := int64(limit / math.Sqrt(3))
 	top := bound / (7 * 7 * 13 * 13)
-	composite := make([]bool, top+1)
-	for p := int64(2); p*p <= top; p++ {
+	// Only 6*i+1 can be a split prime. Every prime p > 3 has p^2 == 1 mod 6.
+	root, size := int64(math.Sqrt(float64(top))), (top-1)/6+1
+	composite, excluded := make([]bool, root+1), make([]bool, size)
+	for p := int64(2); p <= root; p++ {
 		if composite[p] {
 			continue
 		}
-		for j := p * p; j <= top; j += p {
+		for j := p * p; j <= root; j += p {
 			composite[j] = true
+		}
+		if p > 3 {
+			for i := p * p / 6; i < size; i += p {
+				excluded[i] = true
+			}
 		}
 	}
 	var primes []int64
-	for p := int64(7); p <= top; p += 3 {
-		if !composite[p] {
-			primes = append(primes, p)
+	for i := int64(1); i < size; i++ {
+		if !excluded[i] {
+			primes = append(primes, 6*i+1)
 		}
 	}
 	cap := top / 19
