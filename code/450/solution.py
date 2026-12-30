@@ -7,14 +7,18 @@ def triangle(n):
 
 def axes(limit):
     total = 0
-    for radius in range(3, limit+1):
-        half = (radius-1)//2
-        step = radius & -radius
-        # Corrections for the two possible low powers of 2 in R/gcd(R,r).
-        s = step * triangle(half//step)
-        total += 4*radius*half - 2*s
-        if step > 1:
-            total -= 4*((step//2)*triangle(half//(step//2)) - s)
+    # Group R = q*(2*j+1) by its largest power-of-two divisor q.
+    q = 1
+    while q <= limit:
+        n = (limit//q - 1)//2
+        h = (q-1)//2
+        linear = triangle(n)
+        square = n*(n+1)*(2*n+1)//6
+        base = q*(2*square + linear) + h*(2*linear + n+1)
+        total += 4*q*base - q*(square + linear)
+        if q > 1:
+            total -= 2*q*square
+        q *= 2
     return total
 
 
