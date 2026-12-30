@@ -4,8 +4,7 @@
 
 // Bounds from the feasible exponent profiles.
 const int LIMIT = 4000000, BASE_LIMIT = 100000;
-std::vector<int> split(LIMIT+1), cost(82);
-int size = 0;
+std::vector<int> split, cost(82);
 
 bool fits(long long x, int p, int e) {
     while (e-- > 0 && x > 0) x /= p;
@@ -14,7 +13,7 @@ bool fits(long long x, int p, int e) {
 
 long long search(long long x, int i, int t) {
     if (t == 2) {
-        int lo = i, hi = size;
+        int lo = i, hi = split.size();
         while (lo < hi) {
             int mid = (lo+hi)/2;
             if (split[mid] <= x) lo = mid+1;
@@ -24,7 +23,7 @@ long long search(long long x, int i, int t) {
     }
 
     long long total = 0;
-    for (; i < size; ++i) {
+    for (; i < (int)split.size(); ++i) {
         int p = split[i];
         if (!fits(x, p, cost[t])) break;
         long long rest = x/p;
@@ -38,13 +37,14 @@ long long search(long long x, int i, int t) {
 }
 
 long long solve(long long n, int r) {
-    std::vector<bool> composite(LIMIT+1), excluded(317);
-    size = 0;
-    for (int p = 2; p <= LIMIT; ++p) {
-        if (composite[p]) continue;
+    // Two is allowed in q and never belongs in split.
+    std::vector<bool> composite(LIMIT/2+1), excluded(317);
+    split.clear();
+    for (int p = 3; p <= LIMIT; p += 2) {
+        if (composite[p/2]) continue;
         if (p <= LIMIT/p)
-            for (int j = p*p; j <= LIMIT; j += p) composite[j] = true;
-        if (p%5 == 1 || p%5 == 4) split[size++] = p;
+            for (int j = p*p; j <= LIMIT; j += 2*p) composite[j/2] = true;
+        if (p%5 == 1 || p%5 == 4) split.push_back(p);
         if (p%5 != 2 && p%5 != 3)
             for (int j = p; j <= 316; j += p) excluded[j] = true;
     }
