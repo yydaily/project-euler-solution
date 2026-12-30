@@ -67,7 +67,6 @@ func solve(n int64) int64 {
 		moves = append(moves, row)
 	}
 	dp := make([][degree + 1]int64, len(states))
-	next := make([][degree + 1]int64, len(states))
 	for q := 1; q <= degree; q++ {
 		dp[0][q] = 1
 	}
@@ -77,24 +76,33 @@ func solve(n int64) int64 {
 			if vertical && r == 0 || op == 1 {
 				continue
 			}
-			clear(next)
+			// Every destination is a fixed point. Apply its own contribution first.
+			for i := range states {
+				if moves[i][op] != i {
+					continue
+				}
+				if !vertical {
+					clear(dp[i][:])
+					continue
+				}
+				for q := 1; q <= degree; q++ {
+					dp[i][q] = int64(q-1) * (dp[i][q] % mod)
+				}
+			}
 			for i := range states {
 				dest := moves[i][op]
+				if dest == i {
+					continue
+				}
 				for q := 1; q <= degree; q++ {
 					v := dp[i][q] % mod
 					if vertical {
-						next[i][q] -= v
-						if dest == i {
-							v *= int64(q)
-						}
-						next[dest][q] += v
-					} else {
-						next[i][q] += v
-						next[dest][q] -= v
+						v = -v
 					}
+					dp[i][q] = v
+					dp[dest][q] -= v
 				}
 			}
-			dp, next = next, dp
 		}
 	}
 	// Close all remaining components and interpolate the prefix sum.

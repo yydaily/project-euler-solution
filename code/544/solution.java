@@ -52,27 +52,30 @@ class Solver {
         }
 
         int count = states.size(), stride = DEGREE+1;
-        long[] dp = new long[count*stride], next = new long[count*stride];
+        long[] dp = new long[count*stride];
         for (int q = 1; q <= DEGREE; ++q) dp[q] = 1;
         for (int r = 0; r < HEIGHT; r++) {
             for (int op = 0; op < 2*WIDTH; op++) {
                 boolean vertical = op%2 == 0;
                 if ((vertical && r == 0) || op == 1) continue;
-                java.util.Arrays.fill(next, 0);
-                for (int i = 0; i < count; i++) {
-                    int dest = moves.get(i)[op];
-                    for (int q = 1; q <= DEGREE; q++) {
-                        long v = dp[i*stride+q]%MOD;
-                        if (vertical) {
-                            next[i*stride+q] -= v;
-                            next[dest*stride+q] += dest == i ? q*v : v;
-                        } else {
-                            next[i*stride+q] += v;
-                            next[dest*stride+q] -= v;
-                        }
+                // Every destination is a fixed point. Apply its own contribution first.
+                for (int i = 0; i < count; ++i) {
+                    if (moves.get(i)[op] != i) continue;
+                    for (int q = 1; q <= DEGREE; ++q) {
+                        int pos = i*stride+q;
+                        dp[pos] = vertical ? (q-1)*(dp[pos]%MOD) : 0;
                     }
                 }
-                long[] tmp = dp; dp = next; next = tmp;
+                for (int i = 0; i < count; ++i) {
+                    int dest = moves.get(i)[op];
+                    if (dest == i) continue;
+                    for (int q = 1; q <= DEGREE; ++q) {
+                        int pos = i*stride+q;
+                        long v = dp[pos]%MOD;
+                        dp[pos] = vertical ? -v : v;
+                        dp[dest*stride+q] -= dp[pos];
+                    }
+                }
             }
         }
 

@@ -57,27 +57,30 @@ long long solve(long long n) {
     }
 
     int count = states.size(), stride = DEGREE+1;
-    std::vector<long long> dp(count*stride), next(count*stride);
+    std::vector<long long> dp(count*stride);
     for (int q = 1; q <= DEGREE; ++q) dp[q] = 1;
     for (int r = 0; r < HEIGHT; r++) {
         for (int op = 0; op < 2*WIDTH; op++) {
             bool vertical = op%2 == 0;
             if ((vertical && r == 0) || op == 1) continue;
-            std::fill(next.begin(), next.end(), 0);
-            for (int i = 0; i < count; i++) {
-                int dest = moves[i][op];
-                for (int q = 1; q <= DEGREE; q++) {
-                    long long v = dp[i*stride+q]%MOD;
-                    if (vertical) {
-                        next[i*stride+q] -= v;
-                        next[dest*stride+q] += dest == i ? q*v : v;
-                    } else {
-                        next[i*stride+q] += v;
-                        next[dest*stride+q] -= v;
-                    }
+            // Every destination is a fixed point. Apply its own contribution first.
+            for (int i = 0; i < count; ++i) {
+                if (moves[i][op] != i) continue;
+                for (int q = 1; q <= DEGREE; ++q) {
+                    int pos = i*stride+q;
+                    dp[pos] = vertical ? (q-1)*(dp[pos]%MOD) : 0;
                 }
             }
-            dp.swap(next);
+            for (int i = 0; i < count; ++i) {
+                int dest = moves[i][op];
+                if (dest == i) continue;
+                for (int q = 1; q <= DEGREE; ++q) {
+                    int pos = i*stride+q;
+                    long long v = dp[pos]%MOD;
+                    dp[pos] = vertical ? -v : v;
+                    dp[dest*stride+q] -= dp[pos];
+                }
+            }
         }
     }
 
