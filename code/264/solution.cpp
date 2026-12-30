@@ -16,11 +16,17 @@ int main() {
     double total = 0;
     // B+C = g*(p,q), B-C = t*(-q,p). A is the lowest vertex.
     for (int g = 1; g <= bound; ++g) {
-        int mid = (int) std::sqrt(3 * g * g);
-        for (int t = std::max(1, mid - 24); t <= mid + 25; ++t) {
+        // q >= 1 implies 2*abs(p) <= p*p + q*q. Parity forces t == g mod 2.
+        int first = (int) std::sqrt(std::max(0, 3 * g * g - 20 * g - 1)) + 1;
+        first += (first + g) % 2;
+        int last = (int) std::sqrt(3 * g * g + 20 * g + 100);
+        for (int t = first; t <= last; t += 2) {
             int d = 3 * g * g - t * t;
             int radius = std::min(bound / g, (40 * g + 100) / std::abs(d));
-            for (int p = -radius; p <= radius; ++p) {
+            // The sign of d is the sign of 2*g*p - 5.
+            int low = d > 0 ? 2 / g + 1 : -radius;
+            int high = d > 0 ? radius : std::min(radius, 2 / g);
+            for (int p = low; p <= high; ++p) {
                 int num = 40 * g * p - 100;
                 if (num % d != 0) continue;
                 int q2 = num / d - p * p;
