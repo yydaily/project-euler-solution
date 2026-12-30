@@ -11,10 +11,26 @@ class Solver {
         return a;
     }
 
+    static long avoid(long limit, ArrayList<Integer> single, int start) {
+        long result = limit;
+        for (int i = start; i < single.size() && single.get(i) <= limit; i++)
+            result -= avoid(limit/single.get(i), single, i+1);
+        return result;
+    }
+
     static long count(long n, ArrayList<Integer> divisors) {
+        var single = new ArrayList<Integer>();
         var coeff = new HashMap<Long, Long>();
         coeff.put(1L, 1L);
         for (int d : divisors) {
+            boolean shared = false;
+            for (int x : divisors)
+                if (d != x && gcd(d, x) > 1) shared = true;
+            if (!shared) {
+                single.add(d);
+                continue;
+            }
+
             var change = new HashMap<Long, Long>();
             for (var entry : coeff.entrySet()) {
                 long k = entry.getKey(), m = k/gcd(k, d)*d;
@@ -24,9 +40,10 @@ class Solver {
                 if (coeff.merge(m, c, Long::sum) == 0) coeff.remove(m);
             });
         }
+        single.sort(null);
         long result = 0;
         for (var entry : coeff.entrySet())
-            result += entry.getValue()*(n/entry.getKey());
+            result += entry.getValue()*avoid(n/entry.getKey(), single, 0);
         return result;
     }
 

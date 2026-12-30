@@ -1,6 +1,9 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"slices"
+)
 
 func gcd(a, b int64) int64 {
 	for b != 0 {
@@ -9,9 +12,33 @@ func gcd(a, b int64) int64 {
 	return a
 }
 
+func avoid(limit int64, single []int64) int64 {
+	result := limit
+	for i, d := range single {
+		if d > limit {
+			break
+		}
+		result -= avoid(limit/d, single[i+1:])
+	}
+	return result
+}
+
 func count(n int64, divisors []int64) int64 {
+	var single []int64
 	coeff := map[int64]int64{1: 1}
 	for _, d := range divisors {
+		shared := false
+		for _, x := range divisors {
+			if d != x && gcd(d, x) > 1 {
+				shared = true
+				break
+			}
+		}
+		if !shared {
+			single = append(single, d)
+			continue
+		}
+
 		change := make(map[int64]int64)
 		for k, c := range coeff {
 			m := k / gcd(k, d) * d
@@ -26,9 +53,10 @@ func count(n int64, divisors []int64) int64 {
 			}
 		}
 	}
+	slices.Sort(single)
 	var result int64
 	for k, c := range coeff {
-		result += c * (n / k)
+		result += c * avoid(n/k, single)
 	}
 	return result
 }

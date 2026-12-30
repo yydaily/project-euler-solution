@@ -2,8 +2,26 @@ from math import gcd, lcm
 
 
 def count(n, divisors):
-    coeff = {1: 1}
+    single, shared = [], []
     for d in divisors:
+        if all(d == x or gcd(d, x) == 1 for x in divisors):
+            single.append(d)
+        else:
+            shared.append(d)
+
+    single.sort()
+
+    def avoid(limit, start):
+        result = limit
+        for i in range(start, len(single)):
+            d = single[i]
+            if d > limit:
+                break
+            result -= avoid(limit//d, i+1)
+        return result
+
+    coeff = {1: 1}
+    for d in shared:
         change = {}
         for k, c in coeff.items():
             m = lcm(k, d)
@@ -15,7 +33,7 @@ def count(n, divisors):
                 coeff[k] = new
             else:
                 coeff.pop(k, None)
-    return sum(c*(n//k) for k, c in coeff.items())
+    return sum(c*avoid(n//k, 0) for k, c in coeff.items())
 
 
 def solve(rows, n):
@@ -28,8 +46,7 @@ def solve(rows, n):
         for d in sorted(candidates):
             if all(d % k for k in keep):
                 keep.append(d)
-        # Process composites before primes to merge shared multiples early.
-        key = tuple(sorted(keep, key=lambda d: all(d % k for k in range(2, d))))
+        key = tuple(keep)
         if key not in cache:
             cache[key] = count(n, key)
         total += cache[key]
