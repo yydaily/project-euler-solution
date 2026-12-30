@@ -6,25 +6,28 @@ import (
 
 const mod = 1000000007
 
-func coefficient(n, k int64) int64 {
-	inverse := make([]int64, k+1)
-	inverse[1] = 1
-	var choose, total int64 = 1, 0
-	for j := int64(0); j < k; j++ {
-		base, power := k-j, int64(1)
-		for e := n; e > 0; e >>= 1 {
-			if e&1 != 0 {
-				power = power * base % mod
-			}
-			base = base * base % mod
+func modPower(base, exponent int64) int64 {
+	result := int64(1)
+	for ; exponent > 0; exponent >>= 1 {
+		if exponent&1 != 0 {
+			result = result * base % mod
 		}
-		total = (total + choose*power) % mod
-		i := j + 1
-		if i > 1 {
-			inverse[i] = mod - (mod/i)*inverse[mod%i]%mod
-		}
-		choose = (mod - choose) * (n + 1 - j) % mod * inverse[i] % mod
+		base = base * base % mod
 	}
-	return total
+	return result
+}
+
+func coefficient(n, k int64) int64 {
+	if k == 0 {
+		return 0
+	}
+	total, falling, factorial := modPower(k, n), int64(1), int64(1)
+	for j := int64(1); j < k; j++ {
+		// Keep the partial sum multiplied by j!, clearing all denominators.
+		falling = (mod - falling) * (n + 2 - j) % mod
+		factorial = factorial * j % mod
+		total = (total*j + falling*modPower(k-j, n)) % mod
+	}
+	return total * modPower(factorial, mod-2) % mod
 }
 func main() { fmt.Println(coefficient(10000000, 4000000)) }

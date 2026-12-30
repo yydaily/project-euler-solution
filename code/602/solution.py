@@ -1,27 +1,31 @@
-import numpy as np
 from numba import njit
 
 MOD = 10**9 + 7
 
 
 @njit
+def mod_power(base, exponent):
+    result = 1
+    while exponent:
+        if exponent & 1:
+            result = result*base % MOD
+        base = base*base % MOD
+        exponent >>= 1
+    return result
+
+
+@njit
 def coefficient(n, k):
-    inverse = np.empty(k+1, dtype=np.int64)
-    inverse[1] = 1
-    choose, total = 1, 0
-    for j in range(k):
-        base, exp, power = k-j, n, 1
-        while exp:
-            if exp & 1:
-                power = power*base % MOD
-            base = base*base % MOD
-            exp >>= 1
-        total = (total + choose*power) % MOD
-        i = j+1
-        if i > 1:
-            inverse[i] = MOD - (MOD//i)*inverse[MOD%i] % MOD
-        choose = (MOD-choose)*(n+1-j) % MOD * inverse[i] % MOD
-    return total
+    if k == 0:
+        return 0
+    total = mod_power(k, n)
+    falling = factorial = 1
+    for j in range(1, k):
+        # Keep the partial sum multiplied by j!, clearing all denominators.
+        falling = (MOD-falling)*(n+2-j) % MOD
+        factorial = factorial*j % MOD
+        total = (total*j + falling*mod_power(k-j, n)) % MOD
+    return total*mod_power(factorial, MOD-2) % MOD
 
 
 if __name__ == "__main__":

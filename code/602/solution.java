@@ -1,22 +1,25 @@
 class Solver {
     static final long MOD = 1000000007;
 
-    static long coefficient(int n, int k) {
-        long[] inverse = new long[k+1];
-        inverse[1] = 1;
-        long choose = 1, total = 0;
-        for (int j = 0; j < k; ++j) {
-            long base = k-j, power = 1;
-            for (int e = n; e > 0; e >>= 1) {
-                if ((e & 1) != 0) power = power*base%MOD;
-                base = base*base%MOD;
-            }
-            total = (total + choose*power)%MOD;
-            int i = j+1;
-            if (i > 1) inverse[i] = MOD - (MOD/i)*inverse[(int)(MOD%i)]%MOD;
-            choose = (MOD-choose)*(n+1-j)%MOD*inverse[i]%MOD;
+    static long modPower(long base, int exponent) {
+        long result = 1;
+        for (; exponent > 0; exponent >>= 1) {
+            if ((exponent & 1) != 0) result = result*base%MOD;
+            base = base*base%MOD;
         }
-        return total;
+        return result;
+    }
+
+    static long coefficient(int n, int k) {
+        if (k == 0) return 0;
+        long total = modPower(k,n), falling = 1, factorial = 1;
+        for (int j = 1; j < k; ++j) {
+            // Keep the partial sum multiplied by j!, clearing all denominators.
+            falling = (MOD-falling)*(n+2-j)%MOD;
+            factorial = factorial*j%MOD;
+            total = (total*j + falling*modPower(k-j,n))%MOD;
+        }
+        return total*modPower(factorial, (int)(MOD-2))%MOD;
     }
 
     public static void main(String[] args) {
