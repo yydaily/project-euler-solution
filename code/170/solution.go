@@ -40,6 +40,10 @@ func finish(text []byte, factor, mask int) bool {
 func valid(text []byte) bool {
 	first := 0
 	for cut := 1; cut < 10; cut++ {
+		// The first two inputs use at most nine digits and cannot both start with 9.
+		if cut == 9 && text[0] == '9' {
+			break
+		}
 		first = first*10 + int(text[cut-1]-'0')
 		if first%3 != 0 {
 			continue

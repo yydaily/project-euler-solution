@@ -25,6 +25,8 @@ class Solver {
     static boolean valid(char[] text) {
         int first = 0;
         for (int cut = 1; cut < 10; ++cut) {
+            // The first two inputs use at most nine digits and cannot both start with 9.
+            if (cut == 9 && text[0] == '9') break;
             first = first * 10 + (text[cut - 1] - '0');
             if (first % 3 != 0) continue;
             // The common factor divides every product, hence their concatenation.
