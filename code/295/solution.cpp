@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <iostream>
 #include <cmath>
 #include <map>
@@ -49,20 +50,31 @@ i64 solve(int limit) {
     }
 
     i64 total = 0;
-    unordered_map<i64, int> seen;
     unordered_map<i64, vector<int>> shared;
     for (auto [d, first] : lower) {
         int last = (int) sqrt(bound / d - 1);
         total += pairCount((last - first) / 2 + 1);
-        for (i64 k = first; k <= last; k += 2) {
-            i64 square = d * (k * k + 1) / 4;
-            auto [it, inserted] = seen.emplace(square, d);
-            if (!inserted) {
-                auto& group = shared[square];
-                if (group.empty())
-                    group.push_back(it->second);
-                group.push_back(d);
+    }
+
+    // Equal radii belong to the same interval. Keep only its first occurrences.
+    unordered_map<i64, int> seen;
+    for (int start = 0; start < limit; start += 2048) {
+        i64 end = min(limit, start + 2048), cap = 4 * end * end;
+        seen.clear();
+        for (auto& [d, first] : lower) {
+            if (d * ((i64) first * first + 1) > cap) continue;
+            int last = (int) sqrt(cap / d - 1);
+            for (i64 k = first; k <= last; k += 2) {
+                i64 square = d * (k * k + 1) / 4;
+                auto [it, inserted] = seen.emplace(square, d);
+                if (!inserted) {
+                    auto& group = shared[square];
+                    if (group.empty())
+                        group.push_back(it->second);
+                    group.push_back(d);
+                }
             }
+            first = (last + 1) | 1;  // First odd parameter not yet visited.
         }
     }
 

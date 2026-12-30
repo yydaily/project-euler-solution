@@ -17,19 +17,30 @@ def solve(limit):
                 lower[d] = min(first, lower.get(d, first))
 
     # Keep only radii shared by multiple chord lengths for inclusion-exclusion.
-    seen = {}
     shared = {}
     total = 0
-    for d, first in sorted(lower.items()):
+    lengths = sorted(lower)
+    for d in lengths:
         last = isqrt(4 * limit * limit // d - 1)
-        size = (last - first) // 2 + 1
+        size = (last - lower[d]) // 2 + 1
         total += size * (size + 1) // 2
-        for k in range(first, last + 1, 2):
-            square = d * (k * k + 1) // 4
-            if square in seen:
-                shared.setdefault(square, [seen[square]]).append(d)
-            else:
-                seen[square] = d
+
+    # Equal radii belong to the same interval. Keep only its first occurrences.
+    for start in range(0, limit, 2048):
+        bound = 4 * min(limit, start + 2048)**2
+        seen = {}
+        for d in lengths:
+            first = lower[d]
+            if d * (first * first + 1) > bound:
+                continue
+            last = isqrt(bound // d - 1)
+            for k in range(first, last + 1, 2):
+                square = d * (k * k + 1) // 4
+                if square in seen:
+                    shared.setdefault(square, [seen[square]]).append(d)
+                else:
+                    seen[square] = d
+            lower[d] = (last + 1) | 1  # First odd parameter not yet visited.
 
     intersections = Counter()
     for group in shared.values():
