@@ -10,6 +10,27 @@ class Solver {
 
     static void search(int n, long x, int unused, int[] table, long[] result) {
         if (unused != 0) {
+            int left = Integer.bitCount(unused);
+            if (n%2 == 0 && 3 <= left && left <= 5) {
+                // The low base-(n-1) digits include a forced zero.
+                long width = 1, unit = 1;
+                for (int i = 0; i < left; i++) {
+                    width *= n;
+                    unit *= n-1;
+                }
+                long hi = ((x+1)*width-1)/unit;
+                boolean possible = false;
+                for (long h = x*width/unit; h <= hi; h++) {
+                    int missing = (1 << (n-1))-2;
+                    for (long q = h; q != 0; q /= table.length)
+                        missing &= ~table[(int)(q%table.length)];
+                    if (Integer.bitCount(missing) < left) {
+                        possible = true;
+                        break;
+                    }
+                }
+                if (!possible) return;
+            }
             for (int choices = unused; choices != 0 && result[0] > 0; choices &= choices-1) {
                 int digit = Integer.numberOfTrailingZeros(choices);
                 search(n, x*n + digit, unused ^ (1 << digit), table, result);

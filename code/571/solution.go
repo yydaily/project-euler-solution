@@ -25,6 +25,30 @@ func solve(n, count int) int64 {
 	var search func(int64, int)
 	search = func(x int64, unused int) {
 		if unused != 0 {
+			left := bits.OnesCount(uint(unused))
+			if n%2 == 0 && 3 <= left && left <= 5 {
+				// The low base-(n-1) digits include a forced zero.
+				width, unit := int64(1), int64(1)
+				for i := 0; i < left; i++ {
+					width *= int64(n)
+					unit *= int64(b)
+				}
+				hi := ((x+1)*width - 1) / unit
+				possible := false
+				for h := x * width / unit; h <= hi; h++ {
+					missing := (1 << b) - 2
+					for q := h; q > 0; q /= size {
+						missing &^= table[q%size]
+					}
+					if bits.OnesCount(uint(missing)) < left {
+						possible = true
+						break
+					}
+				}
+				if !possible {
+					return
+				}
+			}
 			for choices := unused; choices != 0 && count > 0; choices &= choices - 1 {
 				digit := bits.TrailingZeros(uint(choices))
 				search(x*int64(n)+int64(digit), unused^(1<<digit))
