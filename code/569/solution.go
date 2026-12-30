@@ -24,7 +24,7 @@ func solve(n int) int {
 			}
 		}
 	}
-	x, y := make([]int64, n), make([]int64, n)
+	x, y := make([]int64, n), make([]int32, n)
 	down, peaks := 0, 1
 	for p := 3; p < limit && peaks < n; p += 2 {
 		if composite[p/2] {
@@ -34,7 +34,7 @@ func solve(n int) int {
 			down = p
 		} else {
 			x[peaks] = x[peaks-1] + int64(down+p)
-			y[peaks] = y[peaks-1] + int64(p-down)
+			y[peaks] = y[peaks-1] + int32(p-down)
 			peaks++
 			down = 0
 		}
@@ -46,26 +46,31 @@ func solve(n int) int {
 	visible := make([]int32, 0, 8*n)
 	for i := 1; i < n; i++ {
 		j := i - 1
-		for {
-			visible = append(visible, int32(j))
-			width, rise := x[i]-x[j], y[i]-y[j]
-			lo, hi := start[j], start[j+1]
-			for lo < hi {
-				mid := (lo + hi) / 2
-				k := visible[mid]
-				if flatter(x[j]-x[k], y[j]-y[k], width, rise) {
-					hi = mid
-				} else {
-					lo = mid + 1
+		// The first entry of every nonempty list is implicit.
+		for j > 0 {
+			width, rise := x[i]-x[j], int64(y[i]-y[j])
+			if flatter(x[j]-x[j-1], int64(y[j]-y[j-1]), width, rise) {
+				j--
+			} else {
+				lo, hi := start[j], start[j+1]
+				for lo < hi {
+					mid := (lo + hi) / 2
+					k := visible[mid]
+					if flatter(x[j]-x[k], int64(y[j]-y[k]), width, rise) {
+						hi = mid
+					} else {
+						lo = mid + 1
+					}
 				}
+				if lo == start[j+1] {
+					break
+				}
+				j = int(visible[lo])
 			}
-			if lo == start[j+1] {
-				break
-			}
-			j = int(visible[lo])
+			visible = append(visible, int32(j))
 		}
 		start[i+1] = len(visible)
 	}
-	return len(visible)
+	return len(visible) + n - 1
 }
 func main() { fmt.Println(solve(2500000)) }
