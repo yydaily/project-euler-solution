@@ -7,6 +7,15 @@ class Solver {
         ArrayList<String> arrangements = new ArrayList<>();
         arrangements.add(new StringBuilder(letters.substring(size - 2, size)).reverse().toString());
         for (int car = size - 3; car >= 0; --car) {
+            if (car == 0) {
+                // The last suffix reversal leaves the first letter untouched.
+                int[] counts = new int[26];
+                for (String tail : arrangements) counts[tail.charAt(tail.length() - 1) - 'A'] += size - 2;
+                int first = 0;
+                while (rank > counts[first]) rank -= counts[first++];
+                char wanted = letters.charAt(first);
+                arrangements.removeIf(s -> s.charAt(s.length() - 1) != wanted);
+            }
             ArrayList<String> next = new ArrayList<>();
             for (String tail : arrangements) {
                 // Undo the full reversal, then a proper suffix reversal.
