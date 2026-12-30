@@ -17,6 +17,39 @@ func count(d int) int64 {
 		image[s] = image[t] | bit
 		multiple[s] = multiple[t] | (image[t] & bit)
 	}
+	if d%2 != 0 && d%5 != 0 {
+		// For k distinct residues, process prefixes of lengths k-1 then k.
+		layers := make([][]int, d+1)
+		for s := 1; s <= mask; s += 2 {
+			k := bits.OnesCount(uint(s))
+			layers[k] = append(layers[k], s)
+		}
+		dp := [2][]int64{make([]int64, 1<<(d-1)), make([]int64, 1<<(d-1))}
+		dp[0][0] = 1
+		for k := 1; k <= d; k++ {
+			for hit := 0; hit <= 1; hit++ {
+				first := 0
+				if k == 1 || hit == 1 {
+					first = 1
+				}
+				for _, s := range layers[k] {
+					ways := dp[hit][s>>1]
+					if ways == 0 {
+						continue
+					}
+					for digit := first; digit < 10; digit++ {
+						a := rotate(s, digit%d)
+						used := hit + (a & 1)
+						if used <= 1 {
+							dp[used][image[a]>>1] += ways
+						}
+					}
+				}
+			}
+		}
+		return dp[1][mask>>1]
+	}
+
 	dp := map[state]int64{{1, 0, 0}: 1}
 	for pos := 0; pos < d; pos++ {
 		next := make(map[state]int64)

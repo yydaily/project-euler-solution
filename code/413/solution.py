@@ -10,6 +10,30 @@ def count(d):
         image[s] = image[t] | b
         multiple[s] = multiple[t] | (image[t] & b)
 
+    if d % 2 and d % 5:
+        # For k distinct residues, process prefixes of lengths k-1 then k.
+        layers = [[] for _ in range(d + 1)]
+        for s in range(1, mask + 1, 2):
+            layers[bin(s).count('1')].append(s)
+        clean = [0] * (1 << (d - 1))
+        used = [0] * (1 << (d - 1))
+        clean[0] = 1
+        for k in range(1, d + 1):
+            for hit, counts in enumerate((clean, used)):
+                for s in layers[k]:
+                    ways = counts[s >> 1]
+                    if not ways:
+                        continue
+                    for digit in range(int(k == 1 or hit), 10):
+                        r = digit % d
+                        a = ((s << r) | (s >> (d - r))) & mask
+                        if a & 1:
+                            if not hit:
+                                used[image[a] >> 1] += ways
+                        else:
+                            counts[image[a] >> 1] += ways
+        return used[-1]
+
     dp = {(1, 0, False): 1}
     for pos in range(d):
         following = {}
