@@ -38,6 +38,8 @@ def transitions(state, pos, incoming, outgoing):
 
 
 def paths(width, height):
+    # Interior rows reuse the same local moves, independent of path counts.
+    cached_transitions = lru_cache(None)(transitions)
     dp = {(): 1}
     for row in range(height + 1):
         pos = 0
@@ -49,7 +51,7 @@ def paths(width, height):
             outgoing = down + (horizontal if col < width else 0)
             nxt = {}
             for state, count in dp.items():
-                for key, ways in transitions(state, pos, incoming, outgoing).items():
+                for key, ways in cached_transitions(state, pos, incoming, outgoing).items():
                     nxt[key] = (nxt.get(key, 0) + count * ways) % MOD
             dp = nxt
             pos += down
