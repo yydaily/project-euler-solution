@@ -4,7 +4,7 @@ from numba import njit
 
 @njit
 def solve(n):
-    limit = 2_200_000
+    limit = min(2_200_000, 2*n+2)
     phi = np.arange(limit+1, dtype=np.int32)
     for p in range(2, limit+1):
         if phi[p] == p:
@@ -16,8 +16,11 @@ def solve(n):
     for s in range(2, limit+1):
         if s*phi[s] > budget:
             extra, slack = divmod(budget, s)
-            # An unpaired step can use a balanced vector of odd sum.
-            assert extra % 2 == 0 or s % 2 or slack >= 2
+            # An odd number of steps with no slack needs an exact balance.
+            # At sums 18 and 30 no three distinct paired offsets sum to zero.
+            if extra % 2 and s % 2 == 0 and slack == 0:
+                if s % 4 == 0 or extra == 1 or extra == phi[s]-1 or s == 18 or s == 30:
+                    extra -= 1
             return points + extra
         points += phi[s]
         budget -= s*phi[s]

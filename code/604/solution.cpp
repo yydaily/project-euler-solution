@@ -1,9 +1,10 @@
 #include <iostream>
 #include <vector>
+#include <algorithm>
 #include <stdexcept>
 
 long long solve(long long n) {
-    const int limit = 2200000;
+    const int limit = (int)std::min(2200000LL, 2*n+2);
     std::vector<int> phi(limit+1);
     for (int i = 1; i <= limit; ++i) phi[i] = i;
     for (int p = 2; p <= limit; ++p)
@@ -15,9 +16,12 @@ long long solve(long long n) {
         long long cost = (long long)s*phi[s];
         if (cost > budget) {
             long long extra = budget/s;
-            // An unpaired step can use a balanced vector of odd sum.
-            if (extra%2 == 1 && s%2 == 0 && budget%s < 2)
-                throw std::runtime_error("balance not certified");
+            // An odd number of steps with no slack needs an exact balance.
+            // At sums 18 and 30 no three distinct paired offsets sum to zero.
+            if (extra%2 == 1 && s%2 == 0 && budget%s == 0) {
+                if (s%4 == 0 || extra == 1 || extra == phi[s]-1 || s == 18 || s == 30)
+                    --extra;
+            }
             return points + extra;
         }
         points += phi[s];
