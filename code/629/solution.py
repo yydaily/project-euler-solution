@@ -2,21 +2,19 @@ MOD = 10**9+7
 
 
 def grundy(n, k):
+    if k == 2:
+        return [0]+[(s-1) % 2 for s in range(1, n+1)]
+    if k >= 4:
+        return [0]+list(range(n))
+
     g = [0]*(n+1)
-    pairs = [set() for _ in range(n+1)]
-    for size in range(2, n+1):
-        for a in range(1, size):
-            pairs[size].add(g[a] ^ g[size-a])
-        reachable = pairs[size].copy()
-        if k >= 3:
-            for a in range(1, size):
-                reachable.update(g[a] ^ v for v in pairs[size-a])
-        if k >= 4:
-            for a in range(2, size-1):
-                for x in pairs[a]:
-                    reachable.update(x ^ y for y in pairs[size-a])
-        while g[size] in reachable:
-            g[size] += 1
+    for s in range(2, n+1):
+        seen = [False]*s
+        for a in range(1, s//2+1):
+            seen[g[a] ^ g[s-a]] = True
+            for b in range(a, (s-a)//2+1):
+                seen[g[a] ^ g[b] ^ g[s-a-b]] = True
+        g[s] = seen.index(False)
     return g
 
 
@@ -25,12 +23,15 @@ def wins(g):
     width = 1 << max(g).bit_length()
     dp = [[0]*width for _ in range(n+1)]
     dp[0][0] = 1
+    active = 1
     for size in range(1, n+1):
         v = g[size]
+        while active <= v:
+            active *= 2
         for total in range(size, n+1):
             row, prev = dp[total], dp[total-size]
-            for x in range(width):
-                row[x] = (row[x]+prev[x ^ v]) % MOD
+            for x in range(min(active, max(1, total-size))):
+                row[x ^ v] = (row[x ^ v]+prev[x]) % MOD
     return sum(dp[n][1:]) % MOD
 
 
@@ -38,8 +39,6 @@ def solve(n):
     answer = 0
     for k in range(2, min(n, 4)+1):
         g = grundy(n, k)
-        if k == 4:
-            assert all(g[i] == i-1 for i in range(1, n+1))
         answer += wins(g)*(n-3 if k == 4 else 1)
     return answer % MOD
 
