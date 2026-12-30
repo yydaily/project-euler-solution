@@ -14,13 +14,18 @@ class Solver {
         return IntStream.rangeClosed(2, limit).filter(p -> !composite[p]).toArray();
     }
 
+    // Each entry represents low + 2*i. Handle the only even prime separately.
+    static boolean isPrime(long value, boolean[] composite, long low) {
+        return value == 2 || (value % 2 != 0 && !composite[(int) ((value - low) / 2)]);
+    }
+
     static boolean isCentre(int row, int col, boolean[] composite, long low) {
-        if (composite[(int) (first(row) + col - low)]) return false;
+        if (!isPrime(first(row) + col, composite, low)) return false;
         int count = 0;
         for (int r = row - 1; r <= row + 1; ++r) {
-            int offset = (int) (first(r) - low);
+            long base = first(r);
             for (int c = Math.max(0, col - 1); c <= Math.min(r - 1, col + 1); ++c) {
-                if (!composite[offset + c]) ++count;
+                if (isPrime(base + c, composite, low)) ++count;
             }
         }
         return count >= 3;  // The centre itself and two prime neighbours.
@@ -28,19 +33,21 @@ class Solver {
 
     static long rowSum(int n, int[] primes) {
         // A triplet touching row n can span at most rows n-2 through n+2.
-        long low = first(Math.max(1, n - 2)), high = first(n + 3);
-        boolean[] composite = new boolean[(int) (high - low)];
+        long low = first(Math.max(1, n - 2)) | 1, high = first(n + 3);
+        boolean[] composite = new boolean[(int) ((high - low + 1) / 2)];
         if (low == 1) composite[0] = true;
         for (long p : primes) {
+            if (p == 2) continue;
             if (p * p >= high) break;
             long start = Math.max(p * p, (low + p - 1) / p * p);
-            for (long v = start; v < high; v += p) composite[(int) (v - low)] = true;
+            if (start % 2 == 0) start += p;
+            for (long v = start; v < high; v += 2 * p) composite[(int) ((v - low) / 2)] = true;
         }
 
         long total = 0;
         for (int col = 0; col < n; ++col) {
             long value = first(n) + col;
-            if (composite[(int) (value - low)]) continue;
+            if (!isPrime(value, composite, low)) continue;
             boolean member = false;
             for (int r = n - 1; r <= n + 1 && !member; ++r) {
                 for (int c = Math.max(0, col - 1); c <= Math.min(r - 1, col + 1); ++c) {

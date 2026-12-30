@@ -22,22 +22,28 @@ std::vector<int> sieve(int limit) {
 
 long long rowSum(int n, const std::vector<int>& primes) {
     // A triplet touching row n can span at most rows n-2 through n+2.
-    long long low = first(std::max(1, n - 2)), high = first(n + 3);
-    std::vector<unsigned char> prime(high - low, 1);
+    long long low = first(std::max(1, n - 2)) | 1, high = first(n + 3);
+    std::vector<unsigned char> prime((high - low + 1) / 2, 1);
     if (low == 1) prime[0] = 0;
     for (long long p : primes) {
+        if (p == 2) continue;
         if (p * p >= high) break;
         long long start = std::max(p * p, (low + p - 1) / p * p);
-        for (long long v = start; v < high; v += p) prime[v - low] = 0;
+        if (start % 2 == 0) start += p;
+        for (long long v = start; v < high; v += 2 * p) prime[(v - low) / 2] = 0;
     }
 
+    // Each entry represents low + 2*i. Handle the only even prime separately.
+    auto isPrime = [&](long long value) {
+        return value == 2 || (value % 2 && prime[(value - low) / 2]);
+    };
     auto isCentre = [&](int row, int col) {
-        if (!prime[first(row) + col - low]) return false;
+        if (!isPrime(first(row) + col)) return false;
         int count = 0;
         for (int r = row - 1; r <= row + 1; ++r) {
-            long long offset = first(r) - low;
+            long long base = first(r);
             for (int c = std::max(0, col - 1); c <= std::min(r - 1, col + 1); ++c) {
-                count += prime[offset + c];
+                count += isPrime(base + c);
             }
         }
         return count >= 3;  // The centre itself and two prime neighbours.
@@ -46,7 +52,7 @@ long long rowSum(int n, const std::vector<int>& primes) {
     long long total = 0;
     for (int col = 0; col < n; ++col) {
         long long value = first(n) + col;
-        if (!prime[value - low]) continue;
+        if (!isPrime(value)) continue;
         bool member = false;
         for (int r = n - 1; r <= n + 1 && !member; ++r) {
             for (int c = std::max(0, col - 1); c <= std::min(r - 1, col + 1); ++c) {
