@@ -32,12 +32,14 @@ long long contribution(long long p, long long n) {
 
 int main() {
     int limit = 100000000;
-    std::vector<bool> composite(limit + 1);
-    for (int i = 2; i * i <= limit; i++)
-        if (!composite[i])
-            for (int j = i * i; j <= limit; j += i) composite[j] = true;
-    long long sum = 0;
-    for (int p = 2; p <= limit; p++)
-        if (!composite[p]) sum += contribution(p, 100000000000L);
+    // Index i represents the odd number 2*i + 1.
+    int size = (limit + 1) / 2;
+    std::vector<bool> composite(size);
+    for (int p = 3; p * p <= limit; p += 2)
+        if (!composite[p / 2])
+            for (int i = p * p / 2; i < size; i += p) composite[i] = true;
+    long long sum = contribution(2, 100000000000LL);
+    for (int p = 3; p <= limit; p += 2)
+        if (!composite[p / 2]) sum += contribution(p, 100000000000LL);
     std::cout << (sum) << '\n';
 }

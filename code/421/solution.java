@@ -30,13 +30,15 @@ class Solver {
 
     public static void main(String[] args) {
         int limit = 100000000;
-        boolean[] composite = new boolean[limit + 1];
-        for (int i = 2; i * i <= limit; i++)
-            if (!composite[i])
-                for (int j = i * i; j <= limit; j += i) composite[j] = true;
-        long sum = 0;
-        for (int p = 2; p <= limit; p++)
-            if (!composite[p]) sum += contribution(p, 100000000000L);
+        // Index i represents the odd number 2*i + 1.
+        int size = (limit + 1) / 2;
+        boolean[] composite = new boolean[size];
+        for (int p = 3; p * p <= limit; p += 2)
+            if (!composite[p / 2])
+                for (int i = p * p / 2; i < size; i += p) composite[i] = true;
+        long sum = contribution(2, 100000000000L);
+        for (int p = 3; p <= limit; p += 2)
+            if (!composite[p / 2]) sum += contribution(p, 100000000000L);
         System.out.println(sum);
     }
 }

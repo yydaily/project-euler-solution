@@ -41,18 +41,20 @@ func contribution(p, n int64) int64 {
 
 func main() {
 	const limit = 100000000
-	composite := make([]bool, limit+1)
-	var sum int64
-	for p := 2; p <= limit; p++ {
-		if composite[p] {
-			continue
-		}
-		if p <= limit/p {
-			for j := p * p; j <= limit; j += p {
-				composite[j] = true
+	// Index i represents the odd number 2*i + 1.
+	composite := make([]bool, (limit+1)/2)
+	for p := 3; p*p <= limit; p += 2 {
+		if !composite[p/2] {
+			for i := p * p / 2; i < len(composite); i += p {
+				composite[i] = true
 			}
 		}
-		sum += contribution(int64(p), 100000000000)
+	}
+	sum := contribution(2, 100000000000)
+	for p := 3; p <= limit; p += 2 {
+		if !composite[p/2] {
+			sum += contribution(int64(p), 100000000000)
+		}
 	}
 	fmt.Println(sum)
 }
