@@ -12,8 +12,9 @@ long long solve(int u, int k) {
             for (int j = p*p; j <= limit; j += p) composite[j] = true;
 
     std::vector<int> rem(block), count(block);
-    std::vector<int> index(k), value(k);
-    int head = 0, size = 0;
+    int capacity = std::min(k, 2*limit);
+    std::vector<int> index(capacity), value(capacity);
+    int head = 0, size = 0, baseline = 0;
     long long total = 0;
     for (int lo = 1; lo <= u; lo += block) {
         int len = std::min(block,u-lo+1);
@@ -35,16 +36,20 @@ long long solve(int u, int k) {
         // Keep the deque across blocks, discarding older dominated entries.
         for (int i = 0; i < len; i++) {
             int v = count[i]*(rem[i] > 1 ? 2 : 1);
+            // Every window contains a multiple of each number from 1 to k.
+            if (lo+i <= k) baseline = std::max(baseline, v);
             if (size > 0 && index[head] <= lo+i-k) {
-                head = (head+1)%k;
+                head = (head+1)%capacity;
                 size--;
             }
-            while (size > 0 && value[(head+size-1)%k] <= v) size--;
-            int tail = (head+size)%k;
-            index[tail] = lo+i;
-            value[tail] = v;
-            size++;
-            if (lo+i >= k) total += value[head];
+            if (v > baseline) {
+                while (size > 0 && value[(head+size-1)%capacity] <= v) size--;
+                int tail = (head+size)%capacity;
+                index[tail] = lo+i;
+                value[tail] = v;
+                size++;
+            }
+            if (lo+i >= k) total += size > 0 ? value[head] : baseline;
         }
     }
     return total;

@@ -17,8 +17,9 @@ func solve(u, k int) int64 {
 		}
 	}
 	rem, count := make([]int, block), make([]int, block)
-	index, value := make([]int, k), make([]int, k)
-	head, size := 0, 0
+	capacity := min(k, 2*limit)
+	index, value := make([]int, capacity), make([]int, capacity)
+	head, size, baseline := 0, 0, 0
 	var total int64
 	for lo := 1; lo <= u; lo += block {
 		length := min(block, u-lo+1)
@@ -44,18 +45,28 @@ func solve(u, k int) int64 {
 			if rem[i] > 1 {
 				v *= 2
 			}
+			// Every window contains a multiple of each number from 1 to k.
+			if lo+i <= k {
+				baseline = max(baseline, v)
+			}
 			if size > 0 && index[head] <= lo+i-k {
-				head = (head + 1) % k
+				head = (head + 1) % capacity
 				size--
 			}
-			for size > 0 && value[(head+size-1)%k] <= v {
-				size--
+			if v > baseline {
+				for size > 0 && value[(head+size-1)%capacity] <= v {
+					size--
+				}
+				tail := (head + size) % capacity
+				index[tail], value[tail] = lo+i, v
+				size++
 			}
-			tail := (head + size) % k
-			index[tail], value[tail] = lo+i, v
-			size++
 			if lo+i >= k {
-				total += int64(value[head])
+				if size > 0 {
+					total += int64(value[head])
+				} else {
+					total += int64(baseline)
+				}
 			}
 		}
 	}

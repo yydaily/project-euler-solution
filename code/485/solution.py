@@ -14,9 +14,10 @@ def solve(u, k):
                 prime[j] = False
 
     # Circular deque of candidates, with strictly decreasing divisor counts.
-    index = np.empty(k, dtype=np.int32)
-    value = np.empty(k, dtype=np.int32)
-    head = size = total = 0
+    capacity = min(k, 2*(len(prime)-1))
+    index = np.empty(capacity, dtype=np.int32)
+    value = np.empty(capacity, dtype=np.int32)
+    head = size = total = baseline = 0
     for lo in range(1, u+1, block):
         length = min(block, u-lo+1)
         for i in range(length):
@@ -33,16 +34,20 @@ def solve(u, k):
                     count[i] *= e
         for i in range(length):
             v = count[i]*(2 if rem[i] > 1 else 1)
+            # Every window contains a multiple of each number from 1 to k.
+            if lo+i <= k:
+                baseline = max(baseline, v)
             if size and index[head] <= lo+i-k:
-                head = (head+1) % k
+                head = (head+1) % capacity
                 size -= 1
-            while size and value[(head+size-1) % k] <= v:
-                size -= 1
-            tail = (head+size) % k
-            index[tail], value[tail] = lo+i, v
-            size += 1
+            if v > baseline:
+                while size and value[(head+size-1) % capacity] <= v:
+                    size -= 1
+                tail = (head+size) % capacity
+                index[tail], value[tail] = lo+i, v
+                size += 1
             if lo+i >= k:
-                total += value[head]
+                total += value[head] if size else baseline
     return total
 
 
