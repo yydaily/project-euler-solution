@@ -8,19 +8,37 @@ import (
 func length(n int) int64 {
 	radius := int64(1) << (n - 1)
 	square := radius * radius
+	diag := int64(math.Sqrt(float64(square / 2)))
+	// Root plus the 2*radius - 1 mixed 2-by-2 blocks, when present.
 	splits := int64(1)
-	for side := int64(2); side <= radius; side *= 2 {
-		blocks := radius / side
-		for start := int64(0); start < radius; start += side {
-			for x := start; x <= start+1; x++ {
-				last := x + side - 1
-				near := int64(math.Sqrt(float64(square - x*x)))
-				far := int64(math.Sqrt(float64(square - last*last)))
-				// Rows containing black pixels minus completely black rows.
-				splits += min(blocks, near/side+1) + (near+side-1)/side
-				splits -= far/side + (far+1)/side
+	if n >= 2 {
+		splits = 2 * radius
+	}
+	for side := int64(4); side <= radius; side *= 2 {
+		height := func(x int64) int64 { return int64(math.Sqrt(float64(square - x*x))) }
+		near := func(h int64) int64 {
+			return min(radius/side, h/side+1) + (h+side-1)/side
+		}
+		far := func(h int64) int64 { return h/side + (h+1)/side }
+
+		// Count corner pairs with x <= diag. Multiples of side share one height.
+		var low int64
+		for x := int64(0); x <= diag; x += side {
+			h := height(x)
+			low += near(h)
+			if x != 0 {
+				low -= far(h)
+			}
+			if x+1 <= diag {
+				low += near(height(x + 1))
+			}
+			if x+side-1 <= diag {
+				low -= far(height(x + side - 1))
 			}
 		}
+		// Reflect across the diagonal and remove the doubly counted squares.
+		a, b := near(diag), far(diag)
+		splits += 2*low - a*a + b*b
 	}
 	return 7*splits + 2
 }
