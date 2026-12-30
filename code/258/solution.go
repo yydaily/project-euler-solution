@@ -11,7 +11,10 @@ func main() {
 	const target = 1000000000000000000
 	for bit := int64(1) << 59; bit > 0; bit >>= 1 {
 		var c [2 * n]int64
-		for i, x := range a {
+		for i, x := range a[:] {
+			if x == 0 { // Early powers are sparse.
+				continue
+			}
 			c[2*i] += x * x
 			for j := 0; j < i; j++ {
 				c[i+j] += 2 * x * a[j]

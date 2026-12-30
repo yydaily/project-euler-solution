@@ -9,6 +9,7 @@ class Solver {
         for (long bit = 1L << 59; bit > 0; bit >>= 1) {
             long[] c = new long[2 * N];
             for (int i = 0; i < N; ++i) {
+                if (a[i] == 0) continue;  // Early powers are sparse.
                 c[2 * i] += a[i] * a[i];
                 for (int j = 0; j < i; ++j) c[i + j] += 2 * a[i] * a[j];
             }
