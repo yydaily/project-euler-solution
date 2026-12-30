@@ -6,17 +6,15 @@ using namespace std;
 using i64 = long long;
 
 i64 solve(int limit) {
-    vector<int> ways(limit);
+    vector<unsigned char> ways(limit);
     ways[0] = 1;
     for (int three = 1; three < limit; three *= 3) {
-        auto next = ways;
-        for (int value = three, step = 2; value < limit; value *= 2, step *= 2) {
-            // Every remaining term has a strictly larger exponent of two.
-            for (int sum = value, i = 0; sum < limit; sum += step, ++i) {
-                next[sum] = min(2, next[sum] + ways[i]);
-            }
+        // Every destination exceeds its source, so read sources in reverse.
+        for (int s = (limit - 1 - three) / 2; s >= 0; --s) {
+            if (!ways[s]) continue;
+            for (int sum = three + 2 * s; sum < limit; sum *= 2)
+                ways[sum] = min(2, ways[sum] + ways[s]);
         }
-        ways.swap(next);
     }
 
     vector<bool> composite(limit);

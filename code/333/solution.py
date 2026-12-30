@@ -9,10 +9,12 @@ def solve(limit):
         nxt = ways.copy()
         value, step = three, 2
         while value < limit:
-            # Once the largest power of three is chosen, the remaining
-            # terms must contain a strictly larger power of two.
-            for i, total in enumerate(range(value, limit, step)):
-                nxt[total] += ways[i]
+            # Each byte is at most 2, so this addition has no carries.
+            block = ways[value::step]
+            length = len(block)
+            old = int.from_bytes(block, "little")
+            added = int.from_bytes(ways[:length], "little")
+            nxt[value::step] = (old + added).to_bytes(length, "little")
             value *= 2
             step *= 2
         ways = nxt.translate(bytes([0, 1] + [2] * 254))

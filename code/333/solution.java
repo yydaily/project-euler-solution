@@ -1,16 +1,14 @@
 class Solver {
     static long solve(int limit) {
-        int[] ways = new int[limit];
+        byte[] ways = new byte[limit];
         ways[0] = 1;
         for (int three = 1; three < limit; three *= 3) {
-            int[] next = ways.clone();
-            for (int value = three, step = 2; value < limit; value *= 2, step *= 2) {
-                // Every remaining term has a strictly larger exponent of two.
-                for (int sum = value, i = 0; sum < limit; sum += step, ++i) {
-                    next[sum] = Math.min(2, next[sum] + ways[i]);
-                }
+            // Every destination exceeds its source, so read sources in reverse.
+            for (int s = (limit - 1 - three) / 2; s >= 0; --s) {
+                if (ways[s] == 0) continue;
+                for (int sum = three + 2 * s; sum < limit; sum *= 2)
+                    ways[sum] = (byte) Math.min(2, ways[sum] + ways[s]);
             }
-            ways = next;
         }
 
         boolean[] composite = new boolean[limit];
