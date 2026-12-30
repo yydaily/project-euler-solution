@@ -22,7 +22,7 @@ i64 solve(i64 limit) {
 
     // For larger arguments count squarefree scales by Mobius inversion.
     int m = root(limit / 3);
-    vector<int> mu(m + 1, 1);
+    vector<signed char> mu(m + 1, 1);
     vector<bool> composite(m + 1);
     for (i64 p = 2; p <= m; ++p) {
         if (composite[p]) continue;
@@ -32,11 +32,18 @@ i64 solve(i64 limit) {
         }
         for (i64 i = p*p; i <= m; i += p*p) mu[i] = 0;
     }
+    vector<int> prefix(m + 1);
+    for (int i = 1; i <= m; ++i) prefix[i] = prefix[i-1] + mu[i];
     auto squarefree = [&](i64 u) -> i64 {
         if (u <= cap) return freeCount[u];
+        // Count pairs d^2*j <= u directly for small d and by j for the rest.
+        i64 cut = (i64)cbrt((double)u);
         i64 count = 0;
-        for (i64 d = 1; d*d <= u; ++d)
+        for (i64 d = 1; d <= cut; ++d)
             if (mu[d]) count += mu[d] * (u / (d*d));
+        i64 last = u / ((cut + 1) * (cut + 1));
+        for (i64 j = 1; j <= last; ++j)
+            count += prefix[root(u / j)] - prefix[cut];
         return count;
     };
 

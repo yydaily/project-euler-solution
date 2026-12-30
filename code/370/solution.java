@@ -2,7 +2,8 @@ import java.util.Arrays;
 
 class Solver {
     static int[] freeCount;
-    static int[] mu;
+    static byte[] mu;
+    static int[] prefix;
 
     static long root(long n) {
         long r = (long) Math.sqrt(n);
@@ -13,9 +14,14 @@ class Solver {
 
     static long squarefree(long u) {
         if (u < freeCount.length) return freeCount[(int) u];
+        // Count pairs d^2*j <= u directly for small d and by j for the rest.
+        int cut = (int) Math.cbrt(u);
         long count = 0;
-        for (int d = 1; (long) d*d <= u; ++d)
+        for (int d = 1; d <= cut; ++d)
             if (mu[d] != 0) count += mu[d] * (u / ((long) d*d));
+        long last = u / ((long) (cut + 1) * (cut + 1));
+        for (long j = 1; j <= last; ++j)
+            count += prefix[(int) root(u / j)] - prefix[cut];
         return count;
     }
 
@@ -31,17 +37,20 @@ class Solver {
 
         // For larger arguments count squarefree scales by Mobius inversion.
         int m = (int) root(limit / 3);
-        mu = new int[m + 1];
-        Arrays.fill(mu, 1);
+        mu = new byte[m + 1];
+        Arrays.fill(mu, (byte) 1);
         boolean[] composite = new boolean[m + 1];
         for (int p = 2; p <= m; ++p) {
             if (composite[p]) continue;
             for (int i = p; i <= m; i += p) {
-                mu[i] = -mu[i];
+                mu[i] = (byte) -mu[i];
                 if (i > p) composite[i] = true;
             }
             for (long i = (long) p*p; i <= m; i += (long) p*p) mu[(int) i] = 0;
         }
+
+        prefix = new int[m + 1];
+        for (int i = 1; i <= m; ++i) prefix[i] = prefix[i-1] + mu[i];
 
         // Sides are s*x^2, s*x*(x+h), s*(x+h)^2. Strict triangle inequality.
         int[] low = new int[(int) root(limit / 13) + 1];

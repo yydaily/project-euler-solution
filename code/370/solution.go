@@ -58,15 +58,25 @@ func solve(limit int64) int64 {
 			mu[i] = 0
 		}
 	}
+	prefix := make([]int32, m+1)
+	for i := 1; i < len(prefix); i++ {
+		prefix[i] = prefix[i-1] + int32(mu[i])
+	}
 	squarefree := func(u int64) int64 {
 		if u <= capSize {
 			return int64(freeCount[u])
 		}
+		// Count pairs d^2*j <= u directly for small d and by j for the rest.
+		cut := int64(math.Cbrt(float64(u)))
 		var count int64
-		for d := int64(1); d*d <= u; d++ {
+		for d := int64(1); d <= cut; d++ {
 			if mu[d] != 0 {
 				count += int64(mu[d]) * (u / (d * d))
 			}
+		}
+		last := u / ((cut + 1) * (cut + 1))
+		for j := int64(1); j <= last; j++ {
+			count += int64(prefix[root(u/j)] - prefix[cut])
 		}
 		return count
 	}
