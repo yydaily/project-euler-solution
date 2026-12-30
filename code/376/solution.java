@@ -24,7 +24,13 @@ class Solver {
                             if (i == p.a && j == p.b && k == p.c) continue;
                             int t = Math.max(0, p.w - (k-p.c)*p.a);
                             if (t > 6*(6-k)) break;
-                            next.merge(new State(i,j,k,r,s,t), entry.getValue(), Long::sum);
+                            // Rotate to the least (face count, deficit), breaking ties cyclically.
+                            int x = 20*i + r, y = 20*j + s, z = 20*k + t;
+                            State key;
+                            if (x <= y && x < z) key = new State(i,j,k,r,s,t);
+                            else if (y <= z && y < x) key = new State(j,k,i,s,t,r);
+                            else key = new State(k,i,j,t,r,s);
+                            next.merge(key, entry.getValue(), Long::sum);
                         }
                     }
                 }
