@@ -1,3 +1,5 @@
+#include <cmath>
+#include <cstdint>
 #include <iostream>
 #include <vector>
 
@@ -21,13 +23,13 @@ static int gcd(int a, int b) {
 
 int main() {
     int n = 10000000, mod = 1000000007;
-    std::vector<int> factor(n + 1);
-    std::vector<int> powers(n + 1);
+    int bound = (int) std::sqrt(n);
+    std::vector<std::uint16_t> factor(n + 1);
+    std::vector<int> powers(bound + 1, 1);
     std::vector<int> inverse(n + 2);
-    for (int p = 2; p * p <= n; p++)
+    for (int p = 2; p <= bound; p++)
         if (factor[p] == 0)
             for (int j = p * p; j <= n; j += p) factor[j] = p;
-    for (int i = 1; i <= n; i++) powers[i] = 1;
 
     long long total = 0, product = 1;
     for (int k = 1; k <= n / 2; k++) {
@@ -36,12 +38,20 @@ int main() {
             int x = (side == 0 ? n + 1 - k : k) / common;
             while (x > 1) {
                 int p = factor[x] == 0 ? x : factor[x];
-                int old = powers[p], value = old;
-                do {
-                    x /= p;
-                    value = side == 0 ? value * p : value / p;
-                } while (x % p == 0);
-                powers[p] = value;
+                int old, value;
+                if (p > bound) {
+                    // Then x == p and the binomial exponent is either 0 or 1.
+                    old = side == 0 ? 1 : p;
+                    value = side == 0 ? p : 1;
+                    x = 1;
+                } else {
+                    old = value = powers[p];
+                    do {
+                        x /= p;
+                        value = side == 0 ? value * p : value / p;
+                    } while (x % p == 0);
+                    powers[p] = value;
+                }
                 if (old > 1) {
                     if (inverse[old + 1] == 0)
                         inverse[old + 1] = (int) power(old + 1, mod - 2, mod);

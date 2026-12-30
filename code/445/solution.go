@@ -1,6 +1,9 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"math"
+)
 
 func power(a, e, mod int64) int64 {
 	r := int64(1)
@@ -22,17 +25,18 @@ func gcd(a, b int) int {
 
 func main() {
 	const n, mod = 10000000, 1000000007
-	factor := make([]int32, n+1)
-	powers := make([]int32, n+1)
+	bound := int32(math.Sqrt(n))
+	factor := make([]uint16, n+1)
+	powers := make([]int32, bound+1)
 	inverse := make([]int32, n+2)
-	for p := 2; p*p <= n; p++ {
+	for p := int32(2); p <= bound; p++ {
 		if factor[p] == 0 {
 			for j := p * p; j <= n; j += p {
-				factor[j] = int32(p)
+				factor[j] = uint16(p)
 			}
 		}
 	}
-	for i := 1; i <= n; i++ {
+	for i := int32(1); i <= bound; i++ {
 		powers[i] = 1
 	}
 	var total, product int64 = 0, 1
@@ -40,20 +44,30 @@ func main() {
 		common := gcd(n+1, k)
 		for side, x := range [2]int32{int32((n + 1 - k) / common), int32(k / common)} {
 			for x > 1 {
-				p := factor[x]
+				p := int32(factor[x])
 				if p == 0 {
 					p = x
 				}
-				old, value := powers[p], powers[p]
-				for x%p == 0 {
-					x /= p
+				var old, value int32
+				if p > bound {
+					// Then x == p and the binomial exponent is either 0 or 1.
+					old, value = p, 1
 					if side == 0 {
-						value *= p
-					} else {
-						value /= p
+						old, value = 1, p
 					}
+					x = 1
+				} else {
+					old, value = powers[p], powers[p]
+					for x%p == 0 {
+						x /= p
+						if side == 0 {
+							value *= p
+						} else {
+							value /= p
+						}
+					}
+					powers[p] = value
 				}
-				powers[p] = value
 				if old > 1 {
 					if inverse[old+1] == 0 {
 						inverse[old+1] = int32(power(int64(old+1), mod-2, mod))
