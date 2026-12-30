@@ -24,23 +24,28 @@ func expected(n int) float64 {
 		}
 	}
 	area := 0.0
-	counts := make([]int, 2*n*n+1)
+	counts := make([]int, n*n+1)
 	for u := 1; u <= n; u++ {
-		for v := 0; v <= n; v++ {
+		for v := 0; v <= u; v++ {
 			if gcd(u, v) != 1 {
 				continue
 			}
-			// Parallel lines in order from the supporting side.
-			for y := 0; y <= n; y++ {
-				for x := 0; x <= n; x++ {
-					counts[u*y+v*(n-x)]++
+			// Pair opposite lines i and height-i, and swap u and v.
+			height, factor := (u+v)*n, 1
+			if v > 0 && v < u {
+				factor = 2
+			}
+			for y := 0; y <= n && 2*u*y < height; y++ {
+				for x := 0; x <= n && 2*(u*y+v*x) < height; x++ {
+					counts[u*y+v*x]++
 				}
 			}
 			below := 0
-			for i := 0; i <= (u+v)*n; i++ {
+			for i := 0; 2*i < height; i++ {
 				k := counts[i]
 				if k >= 2 {
-					area += float64((u+v)*n-2*i) * empty[below] * span[k]
+					above := size*size - below - k
+					area += float64(factor*(height-2*i)) * (empty[below] - empty[above]) * span[k]
 				}
 				below += k
 				counts[i] = 0
