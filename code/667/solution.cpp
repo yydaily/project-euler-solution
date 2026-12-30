@@ -41,10 +41,23 @@ double maximize(const std::function<double(double)>& f,
     for (int i = 1; i < parts; ++i) {
         if (values[i] < std::max(values[i-1], values[i+1])) continue;
         double a = lo+(i-1)*step, b = lo+(i+1)*step;
-        for (int j = 0; j < 75; ++j) {
-            double u = (2*a+b)/3, v = (a+2*b)/3;
-            if (f(u) < f(v)) a = u;
-            else b = v;
+        double r = (std::sqrt(5.0)-1)/2;
+        double u = b-r*(b-a), v = a+r*(b-a);
+        double fu = f(u), fv = f(v);
+        for (int j = 0; j < 64; ++j) {
+            if (fu < fv) {
+                a = u;
+                u = v;
+                fu = fv;
+                v = a+r*(b-a);
+                fv = f(v);
+            } else {
+                b = v;
+                v = u;
+                fv = fu;
+                u = b-r*(b-a);
+                fu = f(u);
+            }
         }
         best = std::max(best, f((a+b)/2));
     }
