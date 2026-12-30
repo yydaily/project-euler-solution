@@ -25,6 +25,12 @@ func profiles(limit int) [][]entry {
 				row = append(row, entry{width, offset})
 			}
 		}
+		// Certify the monotonicity used by the two binary searches.
+		for i := 1; i < len(row); i++ {
+			if row[i-1].offset-row[i-1].width > row[i].offset-row[i].width {
+				panic("non-monotone profile")
+			}
+		}
 		rows = append(rows, row)
 	}
 	return rows
@@ -54,19 +60,30 @@ func solve(limit int) int64 {
 			// Bound any right subtree taller than h.
 			extra := max((h+1)*(h+2)/2, s-size)
 			lower = min(lower, max(left[k], (h+2)*k+extra))
-			for _, e := range rows[h] {
-				if n-s+h*n+e.offset >= best {
-					break
-				}
-				k = n - min(e.width, last)
-				if left[k] < best {
-					bound := max(left[k], k+h*n+e.offset)
-					lower = min(lower, bound)
-					best = min(best, max(bound, k+(h-1)*n))
-				}
-				if e.width >= last {
-					break
-				}
+			// Right cost rises as width grows, while left cost falls.
+			row, base := rows[h], h*n
+			pivot := func(i int) int { return n - min(row[i].width, last) }
+			lo := sort.Search(len(row), func(i int) bool {
+				k := pivot(i)
+				return k+base+row[i].offset >= left[k]
+			})
+			if lo > 0 {
+				lower = min(lower, left[pivot(lo-1)])
+			}
+			if lo < len(row) {
+				lower = min(lower, pivot(lo)+base+row[lo].offset)
+			}
+
+			// For the upper bound, the right cost must cover shorter paths too.
+			i := sort.Search(len(row), func(i int) bool {
+				return i >= lo && row[i].offset >= -n
+			})
+			if i > 0 {
+				k = pivot(i - 1)
+				best = min(best, max(left[k], k+base-n))
+			}
+			if i < len(row) {
+				best = min(best, pivot(i)+base+row[i].offset)
 			}
 		}
 		if lower != best {

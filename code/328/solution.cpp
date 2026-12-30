@@ -24,6 +24,10 @@ vector<vector<Entry>> profiles(int limit) {
                 row.push_back({width, offset});
             }
         }
+        // Certify the monotonicity used by the two binary searches.
+        for (int i = 1; i < int(row.size()); ++i)
+            if (row[i - 1].offset - row[i - 1].width > row[i].offset - row[i].width)
+                throw logic_error("Non-monotone profile");
         rows.push_back(row);
     }
     return rows;
@@ -55,16 +59,28 @@ i64 solve(int limit) {
             // Bound any right subtree taller than h.
             int extra = max((h + 1) * (h + 2) / 2, s - size);
             lower = min(lower, max(left[k], (h + 2) * k + extra));
-            for (Entry e : rows[h]) {
-                if (n - s + h * n + e.offset >= best) break;
-                k = n - min(e.width, last);
-                if (left[k] < best) {
-                    int bound = max(left[k], k + h * n + e.offset);
-                    lower = min(lower, bound);
-                    best = min(best, max(bound, k + (h - 1) * n));
-                }
-                if (e.width >= last) break;
+            // Right cost rises as width grows, while left cost falls.
+            const auto& row = rows[h];
+            int base = h * n;
+            auto pivot = [&](int i) { return n - min(row[i].width, last); };
+            int lo = 0, end = row.size();
+            while (lo < end) {
+                int mid = (lo + end) / 2;
+                k = pivot(mid);
+                if (k + base + row[mid].offset < left[k]) lo = mid + 1;
+                else end = mid;
             }
+            if (lo > 0) lower = min(lower, left[pivot(lo - 1)]);
+            if (lo < int(row.size())) lower = min(lower, pivot(lo) + base + row[lo].offset);
+
+            // For the upper bound, the right cost must cover shorter paths too.
+            int i = lower_bound(row.begin() + lo, row.end(), -n,
+                                [](Entry e, int x) { return e.offset < x; }) - row.begin();
+            if (i > 0) {
+                k = pivot(i - 1);
+                best = min(best, max(left[k], k + base - n));
+            }
+            if (i < int(row.size())) best = min(best, pivot(i) + base + row[i].offset);
         }
         if (lower != best) throw logic_error("Unresolved search cost");
         left[n + 1] = n + 1 + best;

@@ -1,4 +1,4 @@
-from bisect import bisect_right
+from bisect import bisect_left, bisect_right
 
 
 def profiles(limit):
@@ -15,6 +15,10 @@ def profiles(limit):
             if not frontier or v < frontier[-1][1]:
                 frontier.append((s, v))
         rows.append(frontier[::-1])
+    for row in rows:
+        # Certify the monotonicity used by the two binary searches.
+        if any(v - w > u - x for (w, v), (x, u) in zip(row, row[1:])):
+            raise ValueError("Non-monotone profile")
     return [([s for s, _ in row], [v for _, v in row]) for row in rows]
 
 
@@ -37,20 +41,32 @@ def costs(limit):
             extra = max((h + 1) * (h + 2) // 2, s - size)
             lower = min(lower, max(left[k], (h + 2) * k + extra))
 
-            # Within a plateau, moving the pivot left only helps.
+            # Right cost rises as width grows, while left cost falls.
             widths, offsets = rows[h]
-            start = bisect_right(widths, n - bisect_right(left, best - 1))
             base = h * n
-            for i in range(start, len(widths)):
-                right = base + offsets[i]
-                if n - s + right >= best:
-                    break
+            lo, hi = 0, len(widths)
+            while lo < hi:
+                mid = (lo + hi) // 2
+                k = n - min(widths[mid], last)
+                if k + base + offsets[mid] < left[k]:
+                    lo = mid + 1
+                else:
+                    hi = mid
+            if lo:
+                k = n - min(widths[lo - 1], last)
+                lower = min(lower, left[k])
+            if lo < len(widths):
+                k = n - min(widths[lo], last)
+                lower = min(lower, k + base + offsets[lo])
+
+            # The upper bound also needs the right cost to cover shorter paths.
+            i = bisect_left(offsets, -n, lo)
+            if i:
+                k = n - min(widths[i - 1], last)
+                best = min(best, max(left[k], k + base - n))
+            if i < len(widths):
                 k = n - min(widths[i], last)
-                bound = max(left[k], k + right)
-                lower = min(lower, bound)
-                best = min(best, max(bound, k + base - n))
-                if widths[i] >= last:
-                    break
+                best = min(best, k + base + offsets[i])
         assert lower == best, (n, lower, best)
         values.append(best)
         left.append(n + 1 + best)
