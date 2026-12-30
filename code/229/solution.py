@@ -39,6 +39,8 @@ def solve(limit):
             factors.append((step, pow(168, -1, step)))
 
     for r in residues:
+        if r > limit:
+            continue
         size = (limit - r) // 168 + 1
         keep = bytearray([1]) * size
         for step, inverse in factors:
@@ -47,10 +49,13 @@ def solve(limit):
                 keep[start::step] = bytes((size - 1 - start) // step + 1)
         if r == 1:
             keep[0] = 0  # Perfect squares were counted separately.
-        i = keep.find(b'\1')
-        while i >= 0:
-            total += isqrt(limit // (168 * i + r))
-            i = keep.find(b'\1', i + 1)
+        # Count entire intervals where floor(sqrt(limit / d)) equals t.
+        end = size
+        for t in range(1, isqrt(limit // r) + 1):
+            cutoff = limit // ((t + 1) ** 2)
+            start = (cutoff + 168 - r) // 168
+            total += t * keep.count(1, start, end)
+            end = start
     return total
 
 
