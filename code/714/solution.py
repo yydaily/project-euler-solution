@@ -12,15 +12,24 @@ def search(limit):
     seen = np.zeros(limit, dtype=np.int64)
     tail = np.zeros(limit, dtype=np.int64)
     result = np.zeros((limit + 1, 3), dtype=np.int64)
+    min_length = np.ones(limit+1, dtype=np.int32)
+    digits, scale = 1, 10
     stamp = 0
     for n in range(1, limit + 1):
-        for length in range(1, 2 * HALF + 1):
+        if n == scale:
+            digits += 1
+            scale *= 10
+        if result[n, 1]:
+            continue
+        for length in range(max(digits, min_length[n]), 2 * HALF + 1):
             k = length // 2
             h = length - k
             width = 10**k
             shift = width % n
             best, last = 10**h, 0
             for a in range(9):
+                if a*mask[(1 << h)-1] > best:
+                    break
                 for b in range(a + 1, 10):
                     if n % 2 == 0 and a % 2 and b % 2:
                         continue
@@ -44,6 +53,11 @@ def search(limit):
                             break
             if best < 10**h:
                 result[n, 0], result[n, 1], result[n, 2] = best, width, last
+                # Multiples of n cannot have a smaller duodigit multiple.
+                for m in range(2*n, limit+1, n):
+                    min_length[m] = max(min_length[m], length)
+                    if (best*(width % m)+last) % m == 0:
+                        result[m, 0], result[m, 1], result[m, 2] = best, width, last
                 break
         else:
             raise ValueError("Increase HALF")

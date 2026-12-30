@@ -11,13 +11,21 @@ func solve() string {
 	var mask [1 << 11]int64
 	var tail [limit]int64
 	var seen [limit]int
+	var minLength [limit + 1]int
 	for i := 1; i < len(mask); i++ {
 		mask[i] = 10*mask[i/2] + int64(i%2)
 	}
 	var sum, term big.Int
-	stamp := 0
+	stamp, digitsN, scale := 0, 1, int64(10)
 	for n := int64(1); n <= limit; n++ {
-		for length := 1; ; length++ {
+		if n == scale {
+			digitsN++
+			scale *= 10
+		}
+		if minLength[n] < 0 {
+			continue
+		}
+		for length := max(digitsN, minLength[n]); ; length++ {
 			if length > 22 {
 				panic("Increase digit bound")
 			}
@@ -28,6 +36,9 @@ func solve() string {
 			const bound int64 = 100_000_000_000
 			best, last := bound, int64(0)
 			for a := int64(0); a < 9; a++ {
+				if a*mask[(1<<h)-1] > best {
+					break
+				}
 				for b := a + 1; b <= 9; b++ {
 					if n%2 == 0 && a%2 != 0 && b%2 != 0 {
 						continue
@@ -66,7 +77,18 @@ func solve() string {
 			if best < bound {
 				term.Mul(big.NewInt(best), big.NewInt(width))
 				term.Add(&term, big.NewInt(last))
-				sum.Add(&sum, &term)
+				// A divisible multiple shares this exact minimum. Mark it done.
+				for m := n; m <= limit; m += n {
+					if minLength[m] < 0 {
+						continue
+					}
+					if (best*(width%m)+last)%m != 0 {
+						minLength[m] = max(minLength[m], length)
+						continue
+					}
+					minLength[m] = -1
+					sum.Add(&sum, &term)
+				}
 				break
 			}
 		}
