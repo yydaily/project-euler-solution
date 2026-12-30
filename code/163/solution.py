@@ -4,11 +4,13 @@ def triangles(n):
     for k in range(1 - n, n):
         lines.extend(((1, -1, k), (2, 1, n + k), (1, 2, n + k)))
 
-    # Store only intersections with earlier lines. Scale by 6 for exact integers.
+    # Bit j records an intersection with earlier line j.
+    count_bits = getattr(int, "bit_count", lambda x: bin(x).count("1"))
     cuts = []
     total = 0
     for i, (a, b, c) in enumerate(lines):
-        row = {}
+        row = 0
+        seen = [0] * (6 * n + 1)
         for j, (u, v, w) in enumerate(lines[:i]):
             det = a * v - b * u
             if not det:
@@ -16,11 +18,11 @@ def triangles(n):
             x = 6 * (c * v - b * w) // det
             y = 6 * (a * w - c * u) // det
             if x >= 0 and y >= 0 and x + y <= 6 * n:
-                row[j] = (x, y)
-        for j, point in row.items():
-            for k in cuts[j]:
-                if k in row and row[k] != point:
-                    total += 1
+                # On this line x determines y unless the line is vertical.
+                t = x if b else y
+                total += count_bits(row & cuts[j]) - seen[t]
+                seen[t] += 1
+                row |= 1 << j
         cuts.append(row)
     return total
 

@@ -1,6 +1,9 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"math/bits"
+)
 
 type line struct{ a, b, c int } // ax + by = c
 
@@ -14,9 +17,10 @@ func main() {
 		lines = append(lines, line{1, -1, k}, line{2, 1, n + k}, line{1, 2, n + k})
 	}
 	total := 0
-	cuts := make([][]int, len(lines))
+	// Bit j records an intersection with earlier line j.
+	var cuts [9 * n][(9*n + 63) / 64]uint64
 	for i, l := range lines {
-		cuts[i] = make([]int, i)
+		var seen [6*n + 1]int
 		for j, r := range lines[:i] {
 			det := l.a*r.b - l.b*r.a
 			if det == 0 {
@@ -28,12 +32,17 @@ func main() {
 			if x < 0 || y < 0 || x+y > 6*n {
 				continue
 			}
-			cuts[i][j] = 1 + x*(6*n+1) + y
-			for k := 0; k < j; k++ {
-				if cuts[i][k] != 0 && cuts[j][k] != 0 && cuts[i][k] != cuts[i][j] {
-					total++
-				}
+			// On this line x determines y unless the line is vertical.
+			t := x
+			if l.b == 0 {
+				t = y
 			}
+			for k := 0; k <= j/64; k++ {
+				total += bits.OnesCount64(cuts[i][k] & cuts[j][k])
+			}
+			total -= seen[t]
+			seen[t]++
+			cuts[i][j/64] |= 1 << (j % 64)
 		}
 	}
 	fmt.Println(total)
