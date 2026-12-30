@@ -10,7 +10,7 @@ long long triangle(long long x) {
 
 long long solve(long long n) {
     n /= 2;
-    int cutoff = n < 10000000 ? (int)n : 10000000;
+    int cutoff = n < 2000000 ? (int)n : 2000000;
     std::vector<int> small(cutoff+1);
     for (int i = 1; i <= cutoff; ++i) small[i] = i;
     for (int p = 2; p <= cutoff; ++p)
@@ -21,13 +21,17 @@ long long solve(long long n) {
     int last = (int)(n/(cutoff+1));
     std::vector<long long> large(last+1);
     for (int i = last; i >= 1; --i) {
-        long long x = n/i, value = triangle(x);
-        for (long long left = 2; left <= x; ) {
-            long long q = x/left, right = x/q;
-            long long prefix = q <= cutoff ? small[(int)q] : large[(int)(i*left)];
-            value -= ((right-left+1)%MOD)*prefix % MOD;
-            left = right+1;
+        long long x = n/i, value = triangle(x)-x;
+        // Both halves of the hyperbola use the same quotient x/d.
+        int d = 2;
+        for (; (long long)d*d <= x; ++d) {
+            long long q = x/d;
+            long long prefix = q <= cutoff ? small[(int)q] : large[i*d];
+            long long phi = small[d]-small[d-1];
+            if (phi < 0) phi += MOD;
+            value -= prefix+q*phi;
         }
+        value += (long long)(d-1)*small[d-1];
         large[i] = (value%MOD+MOD)%MOD;
     }
 
