@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <cmath>
 #include <iostream>
 #include <vector>
 
@@ -57,14 +58,17 @@ long long solve(long long n) {
             small[i] = (int)((small[i-1] + h[i]) % MOD);
         }
         for (int k = cutoff; k > 0; --k) {
-            long long x = n / k, sum = weighted(x, j), previous = 1;
-            for (long long l = 2; l <= x; ) {
-                long long q = x / l, r = x / q;
-                long long current = sums(r, j);
-                long long prefix = q <= bound ? small[(int)q] : large[(int)(n / q)];
-                sum = (sum - (current - previous) * prefix) % MOD;
-                previous = current;
-                l = r + 1;
+            long long x = n / k, sum = weighted(x, j);
+            long long root = (long long)std::sqrt(x), atRoot = sums(root, j);
+            // Pair the two sides of i*d <= x, sharing one quotient per index.
+            for (long long i = 1; i <= root; ++i) {
+                long long q = x / i;
+                if (i > 1) {
+                    long long prefix = k*i <= cutoff ? large[(int)(k*i)] : small[(int)q];
+                    long long coeff = j == 0 ? 1 : (j == 1 ? i : i*i % MOD);
+                    sum -= coeff * prefix;
+                }
+                sum = (sum - h[(int)i] * (sums(q, j) - atRoot)) % MOD;
             }
             large[k] = sum;
         }

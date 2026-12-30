@@ -54,14 +54,17 @@ class Solver {
                 small[i] = (int)((small[i-1] + h[i]) % MOD);
             }
             for (int k = cutoff; k > 0; --k) {
-                long x = n / k, sum = weighted(x, j), previous = 1;
-                for (long l = 2; l <= x; ) {
-                    long q = x / l, r = x / q;
-                    long current = sums(r, j);
-                    long prefix = q <= bound ? small[(int)q] : large[(int)(n / q)];
-                    sum = (sum - (current - previous) * prefix) % MOD;
-                    previous = current;
-                    l = r + 1;
+                long x = n / k, sum = weighted(x, j);
+                long root = (long)Math.sqrt(x), atRoot = sums(root, j);
+                // Pair the two sides of i*d <= x, sharing one quotient per index.
+                for (long i = 1; i <= root; ++i) {
+                    long q = x / i;
+                    if (i > 1) {
+                        long prefix = k*i <= cutoff ? large[(int)(k*i)] : small[(int)q];
+                        long coeff = j == 0 ? 1 : (j == 1 ? i : i*i % MOD);
+                        sum -= coeff * prefix;
+                    }
+                    sum = (sum - h[(int)i] * (sums(q, j) - atRoot)) % MOD;
                 }
                 large[k] = sum;
             }
