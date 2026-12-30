@@ -9,7 +9,11 @@ def solve(terms, digits):
     for k in range(2, terms+1, 4):
         # Odd k have a zero cosine. Multiples of four cancel at the endpoints.
         t = pi*k
-        product = np.cos(k*weights).prod()
+        product = np.cos(k*weights[:128]).prod()
+        # No remaining factor can increase the magnitude.
+        if abs(product) < 1e-15:
+            continue
+        product *= np.cos(k*weights[128:]).prod()
         product *= exp(-t*t/(24*(digits+0.5)**3))
         ans += (sin(t*(mean-0.5))-sin(t*mean))*product/t
     return ans
