@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"slices"
 )
 
 func inverse(x, m int64) int64 {
@@ -20,17 +21,27 @@ func solve(p int) int64 {
 		b *= 19
 		c *= 23
 	}
-	step, offset := b*inverse(c, a)%a, a+b+c
-	var k, best, twice int64
-	for i := int64(0); i < a; i++ {
-		// Either use only c or extend the previous minimum by b.
-		best = min(best, c*k)
-		first := offset + best
-		count, residue := first/a, first%a
-		twice = (twice + count*((first-a+residue)%mod)) % mod
-		k = (k + step) % a
-		best += b
+	step, jump := b*inverse(c, a)%a, c*inverse(b, a)%a
+	starts := []int64{0}
+	for k := int64(1); ; k++ {
+		i := k * jump % a
+		if i*b < k*c {
+			break
+		}
+		starts = append(starts, i)
 	}
-	return twice * ((mod + 1) / 2) % mod
+	slices.Sort(starts)
+	starts = append(starts, a)
+
+	// Sum 12*a*G over arithmetic runs of first reachable values.
+	total := a * (a - 1) % mod * (a + 1) % mod
+	for j, left := range starts[:len(starts)-1] {
+		m := starts[j+1] - left
+		first := a + b + c + left*step%a*c
+		u := m * (m - 1) % mod * b % mod
+		total = (total + 6*m%mod*(first%mod)%mod*((first-a)%mod) +
+			3*u%mod*((2*first-a)%mod) + u*(2*m-1)%mod*b) % mod
+	}
+	return total * inverse(12*a, mod) % mod
 }
 func main() { fmt.Println(solve(6)) }

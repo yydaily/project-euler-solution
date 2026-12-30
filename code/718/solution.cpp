@@ -1,5 +1,6 @@
 #include <iostream>
 #include <vector>
+#include <algorithm>
 
 long long inverse(long long x, long long m) {
     long long a = m, b = x, u = 0, v = 1;
@@ -21,18 +22,26 @@ long long solve(int p) {
         b *= 19;
         c *= 23;
     }
-    long long step = b * inverse(c, a) % a, offset = a + b + c;
-    long long k = 0, best = 0, twice = 0;
-    for (long long i = 0; i < a; ++i) {
-        // Either use only c or extend the previous minimum by b.
-        if (c * k < best) best = c * k;
-        long long first = offset + best;
-        long long count = first / a, residue = first % a;
-        twice = (twice + count * ((first - a + residue) % mod)) % mod;
-        k = (k + step) % a;
-        best += b;
+    long long step = b*inverse(c, a)%a, jump = c*inverse(b, a)%a;
+    std::vector<long long> starts{0};
+    for (long long k = 1; ; ++k) {
+        long long i = k*jump%a;
+        if (i*b < k*c) break;
+        starts.push_back(i);
     }
-    return twice * ((mod + 1) / 2) % mod;
+    std::sort(starts.begin(), starts.end());
+    starts.push_back(a);
+
+    // Sum 12*a*G over arithmetic runs of first reachable values.
+    long long total = a*(a-1)%mod*(a+1)%mod;
+    for (int j = 0; j+1 < int(starts.size()); ++j) {
+        long long left = starts[j], m = starts[j+1]-left;
+        long long first = a+b+c+left*step%a*c;
+        long long u = m*(m-1)%mod*b%mod;
+        total = (total + 6*m%mod*(first%mod)%mod*((first-a)%mod)
+                 + 3*u%mod*((2*first-a)%mod) + u*(2*m-1)%mod*b)%mod;
+    }
+    return total*inverse(12*a, mod)%mod;
 }
 
 int main() {
