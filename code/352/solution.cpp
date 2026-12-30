@@ -15,6 +15,7 @@ double expected(int size, double p) {
 
     vector<double> clear(bound + 1), weighted(bound + 1), cost(size + 1);
     for (int i = 0; i <= bound; ++i) clear[i] = pow(q, i);
+    vector<int> choices{1};
     for (int n = 1; n <= size; ++n) {
         if (n > 1 && n <= bound) {
             double best = n;
@@ -26,8 +27,12 @@ double expected(int size, double p) {
             weighted[n] = 1 - clear[n] + best;
         }
         cost[n] = n;
-        for (int k = 1; k <= min(n, bound); ++k) {
+        for (int k : choices)
             cost[n] = min(cost[n], 1 + weighted[k] + cost[n - k]);
+        // Keep a whole group only if it beats every split into smaller groups.
+        if (n > 1 && n <= bound && 1 + weighted[n] < cost[n]) {
+            cost[n] = 1 + weighted[n];
+            choices.push_back(n);
         }
     }
     return cost[size];

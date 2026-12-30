@@ -16,6 +16,7 @@ func expected(size int, p float64) float64 {
 	for i := range clear {
 		clear[i] = math.Pow(q, float64(i))
 	}
+	choices := []int{1}
 	for n := 1; n <= size; n++ {
 		if n > 1 && n <= bound {
 			best := float64(n)
@@ -26,8 +27,13 @@ func expected(size int, p float64) float64 {
 			weighted[n] = 1 - clear[n] + best
 		}
 		cost[n] = float64(n)
-		for k := 1; k <= min(n, bound); k++ {
+		for _, k := range choices {
 			cost[n] = min(cost[n], 1+weighted[k]+cost[n-k])
+		}
+		// Keep a whole group only if it beats every split into smaller groups.
+		if n > 1 && n <= bound && 1+weighted[n] < cost[n] {
+			cost[n] = 1 + weighted[n]
+			choices = append(choices, n)
 		}
 	}
 	return cost[size]

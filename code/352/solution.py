@@ -8,13 +8,17 @@ def expected(size, p):
     clear = [q**i for i in range(bound + 1)]
     weighted = [0.0] * (bound + 1)
     cost = [0.0] * (size + 1)
+    choices = [(1, 1.0)]
     for n in range(1, size + 1):
         if 1 < n <= bound:
             weighted[n] = 1 - clear[n] + min(
                 weighted[k] + (1 - clear[k]) * cost[n-k] + clear[k] * weighted[n-k]
                 for k in range(1, n))
-        cost[n] = min(1 + weighted[k] + cost[n-k]
-                      for k in range(1, min(n, bound) + 1))
+        cost[n] = min(price + cost[n-k] for k, price in choices)
+        # Keep a whole group only if it beats every split into smaller groups.
+        if 1 < n <= bound and 1 + weighted[n] < cost[n]:
+            cost[n] = 1 + weighted[n]
+            choices.append((n, cost[n]))
     return cost[size]
 
 
