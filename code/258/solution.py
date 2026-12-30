@@ -1,16 +1,20 @@
+from struct import Struct
+
 ORDER = 2000
 MOD = 20092010
+COEFFICIENTS = Struct(f"<{ORDER}Q")
+SHIFT = 64 * ORDER
+MASK = (1 << SHIFT) - 1
 
 
 def square(a):
-    # Each raw coefficient is below ORDER * MOD**2 < 2**64.
-    packed = int.from_bytes(b''.join(x.to_bytes(8, 'little') for x in a), 'little')
-    data = (packed * packed).to_bytes(16 * ORDER, 'little')
-    c = [int.from_bytes(data[i:i+8], 'little') for i in range(0, len(data), 8)]
-    for i in range(ORDER, 2 * ORDER - 1):
-        c[i - ORDER] += c[i]
-        c[i - ORDER + 1] += c[i]
-    return [v % MOD for v in c[:ORDER]]
+    packed = int.from_bytes(COEFFICIENTS.pack(*a), "little")
+    product = packed * packed
+    # Fold x^ORDER into 1+x before unpacking. Even 3*ORDER*MOD**2 fits in 64 bits.
+    high = product >> SHIFT
+    folded = (product & MASK) + high + (high << 64)
+    data = folded.to_bytes(COEFFICIENTS.size, "little")
+    return [v % MOD for v in COEFFICIENTS.unpack(data)]
 
 
 def solve(n):

@@ -6,10 +6,11 @@ constexpr long long MOD = 20092010;
 int main() {
     long long a[N]{};
     a[0] = 1;
-    long long target = 1000000000000000000L;
-    for (long long bit = 1L << 59; bit > 0; bit >>= 1) {
+    long long target = 1000000000000000000LL;
+    for (long long bit = 1LL << 59; bit > 0; bit >>= 1) {
         long long c[2 * N]{};
         for (int i = 0; i < N; ++i) {
+            if (a[i] == 0) continue;  // Early powers are sparse.
             c[2 * i] += a[i] * a[i];
             for (int j = 0; j < i; ++j) c[i + j] += 2 * a[i] * a[j];
         }
