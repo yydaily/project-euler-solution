@@ -18,7 +18,11 @@ def solve(n):
     total = 0
     for m in range(2, n):
         mod = 7*m + 10
-        value = power(2, 2*m-1, mod) - power(3, m-1, mod)
+        # The difference is coprime to 3. Use the residue of 4/3.
+        while mod % 3 == 0:
+            mod //= 3
+        r = (4+(3-mod % 3)*mod)//3
+        value = 2*power(r, m-1, mod)-1
         total += 6*gcd(mod, abs(value))
     return total
 
