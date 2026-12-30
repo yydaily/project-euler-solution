@@ -18,14 +18,32 @@ def moves(board):
 
 
 def solve():
-    distance = {TARGET: 0}
-    queue = deque([TARGET])
-    while START not in distance:
-        board = queue.popleft()
+    distances = [{START: 0}, {TARGET: 0}]
+    layers = [[START], [TARGET]]
+    meeting = deque([START] if START == TARGET else [])
+    while not meeting:
+        side = 0 if len(layers[0]) <= len(layers[1]) else 1
+        current, other = distances[side], distances[1 - side]
+        following = []
+        # Finish the whole layer so all shortest-path intersections survive.
+        for board in layers[side]:
+            for nxt, _ in moves(board):
+                if nxt in current:
+                    continue
+                current[nxt] = current[board] + 1
+                following.append(nxt)
+                if nxt in other:
+                    meeting.append(nxt)
+        layers[side] = following
+
+    # Extend distances to the target along all shortest prefixes.
+    forward, distance = distances
+    while meeting:
+        board = meeting.popleft()
         for nxt, _ in moves(board):
-            if nxt not in distance:
+            if forward.get(nxt) == forward[board] - 1 and nxt not in distance:
                 distance[nxt] = distance[board] + 1
-                queue.append(nxt)
+                meeting.append(nxt)
 
     def visit(board, checksum):
         if board == TARGET:
