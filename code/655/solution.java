@@ -1,45 +1,52 @@
 class Solver {
     static final int modulus = 10000019;
 
+    static void enumerateDigits(int[] weights, int i, int end, int r, int[] count) {
+        if (i == end) {
+            ++count[r];
+            return;
+        }
+        for (int d = 0; d < 10; ++d) {
+            enumerateDigits(weights, i+1, end, r, count);
+            r += weights[i];
+            if (r >= modulus) r -= modulus;
+        }
+    }
+
+    static int[] histogram(int[] weights, int begin, int end) {
+        int split = Math.min(begin+7, end);
+        int[] count = new int[modulus];
+        enumerateDigits(weights, begin, split, 0, count);
+        for (int i = split; i < end; ++i) {
+            int[] next = count.clone();
+            int shift = 0;
+            for (int d = 1; d < 10; ++d) {
+                shift = (shift + weights[i]) % modulus;
+                // Split the cyclic shift into two sequential reads.
+                for (int r = 0; r < shift; ++r) next[r] += count[r+modulus-shift];
+                for (int r = shift; r < modulus; ++r) next[r] += count[r-shift];
+            }
+            count = next;
+        }
+        return count;
+    }
+
     static long divisible(int length) {
         int[] ten = new int[length];
         ten[0] = 1;
-        for (int i = 1; i < length; i++) {
-            ten[i] = ten[i - 1] * 10 % modulus;
+        for (int i = 1; i < length; ++i) ten[i] = ten[i-1]*10 % modulus;
+        int half = (length+1)/2, mid = half/2;
+        int[] weights = new int[half];
+        for (int i = 0; i < half; ++i) {
+            int j = length-1-i;
+            int w = i == j ? ten[i] : (ten[i]+ten[j]) % modulus;
+            weights[i] = i < mid ? w : (modulus-w) % modulus;
         }
-        long[] ways = new long[modulus];
-        long[] next = new long[modulus];
-        ways[0] = 1;
-        for (int i = 0; i < (length + 1) / 2; i++) {
-            int j = length - 1 - i;
-            int weight = ten[i];
-            if (i != j) {
-                weight = (weight + ten[j]) % modulus;
-            }
-            // 沿余数环移动一个权重，长度为 10 的窗口对应数字 0 至 9。
-            int add = 0;
-            int remove = (modulus - (10 * weight) % modulus) % modulus;
-            long window = 0L;
-            for (int digit = 1; digit < 11; digit++) {
-                window += ways[(modulus - (digit * weight) % modulus) % modulus];
-            }
-            for (int k = 0; k < modulus; k++) {
-                window += ways[add] - ways[remove];
-                next[add] = window;
-                add += weight;
-                remove += weight;
-                if (add >= modulus) {
-                    add -= modulus;
-                }
-                if (remove >= modulus) {
-                    remove -= modulus;
-                }
-            }
-            long[] temporary = ways;
-            ways = next;
-            next = temporary;
-        }
-        return ways[0];
+        int[] left = histogram(weights, 0, mid);
+        int[] right = histogram(weights, mid, half);
+        long total = 0;
+        for (int r = 0; r < modulus; ++r) total += (long)left[r]*right[r];
+        return total;
     }
 
     public static void main(String[] args) {
