@@ -14,19 +14,42 @@ func solve(limit int64) int64 {
 	for k := int64(1); k <= 2; k++ {
 		bound := k * (k + 1) * limit
 		for n := int64(1); 2*(k+2)*n*n <= bound; n++ {
-			for m := n + 1; m*m <= (k+1)*n*n; m++ {
-				p := (m + n) * (m + (k+1)*n)
-				if p > bound {
-					break
+			// Mark differences m - n sharing a prime factor with n.
+			blocked := make([]bool, n)
+			remaining := n
+			for p := int64(2); remaining > 1; p++ {
+				if p*p > remaining {
+					p = remaining
 				}
-				if gcd(m, n) != 1 {
+				if remaining%p != 0 {
 					continue
 				}
-				common := gcd(m, k+1)
-				if k == 2 && (m+n)%2 == 0 {
+				for d := p; d < n; d += p {
+					blocked[d] = true
+				}
+				for remaining%p == 0 {
+					remaining /= p
+				}
+			}
+			// The reduction factor is constant within each residue class modulo 6.
+			for first := n + 1; first <= n+6; first++ {
+				if gcd(first, gcd(n, 6)) != 1 {
+					continue
+				}
+				common := gcd(first, k+1)
+				if k == 2 && (first+n)%2 == 0 {
 					common *= 2
 				}
-				count += limit / (p / common)
+				cap := common * limit
+				for m := first; m*m <= (k+1)*n*n; m += 6 {
+					p := (m + n) * (m + (k+1)*n)
+					if p > cap {
+						break
+					}
+					if !blocked[m-n] {
+						count += cap / p
+					}
+				}
 			}
 		}
 	}
