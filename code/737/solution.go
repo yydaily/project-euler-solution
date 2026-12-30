@@ -7,26 +7,39 @@ import (
 
 func solve(loops int) int {
 	target := 2 * math.Pi * float64(loops)
+	const scale = 1 << 20
 	var h, angle, hError, angleError float64
-	for i := 1; ; i++ {
-		k := float64(i)
-		term := 1/k - hError
-		updated := h + term
-		hError = (updated - h) - term
-		h = updated
-		if angle+math.Pi/2 > target && angle+math.Acos(math.Sqrt(h/k)/2) > target {
+	finish := false
+	for i := 1; ; {
+		// Approximate each odd-sized block by its central angle.
+		size := 1
+		if !finish {
+			size = 2*(i/scale) + 1
+		}
+		m := float64(i + size/2)
+		if i < scale {
+			term := 1/m - hError
+			updated := h + term
+			hError = (updated - h) - term
+			h = updated
+		} else {
+			h = math.Log(m) + 0.5772156649015329 + 0.5/m
+		}
+
+		z := (1 - h/(4*m)) / ((m+1)*h + 1)
+		increment := float64(size) * math.Asin(math.Sqrt(z))
+		if size > 1 && angle+increment+math.Pi/2 >= target-1e-6 {
+			finish = true
+			continue
+		}
+		if size == 1 && angle+math.Pi/2 > target && angle+math.Acos(math.Sqrt(h/m)/2) > target {
 			return i + 1
 		}
-		z := (1 - h/(4*k)) / ((k+1)*h + 1)
-		x := math.Sqrt(z)
-		delta := x * (1 + z*(1.0/6+z*3/40))
-		if i < 100000 {
-			delta = math.Asin(x)
-		}
-		term = delta - angleError
-		updated = angle + term
+		term := increment - angleError
+		updated := angle + term
 		angleError = (updated - angle) - term
 		angle = updated
+		i += size
 	}
 }
 func main() { fmt.Println(solve(2020)) }
