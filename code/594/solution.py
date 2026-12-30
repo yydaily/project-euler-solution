@@ -27,6 +27,9 @@ def solve(a, b):
                 mask = (blocked | earlier) & ~(bit | (bit >> 1) | (bit << 1))
                 total += count(nxt, mask)
             earlier |= bit
+            # A skipped zero cannot move right to unblock this position.
+            if y == 0:
+                break
         return 1 if sorted_word else total
 
     return count(initial, 0)

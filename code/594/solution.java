@@ -20,6 +20,8 @@ class Solver {
                 total += count(next, mask, length);
             }
             earlier |= bit;
+            // A skipped zero cannot move right to unblock this position.
+            if (y == 0) break;
         }
         if (earlier == 0) total = 1;
         memo.put(key, total);

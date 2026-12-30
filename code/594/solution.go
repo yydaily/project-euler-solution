@@ -35,6 +35,10 @@ func solve(a, b int) int64 {
 				total += count(next, mask)
 			}
 			earlier |= bit
+			// A skipped zero cannot move right to unblock this position.
+			if y == 0 {
+				break
+			}
 		}
 		if earlier == 0 {
 			total = 1
