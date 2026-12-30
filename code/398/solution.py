@@ -2,12 +2,18 @@ from math import comb
 
 
 def expected(n, m):
+    def subtotal(step):
+        # On the nonzero range, the binomial coefficient has degree m - 1.
+        size = (n - m) // step + 1
+        row = [comb(n - 1 - step * t, m - 1) for t in range(min(size, m))]
+        total = 0
+        for j in range(len(row)):
+            total += row[0] * comb(size, j + 1)
+            row = [b - a for a, b in zip(row, row[1:])]
+        return total
+
     # Count compositions where at most one part is <= t.
-    total = 0
-    for t in range((n - m) // (m - 1) + 1):
-        a = comb(n - 1 - (m - 1) * t, m - 1)
-        b = comb(max(0, n - 1 - m * t), m - 1)
-        total += m * a - (m - 1) * b
+    total = m * subtotal(m - 1) - (m - 1) * subtotal(m)
     return total / comb(n - 1, m - 1)
 
 
