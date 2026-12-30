@@ -43,21 +43,33 @@ class Solver {
         }
 
         long total = 0;
-        Map<Long, Integer> seen = new HashMap<>();
         Map<Long, List<Integer>> shared = new HashMap<>();
         for (Map.Entry<Integer, Integer> entry : lower.entrySet()) {
             int d = entry.getKey(), first = entry.getValue();
             int last = (int) Math.sqrt(bound / d - 1);
             total += pairCount((last - first) / 2 + 1);
-            for (long k = first; k <= last; k += 2) {
-                long square = d * (k * k + 1) / 4;
-                Integer previous = seen.putIfAbsent(square, d);
-                if (previous != null) {
-                    List<Integer> group = shared.computeIfAbsent(square, id -> new ArrayList<>());
-                    if (group.isEmpty())
-                        group.add(previous);
-                    group.add(d);
+        }
+
+        // Equal radii belong to the same interval. Keep only its first occurrences.
+        Map<Long, Integer> seen = new HashMap<>();
+        for (int start = 0; start < limit; start += 2048) {
+            long end = Math.min(limit, start + 2048), cap = 4 * end * end;
+            seen.clear();
+            for (Map.Entry<Integer, Integer> entry : lower.entrySet()) {
+                int d = entry.getKey(), first = entry.getValue();
+                if (d * ((long) first * first + 1) > cap) continue;
+                int last = (int) Math.sqrt(cap / d - 1);
+                for (long k = first; k <= last; k += 2) {
+                    long square = d * (k * k + 1) / 4;
+                    Integer previous = seen.putIfAbsent(square, d);
+                    if (previous != null) {
+                        List<Integer> group = shared.computeIfAbsent(square, id -> new ArrayList<>());
+                        if (group.isEmpty())
+                            group.add(previous);
+                        group.add(d);
+                    }
                 }
+                entry.setValue((last + 1) | 1);  // First odd parameter not yet visited.
             }
         }
 

@@ -43,21 +43,35 @@ func solve(limit int) int64 {
 		}
 	}
 	var total int64
-	seen := make(map[int64]int64)
 	shared := make(map[int64][]int64)
 	for d, first := range lower {
 		last := int64(math.Sqrt(float64(bound/d - 1)))
 		total += pairs((last-first)/2 + 1)
-		for k := first; k <= last; k += 2 {
-			square := d * (k*k + 1) / 4
-			if previous, ok := seen[square]; ok {
-				if len(shared[square]) == 0 {
-					shared[square] = []int64{previous}
-				}
-				shared[square] = append(shared[square], d)
-			} else {
-				seen[square] = d
+	}
+
+	// Equal radii belong to the same interval. Keep only its first occurrences.
+	seen := make(map[int64]int64)
+	for start := 0; start < limit; start += 2048 {
+		end := int64(min(limit, start+2048))
+		capacity := 4 * end * end
+		clear(seen)
+		for d, first := range lower {
+			if d*(first*first+1) > capacity {
+				continue
 			}
+			last := int64(math.Sqrt(float64(capacity/d - 1)))
+			for k := first; k <= last; k += 2 {
+				square := d * (k*k + 1) / 4
+				if previous, ok := seen[square]; ok {
+					if len(shared[square]) == 0 {
+						shared[square] = []int64{previous}
+					}
+					shared[square] = append(shared[square], d)
+				} else {
+					seen[square] = d
+				}
+			}
+			lower[d] = (last + 1) | 1 // First odd parameter not yet visited.
 		}
 	}
 	// Each new radius in a t-element intersection adds t pairs.
