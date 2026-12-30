@@ -1,14 +1,16 @@
 class Solver {
     static int best(int n) {
         int[][] maps = new int[n + 2][];
+        int[] scratch = new int[n + 1];
         for (int d = 0; d <= n + 1; ++d) {
             int[] block = new int[n + 1];
             for (int t = 0; t + d <= n; ++t) block[t] = t + d;
             for (int k = 0; k < d; ++k) {
-                int[] next = new int[n + 1];
-                for (int i = 0; i <= n; ++i) next[i] = maps[k][block[i]];
+                int[] left = maps[k];
+                for (int i = 0; i <= n; ++i) scratch[i] = left[block[i]];
                 maps[k] = block;
-                block = next;
+                block = scratch;
+                scratch = left;  // Reuse the old left table.
             }
             int i = 1;
             while (i <= n && block[i] == block[0]) ++i;
