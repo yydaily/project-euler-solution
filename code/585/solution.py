@@ -8,7 +8,7 @@ def solve(n):
     root = int(n**0.5)
     limit = max(2, n//3)
     # Count primitive ratios a:b with a>b and ab nonsquare by a+b.
-    counts = np.arange(limit+1, dtype=np.int32)
+    counts = np.arange(limit+1, dtype=np.int64)
     for p in range(2, limit+1):
         if counts[p] == p:
             for i in range(p, limit+1, p):
@@ -26,11 +26,20 @@ def solve(n):
                 if a*a+b*b <= limit:
                     counts[a*a+b*b] -= 1
 
+    # Prefix sums let us combine all t with the same floor(n/(s*t)).
+    for i in range(1, limit+1):
+        counts[i] += counts[i-1]
     double = 0
     for s in range(3, root+1):
-        double += counts[s]**2 * (n//(s*s))
-        for t in range(s+1, n//s+1):
-            double += 2*counts[s]*counts[t]*(n//(s*t))
+        c = counts[s]-counts[s-1]
+        bound = n//s
+        double += c*c*(bound//s)
+        t = s+1
+        while t <= bound:
+            q = bound//t
+            end = bound//q
+            double += 2*c*(counts[end]-counts[t-1])*q
+            t = end+1
 
     # Group the smaller member of each pair by the squarefree part of ab.
     kernel = np.arange(root+1, dtype=np.int32)
@@ -67,15 +76,19 @@ def solve(n):
             v = 1
             while e*v*v+d <= bound:
                 b = e*v*v
+                if gcd(d, v) != 1:
+                    v += 1
+                    continue
                 u = 1
                 while d*u*u+b <= bound:
                     a = d*u*u
-                    if gcd(a, b) == 1:
+                    if gcd(u, e*v) == 1:
                         t = a+b
+                        cap = n//t
                         j = first
-                        while j and value[j] <= t and value[j]*t <= n:
+                        while j and value[j] <= t and value[j] <= cap:
                             s = value[j]
-                            double -= (1 if s == t else 2)*(n//(s*t))
+                            double -= (1 if s == t else 2)*(cap//s)
                             j = link[j]
                     u += 1
                 v += 1

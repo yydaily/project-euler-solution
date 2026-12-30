@@ -14,7 +14,7 @@ long long gcd(long long a, long long b) {
 
 long long solve(int n) {
     int root = (int)std::sqrt(n), limit = n/3;
-    std::vector<int> counts(limit+1);
+    std::vector<long long> counts(limit+1);
     for (int i = 1; i <= limit; ++i) counts[i] = i;
     for (int p = 2; p <= limit; ++p)
         if (counts[p] == p)
@@ -31,12 +31,20 @@ long long solve(int n) {
             if (s <= limit) --counts[s];
         }
     }
+    // Prefix sums let us combine all t with the same floor(n/(s*t)).
+    for (int i = 1; i <= limit; ++i) counts[i] += counts[i-1];
     long long twice = 0;
     for (int s = 3; s <= root; ++s) {
-        twice += (long long)counts[s]*counts[s]*(n/(s*s));
-        for (int t = s+1; t <= n/s; ++t)
-            twice += 2L*counts[s]*counts[t]*(n/(s*t));
+        long long c = counts[s]-counts[s-1];
+        int bound = n/s;
+        twice += c*c*(bound/s);
+        for (int t = s+1; t <= bound; ) {
+            int q = bound/t, end = bound/q;
+            twice += 2*c*(counts[end]-counts[t-1])*q;
+            t = end+1;
+        }
     }
+    std::vector<long long>().swap(counts);
 
     // Store small ratios in order of increasing sum within each kernel.
     std::vector<int> kernel(root+1);
@@ -62,15 +70,16 @@ long long solve(int n) {
             if (first == 0) continue;
             int bound = n/value[first];
             for (int v = 1; e*v*v+d <= bound; ++v) {
+                if (gcd(d, v) != 1) continue;
                 int b = e*v*v;
                 for (int u = 1; d*u*u+b <= bound; ++u) {
                     int a = d*u*u;
-                    if (gcd(a, b) != 1) continue;
-                    int t = a+b;
+                    if (gcd(u, e*v) != 1) continue;
+                    int t = a+b, cap = n/t;
                     for (int j = first; j != 0; j = link[j]) {
                         int s = value[j];
-                        if (s > t || (long long)s*t > n) break;
-                        twice -= (s == t ? 1 : 2)*(n/(s*t));
+                        if (s > t || s > cap) break;
+                        twice -= (s == t ? 1 : 2)*(cap/s);
                     }
                 }
             }
