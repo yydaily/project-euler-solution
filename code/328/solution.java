@@ -26,6 +26,12 @@ class Solver {
                     row.add(new Entry(width, offset));
                 }
             }
+            // Certify the monotonicity used by the two binary searches.
+            for (int i = 1; i < row.size(); ++i) {
+                Entry a = row.get(i - 1), b = row.get(i);
+                if (a.offset - a.width > b.offset - b.width)
+                    throw new IllegalStateException("Non-monotone profile");
+            }
             rows.add(row);
         }
         return rows;
@@ -57,15 +63,40 @@ class Solver {
                 // Bound any right subtree taller than h.
                 int extra = Math.max((h + 1) * (h + 2) / 2, s - size);
                 lower = Math.min(lower, Math.max(left[k], (h + 2) * k + extra));
-                for (Entry e : rows.get(h)) {
-                    if (n - s + h * n + e.offset >= best) break;
+                // Right cost rises as width grows, while left cost falls.
+                ArrayList<Entry> row = rows.get(h);
+                int base = h * n;
+                int lo = 0, end = row.size();
+                while (lo < end) {
+                    int mid = (lo + end) / 2;
+                    Entry e = row.get(mid);
                     k = n - Math.min(e.width, last);
-                    if (left[k] < best) {
-                        int bound = Math.max(left[k], k + h * n + e.offset);
-                        lower = Math.min(lower, bound);
-                        best = Math.min(best, Math.max(bound, k + (h - 1) * n));
-                    }
-                    if (e.width >= last) break;
+                    if (k + base + e.offset < left[k]) lo = mid + 1;
+                    else end = mid;
+                }
+                if (lo > 0) {
+                    k = n - Math.min(row.get(lo - 1).width, last);
+                    lower = Math.min(lower, left[k]);
+                }
+                if (lo < row.size()) {
+                    Entry e = row.get(lo);
+                    lower = Math.min(lower, n - Math.min(e.width, last) + base + e.offset);
+                }
+
+                // For the upper bound, the right cost must cover shorter paths too.
+                end = row.size();
+                while (lo < end) {
+                    int mid = (lo + end) / 2;
+                    if (row.get(mid).offset < -n) lo = mid + 1;
+                    else end = mid;
+                }
+                if (lo > 0) {
+                    k = n - Math.min(row.get(lo - 1).width, last);
+                    best = Math.min(best, Math.max(left[k], k + base - n));
+                }
+                if (lo < row.size()) {
+                    Entry e = row.get(lo);
+                    best = Math.min(best, n - Math.min(e.width, last) + base + e.offset);
                 }
             }
             if (lower != best) throw new IllegalStateException("Unresolved search cost");
