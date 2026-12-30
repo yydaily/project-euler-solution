@@ -1,17 +1,25 @@
 class Solver {
     static final long MOD = 1000000123;
 
-    // s counts signed choices per digit, first excludes a leading zero.
-    static long visit(int digit, int s, int first, int weight) {
-        if (digit == 10) {
-            long power = s, series = 1, total = 0;
+    // Only the sum of signs affects the geometric series.
+    static long[] buildSeries() {
+        long[] sums = new long[21];
+        for (int s = -10; s <= 10; s++) {
+            long power = s, series = 1;
             for (int u = 1; u <= 39; u++) {
                 series = series*(1+power)%MOD;
                 power = power*power%MOD;
-                total += weight*first*series;
+                sums[s+10] += series;
             }
-            return total%MOD;
         }
+        return sums;
+    }
+
+    static final long[] totals = buildSeries();
+
+    // s counts signed choices per digit, first excludes a leading zero.
+    static long visit(int digit, int s, int first, int weight) {
+        if (digit == 10) return weight*first*totals[s+10]%MOD;
         int delta = digit == 0 ? 0 : 1;
         long result = visit(digit+1, s+1, first+delta, weight);
         if (digit%2 == 0) {

@@ -6,16 +6,26 @@ import (
 
 const mod int64 = 1000000123
 
-// The first position excludes zero.
-func visit(digit int, s, first, weight int64) int64 {
-	if digit == 10 {
-		power, series, total := s, int64(1), int64(0)
+// Only the sum of signs affects the geometric series.
+func buildSeries() [21]int64 {
+	var totals [21]int64
+	for s := int64(-10); s <= 10; s++ {
+		power, series := s, int64(1)
 		for u := 1; u <= 39; u++ {
 			series = series * (1 + power) % mod
 			power = power * power % mod
-			total += weight * first * series
+			totals[s+10] += series
 		}
-		return total % mod
+	}
+	return totals
+}
+
+var totals = buildSeries()
+
+// The first position excludes zero.
+func visit(digit int, s, first, weight int64) int64 {
+	if digit == 10 {
+		return weight * first * totals[s+10] % mod
 	}
 	delta := int64(1)
 	if digit == 0 {
