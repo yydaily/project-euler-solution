@@ -17,29 +17,32 @@ def power(x, e):
 
 @njit
 def solve(n):
-    mu = np.full(n + 1, 2, dtype=np.int8)  # 2 means unvisited
-    mu[1] = 1
-    for p in range(2, n + 1):
-        if mu[p] == 2:
-            for j in range(p, n + 1, p):
-                mu[j] = -1 if mu[j] == 2 else -mu[j]
-            if p*p <= n:
-                for j in range(p*p, n + 1, p*p):
-                    mu[j] = 0
+    limit = n // 2
+    # mu[i] corresponds to 2*i+1.
+    mu = np.full((limit+1)//2 + 1, 2, dtype=np.int8)  # 2 means unvisited
+    mu[0] = 1
+    for p in range(3, limit + 1, 2):
+        if mu[p//2] == 2:
+            for j in range(p, limit + 1, 2*p):
+                mu[j//2] = -1 if mu[j//2] == 2 else -mu[j//2]
+            if p*p <= limit:
+                for j in range(p*p, limit + 1, 2*p*p):
+                    mu[j//2] = 0
 
     top = bottom = factorial = h = 1
     k = 1
-    right = n
+    right = limit
     while right:
         q = n // right
         left = n // (q+1)
         pos = neg = 1
         balance = 0
         for d in range(left+1, right+1):
-            if mu[d] == 1:
+            sign = mu[d//2] if d % 2 else (-mu[d//4] if d % 4 == 2 else 0)
+            if sign == 1:
                 pos = pos * d % MOD
                 balance += 1
-            elif mu[d] == -1:
+            elif sign == -1:
                 neg = neg * d % MOD
                 balance -= 1
         while k < q:

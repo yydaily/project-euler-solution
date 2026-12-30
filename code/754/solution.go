@@ -18,37 +18,45 @@ func power(x, e int64) int64 {
 }
 
 func solve(n int) int64 {
-	mu := make([]int8, n+1)
+	limit := n / 2
+	// mu[i] corresponds to 2*i+1.
+	mu := make([]int8, (limit+1)/2+1)
 	for i := range mu {
 		mu[i] = 2
 	} // unvisited
-	mu[1] = 1
-	for p := 2; p <= n; p++ {
-		if mu[p] != 2 {
+	mu[0] = 1
+	for p := 3; p <= limit; p += 2 {
+		if mu[p/2] != 2 {
 			continue
 		}
-		for j := p; j <= n; j += p {
-			if mu[j] == 2 {
-				mu[j] = -1
+		for j := p; j <= limit; j += 2 * p {
+			if mu[j/2] == 2 {
+				mu[j/2] = -1
 			} else {
-				mu[j] = -mu[j]
+				mu[j/2] = -mu[j/2]
 			}
 		}
-		if p <= n/p {
-			for j := p * p; j <= n; j += p * p {
-				mu[j] = 0
+		if p <= limit/p {
+			for j := p * p; j <= limit; j += 2 * p * p {
+				mu[j/2] = 0
 			}
 		}
 	}
 	var top, bottom, factorial, h int64 = 1, 1, 1, 1
 	k := 1
-	for right := n; right > 0; {
+	for right := limit; right > 0; {
 		q := n / right
 		left := n / (q + 1)
 		var pos, neg int64 = 1, 1
 		var balance int64
 		for d := left + 1; d <= right; d++ {
-			switch mu[d] {
+			var sign int8
+			if d%2 == 1 {
+				sign = mu[d/2]
+			} else if d%4 == 2 {
+				sign = -mu[d/4]
+			}
+			switch sign {
 			case 1:
 				pos = pos * int64(d) % mod
 				balance++
