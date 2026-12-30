@@ -59,7 +59,7 @@ func findIndex(target int) int {
 	const limit = 160_000_000
 	const capPrime = limit / 32
 	composite := make([]bool, capPrime+1)
-	excluded := make([]bool, limit+1)
+	var steps []int
 	for p := 2; p <= capPrime; p++ {
 		if composite[p] {
 			continue
@@ -70,15 +70,28 @@ func findIndex(target int) int {
 			}
 		}
 		step := int64(p) * int64(rank(p))
-		for j := step; j <= limit; j += step {
-			excluded[j] = true
+		if step <= limit {
+			steps = append(steps, int(step))
 		}
 	}
-	for i := 1; i <= limit; i++ {
-		if !excluded[i] {
-			target--
-			if target == 0 {
-				return i
+	// Each segment represents [start, start+size), with offsets from zero.
+	const block = 2_000_000
+	excluded := make([]bool, block)
+	for start := 1; start <= limit; start += block {
+		size := min(block, limit+1-start)
+		clear(excluded)
+		for _, step := range steps {
+			first := (step - start%step) % step
+			for i := first; i < size; i += step {
+				excluded[i] = true
+			}
+		}
+		for i, marked := range excluded[:size] {
+			if !marked {
+				target--
+				if target == 0 {
+					return start + i
+				}
 			}
 		}
 	}
