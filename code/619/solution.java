@@ -5,9 +5,29 @@ class Solver {
 
     static long solve(int a, int b) {
         int[] factor = new int[b+1];
-        for (int p = 2; p <= b; ++p)
-            if (factor[p] == 0)
-                for (int j = p; j <= b; j += p) factor[j] = p;
+        int rank = 0;
+        boolean covered = true;
+        for (int p = 2; p <= b; ++p) {
+            if (factor[p] != 0) continue;
+            for (int j = p; j <= b; j += p) factor[j] = p;
+            int lo = (a-1)/p, hi = b/p;
+            if (hi <= lo) continue;
+            ++rank;
+            if (p <= hi) {
+                int t = (int)Math.sqrt(hi);
+                if (t*t <= lo) covered = false;
+            }
+        }
+
+        // Small primes have singleton rows. Each larger prime adds its own pivot.
+        if (covered) {
+            long ways = 1, base = 2;
+            for (int e = b-a+1-rank; e > 0; e /= 2) {
+                if (e%2 == 1) ways = ways*base % 1000000007;
+                base = base*base % 1000000007;
+            }
+            return ways-1;
+        }
 
         var basis = new java.util.HashMap<Integer, java.util.TreeSet<Integer>>();
         long ways = 1;
