@@ -1,3 +1,4 @@
+#include <cmath>
 #include <iostream>
 #include <vector>
 #include <unordered_map>
@@ -11,6 +12,7 @@ vector<i64> prefix(CUTOFF + 1);
 unordered_map<i64, i64> memo;
 
 void prepare() {
+    if (prefix[1] != 0) return;
     i64 two = 1, three = 1;
     for (int i = 1; i <= CUTOFF; ++i) {
         two = 2 * two % MOD;
@@ -36,10 +38,16 @@ i64 total(i64 n) {
     if (memo.count(n)) return memo.at(n);
     // Divide the odd-base geometric sum before reducing modulo MOD.
     i64 result = (power(3, n + 1, 2 * MOD) + 1) / 2 - power(2, n + 1, MOD);
-    for (i64 left = 2, right; left <= n; left = right + 1) {
-        i64 q = n / left;
-        right = n / q;
-        result = (result - (right - left + 1) * total(q)) % MOD;
+    // For k > root, count multiples of d by floor(n/d) - root.
+    i64 root = (i64) sqrt(n);
+    result -= n - root;  // d = 1, U(1) = 1.
+    i64 previous = 1;
+    for (i64 d = 2; d <= root; ++d) {
+        i64 q = n / d;
+        i64 current = d <= CUTOFF ? prefix[(int) d] : total(d);
+        i64 head = q <= CUTOFF ? prefix[(int) q] : total(q);
+        result = (result - head - (q - root) * (current - previous)) % MOD;
+        previous = current;
     }
     result = (result + MOD) % MOD;
     memo[n] = result;
