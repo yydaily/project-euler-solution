@@ -1,3 +1,4 @@
+#include <cmath>
 #include <iostream>
 #include <vector>
 
@@ -21,11 +22,14 @@ long long solve(long long n) {
     std::vector<long long> large(last+1);
     for (int i = last; i >= 1; --i) {
         long long x = n/i, value = triangle(x);
-        for (long long left = 2; left <= x; ) {
-            long long q = x/left, right = x/q;
-            long long prefix = q <= cutoff ? small[(int)q] : large[(int)(i*left)];
-            value -= ((right-left+1)%MOD)*prefix % MOD;
-            left = right+1;
+        // Split d*j <= x at j = root. One division serves both sums.
+        int root = (int)std::sqrt(x);
+        for (int left = 1; left <= root; ++left) {
+            long long q = x/left;
+            int phi = small[left]-small[left-1];
+            if (phi < 0) phi += MOD;
+            value -= phi*(q-root);
+            if (left > 1) value -= q <= cutoff ? small[(int)q] : large[i*left];
         }
         large[i] = (value%MOD+MOD)%MOD;
     }
