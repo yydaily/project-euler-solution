@@ -1,6 +1,7 @@
 package main
 
 import (
+	"container/heap"
 	"fmt"
 	"slices"
 )
@@ -28,25 +29,39 @@ type jump struct {
 	now, old int
 }
 
+type times []int64
+
+func (t times) Len() int           { return len(t) }
+func (t times) Less(i, j int) bool { return t[i] < t[j] }
+func (t times) Swap(i, j int)      { t[i], t[j] = t[j], t[i] }
+func (t *times) Push(x any)        { *t = append(*t, x.(int64)) }
+func (t *times) Pop() any {
+	i := len(*t) - 1
+	x := (*t)[i]
+	*t = (*t)[:i]
+	return x
+}
+
 func solve(low, high int64) float64 {
 	limit := high * unit
-	var grid []int64
-	for y := int64(0); y <= limit; y += diag {
-		for x := y; x <= limit; x += unit {
-			grid = append(grid, x)
-		}
-	}
-	slices.Sort(grid)
+	points := times{0}
 	changes := make(map[int64]map[int]int)
 	slopes := make(map[int64]int64)
 	active := make(map[int]int)
 	var starts []jump
 	old := -1
-	for _, x := range grid {
-		for v, d := range changes[x] {
-			active[v] += d
+	for len(points) > 0 {
+		x := heap.Pop(&points).(int64)
+		for len(points) > 0 && points[0] == x {
+			heap.Pop(&points)
 		}
-		delete(changes, x)
+		// A row is final before its first use, and expires after the second.
+		for _, step := range []int64{unit, diag} {
+			for v, d := range changes[x-step] {
+				active[v] += d
+			}
+		}
+		delete(changes, x-diag)
 		g := 0
 		for active[g] != 0 {
 			g++
@@ -60,16 +75,18 @@ func solve(low, high int64) float64 {
 				break
 			}
 			sum := x + j.pos
-			// Add pairs of left endpoints, remove pairs of right endpoints.
-			for _, step := range []int64{unit, diag} {
-				if changes[sum+step] == nil {
-					changes[sum+step] = make(map[int]int)
+			row := changes[sum]
+			if row == nil {
+				row = make(map[int]int)
+				changes[sum] = row
+				heap.Push(&points, sum+unit)
+				if sum+diag <= limit {
+					heap.Push(&points, sum+diag)
 				}
-				row := changes[sum+step]
-				row[g^j.now]++
-				if j.old >= 0 {
-					row[old^j.old]--
-				}
+			}
+			row[g^j.now]++
+			if j.old >= 0 {
+				row[old^j.old]--
 			}
 			var dot int64
 			if g == j.now {
@@ -87,10 +104,24 @@ func solve(low, high int64) float64 {
 			if x != j.pos {
 				dot *= 2
 			}
-			slopes[sum] += dot
+			if dot != 0 {
+				slopes[sum] += dot
+			}
 		}
 		old = g
 	}
+	grid := []int64{low * unit, limit}
+	for sum, change := range slopes {
+		if change == 0 {
+			continue
+		}
+		grid = append(grid, sum+unit)
+		if sum+diag <= limit {
+			grid = append(grid, sum+diag)
+		}
+	}
+	slices.Sort(grid)
+	grid = slices.Compact(grid)
 	var a, b, da, db, last int64
 	best := 0.0
 	for _, x := range grid {
