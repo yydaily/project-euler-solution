@@ -26,13 +26,16 @@ def solve(n):
     for i in range(last, 0, -1):
         x = n//i
         value = triangle(x)
-        left = 2
-        while left <= x:
+        # Split d*j <= x at j = root. One division serves both sums.
+        root = int(x**0.5)
+        for left in range(1, root+1):
             q = x//left
-            right = x//q
-            prefix = small[q] if q <= cutoff else large[i*left]
-            value -= ((right-left+1) % MOD)*prefix % MOD
-            left = right+1
+            phi = small[left]-small[left-1]
+            if phi < 0:
+                phi += MOD
+            value -= phi*(q-root)
+            if left > 1:
+                value -= small[q] if q <= cutoff else large[i*left]
         large[i] = value % MOD
 
     total = 0

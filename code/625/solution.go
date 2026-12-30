@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"math"
 )
 
 const mod = 998244353
@@ -37,11 +38,18 @@ func solve(n int64) int64 {
 	for i := last; i >= 1; i-- {
 		x := n / i
 		value := triangle(x)
-		for left := int64(2); left <= x; {
+		// Split d*j <= x at j = root. One division serves both sums.
+		root := int64(math.Sqrt(float64(x)))
+		for left := int64(1); left <= root; left++ {
 			q := x / left
-			right := x / q
-			value -= ((right - left + 1) % mod) * prefix(q, i*left) % mod
-			left = right + 1
+			phi := int64(small[left] - small[left-1])
+			if phi < 0 {
+				phi += mod
+			}
+			value -= phi * (q - root)
+			if left > 1 {
+				value -= prefix(q, i*left)
+			}
 		}
 		large[i] = (value%mod + mod) % mod
 	}
