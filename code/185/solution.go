@@ -52,33 +52,37 @@ func search(state masks, remaining int) (masks, bool) {
 
 	// Branch on the clue with the fewest possible sets of matches.
 	best, chosen, needed := 1<<16, 0, 0
-	var positions []int
+	var positions [16]int
+	count := 0
 	for j, c := range clues {
 		if remaining&(1<<j) == 0 {
 			continue
 		}
 		need := c.matches
-		var possible []int
+		var possible [16]int
+		size := 0
 		for i, mask := range state {
 			bit := 1 << (c.guess[i] - '0')
 			if mask == bit {
 				need--
 			} else if mask&bit != 0 {
-				possible = append(possible, i)
+				possible[size] = i
+				size++
 			}
 		}
-		if need < 0 || need > len(possible) {
+		if need < 0 || need > size {
 			return state, false
 		}
-		cost := choose(len(possible), need)
+		cost := choose(size, need)
 		if cost < best {
-			best, chosen, needed, positions = cost, j, need, possible
+			best, chosen, needed = cost, j, need
+			positions, count = possible, size
 			if best == 1 {
 				break
 			}
 		}
 	}
-	return assign(state, remaining^(1<<chosen), clues[chosen].guess, positions, needed)
+	return assign(state, remaining^(1<<chosen), clues[chosen].guess, positions[:count], needed)
 }
 
 // Mark each optional position as a match or exclude its guessed digit.
