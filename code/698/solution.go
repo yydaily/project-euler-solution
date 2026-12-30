@@ -26,42 +26,53 @@ func valid(n int) bool {
 	return true
 }
 func solve(rank int64) int64 {
+	allowed := []bool{true}
+	choose := [][]int64{{1}}
+	var used [3]int
 	for length := 1; ; length++ {
-		w := length + 1
-		allowed := make([]bool, w)
-		for i := range allowed {
-			allowed[i] = valid(i)
+		allowed = append(allowed, valid(length))
+		row := make([]int64, length+1)
+		row[0], row[length] = 1, 1
+		for i := 1; i < length; i++ {
+			row[i] = choose[length-1][i-1] + choose[length-1][i]
 		}
-		dp := make([]int64, w*w*w)
-		for a := length; a >= 0; a-- {
-			for b := length - a; b >= 0; b-- {
-				for c := length - a - b; c >= 0; c-- {
-					i := (a*w+b)*w + c
-					if a+b+c == length {
-						if allowed[a] && allowed[b] && allowed[c] {
-							dp[i] = 1
-						}
-					} else {
-						dp[i] = min(rank, dp[i+w*w]+dp[i+w]+dp[i+1])
+		choose = append(choose, row)
+		count := func() int64 {
+			n := length - used[0] - used[1] - used[2]
+			var total int64
+			for i := 0; i <= n; i++ {
+				if !allowed[used[0]+i] {
+					continue
+				}
+				for j := 0; j <= n-i; j++ {
+					if !allowed[used[1]+j] || !allowed[used[2]+n-i-j] {
+						continue
 					}
+					a, b := choose[n][i], choose[n-i][j]
+					if a > (rank-total-1)/b {
+						return rank
+					}
+					total += a * b
 				}
 			}
+			return total
 		}
-		if rank > dp[0] {
-			rank -= dp[0]
+		size := count()
+		if rank > size {
+			rank -= size
 			continue
 		}
-		prefix := 0
 		var ans int64
-		for i := 0; i < length; i++ {
-			for d, step := range []int{w * w, w, 1} {
-				size := dp[prefix+step]
+		for pos := 0; pos < length; pos++ {
+			for d := 0; d < 3; d++ {
+				used[d]++
+				size = count()
 				if rank <= size {
-					prefix += step
 					ans = (10*ans + int64(d) + 1) % mod
 					break
 				}
 				rank -= size
+				used[d]--
 			}
 		}
 		return ans
