@@ -5,7 +5,6 @@ import "fmt"
 func main() {
 	const limit = 10000000
 	divisors := make([]uint16, limit+1)
-	exponent := make([]uint8, limit+1)
 	var primes []int
 	total := 0
 	divisors[1] = 1
@@ -15,7 +14,6 @@ func main() {
 				primes = append(primes, n)
 			}
 			divisors[n] = 2
-			exponent[n] = 1
 		}
 		if divisors[n] == divisors[n-1] {
 			total++
@@ -26,13 +24,10 @@ func main() {
 			}
 			product := n * p
 			if n%p == 0 {
-				// Increase the exponent of the smallest prime factor.
-				e := uint16(exponent[n])
-				exponent[product] = exponent[n] + 1
-				divisors[product] = divisors[n] / (e + 1) * (e + 2)
+				// The counts at n/p, n, n*p form an arithmetic progression.
+				divisors[product] = 2*divisors[n] - divisors[n/p]
 				break
 			}
-			exponent[product] = 1
 			divisors[product] = divisors[n] * 2
 		}
 	}
