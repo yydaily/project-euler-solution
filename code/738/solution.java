@@ -5,11 +5,21 @@ class Solver {
         int size = r + (int) (n / (r + 1));
         long[] ways = new long[size + 1], lengths = new long[size + 1];
         for (long d = r; d >= 2; --d) {
-            int first = (int) (d * d <= r ? d * d : size + 1 - n / (d * d));
-            for (int i = first; i <= size; ++i) {
-                long x = i <= r ? i : n / (size + 1 - i);
-                long y = x / d;
-                int j = (int) (y <= r ? y : size + 1 - n / y);
+            for (int y = (int)d; y <= r/d; ++y) {
+                long single = y - d + 1;
+                long dw = single + ways[y];
+                long dl = 2*single + ways[y] + lengths[y];
+                int end = Math.min(r+1, (int)((y+1)*d));
+                for (int i = (int)(y*d); i < end; ++i) {
+                    ways[i] += dw;
+                    lengths[i] += dl;
+                }
+            }
+            for (int q = (int)Math.min((long)(size-r), n/(d*d)); q > 0; --q) {
+                int i = size + 1 - q;
+                long denom = q*d;
+                long y = n/denom;
+                int j = (int)(y <= r ? y : size + 1 - denom);
                 long single = y - d + 1;
                 ways[i] += single + ways[j];
                 lengths[i] += 2 * single + ways[j] + lengths[j];
