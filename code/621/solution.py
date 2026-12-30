@@ -1,25 +1,41 @@
 from math import sqrt
 
+import numpy as np
 from numba import njit
 
 
 @njit
 def triples(n):
-    # Count ordered positive odd triples via x <= y <= z.
+    # For each odd x, count ordered positive (y,z) by the two-square theorem.
+    limit = int(sqrt(n//2))
+    sieve = np.ones(limit+1, np.bool_)
+    sieve[:3] = False
+    sieve[4::2] = False
+    for p in range(3, int(sqrt(limit))+1, 2):
+        if sieve[p]:
+            sieve[p*p::2*p] = False
+    primes = np.nonzero(sieve)[0]
     total = 0
-    x = 1
-    while 3*x*x <= n:
-        remaining = n-x*x
-        z = int(sqrt(remaining-x*x)) | 1
-        for y in range(x, z+1, 2):
-            target = remaining-y*y
-            while z*z > target and z >= y:
-                z -= 2
-            if z < y:
+    for x in range(1, int(sqrt(n))+1, 2):
+        t = (n-x*x)//2
+        ways = 1
+        for p in primes:
+            if p*p > t:
                 break
-            if z*z == target:
-                total += 1 if x == z else (3 if x == y or y == z else 6)
-        x += 2
+            if t % p:
+                continue
+            e = 0
+            while t % p == 0:
+                t //= p
+                e += 1
+            if p % 4 == 1:
+                ways *= e+1
+            elif e % 2:
+                ways = 0
+                break
+        if t > 1:
+            ways *= 2 if t % 4 == 1 else 0
+        total += ways
     return total
 
 

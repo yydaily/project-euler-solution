@@ -1,16 +1,37 @@
 class Solver {
     static long triples(long n) {
+        // For each odd x, count ordered positive (y,z) by the two-square theorem.
+        int limit = (int)Math.sqrt(n/2);
+        boolean[] composite = new boolean[limit+1];
+        int[] primes = new int[limit/2+1];
+        int count = 0;
+        for (int p = 3; p <= limit; p += 2) {
+            if (composite[p]) continue;
+            primes[count++] = p;
+            if (p <= limit/p)
+                for (int j = p*p; j <= limit; j += 2*p) composite[j] = true;
+        }
+
         long total = 0;
-        for (long x = 1; 3*x*x <= n; x += 2) {
-            long remaining = n-x*x;
-            long z = (long)Math.sqrt(remaining-x*x) | 1;
-            for (long y = x; y <= z; y += 2) {
-                long target = remaining-y*y;
-                while (z >= y && z*z > target) z -= 2;
-                if (z < y) break;
-                if (z*z == target)
-                    total += x == z ? 1 : (x == y || y == z ? 3 : 6);
+        for (long x = 1; x*x < n; x += 2) {
+            long t = (n-x*x)/2, ways = 1;
+            for (int j = 0; j < count; j++) {
+                int p = primes[j];
+                if ((long)p*p > t) break;
+                if (t%p != 0) continue;
+                int e = 0;
+                do {
+                    t /= p;
+                    e++;
+                } while (t%p == 0);
+                if (p%4 == 1) ways *= e+1;
+                else if (e%2 != 0) {
+                    ways = 0;
+                    break;
+                }
             }
+            if (t > 1) ways *= t%4 == 1 ? 2 : 0;
+            total += ways;
         }
         return total;
     }
