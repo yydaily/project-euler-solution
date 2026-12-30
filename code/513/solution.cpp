@@ -15,18 +15,22 @@ long long solve(int n) {
             for (int p = 1; p < q; p++) {
                 int step = (d&1) != 0 && ((p|q)&1) != 0 ? 2 : 1;
                 int stride = (d&1) != 0 && ((p+q)&1) != 0 ? 2 : 1;
-                for (int r = stride; r <= bound/q; r += stride) {
-                    int end = (limit+p*r)/q;
-                    // The first denominator is the smaller one (including ties).
-                    int lo = std::max(q,(q*r+p-1)/p);
-                    lo = std::max(lo,((3*p-q)*r+q-p-1)/(q-p));
-                    lo += (r-lo)&(step-1);
-                    if (lo <= end) ways += (end-lo)/step+1;
-                    // Swapped denominators flip the side difference.
-                    lo = std::max(q+1,((3*p+q)*r+q+p-1)/(q+p));
-                    lo += (r-lo)&(step-1);
-                    int hi = std::min(end,q*r/p);
-                    if (lo <= hi) ways += (hi-lo)/step+1;
+                // Write each lower bound as s >= max(base, u*r/v).
+                bool small = 3*p*p <= q*q;
+                for (int swap = 0; swap <= (small ? 1 : 0); swap++) {
+                    int base = q+swap;
+                    int u = swap == 1 ? 3*p+q : (small ? q : 3*p-q);
+                    int v = swap == 1 ? q+p : (small ? p : q-p);
+                    int first = std::max(swap == 1 ? p+1 : 1, (q*base-limit+p-1)/p);
+                    first += (-first)&(stride-1);
+                    int last = limit*v/(q*u-p*v);
+                    for (int r = first; r <= last; r += stride) {
+                        int end = (limit+p*r)/q;
+                        if (swap == 1) end = std::min(end, q*r/p);
+                        int lo = std::max(base, (u*r+v-1)/v);
+                        lo += (r-lo)&(step-1);
+                        if (lo <= end) ways += (end-lo)/step+1;
+                    }
                 }
             }
         }

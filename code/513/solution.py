@@ -19,19 +19,27 @@ def count(n):
                 # Odd d requires matching parities in both pairs of products.
                 step = 2 if d % 2 and (p % 2 or q % 2) else 1
                 stride = 2 if d % 2 and (p+q) % 2 else 1
-                for r in range(stride, bound//q+1, stride):
-                    end = (limit+p*r)//q
-                    # The first denominator is the smaller one (including ties).
-                    lo = max(q, (q*r+p-1)//p, ((3*p-q)*r+q-p-1)//(q-p))
-                    lo += (r-lo) % step
-                    if lo <= end:
-                        ways += (end-lo)//step+1
-                    # Swapped denominators. The sign of the side difference flips.
-                    lo = max(q+1, ((3*p+q)*r+q+p-1)//(q+p))
-                    lo += (r-lo) % step
-                    hi = min(end, q*r//p)
-                    if lo <= hi:
-                        ways += (hi-lo)//step+1
+                # Write each lower bound as s >= max(base, u*r/v).
+                small = 3*p*p <= q*q
+                for swap in range(2 if small else 1):
+                    base = q+swap
+                    if swap:
+                        u, v = 3*p+q, q+p
+                    elif small:
+                        u, v = q, p
+                    else:
+                        u, v = 3*p-q, q-p
+                    first = max(p+1 if swap else 1, (q*base-limit+p-1)//p)
+                    first += (-first) % stride
+                    last = limit*v//(q*u-p*v)
+                    for r in range(first, last+1, stride):
+                        end = (limit+p*r)//q
+                        if swap:
+                            end = min(end, q*r//p)
+                        lo = max(base, (u*r+v-1)//v)
+                        lo += (r-lo) % step
+                        if lo <= end:
+                            ways += (end-lo)//step+1
         total += mu[d]*ways
     return total
 
