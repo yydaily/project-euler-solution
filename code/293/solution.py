@@ -22,6 +22,9 @@ def solve(limit):
     offsets = set()
 
     def visit(value, index):
+        # A small limit may exhaust the table before the next product test.
+        if index == len(primes):
+            return
         p = primes[index]
         while value * p < limit:
             value *= p
