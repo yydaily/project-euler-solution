@@ -35,24 +35,31 @@ int main() {
         });
         int n = int(rays.size());
         std::vector<std::vector<Edge>> incoming(n);
-        for (int i = 0; i < n; ++i) {
-            auto [x, y] = rays[i];
-            bool nearest = i + 1 == n || cross(rays[i], rays[i + 1]) != 0;
-            int bx = 0, by = 0;
-            for (int j = i + 1; j < n; ++j) {
-                int area = cross(rays[i], rays[j]);
-                int dx = rays[j].x - x, dy = rays[j].y - y;
-                // A previous direction strictly to the left blocks this triangle.
-                if (area == 0 || bx * dy < by * dx) continue;
-                bx = dx;
-                by = dy;
-                int prefix = 0;
-                if (nearest) {
-                    for (auto [a, b, score] : incoming[i])
-                        if (a * dy > b * dx) prefix = std::max(prefix, score);
+        for (int first = 0, end; first < n; first = end) {
+            end = first + 1;
+            while (end < n && cross(rays[first], rays[end]) == 0) ++end;
+            // Process sources nearest first so incoming edges are in angular order.
+            for (int i = end - 1; i >= first; --i) {
+                auto [x, y] = rays[i];
+                const auto& previous = incoming[i];
+                std::size_t cursor = i == end - 1 ? 0 : previous.size();
+                int bx = 0, by = 0, prefix = 0;
+                for (int j = end; j < n; ++j) {
+                    int dx = rays[j].x - x, dy = rays[j].y - y;
+                    if (bx * dy < by * dx) continue;
+                    bx = dx;
+                    by = dy;
+                    // Valid outgoing directions only turn left.
+                    while (cursor < previous.size()) {
+                        auto [a, b, score] = previous[cursor];
+                        if (a * dy <= b * dx) break;
+                        prefix = std::max(prefix, score);
+                        ++cursor;
+                    }
+                    int score = prefix + cross(rays[i], rays[j]);
+                    incoming[j].push_back({dx, dy, score});
+                    best = std::max(best, score);
                 }
-                incoming[j].push_back({dx, dy, prefix + area});
-                best = std::max(best, prefix + area);
             }
         }
     }
