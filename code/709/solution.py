@@ -13,10 +13,14 @@ def coefficient(n, inv_fact):
         value = 0
         if n % 2:
             value = inv_fact[2*i+1] * (-1 if i % 2 else 1)
-        for j in range(1, i+1):
-            term = inv_fact[2*j]*coeff[i-j]
-            value = (value+term if j % 2 else value-term) % MOD
-        coeff[i] = value
+        # Eight pairs fit in a signed 64-bit accumulator.
+        for j in range(1, i, 2):
+            value += inv_fact[2*j]*coeff[i-j] - inv_fact[2*j+2]*coeff[i-j-1]
+            if j % 16 == 15:
+                value %= MOD
+        if i % 2:
+            value += inv_fact[2*i]
+        coeff[i] = value % MOD
     return coeff[-1]
 
 

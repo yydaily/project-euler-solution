@@ -36,15 +36,17 @@ func solve(n int) int64 {
 				value = -value
 			}
 		}
-		for j := 1; j <= i; j++ {
-			term := inv[2*j] * coeff[i-j]
-			if j%2 != 0 {
-				value = (value + term) % mod
-			} else {
-				value = (value - term) % mod
+		// Eight pairs fit in a signed 64-bit accumulator.
+		for j := 1; j < i; j += 2 {
+			value += inv[2*j]*coeff[i-j] - inv[2*j+2]*coeff[i-j-1]
+			if j%16 == 15 {
+				value %= mod
 			}
 		}
-		coeff[i] = (value + mod) % mod
+		if i%2 != 0 {
+			value += inv[2*i]
+		}
+		coeff[i] = (value%mod + mod) % mod
 	}
 	return fact * coeff[n/2] % mod
 }
