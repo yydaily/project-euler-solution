@@ -3,20 +3,21 @@
 using namespace std;
 
 int main() {
-    int limit = 1005000;
-    vector<int> phi(limit);
-    for (int i = 0; i < limit; i++) {
-        phi[i] = i;
-    }
-    for (int p = 2; p < limit; p++) {
-        if (phi[p] == p) {
-            for (int j = p; j < limit; j += p) {
-                phi[j] -= phi[j] / p;
-            }
+    const int start = 1000000, limit = 1005000;
+    vector<int> phi(limit-start), rest(limit-start);
+    for (int i = 0; i < limit-start; i++) phi[i] = rest[i] = start+i;
+    for (int p = 2; p*p < limit; p++) {
+        for (int i = (p-start%p)%p; i < limit-start; i += p) {
+            if (rest[i]%p != 0) continue;
+            phi[i] -= phi[i]/p;
+            do { rest[i] /= p; } while (rest[i]%p == 0);
         }
     }
+    // At most one prime above the square root can remain.
+    for (int i = 0; i < limit-start; i++)
+        if (rest[i] > 1) phi[i] -= phi[i]/rest[i];
     long long total = 0LL;
-    for (int n = 1000000; n < limit; n++) {
+    for (int n = start; n < limit; n++) {
         for (int m = n + 1; m < limit; m++) {
             int a = n;
             int b = m;
@@ -31,12 +32,12 @@ int main() {
                 x = y;
                 y = next;
             }
-            int difference = phi[m] - phi[n];
+            int difference = phi[m-start] - phi[n-start];
             if (difference % a == 0) {
                 long long period = static_cast<long long>(m / a);
                 long long k =
                     ((static_cast<long long>(difference / a) * x) % period + period) % period;
-                total += static_cast<long long>(phi[n]) + static_cast<long long>(n) * k;
+                total += static_cast<long long>(phi[n-start]) + static_cast<long long>(n) * k;
             }
         }
     }
