@@ -16,7 +16,31 @@ func solve(limit int) int64 {
 	}
 	var best big.Int
 	var total, perimeter int64
-	for n := 1; n <= limit; n++ {
+	// Equal low-bit states give the same side for any common high bits.
+	prefixes := []int{0}
+	for bit := 1; bit <= limit; bit *= 2 {
+		counts := make(map[[5]int]int)
+		var kept []int
+		for _, high := range [2]int{0, bit} {
+			for _, low := range prefixes {
+				n := low + high
+				if n > limit {
+					break
+				}
+				key := [5]int{bits.OnesCount(uint(n)), bits.OnesCount(uint(3 * n)), bits.OnesCount(uint(n + 1)), 3 * n / (2 * bit), (n + 1) / (2 * bit)}
+				counts[key]++
+				if counts[key] <= 4 {
+					kept = append(kept, n)
+				}
+			}
+		}
+		prefixes = kept
+	}
+
+	previous := 1
+	for _, n := range prefixes[1:] {
+		total += int64(n-previous) * perimeter
+		previous = n
 		x := int64(1)<<bits.OnesCount(uint(3*n)) + powers[bits.OnesCount(uint(n))] + int64(bits.OnesCount(uint(n+1)))
 		i, _ := slices.BinarySearch(sides, x)
 		if i+3 >= len(sides) || sides[i+3] != x {
@@ -38,8 +62,7 @@ func solve(limit int) int64 {
 				}
 			}
 		}
-		total += perimeter
 	}
-	return total
+	return total + int64(limit-previous+1)*perimeter
 }
 func main() { fmt.Println(solve(3000000)) }

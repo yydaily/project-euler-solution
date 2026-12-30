@@ -1,6 +1,7 @@
 #include <iostream>
 #include <vector>
 #include <array>
+#include <map>
 
 int pop(int n) {
     return __builtin_popcount(n);
@@ -13,7 +14,27 @@ long long solve(int limit) {
     for (int i = 1; i < 24; i++) power[i] = 3*power[i-1];
     std::array<unsigned long long, 3> best{};
     long long perimeter = 0, total = 0;
-    for (int n = 1; n <= limit; n++) {
+    // Equal low-bit states give the same side for any common high bits.
+    std::vector<int> prefixes{0};
+    for (int bit = 1; bit <= limit; bit *= 2) {
+        std::map<std::array<int, 5>, int> counts;
+        std::vector<int> kept;
+        for (int high : {0, bit}) {
+            for (int low : prefixes) {
+                int n = low+high;
+                if (n > limit) break;
+                std::array<int, 5> key{pop(n), pop(3*n), pop(n+1), 3*n/(2*bit), (n+1)/(2*bit)};
+                if (++counts[key] <= 4) kept.push_back(n);
+            }
+        }
+        prefixes.swap(kept);
+    }
+
+    int previous = 1;
+    for (int n : prefixes) {
+        if (!n) continue;
+        total += (n-previous)*perimeter;
+        previous = n;
         long long x = (1LL << pop(3*n))+power[pop(n)]+pop(n+1);
         int i = 0, hi = sides.size();
         while (i < hi) {
@@ -45,9 +66,8 @@ long long solve(int limit) {
                 }
             }
         }
-        total += perimeter;
     }
-    return total;
+    return total+(limit-previous+1)*perimeter;
 }
 
 int main() {
