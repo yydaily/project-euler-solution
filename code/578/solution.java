@@ -1,32 +1,37 @@
 class Solver {
-    static final int ROOT = 3162277, LIMIT = 10000000, SMALL = 50000;
-    static int[] pi = new int[LIMIT+1], mu = new int[ROOT+1], least = new int[ROOT+1], primes = new int[ROOT+1];
-    static int[][] table;
+    static final int ROOT = 3162277, CUT = 1800, SMALL = 20000;
+    static int[] pi = new int[ROOT+1], primes;
+    static byte[] mu = new byte[ROOT+1];
+    static short[] least = new short[ROOT+1];
+    static short[][] table;
     static int size = 0;
 
     static void prepare() {
-        java.util.Arrays.fill(mu, 1);
-        for (int p = 2; p <= LIMIT; ++p) {
+        if (size > 0) return;
+        java.util.Arrays.fill(mu, (byte)1);
+        for (int p = 2; p <= ROOT; ++p) {
             if (pi[p] != 0) {
                 pi[p] = pi[p-1];
                 continue;
             }
             pi[p] = pi[p-1] + 1;
             long square = (long)p*p;
-            for (long j = square; j <= LIMIT; j += p) pi[(int)j] = -1;
-            if (p > ROOT) continue;
-            primes[size++] = p;
+            for (long j = square; j <= ROOT; j += p) pi[(int)j] = -1;
             for (int j = p; j <= ROOT; j += p) {
-                mu[j] = -mu[j];
-                if (least[j] == 0) least[j] = size;
+                mu[j] = (byte)-mu[j];
+                if (least[j] == 0) least[j] = (short)Math.min(CUT, pi[p]);
             }
             for (long j = square; j <= ROOT; j += square) mu[(int)j] = 0;
         }
-        table = new int[pi[999]+1][SMALL];
-        for (int j = 0; j < SMALL; ++j) table[0][j] = j;
-        for (int i = 1; i <= pi[999]; ++i)
+        size = pi[ROOT];
+        primes = new int[size];
+        for (int p = 2; p <= ROOT; ++p)
+            if (pi[p] != pi[p-1]) primes[pi[p]-1] = p;
+        table = new short[pi[CUT-1]+1][SMALL];
+        for (int j = 0; j < SMALL; ++j) table[0][j] = (short)j;
+        for (int i = 1; i <= pi[CUT-1]; ++i)
             for (int j = 0; j < SMALL; ++j)
-                table[i][j] = table[i-1][j] - table[i-1][j/primes[i-1]];
+                table[i][j] = (short)(table[i-1][j] - table[i-1][j/primes[i-1]]);
     }
 
     static long rough(long x, int i) {
@@ -36,7 +41,7 @@ class Solver {
     }
 
     static long countValid(long x, int i, int cap) {
-        if (i > 0 && primes[i-1] >= 1000) {
+        if (i > 0 && primes[i-1] >= CUT) {
             // At most two prime factors remain, possibly equal.
             long total = 1 + Math.max(0, pi[(int)x]-i);
             for (int j = i; j < size && (long)primes[j]*primes[j] <= x; ++j)
