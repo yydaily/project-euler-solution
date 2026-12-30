@@ -3,29 +3,36 @@ class Solver {
 
     static long solve() {
         // Reuse the queue and stamp each visited remainder with the current n.
-        int[] seen = new int[LIMIT], queue = new int[LIMIT + 1];
-        long[] quotient = new long[LIMIT + 1];
+        int[] seen = new int[LIMIT], queue = new int[LIMIT];
+        long[] quotient = new long[LIMIT], best = new long[LIMIT + 1];
         long total = 0;
         for (int n = 1; n <= LIMIT; ++n) {
-            int tail = 1;
-            boolean found = false;
-            for (int head = 0; head < tail && !found; ++head) {
-                for (int d = head == 0 ? 1 : 0; d <= 2; ++d) {
-                    int value = 10 * queue[head] + d;
-                    int r = value % n;
+            if (n <= 2) best[n] = 1;
+            else if (n % 10 == 0) best[n] = best[n / 10];
+            else if (n % 5 == 0) best[n] = 2 * best[n / 5];
+            else if (n % 2 == 0 && best[n / 2] % 2 == 0) best[n] = best[n / 2] / 2;
+            else {
+                queue[0] = 1;
+                queue[1] = 2;
+                seen[1] = seen[2] = n;
+                int tail = 2;
+                for (int head = 0; head < tail; ++head) {
+                    int value = 10 * queue[head], r = value % n;
                     long q = 10 * quotient[head] + value / n;
-                    if (r == 0) {
-                        total += q;
-                        found = true;
+                    // The three children share a quotient unless one is a multiple.
+                    if (r == 0 || r + 2 >= n) {
+                        best[n] = r == 0 ? q : q + 1;
                         break;
                     }
-                    if (seen[r] != n) {
-                        seen[r] = n;
-                        queue[tail] = r;
+                    for (int child = r; child <= r + 2; ++child) {
+                        if (seen[child] == n) continue;
+                        seen[child] = n;
+                        queue[tail] = child;
                         quotient[tail++] = q;
                     }
                 }
             }
+            total += best[n];
         }
         return total;
     }
