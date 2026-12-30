@@ -38,28 +38,36 @@ func main() {
 			return less(b, a)
 		})
 		incoming := make([][]edge, len(rays))
-		for i, p := range rays {
-			nearest := i+1 == len(rays) || cross(p, rays[i+1]) != 0
-			bx, by := 0, 0
-			for j := i + 1; j < len(rays); j++ {
-				area := cross(p, rays[j])
-				dx, dy := rays[j].x-p.x, rays[j].y-p.y
-				// A previous direction strictly to the left blocks this triangle.
-				if area == 0 || bx*dy < by*dx {
-					continue
-				}
-				bx, by = dx, dy
-				prefix := 0
-				if nearest {
-					for _, e := range incoming[i] {
-						if e.x*dy > e.y*dx {
-							prefix = max(prefix, e.score)
-						}
-					}
-				}
-				incoming[j] = append(incoming[j], edge{dx, dy, prefix + area})
-				best = max(best, prefix+area)
+		for first := 0; first < len(rays); {
+			end := first + 1
+			for end < len(rays) && cross(rays[first], rays[end]) == 0 {
+				end++
 			}
+			// Process sources nearest first so incoming edges are in angular order.
+			for i := end - 1; i >= first; i-- {
+				p := rays[i]
+				previous := incoming[i]
+				if i != end-1 {
+					previous = nil
+				}
+				bx, by, prefix := 0, 0, 0
+				for j := end; j < len(rays); j++ {
+					dx, dy := rays[j].x-p.x, rays[j].y-p.y
+					if bx*dy < by*dx {
+						continue
+					}
+					bx, by = dx, dy
+					// Valid outgoing directions only turn left.
+					for len(previous) > 0 && previous[0].x*dy > previous[0].y*dx {
+						prefix = max(prefix, previous[0].score)
+						previous = previous[1:]
+					}
+					score := prefix + cross(p, rays[j])
+					incoming[j] = append(incoming[j], edge{dx, dy, score})
+					best = max(best, score)
+				}
+			}
+			first = end
 		}
 	}
 	fmt.Printf("%.1f\n", float64(best)/2)

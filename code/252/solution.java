@@ -37,25 +37,31 @@ class Solver {
                 incoming.add(new ArrayList<>());
             }
             Arrays.sort(rays, (a, b) -> cross(a, b) == 0 ? compare(b, a) : cross(b, a));
-            for (int i = 0; i < rays.length; ++i) {
-                Point p = rays[i];
-                boolean nearest = i + 1 == rays.length || cross(p, rays[i + 1]) != 0;
-                int bx = 0, by = 0;
-                for (int j = i + 1; j < rays.length; ++j) {
-                    int area = cross(p, rays[j]);
-                    int dx = rays[j].x - p.x, dy = rays[j].y - p.y;
-                    // A previous direction strictly to the left blocks this triangle.
-                    if (area == 0 || bx * dy < by * dx) continue;
-                    bx = dx;
-                    by = dy;
-                    int prefix = 0;
-                    if (nearest) {
-                        for (Edge e : incoming.get(i)) {
-                            if (e.x * dy > e.y * dx) prefix = Math.max(prefix, e.score);
+            for (int first = 0, end; first < rays.length; first = end) {
+                end = first + 1;
+                while (end < rays.length && cross(rays[first], rays[end]) == 0) ++end;
+                // Process sources nearest first so incoming edges are in angular order.
+                for (int i = end - 1; i >= first; --i) {
+                    Point p = rays[i];
+                    List<Edge> previous = incoming.get(i);
+                    int cursor = i == end - 1 ? 0 : previous.size();
+                    int bx = 0, by = 0, prefix = 0;
+                    for (int j = end; j < rays.length; ++j) {
+                        int dx = rays[j].x - p.x, dy = rays[j].y - p.y;
+                        if (bx * dy < by * dx) continue;
+                        bx = dx;
+                        by = dy;
+                        // Valid outgoing directions only turn left.
+                        while (cursor < previous.size()) {
+                            Edge e = previous.get(cursor);
+                            if (e.x * dy <= e.y * dx) break;
+                            prefix = Math.max(prefix, e.score);
+                            ++cursor;
                         }
+                        int score = prefix + cross(p, rays[j]);
+                        incoming.get(j).add(new Edge(dx, dy, score));
+                        best = Math.max(best, score);
                     }
-                    incoming.get(j).add(new Edge(dx, dy, prefix + area));
-                    best = Math.max(best, prefix + area);
                 }
             }
         }
