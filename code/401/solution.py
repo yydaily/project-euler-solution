@@ -7,11 +7,12 @@ def squares(n):
 
 def solve(n):
     m = isqrt(n)
-    total = -m * squares(m)
+    # Accumulate six times the exact sum, then divide once after the loop.
+    scaled = -6 * m * squares(m)
     for i in range(1, m + 1):
         q = n // i
-        total += i * i * q + squares(q)
-    return total % 10**9
+        scaled += q * (6 * i * i + (q + 1) * (2 * q + 1))
+    return scaled // 6 % 10**9
 
 
 if __name__ == "__main__":
