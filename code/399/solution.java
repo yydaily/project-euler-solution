@@ -1,3 +1,6 @@
+import java.util.ArrayList;
+import java.util.Arrays;
+
 class Solver {
     static long multiply(long a, long b, long mod) {
         if (mod <= 5000000) return a * b % mod;
@@ -40,16 +43,27 @@ class Solver {
     static int findIndex(int target) {
         int limit = 160000000, cap = limit / 32;
         boolean[] composite = new boolean[cap + 1];
-        boolean[] excluded = new boolean[limit + 1];
+        var steps = new ArrayList<Integer>();
         for (int p = 2; p <= cap; ++p) {
             if (composite[p]) continue;
             if (p <= cap / p)
                 for (int j = p * p; j <= cap; j += p) composite[j] = true;
             long step = (long)p * rank(p);
-            for (long j = step; j <= limit; j += step) excluded[(int)j] = true;
+            if (step <= limit) steps.add((int) step);
         }
-        for (int i = 1; i <= limit; ++i)
-            if (!excluded[i] && --target == 0) return i;
+        // Each segment represents [start, start+size), with offsets from zero.
+        final int block = 2_000_000;
+        boolean[] excluded = new boolean[block];
+        for (int start = 1; start <= limit; start += block) {
+            int size = Math.min(block, limit + 1 - start);
+            Arrays.fill(excluded, false);
+            for (int step : steps) {
+                int first = (step - start % step) % step;
+                for (int i = first; i < size; i += step) excluded[i] = true;
+            }
+            for (int i = 0; i < size; ++i)
+                if (!excluded[i] && --target == 0) return start + i;
+        }
         throw new IllegalArgumentException("Increase the index bound");
     }
 

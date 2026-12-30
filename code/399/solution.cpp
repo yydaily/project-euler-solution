@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <stdexcept>
@@ -44,16 +45,26 @@ int rank(int p) {
 int findIndex(int target) {
     int limit = 160000000, cap = limit / 32;
     std::vector<bool> composite(cap + 1);
-    std::vector<bool> excluded(limit + 1);
+    std::vector<int> steps;
     for (int p = 2; p <= cap; ++p) {
         if (composite[p]) continue;
         if (p <= cap / p)
             for (int j = p * p; j <= cap; j += p) composite[j] = true;
         long long step = (long long)p * rank(p);
-        for (long long j = step; j <= limit; j += step) excluded[(int)j] = true;
+        if (step <= limit) steps.push_back((int) step);
     }
-    for (int i = 1; i <= limit; ++i)
-        if (!excluded[i] && --target == 0) return i;
+    // Each segment represents [start, start+size), with offsets from zero.
+    constexpr int block = 2000000;
+    for (int start = 1; start <= limit; start += block) {
+        int size = std::min(block, limit + 1 - start);
+        std::vector<bool> excluded(size);
+        for (int step : steps) {
+            int first = (step - start % step) % step;
+            for (int i = first; i < size; i += step) excluded[i] = true;
+        }
+        for (int i = 0; i < size; ++i)
+            if (!excluded[i] && --target == 0) return start + i;
+    }
     throw std::out_of_range("Increase the index bound");
 }
 

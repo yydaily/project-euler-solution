@@ -33,7 +33,7 @@ def index(target):
     limit = 160_000_000
     cap = limit // 32  # F_31 < cap
     composite = bytearray(cap + 1)
-    excluded = bytearray(limit + 1)
+    steps = []
     primes = []
     for p in range(2, cap + 1):
         if composite[p]:
@@ -43,17 +43,23 @@ def index(target):
             composite[p*p::p] = bytes([1]) * (cap // p - p + 1)
         step = p * rank(p, primes)
         if step <= limit:
-            excluded[step::step] = bytes([1]) * (limit // step)
+            steps.append(step)
 
-    # Locate the requested zero in blocks, then scan just one block.
-    for start in range(1, limit + 1, 100_000):
-        end = min(start + 100_000, limit + 1)
-        count = excluded.count(0, start, end)
+    # Each segment represents [start, start+size), with offsets from zero.
+    block = 2_000_000
+    for start in range(1, limit + 1, block):
+        size = min(block, limit + 1 - start)
+        excluded = bytearray(size)
+        for step in steps:
+            first = (-start) % step
+            if first < size:
+                excluded[first::step] = b'\x01' * len(range(first, size, step))
+        count = excluded.count(0)
         if target <= count:
-            for i in range(start, end):
-                target -= 1 - excluded[i]
+            for i, marked in enumerate(excluded):
+                target -= 1 - marked
                 if target == 0:
-                    return i
+                    return start + i
         target -= count
     raise ValueError("Increase the index bound")
 
