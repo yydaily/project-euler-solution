@@ -18,7 +18,8 @@ long long inverse(long long a, long long mod) {
 
 long long solve(long long limit) {
     long long count = 0, budget = limit + 1;
-    for (long long d = 1; 5 * d * d <= 8 * (budget / 3) - 3; d += 2) {
+    // AM-GM on b/2, b/2, c gives b+c >= 3*t.
+    for (long long d = 1; 5 * d * d <= 8 * (budget / 6) - 3; d += 2) {
         long long square = d * d;
         if (d < 101) {
             // For fixed d/e = b/t, count h = t/e in one residue class.
@@ -32,9 +33,9 @@ long long solve(long long limit) {
             }
         } else {
             // Large d leaves few possible q = (8*t - 3)/d^2.
-            for (long long q = 5; q * square <= 8 * (budget / 3) - 3; q += 8) {
+            for (long long q = 5; q * square <= 8 * (budget / 6) - 3; q += 8) {
                 long long t = (q * square + 3) / 8;
-                for (long long e = 1; q * e * e + 3 * t <= budget; ++e) {
+                for (long long e = t * d / (budget - 3 * t) + 1; q * e * e + 3 * t <= budget; ++e) {
                     if (t % e == 0 && gcd(e, d) == 1 &&
                         3 * t + t / e * d + q * e * e <= budget) ++count;
                 }
