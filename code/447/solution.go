@@ -24,13 +24,26 @@ func divisorSum(x int64) int64 {
 
 func main() {
 	const n, bound, cutoff = 100000000000000, 10000000, 1000000
-	mu := make([]int32, bound+1)
-	mu[1] = 1
+	mu := make([]int8, bound+1)
+	composite := make([]bool, bound+1)
 	for i := 1; i <= bound; i++ {
-		if mu[i] != 0 {
-			for j := i + i; j <= bound; j += i {
-				mu[j] -= mu[i]
-			}
+		mu[i] = 1
+	}
+	for p := 2; p <= bound; p++ {
+		if composite[p] {
+			continue
+		}
+		for j := p; j <= bound; j += p {
+			mu[j] *= -1
+		}
+		if p > bound/p {
+			continue
+		}
+		for j := p * p; j <= bound; j += p {
+			composite[j] = true
+		}
+		for j := p * p; j <= bound; j += p * p {
+			mu[j] = 0
 		}
 	}
 	small := make([]int64, cutoff+1)

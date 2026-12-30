@@ -12,12 +12,17 @@ def triangle(x):
 def mobius(limit):
     prime = np.ones(limit+1, dtype=bool)
     mu = np.ones(limit+1, dtype=np.int8)
-    for p in range(2, isqrt(limit)+1):
+    root = isqrt(limit)
+    for p in range(2, root+1):
         if prime[p]:
             prime[p*p::p] = False
             mu[p*p::p*p] = 0
-    for p in np.flatnonzero(prime[2:])+2:
-        mu[p::p] *= -1
+            mu[p::p] *= -1
+    # Each d <= limit has at most one prime factor above root.
+    large = np.flatnonzero(prime[root+1:]) + root + 1
+    for k in range(1, limit//(root+1)+1):
+        end = large.searchsorted(limit//k, side="right")
+        mu[k * large[:end]] *= -1
     return mu
 
 
