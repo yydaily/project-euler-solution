@@ -5,6 +5,9 @@ import "fmt"
 const mod = 100000000
 
 func solve(n int) int32 {
+	if n < 6 {
+		return 0
+	}
 	phi := make([]int32, n+1)
 	for i := 1; i <= n; i++ {
 		phi[i] = int32(i)
@@ -18,8 +21,12 @@ func solve(n int) int32 {
 		}
 	}
 
+	// phi(i) < i, so the processed part of phi can store the prefix sums.
+	prefix := phi
+	for i := 0; i < 6; i++ {
+		prefix[i] = 0
+	}
 	// Every totient here is even. Store the index phi(i)/2.
-	prefix := make([]int32, n+1)
 	tree := make([]int64, n/2+1)
 	prefix[6] = 1
 	for k := 1; k <= n/2; k *= 2 {
