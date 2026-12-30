@@ -26,17 +26,26 @@ func (s search) extend(p, n, sigma, power3 int64) int64 {
 	}
 	return total
 }
+func gcd(a, b int64) int64 {
+	for b != 0 {
+		a, b = b, a%b
+	}
+	return a
+}
 func (s search) visit(n, sigma, power3 int64) int64 {
 	if s.seen[n] || sigma%power3 == 0 {
 		return 0
 	}
 	s.seen[n] = true
+	m := n / power3
+	missing := m / gcd(m, sigma)
 	var total int64
-	if sigma%(n/power3) == 0 {
+	if missing == 1 {
 		total = n
 	}
 	bound := s.limit / n
-	if bound < 5 {
+	// The remaining factor R has sigma(R) < 3*R <= 3*bound.
+	if bound < 5 || missing >= 3*bound {
 		return total
 	}
 	// Only add primes dividing the divisor sum of the current number.
@@ -67,6 +76,7 @@ func solve(limit int64) int64 {
 	for three := int64(3); three <= limit; three *= 3 {
 		for two := int64(1); two*three <= limit; two *= 2 {
 			sigma := (2*two - 1) * ((3*three - 1) / 2)
+			clear(s.seen) // The exponents of 2 and 3 never change.
 			ans += s.visit(two*three, sigma, three)
 		}
 	}

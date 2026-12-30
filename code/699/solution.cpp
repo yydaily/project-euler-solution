@@ -1,5 +1,6 @@
 #include <iostream>
 #include <vector>
+#include <numeric>
 #include <unordered_set>
 
 std::unordered_set<long long> seen;
@@ -17,10 +18,12 @@ long long extend(long long p, long long n, long long sigma, long long power3, lo
 }
 
 long long visit(long long n, long long sigma, long long power3, long long limit) {
-    if (!seen.insert(n).second || sigma%power3 == 0) return 0;
-    long long total = sigma%(n/power3) == 0 ? n : 0;
+    if (sigma%power3 == 0 || !seen.insert(n).second) return 0;
+    long long m = n/power3, missing = m/std::gcd(m, sigma);
+    long long total = missing == 1 ? n : 0;
     long long bound = limit/n;
-    if (bound < 5) return total;
+    // The remaining factor R has sigma(R) < 3*R <= 3*bound.
+    if (bound < 5 || missing >= 3*bound) return total;
 
     // Only new primes dividing the current divisor sum need to be tried.
     long long x = sigma;
@@ -36,11 +39,11 @@ long long visit(long long n, long long sigma, long long power3, long long limit)
 }
 
 long long solve(long long limit) {
-    seen.clear();
     long long ans = 0;
     for (long long three = 3; three <= limit; three *= 3) {
         for (long long two = 1; two*three <= limit; two *= 2) {
             long long sigma = (2*two-1)*((3*three-1)/2);
+            seen.clear(); // The exponents of 2 and 3 never change.
             ans += visit(two*three, sigma, three, limit);
         }
     }

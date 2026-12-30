@@ -1,15 +1,19 @@
+from math import gcd
+
+
 def solve(limit):
     seen = set()
 
     def visit(n, sigma, power3):
-        if n in seen:
+        if sigma % power3 == 0 or n in seen:
             return 0
         seen.add(n)
-        if sigma % power3 == 0:
-            return 0
-        total = n if sigma % (n//power3) == 0 else 0
+        m = n//power3
+        missing = m//gcd(m, sigma)
+        total = n if missing == 1 else 0
         bound = limit//n
-        if bound < 5:
+        # The remaining factor R has sigma(R) < 3*R <= 3*bound.
+        if bound < 5 or missing >= 3*bound:
             return total
 
         def extend(p):
@@ -43,6 +47,7 @@ def solve(limit):
     while three <= limit:
         two = 1
         while two*three <= limit:
+            seen.clear()  # The exponents of 2 and 3 never change.
             ans += visit(two*three, (2*two-1)*((3*three-1)//2), three)
             two *= 2
         three *= 3
