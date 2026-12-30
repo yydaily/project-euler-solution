@@ -36,7 +36,16 @@ func solve(n int) int64 {
 						if t > 6*(6-k) {
 							break
 						}
-						next[state{i, j, k, r, s, t}] += ways
+						// Rotate to the least (face count, deficit), breaking ties cyclically.
+						x, y, z := 20*i+r, 20*j+s, 20*k+t
+						switch {
+						case x <= y && x < z:
+							next[state{i, j, k, r, s, t}] += ways
+						case y <= z && y < x:
+							next[state{j, k, i, s, t, r}] += ways
+						default:
+							next[state{k, i, j, t, r, s}] += ways
+						}
 					}
 				}
 			}

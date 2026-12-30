@@ -25,7 +25,11 @@ i64 solve(int n) {
                         if (i == a && j == b && k == c) continue;
                         int t = max(0, w - (k-c)*a);
                         if (t > 6*(6-k)) break;
-                        next[{i,j,k,r,s,t}] += ways;
+                        // Rotate to the least (face count, deficit), breaking ties cyclically.
+                        int x = 20*i + r, y = 20*j + s, z = 20*k + t;
+                        if (x <= y && x < z) next[{i,j,k,r,s,t}] += ways;
+                        else if (y <= z && y < x) next[{j,k,i,s,t,r}] += ways;
+                        else next[{k,i,j,t,r,s}] += ways;
                     }
                 }
             }
