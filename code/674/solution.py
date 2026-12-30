@@ -5,12 +5,18 @@ from pathlib import Path
 MOD = 10**9
 nodes = []
 ids = {}
+parent, linked, values, visited = [], [], [], []
+epoch = 0
 
 
 def intern(key):
     if key not in ids:
         ids[key] = len(nodes)
         nodes.append(key if isinstance(key, tuple) else None)
+        parent.append(0)
+        linked.append(0)
+        values.append(0)
+        visited.append(0)
     return ids[key]
 
 
@@ -25,11 +31,16 @@ def parse(line):
 
 
 def least(a, b):
-    parent = {}
+    global epoch
+    epoch += 1
+    stamp = epoch
 
     def root(x):
-        while x in parent:
-            x = parent[x]
+        while linked[x] == stamp:
+            p = parent[x]
+            if linked[p] == stamp:
+                p = parent[x] = parent[p]
+            x = p
         return x
 
     pending = [(a, b)]
@@ -41,22 +52,30 @@ def least(a, b):
         if nodes[u] is None:
             u, v = v, u
         parent[v] = u
+        linked[v] = stamp
         if nodes[v] is not None:
-            pending.extend(zip(nodes[u], nodes[v]))
-
-    values = {}
+            left, right = nodes[u]
+            first, second = nodes[v]
+            pending.append((left, first))
+            pending.append((right, second))
 
     def evaluate(i):
         i = root(i)
         if nodes[i] is None:
             return 0
-        if i in values:
+        if visited[i] == stamp:
             return values[i]
+        visited[i] = stamp
         values[i] = -1  # visiting this class again implies a cycle
-        x, y = map(evaluate, nodes[i])
-        if x < 0 or y < 0:
+        first, second = nodes[i]
+        x = evaluate(first)
+        if x < 0:
             return -1
-        values[i] = ((1+x+y)**2+y-x) % MOD
+        y = evaluate(second)
+        if y < 0:
+            return -1
+        s = 1+x+y
+        values[i] = (s*s+y-x) % MOD
         return values[i]
 
     return max(0, evaluate(a))

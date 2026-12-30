@@ -43,6 +43,9 @@ func (p *parser) term() *node {
 }
 func root(p *node) *node {
 	for p.linked == epoch {
+		if p.parent.linked == epoch {
+			p.parent = p.parent.parent
+		}
 		p = p.parent
 	}
 	return p
@@ -70,8 +73,12 @@ func evaluate(p *node) int64 {
 		return p.value
 	}
 	p.visited, p.value = epoch, -1
-	x, y := evaluate(p.left), evaluate(p.right)
-	if x < 0 || y < 0 {
+	x := evaluate(p.left)
+	if x < 0 {
+		return -1
+	}
+	y := evaluate(p.right)
+	if y < 0 {
 		return -1
 	}
 	s := 1 + x + y
