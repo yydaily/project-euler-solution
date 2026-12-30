@@ -1,6 +1,13 @@
 class Solver {
     static long search(int d, int slots, long[] power,
                        long total, int digits, long code, long limit) {
+        return search(d, slots, power, total, digits, code, limit, 0);
+    }
+
+    static long search(int d, int slots, long[] power, long total, int digits,
+                       long code, long limit, long units) {
+        // The selected digits are all at least d+1.
+        if (total + slots*power[d] + 1 < (d+1)*units) return 0;
         long answer = 0;
         if (d == 1) {
             long delta = (total - digits) % 9;
@@ -19,7 +26,8 @@ class Solver {
             return answer;
         }
         for (int used = 0; used <= slots && total <= limit; ++used) {
-            answer += search(d - 1, slots - used, power, total, digits, code, limit);
+            answer += search(d - 1, slots - used, power, total, digits, code, limit, units);
+            units = 10*units+1;
             total += power[d];
             digits += d;
             code += 1L << (5 * d);

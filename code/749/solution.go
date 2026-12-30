@@ -5,6 +5,13 @@ import (
 )
 
 func search(d, slots int, power *[10]int64, total, digits, code, limit int64) int64 {
+	return searchBounded(d, slots, power, total, digits, code, limit, 0)
+}
+func searchBounded(d, slots int, power *[10]int64, total, digits, code, limit, units int64) int64 {
+	// The selected digits are all at least d+1.
+	if total+int64(slots)*power[d]+1 < int64(d+1)*units {
+		return 0
+	}
 	var answer int64
 	if d == 1 {
 		delta := (total - digits) % 9
@@ -34,7 +41,8 @@ func search(d, slots int, power *[10]int64, total, digits, code, limit int64) in
 		return answer
 	}
 	for used := 0; used <= slots && total <= limit; used++ {
-		answer += search(d-1, slots-used, power, total, digits, code, limit)
+		answer += searchBounded(d-1, slots-used, power, total, digits, code, limit, units)
+		units = 10*units + 1
 		total += power[d]
 		digits += int64(d)
 		code += 1 << (5 * d)
