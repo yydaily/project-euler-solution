@@ -1,14 +1,24 @@
 def steps(low, high, x):
     total = high - low + 1
+    y = (x + (low + x - 1) // x) // 2
+    end = (2 * y + 1 - x) * x
     while low <= high:
-        y = (x + (low + x - 1) // x) // 2
-        last = min(high, (2 * y + 1 - x) * x)
+        last = high if end >= high else end
         if y != x:
-            if y * (y - 1) < low and last <= y * (y + 1):
+            # Near convergence only y and y-1 can be fixed points.
+            cut = y * (y - 1)
+            if low > cut:
                 total += last - low + 1
+            elif low > (y - 1) * (y - 2):
+                total += last - low + 1
+                total += min(last, cut) - low + 1
             else:
                 total += steps(low, last, y)
+        if last == high:
+            break
         low = last + 1
+        y += 1
+        end += 2 * x
     return total
 
 

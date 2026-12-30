@@ -1,18 +1,23 @@
 class Solver {
     static long steps(long low, long high, long x) {
         long total = high - low + 1;
+        long y = (x + (low + x - 1) / x) / 2;
+        long end = (2 * y + 1 - x) * x;
         while (low <= high) {
-            long y = (x + (low + x - 1) / x) / 2;
-            long last = Math.min(high, (2 * y + 1 - x) * x);
+            long last = Math.min(high, end);
             if (y != x) {
-                // The entire block may reach a fixed point on its next step.
-                if (y * (y - 1) < low && last <= y * (y + 1)) {
+                // Near convergence only y and y-1 can be fixed points.
+                long cut = y * (y - 1);
+                if (low > (y - 1) * (y - 2)) {
                     total += last - low + 1;
+                    if (low <= cut) total += Math.min(last, cut) - low + 1;
                 } else {
                     total += steps(low, last, y);
                 }
             }
             low = last + 1;
+            ++y;
+            end += 2 * x;
         }
         return total;
     }
