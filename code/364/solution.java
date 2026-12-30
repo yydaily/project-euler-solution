@@ -11,27 +11,28 @@ class Solver {
     }
 
     static long solve(int n) {
-        int m = (n + 1) / 2;
-        long[] fact = new long[m+1], inv = new long[m+1];
-        fact[0] = 1;
-        for (int i = 1; i <= m; ++i) fact[i] = fact[i-1] * i % MOD;
-        inv[m] = power(fact[m], MOD - 2);
-        for (int i = m; i > 0; --i) inv[i-1] = inv[i] * i % MOD;
-
-        long total = 0;
-        for (int edges = 0; edges <= 2; ++edges) {
-            // d double gaps, a occupied seats after phase one: n = 2a - 1 + d + edges.
-            int start = (n + 4 - edges) / 3;
-            long choices = power(2, n + 1 - edges - 2 * start);
-            for (int a = start; 2 * a <= n + 1 - edges; ++a) {
-                int d = n + 1 - edges - 2 * a;
-                long layouts = fact[a-1] * inv[d] % MOD * inv[a-1-d] % MOD;
-                long orders = fact[a] * fact[d+edges] % MOD * fact[a-1] % MOD;
-                total += (edges == 1 ? 2 : 1) * layouts * orders % MOD * choices % MOD;
-                choices = choices * ((MOD + 1) / 4) % MOD;  // d decreases by two.
-            }
+        // a first-phase seats, r second-phase seats, k = a+1-r.
+        int a = (n + 2) / 3;
+        long r = n + 1 - 2 * a, k = 3 * a - n;
+        long fact = 1;
+        for (int i = 2; i < a; ++i) fact = fact * i % MOD;
+        long weight = fact * fact % MOD * fact % MOD * a % MOD * power(2, r) % MOD;
+        long denominator = 4 * (k == 2 ? 2 : 1);  // Initially 4*k!, with k <= 2.
+        long numerator = 0;
+        while (true) {
+            long layouts = (4L * a * k + r * (r - 1)) % MOD;
+            numerator = (numerator + weight * layouts) % MOD;
+            if (r < 2) break;
+            // Rescale the entire partial sum to the next common denominator.
+            long growth = 4 * (k + 1) * (k + 2) % MOD * (k + 3) % MOD;
+            denominator = denominator * growth % MOD;
+            numerator = numerator * growth % MOD;
+            weight = weight * a % MOD * a % MOD * (a + 1) % MOD;
+            ++a;
+            r -= 2;
+            k += 3;
         }
-        return total % MOD;
+        return numerator * power(denominator, MOD - 2) % MOD;
     }
 
     public static void main(String[] args) {
