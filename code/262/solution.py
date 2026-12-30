@@ -56,11 +56,14 @@ def solve(steps):
     x, y = boundary(start)
     length = hypot(x-200, y-200)
     for i in range(1, steps + 1):
+        # Two half chords remove the leading error of a full chord.
+        a, b = boundary(start + (end-start)*(i-0.5)/steps)
         u, v = boundary(start + (end-start)*i/steps)
-        length += hypot(x-u, y-v)
+        halves = hypot(x-a, y-b) + hypot(a-u, b-v)
+        length += (4 * halves - hypot(x-u, y-v)) / 3
         x, y = u, v
     return length + hypot(x-1400, y-1400)
 
 
 if __name__ == "__main__":
-    print(f"{solve(32768):.3f}")
+    print(f"{solve(128):.3f}")
