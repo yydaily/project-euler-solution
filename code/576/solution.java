@@ -4,7 +4,34 @@ class Solver {
     static final long BASE = 1000000000000L;
     static final long SCALE = 1000000000000000000L;
 
-    static record Event(long position, long change) {}
+    static class Stream {
+        final long hi, lo, a, b;
+        long k, position, change;
+
+        Stream(long hi, long lo, long a, long b) {
+            this.hi = hi;
+            this.lo = lo;
+            this.a = k = a;
+            this.b = b;
+        }
+
+        boolean advance(long gap) {
+            if (k == b) return false;
+            long previous = position;
+            if (k > b) {
+                k -= b;
+                position = point(hi, lo, k) - gap;
+                change = -b*hi;
+            } else {
+                position = point(hi, lo, k);
+                k += a;
+                change = a*hi;
+            }
+            if (position <= previous+2 || position >= SCALE-gap-2)
+                throw new ArithmeticException("order");
+            return true;
+        }
+    }
 
     static long point(long hi, long lo, long k) {
         long q = k*lo / BASE, r = k*lo % BASE;
@@ -12,7 +39,8 @@ class Solver {
     }
 
     static double solve(int n, long gap) {
-        java.util.List<Event> events = new java.util.ArrayList<>();
+        var events = new java.util.PriorityQueue<Stream>(
+            java.util.Comparator.comparingLong(e -> e.position));
         long total = 0;
         for (int p = 2; p <= n; ++p) {
             int d = 2;
@@ -32,34 +60,19 @@ class Solver {
             }
             if (a+b >= 1000000) throw new ArithmeticException("range");
             total += a*hi;
-            int k = a;
-            long previous = 0;
-            while (k != b) {
-                long position, change;
-                if (k > b) {
-                    k -= b;
-                    position = point(hi, lo, k) - gap;
-                    change = -b*hi;
-                } else {
-                    position = point(hi, lo, k);
-                    k += a;
-                    change = a*hi;
-                }
-                if (position <= previous+2 || position >= SCALE-gap-2)
-                    throw new ArithmeticException("order");
-                previous = position;
-                events.add(new Event(position, change));
-            }
+            Stream stream = new Stream(hi, lo, a, b);
+            if (stream.advance(gap)) events.add(stream);
         }
 
-        events.sort(java.util.Comparator.comparingLong(Event::position));
         long best = total, last = 0;
-        for (Event event : events) {
+        while (!events.isEmpty()) {
+            Stream event = events.remove();
             if (event.position - last <= 2)
                 throw new ArithmeticException("precision");
             last = event.position;
             total += event.change;
             if (total > best) best = total;
+            if (event.advance(gap)) events.add(event);
         }
         return best/(double)BASE;
     }

@@ -1,22 +1,43 @@
 #include <iostream>
 #include <vector>
 #include <iomanip>
-#include <algorithm>
+#include <queue>
 #include <stdexcept>
 #include <cstdlib>
 
 const long long BASE = 1000000000000L;
 const long long SCALE = 1000000000000000000L;
 
-struct Event { long long position, change; };
-
 long long point(long long hi, long long lo, long long k) {
     long long q = k*lo / BASE, r = k*lo % BASE;
     return (k*hi + q) % BASE * 1000000 + r/1000000;
 }
 
+struct Stream {
+    long long hi, lo, a, b, k, position = 0, change = 0;
+
+    bool advance(long long gap) {
+        if (k == b) return false;
+        long long previous = position;
+        if (k > b) {
+            k -= b;
+            position = point(hi, lo, k) - gap;
+            change = -b*hi;
+        } else {
+            position = point(hi, lo, k);
+            k += a;
+            change = a*hi;
+        }
+        if (position <= previous+2 || position >= SCALE-gap-2)
+            throw std::runtime_error("order");
+        return true;
+    }
+
+    bool operator<(const Stream& other) const { return position > other.position; }
+};
+
 double solve(int n, long long gap) {
-    std::vector<Event> events;
+    std::priority_queue<Stream> events;
     long long total = 0;
     for (int p = 2; p <= n; ++p) {
         int d = 2;
@@ -43,34 +64,20 @@ double solve(int n, long long gap) {
         }
         if (a+b >= 1000000) throw std::runtime_error("range");
         total += a*hi;
-        int k = a;
-        long long previous = 0;
-        while (k != b) {
-            long long position, change;
-            if (k > b) {
-                k -= b;
-                position = point(hi, lo, k) - gap;
-                change = -b*hi;
-            } else {
-                position = point(hi, lo, k);
-                k += a;
-                change = a*hi;
-            }
-            if (position <= previous+2 || position >= SCALE-gap-2)
-                throw std::runtime_error("order");
-            previous = position;
-            events.push_back({position, change});
-        }
+        Stream stream{hi, lo, a, b, a};
+        if (stream.advance(gap)) events.push(stream);
     }
 
-    std::sort(events.begin(), events.end(), [](Event a, Event b) { return a.position < b.position; });
     long long best = total, last = 0;
-    for (Event event : events) {
+    while (!events.empty()) {
+        Stream event = events.top();
+        events.pop();
         if (event.position - last <= 2)
             throw std::runtime_error("precision");
         last = event.position;
         total += event.change;
         if (total > best) best = total;
+        if (event.advance(gap)) events.push(event);
     }
     return best/(double)BASE;
 }
