@@ -1,18 +1,21 @@
+import java.util.BitSet;
+
 class Solver {
     static long solve(int limit) {
         int bound = limit / 2;
-        boolean[] composite = new boolean[bound + 1];
-        int[] primes = new int[bound / 2 + 1];
-        int count = 0;
-        long[] prefix = new long[primes.length + 1];
-        for (int p = 2; p <= bound; ++p) {
-            if (composite[p]) continue;
-            primes[count] = p;
-            prefix[count + 1] = prefix[count] + p;
-            ++count;
-            if (p <= bound / p) {
-                for (int j = p * p; j <= bound; j += p) composite[j] = true;
-            }
+        BitSet composite = new BitSet(bound + 1);
+        for (int p = 2; p <= bound / p; ++p) {
+            if (composite.get(p)) continue;
+            for (int j = p * p; j <= bound; j += p) composite.set(j);
+        }
+        // Size both arrays by the exact number of primes in [2, bound].
+        int count = Math.max(0, bound - 1 - composite.cardinality());
+        int[] primes = new int[count];
+        long[] prefix = new long[count + 1];
+        for (int i = 0, p = 2; i < count; ++i, ++p) {
+            p = composite.nextClearBit(p);
+            primes[i] = p;
+            prefix[i + 1] = prefix[i] + p;
         }
 
         long total = 0;

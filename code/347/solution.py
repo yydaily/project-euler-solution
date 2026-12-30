@@ -1,3 +1,4 @@
+from array import array
 from bisect import bisect_right
 from itertools import accumulate
 from math import isqrt
@@ -9,8 +10,10 @@ def solve(limit):
     for p in range(2, isqrt(bound) + 1):
         if prime[p]:
             prime[p*p::p] = bytes((bound - p*p) // p + 1)
-    primes = [i for i in range(2, bound + 1) if prime[i]]
-    prefix = list(accumulate(primes, initial=0))
+    # Store the prime table and its larger prefix sums in fixed-width arrays.
+    primes = array("I", (i for i in range(2, bound + 1) if prime[i]))
+    del prime
+    prefix = array("Q", accumulate(primes, initial=0))
 
     total = 0
     for i, p in enumerate(primes):
