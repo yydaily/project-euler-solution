@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <iostream>
 #include <vector>
 
@@ -20,17 +21,20 @@ long long solve(int limit) {
         if (composite[p]) continue;
         for (int j = p*p; j <= limit; j += p) composite[j] = true;
         long long inv = power(p, MOD-2), scale = power(p-1, MOD-2);
-        long long value = p, decay = 1;
-        for (int n = p; n <= limit; ++n) {
-            value = value*decay%MOD;
-            if (n%p == 0) {
-                long long jump = power(p, n-1);
-                for (int x = n; x%p == 0; x /= p) {
-                    value = value*jump%MOD;
-                    decay = decay*inv%MOD;
-                }
+        long long value = p*scale%MOD, decay = 1;
+        long long jump = power(p, p-1), step = jump*p%MOD;
+        for (int m = p; m <= limit; m += p) {
+            for (int x = m; x%p == 0; x /= p) {
+                value = value*jump%MOD;
+                decay = decay*inv%MOD;
             }
-            sums[n] = sums[n]*(value-1)%MOD*scale%MOD;
+            // No other multiple of p occurs before m+p.
+            int end = std::min(m+p, limit+1);
+            for (int n = m; n < end; ++n) {
+                sums[n] = sums[n]*(value+MOD-scale)%MOD;
+                value = value*decay%MOD;
+            }
+            jump = jump*step%MOD;
         }
     }
     long long total = 0;

@@ -26,16 +26,20 @@ def solve(limit):
             composite[j] = True
         inv = power(p, MOD-2)
         scale = power(p-1, MOD-2)
-        value, decay = p, 1
-        for n in range(p, limit+1):
-            value = value*decay % MOD
-            if n % p == 0:
-                x, jump = n, power(p, n-1)
-                while x % p == 0:
-                    value = value*jump % MOD
-                    decay = decay*inv % MOD
-                    x //= p
-            sums[n] = sums[n]*(value-1) % MOD*scale % MOD
+        value, decay = p*scale % MOD, 1
+        jump = power(p, p-1)
+        step = jump*p % MOD
+        for m in range(p, limit+1, p):
+            x = m
+            while x % p == 0:
+                value = value*jump % MOD
+                decay = decay*inv % MOD
+                x //= p
+            # No other multiple of p occurs before m+p.
+            for n in range(m, min(m+p, limit+1)):
+                sums[n] = sums[n]*(value+MOD-scale) % MOD
+                value = value*decay % MOD
+            jump = jump*step % MOD
     return (sums.sum()-1) % MOD
 
 

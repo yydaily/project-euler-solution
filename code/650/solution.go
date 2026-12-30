@@ -30,17 +30,21 @@ func solve(limit int64) int64 {
 			composite[j] = true
 		}
 		inv, scale := power(p, mod-2), power(p-1, mod-2)
-		value, decay := p, int64(1)
-		for n := p; n <= limit; n++ {
-			value = value * decay % mod
-			if n%p == 0 {
-				jump := power(p, n-1)
-				for x := n; x%p == 0; x /= p {
-					value = value * jump % mod
-					decay = decay * inv % mod
-				}
+		value, decay := p*scale%mod, int64(1)
+		jump := power(p, p-1)
+		step := jump * p % mod
+		for m := p; m <= limit; m += p {
+			for x := m; x%p == 0; x /= p {
+				value = value * jump % mod
+				decay = decay * inv % mod
 			}
-			sums[n] = sums[n] * (value - 1) % mod * scale % mod
+			// No other multiple of p occurs before m+p.
+			end := min(m+p, limit+1)
+			for n := m; n < end; n++ {
+				sums[n] = sums[n] * (value + mod - scale) % mod
+				value = value * decay % mod
+			}
+			jump = jump * step % mod
 		}
 	}
 	var total int64
