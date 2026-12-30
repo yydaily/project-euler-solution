@@ -5,11 +5,16 @@ def perimeters(limit):
     # B+C = g*(p,q), B-C = t*(-q,p). A is the lowest vertex.
     bound = limit // 5 + 10
     for g in range(1, bound + 1):
-        mid = isqrt(3 * g * g)
-        for t in range(max(1, mid - 24), mid + 26):
+        # q >= 1 implies 2*abs(p) <= p*p + q*q. Parity forces t == g mod 2.
+        first = isqrt(max(0, 3 * g * g - 20 * g - 1)) + 1
+        first += (first + g) % 2
+        last = isqrt(3 * g * g + 20 * g + 100)
+        for t in range(first, last + 1, 2):
             d = 3 * g * g - t * t
             radius = min(bound // g, (40 * g + 100) // abs(d))
-            for p in range(-radius, radius + 1):
+            # The sign of d is the sign of 2*g*p - 5.
+            low, high = (2 // g + 1, radius) if d > 0 else (-radius, min(radius, 2 // g))
+            for p in range(low, high + 1):
                 num = 40 * g * p - 100
                 if num % d:
                     continue
