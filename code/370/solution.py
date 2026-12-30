@@ -35,7 +35,11 @@ def solve(limit):
             prime[2*p::p] = False
             mu[p::p] *= -1
             mu[p*p::p*p] = 0
-    d = np.flatnonzero(mu[1:]) + 1
+    mu[0] = 0
+    prefix = np.cumsum(mu, dtype=np.int32)
+    max_cut = 1 << (((limit // 3).bit_length() + 2) // 3)
+    d = np.flatnonzero(mu[1:max_cut+1]) + 1
+    indices = np.arange(1, max_cut + 1)
     squares, signs = d*d, mu[d]
     bound = limit // (split + 1)
     for t in range(isqrt(bound // 13) + 1):
@@ -45,8 +49,13 @@ def solve(limit):
         cut = len(upper) - np.searchsorted(upper[::-1], cap, side="right")
         total += int(free[upper[cut:]].sum()) - len(x) * int(free[split])
         for u in upper[:cut]:
-            end = squares.searchsorted(u, side="right")
+            # Count pairs d^2*j <= u directly for small d and by j for the rest.
+            split_d = 1 << ((int(u).bit_length() + 2) // 3)
+            end = d.searchsorted(split_d, side="right")
             total += int(((u // squares[:end]) * signs[:end]).sum())
+            last = int(u) // (split_d + 1)**2
+            roots = np.sqrt(u // indices[:last]).astype(np.int64)
+            total += int(prefix[roots].sum()) - last * int(prefix[split_d])
     return total
 
 
