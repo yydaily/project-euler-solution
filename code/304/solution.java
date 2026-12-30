@@ -17,15 +17,20 @@ class Solver {
     static boolean[] sieve(long low) {
         long high = low + BLOCK;
         int bound = (int) Math.sqrt(high - 1);
-        boolean[] composite = new boolean[bound + 1], marked = new boolean[BLOCK];
-        for (int p = 2; p <= bound; ++p) {
-            if (composite[p])
+        // The base sieve stores odd 2*i+1. Keep full offsets in the interval.
+        boolean[] composite = new boolean[(bound + 1) / 2], marked = new boolean[BLOCK];
+        for (long n = low; n < 2 && n < high; ++n) marked[(int) (n - low)] = true;
+        for (long n = Math.max(4L, low + (low & 1)); n < high; n += 2)
+            marked[(int) (n - low)] = true;
+        for (int p = 3; p <= bound; p += 2) {
+            if (composite[p / 2])
                 continue;
             long square = (long) p * p;
-            for (long j = square; j <= bound; j += p)
-                composite[(int) j] = true;
+            for (long j = square; j <= bound; j += 2 * p)
+                composite[(int) (j / 2)] = true;
             long start = Math.max(square, (low + p - 1) / p * p);
-            for (long j = start; j < high; j += p)
+            if (start % 2 == 0) start += p;
+            for (long j = start; j < high; j += 2L * p)
                 marked[(int) (j - low)] = true;
         }
         return marked;

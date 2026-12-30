@@ -15,16 +15,25 @@ def fibonacci(n):
 
 def sieve(low, high):
     bound = isqrt(high - 1)
-    base = bytearray(b"\x01") * (bound + 1)
+    # The base sieve stores odd 2*i+1. Keep full offsets in the interval.
+    size = (bound + 1) // 2
+    base = bytearray(b"\x01") * size
     interval = bytearray(b"\x01") * (high - low)
-    for p in range(2, bound + 1):
-        if not base[p]:
+    for n in range(low, min(2, high)):
+        interval[n - low] = 0
+    even = max(4, low + (low & 1))
+    interval[even-low::2] = bytes(len(range(even, high, 2)))
+    for p in range(3, bound + 1, 2):
+        if not base[p // 2]:
             continue
         if p * p <= bound:
-            base[p*p::p] = bytes((bound - p*p) // p + 1)
+            k = p * p // 2
+            base[k::p] = bytes(len(range(k, size, p)))
         start = max(p * p, (low + p - 1) // p * p)
+        if start % 2 == 0:
+            start += p
         if start < high:
-            interval[start-low::p] = bytes((high - 1 - start) // p + 1)
+            interval[start-low::2*p] = bytes(len(range(start, high, 2*p)))
     return interval
 
 
