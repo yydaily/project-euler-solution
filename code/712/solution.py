@@ -1,4 +1,4 @@
-from math import isqrt
+from math import isqrt, sqrt
 
 import numpy as np
 from numba import njit
@@ -25,10 +25,25 @@ def count(n, r):
         split = min(end, r // p)
         for i in range(1, split + 1):
             large[i] -= large[i * p] - before
-        for i in range(split + 1, end + 1):
-            large[i] -= small[n // (i * p)] - before
-        for x in range(r, p * p - 1, -1):
-            small[x] -= small[x // p] - before
+        # For large i, update each block with the same quotient together.
+        quotient = n // p
+        stop = min(end, int(2*sqrt(quotient)))
+        for i in range(split + 1, stop + 1):
+            large[i] -= small[quotient // i] - before
+        i = stop + 1
+        while i <= end:
+            k = quotient // i
+            last = min(end, quotient // k)
+            delta = small[k] - before
+            for j in range(i, last + 1):
+                large[j] -= delta
+            i = last + 1
+        high = r
+        for k in range(r // p, p - 1, -1):
+            delta = small[k] - before
+            for j in range(k*p, high + 1):
+                small[j] -= delta
+            high = k*p - 1
     previous = small[r]
     for i in range(r, 0, -1):
         total += (large[i] - previous) % MOD * i % MOD * ((n - i) % MOD) % MOD
