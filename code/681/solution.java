@@ -11,12 +11,14 @@ class Solver {
 
     // z = g*r*u^2, w = g*s*v^2. Sum all admissible g at once.
     static long tail(long x, long y, long r, long s, long limit) {
+        // Since g and v are positive, s <= b < a+x+y and u <= limit.
+        if (s >= r*limit*limit+x+y) return 0;
         long total = 0;
         for (long u = 1; r*u*u*u*u <= s*limit*limit; ++u) {
             long a = r*u*u;
             long v = (long)Math.sqrt(a/s);
             if (s*v*v < a) ++v;
-            for (; u*v <= limit && s*v*v < 3*a; ++v) {
+            for (; u*v <= limit && s*v*v < Math.min(3*a, a+x+y); ++v) {
                 long b = s*v*v;
                 long lo = (y+a-1)/a, hi = limit/(u*v);
                 if (b > a) hi = Math.min(hi, (x+y-1)/(b-a));
@@ -35,9 +37,10 @@ class Solver {
     }
 
     static long solve(int n) {
-        int[] root = new int[n+1], prime = new int[n+1], divs = new int[256];
+        short[] root = new short[n+1];
+        int[] prime = new int[n+1], divs = new int[256];
         for (int i = 1; i*i <= n; ++i)
-            for (int j = i*i; j <= n; j += i*i) root[j] = i;
+            for (int j = i*i; j <= n; j += i*i) root[j] = (short)i;
         for (int i = 2; i <= n; ++i)
             if (prime[i] == 0)
                 for (int j = i; j <= n; j += i) prime[j] = i;
