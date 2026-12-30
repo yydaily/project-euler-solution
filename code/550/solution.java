@@ -12,11 +12,12 @@ class Solver {
     }
 
     static long solve(int n, long k) {
-        byte[] omega = new byte[n+1];
-        for (int p = 2; p <= n; p++) {
-            if (omega[p] != 0) continue;
+        // Index i represents the odd part 2*i+1.
+        byte[] omega = new byte[(n+1)/2];
+        for (int p = 3; p <= n; p += 2) {
+            if (omega[p/2] != 0) continue;
             for (long q = p; q <= n; q *= p)
-                for (int j = (int)q; j <= n; j += (int)q) ++omega[j];
+                for (int j = (int)q/2; j < (n+1)/2; j += (int)q) ++omega[j];
         }
 
         int[] sg = new int[24];
@@ -27,7 +28,10 @@ class Solver {
             while (seen[sg[t]]) ++sg[t];
         }
         long[] count = new long[64];
-        for (int i = 2; i <= n; ++i) ++count[sg[omega[i]]];
+        // For x = 2^a * m with m odd, Omega(x) = a + Omega(m).
+        for (int a = 0, limit = n; limit > 0; ++a, limit /= 2)
+            for (int i = a == 0 ? 1 : 0; i < (limit+1)/2; ++i)
+                ++count[sg[a+omega[i]]];
         for (int step = 1; step < 64; step *= 2) {
             for (int i = 0; i < 64; i += 2*step) {
                 for (int j = i; j < i+step; j++) {
