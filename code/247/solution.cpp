@@ -17,6 +17,7 @@ double smallest(double x, double y, int left, int below) {
 
 int rank_of_last(int left, int below) {
     double cutoff = smallest(1, 0, left, below);
+    double limit = 1 / (cutoff * cutoff);
     int count = 0;
     std::vector<std::pair<double, double>> stack{{1, 0}};
     while (!stack.empty()) {
@@ -24,6 +25,16 @@ int rank_of_last(int left, int below) {
         stack.pop_back();
         double s = side(x, y);
         if (s < cutoff) continue;
+        // Past this point on the bottom row, no upper branch can qualify.
+        if (y == 0 && x * x * x * cutoff >= 1) {
+            double a = x * x;
+            double estimate = (limit - a) / 2 + std::log(limit / a) / 4;
+            double margin = 1e-10 * (1 + estimate);
+            if (std::floor(estimate - 1 / (4 * a) - margin) == std::floor(estimate + margin)) {
+                count += static_cast<int>(std::floor(estimate));
+                continue;
+            }
+        }
         ++count;
         // Visit the upper branch first so the long bottom row stays off the stack.
         stack.emplace_back(x + s, y);

@@ -1,4 +1,4 @@
-from math import sqrt
+from math import floor, log, sqrt
 
 
 def side(x, y):
@@ -19,6 +19,7 @@ def smallest(x, y, left, below):
 
 def rank(left, below):
     cutoff = smallest(1, 0, left, below)
+    limit = 1 / (cutoff * cutoff)
     count = 0
     stack = [(1, 0)]
     while stack:
@@ -26,6 +27,14 @@ def rank(left, below):
         s = side(x, y)
         if s < cutoff:
             continue
+        # Past this point on the bottom row, no upper branch can qualify.
+        if y == 0 and x * x * x * cutoff >= 1:
+            a = x * x
+            estimate = (limit - a) / 2 + log(limit / a) / 4
+            margin = 1e-10 * (1 + estimate)
+            if floor(estimate - 1 / (4 * a) - margin) == floor(estimate + margin):
+                count += floor(estimate)
+                continue
         count += 1
         # Visit the upper branch first so the long bottom row stays off the stack.
         stack.append((x + s, y))
