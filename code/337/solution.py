@@ -25,11 +25,12 @@ def totients(n):
 
 
 def solve(n):
+    if n < 6:
+        return 0
     phi = totients(n)
-    prefix = array('I', [0]) * (n + 1)
-    prefix[6] = 1
-    # Totient values repeat often. Compress them in increasing order.
-    rank = np.zeros(n + 1, dtype=np.int32)
+    # Totients from index 6 are even. Rank only their halves.
+    np.asarray(phi)[6:] //= 2
+    rank = np.zeros(n // 2 + 1, dtype=np.int32)
     rank[phi[6:]] = 1
     rank.cumsum(dtype=np.int32, out=rank)
     size = int(rank[-1])
@@ -39,12 +40,16 @@ def solve(n):
     while k <= size:
         tree[k] = 1
         k *= 2
-    total = 1
+    # phi(i) < i, so the processed part of phi can store the prefix sums.
+    prefix = phi
+    for i in range(6):
+        prefix[i] = 0
+    prefix[6] = total = 1
     for i in range(7, n + 1):
-        v = phi[i]
+        half = phi[i]
         # Count endings with smaller totient, excluding all indices <= v.
-        ways = -prefix[v]
-        pos = rank[v]
+        ways = -prefix[2 * half]
+        pos = rank[half]
         k = pos - 1
         while k:
             ways += tree[k]
