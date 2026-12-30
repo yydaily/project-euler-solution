@@ -6,26 +6,27 @@ MOD = 10**8
 
 
 def solve(n):
-    # Adjacent quotient products and the ordinary divisor summatory function.
-    total = 0
-    k = 1
-    while k <= n:
-        q = n // k
-        end = n // q
-        total += q * ((end - k) * q + n // (end + 1) + end - k + 1)
-        k = end + 1
+    # Handle k <= root directly and count the remaining quotients by layers.
+    root = isqrt(n)
+    total, q = 0, n
+    for k in range(1, root + 1):
+        following = n // (k + 1)
+        total += q * (following + 1) + 2 * k * (q - root)
+        q = following
+    total -= q * (q + 1) // 2
 
     # Count ordered triples with product <= n by inclusion-exclusion.
     c = 1
     while (c + 1)**3 <= n:
         c += 1
-    indices = np.arange(1, isqrt(n) + 1, dtype=np.int64)
+    indices = np.arange(1, root + 1, dtype=np.int64)
     triples = c**3
     for i in range(1, c + 1):
         x = n // i
         r = isqrt(x)
-        terms = x // indices[:r]
-        triples += 3 * (int(terms.sum()) + int(terms[c:].sum()) - r*r)
+        # Symmetry pairs (i,j) and (j,i) in the c by c square.
+        pairs = x // i + 2 * int((x // indices[i:r]).sum())
+        triples += 3 * (pairs - r*r)
     return (total - triples) % MOD
 
 

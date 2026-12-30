@@ -8,15 +8,16 @@ import (
 const mod = 100000000
 
 func solve(n int64) int64 {
-	// Adjacent quotient products and the ordinary divisor summatory function.
-	var total int64
-	for k := int64(1); k <= n; {
-		q := n / k
-		end := n / q
-		count := (end-k)*q + n/(end+1) + end - k + 1
-		total = (total + (q%mod)*(count%mod)) % mod
-		k = end + 1
+	// Handle k <= root directly and count the remaining quotients by layers.
+	root := int64(math.Sqrt(float64(n)))
+	total, q := int64(0), n
+	for k := int64(1); k <= root; k++ {
+		following := n / (k + 1)
+		total += (q%mod)*((following+1)%mod) + 2*k*(q-root)
+		total %= mod
+		q = following
 	}
+	total = (total - q*(q+1)/2%mod + mod) % mod
 
 	// Count ordered triples with product <= n by inclusion-exclusion.
 	c := int64(1)
@@ -27,11 +28,9 @@ func solve(n int64) int64 {
 	for i := int64(1); i <= c; i++ {
 		x := n / i
 		r := int64(math.Sqrt(float64(x)))
-		var pairs int64
-		for j := int64(1); j <= c; j++ {
-			pairs += x / j
-		}
-		for j := c + 1; j <= r; j++ {
+		// Symmetry pairs (i,j) and (j,i) in the c by c square.
+		pairs := x / i
+		for j := i + 1; j <= r; j++ {
 			pairs += 2 * (x / j)
 		}
 		triples += 3 * (pairs - r*r)
