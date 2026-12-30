@@ -88,12 +88,18 @@ def flips(a, b, c):
                 j = prefix[j - 1]
             prefix[i] = j + (sign[i] == sign[j])
 
-        period = first_shift(sign, block, prefix, 0)
+        # A cyclic period must tile the whole word.
+        period = len(sign) - prefix[-1]
+        if len(sign) % period:
+            period = len(sign)
         new_step = lcm(step, period)
         for r in (1, 2):
             if times[r] < 0:
                 continue
             shift = first_shift(sign, block, prefix, r)
+            if shift < 0:
+                times[r] = -1
+                continue
             k = times[r]
             while k < new_step and k % period != shift:
                 k += step
