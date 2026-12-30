@@ -1,11 +1,20 @@
+from math import isqrt
+
+
 def solve(limit):
-    best = [0, 0] + [(n - 1) % 9 + 1 for n in range(2, limit)]
-    # The larger factor b is already optimal when its turn arrives.
-    for b in range(2, (limit - 1) // 2 + 1):
-        score = best[b]
-        for a in range(2, min(b, (limit - 1) // b) + 1):
+    if limit < 3:
+        return 0
+    # At most 19 factors for n < 10**6, each worth at most 9.
+    best = bytearray([9, 1, 2, 3, 4, 5, 6, 7, 8]) * ((limit + 8) // 9)
+    del best[limit:]
+    best[0] = best[1] = 0
+    for a in range(2, isqrt(limit - 1) + 1):
+        score = best[a]
+        if score > (a - 1) % 9 + 1:
+            continue  # A better split rules out a as a single factor.
+        for b in range(a, (limit - 1) // a + 1):
             product = a * b
-            candidate = best[a] + score
+            candidate = score + best[b]
             if candidate > best[product]:
                 best[product] = candidate
     return sum(best)

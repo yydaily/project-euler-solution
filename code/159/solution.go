@@ -9,15 +9,14 @@ func main() {
 		best[n] = (n-1)%9 + 1
 	}
 
-	// The larger factor b is already optimal when its turn arrives.
-	for b := 2; 2*b < limit; b++ {
-		upper := (limit - 1) / b
-		if b < upper {
-			upper = b
+	for a := 2; a*a < limit; a++ {
+		score := best[a]
+		if score > (a-1)%9+1 {
+			continue // A better split rules out a as a single factor.
 		}
-		for a := 2; a <= upper; a++ {
-			if score := best[a] + best[b]; score > best[a*b] {
-				best[a*b] = score
+		for b := a; a*b < limit; b++ {
+			if candidate := score + best[b]; candidate > best[a*b] {
+				best[a*b] = candidate
 			}
 		}
 	}
