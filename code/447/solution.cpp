@@ -21,11 +21,15 @@ long long divisorSum(long long x) {
 int main() {
     long long n = 100000000000000L;
     int bound = (int) std::sqrt(n), cutoff = 1000000, mod = 1000000007;
-    std::vector<int> mu(bound + 1);
-    mu[1] = 1;
-    for (int i = 1; i <= bound; i++)
-        if (mu[i] != 0)
-            for (int j = i + i; j <= bound; j += i) mu[j] -= mu[i];
+    std::vector<signed char> mu(bound + 1, 1);
+    std::vector<bool> composite(bound + 1);
+    for (int p = 2; p <= bound; p++) {
+        if (composite[p]) continue;
+        for (int j = p; j <= bound; j += p) mu[j] *= -1;
+        if (p > bound / p) continue;
+        for (int j = p * p; j <= bound; j += p) composite[j] = true;
+        for (int j = p * p; j <= bound; j += p * p) mu[j] = 0;
+    }
 
     std::vector<int> small(cutoff + 1);
     for (int i = 1; i <= cutoff; i++)

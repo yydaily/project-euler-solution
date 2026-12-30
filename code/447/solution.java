@@ -1,3 +1,5 @@
+import java.util.Arrays;
+
 class Solver {
     static long triangle(long x) {
         x %= 1000000007;
@@ -18,11 +20,16 @@ class Solver {
     public static void main(String[] args) {
         long n = 100000000000000L;
         int bound = (int) Math.sqrt(n), cutoff = 1000000, mod = 1000000007;
-        int[] mu = new int[bound + 1];
-        mu[1] = 1;
-        for (int i = 1; i <= bound; i++)
-            if (mu[i] != 0)
-                for (int j = i + i; j <= bound; j += i) mu[j] -= mu[i];
+        byte[] mu = new byte[bound + 1];
+        Arrays.fill(mu, (byte) 1);
+        boolean[] composite = new boolean[bound + 1];
+        for (int p = 2; p <= bound; p++) {
+            if (composite[p]) continue;
+            for (int j = p; j <= bound; j += p) mu[j] *= -1;
+            if (p > bound / p) continue;
+            for (int j = p * p; j <= bound; j += p) composite[j] = true;
+            for (int j = p * p; j <= bound; j += p * p) mu[j] = 0;
+        }
 
         int[] small = new int[cutoff + 1];
         for (int i = 1; i <= cutoff; i++)
