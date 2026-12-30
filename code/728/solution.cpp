@@ -14,12 +14,14 @@ long long solve(int n) {
     for (int m = 2; m <= n; ++m) {
         base = 2 * base % mod;
         long long weight = m % 2 == 0 ? 2 * phi[m] : 3 * phi[m] / 2;
-        long long power = base, subtotal = power;
-        for (int g = 2; g <= n / m; ++g) {
-            power = power * base % mod;
-            subtotal += power;
+        long long power = base, block = base, subtotal = 0;
+        for (int len = n/m; len > 1; len >>= 1) {
+            if ((len & 1) != 0) subtotal = (block + power*subtotal) % mod;
+            block = block*(1+power) % mod;
+            power = power*power % mod;
         }
-        total = (total + weight * (subtotal % mod)) % mod;
+        subtotal = (block + power*subtotal) % mod;
+        total = (total + weight * subtotal) % mod;
     }
     return total;
 }

@@ -17,12 +17,17 @@ def solve(n):
     for m in range(2, n + 1):
         base = 2 * base % MOD
         weight = 2 * phi[m] if m % 2 == 0 else 3 * phi[m] // 2
-        power = base
-        subtotal = power
-        for _ in range(1, n // m):
-            power = power * base % MOD
-            subtotal += power
-        total = (total + weight * (subtotal % MOD)) % MOD
+        power = block = base
+        subtotal = 0
+        length = n // m
+        while length > 1:
+            if length & 1:
+                subtotal = (block + power*subtotal) % MOD
+            block = block*(1+power) % MOD
+            power = power*power % MOD
+            length >>= 1
+        subtotal = (block + power*subtotal) % MOD
+        total = (total + weight * subtotal) % MOD
     return total
 
 

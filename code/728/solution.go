@@ -25,13 +25,16 @@ func solve(n int) int64 {
 		if m%2 == 1 {
 			weight = 3 * int64(phi[m]) / 2
 		}
-		power, subtotal := base, base
-		end := n / m
-		for g := 2; g <= end; g++ {
-			power = power * base % mod
-			subtotal += power
+		power, block, subtotal := base, base, int64(0)
+		for length := n / m; length > 1; length >>= 1 {
+			if length&1 != 0 {
+				subtotal = (block + power*subtotal) % mod
+			}
+			block = block * (1 + power) % mod
+			power = power * power % mod
 		}
-		total = (total + weight*(subtotal%mod)) % mod
+		subtotal = (block + power*subtotal) % mod
+		total = (total + weight*subtotal) % mod
 	}
 	return total
 }
