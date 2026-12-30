@@ -1,26 +1,29 @@
 #include <iostream>
 #include <cmath>
+#include <vector>
 
 using namespace std;
 using i64 = long long;
 
-int gcd(int a, int b) {
-    while (b != 0) {
-        int r = a % b;
-        a = b;
-        b = r;
-    }
-    return a;
-}
-
 i64 countTriples(int limit) {
     int bound = limit - 1;
+    int root = (int) sqrt(bound);
+    vector<int> factor(root + 1), blocked(root + 1);
+    for (int p = 3; p <= root; p += 2) {
+        if (factor[p] != 0) continue;
+        for (int m = p; m <= root; m += 2 * p) factor[m] = p;
+    }
     i64 total = 0;
-    for (int m = 1; m * m <= bound; m += 2) {
+    for (int m = 1; m <= root; m += 2) {
         int last = (int) sqrt((bound + m * m) / 2) - m;
+        // Mark non-coprime n with the current m to reuse the table.
+        for (int value = m; value > 1; ) {
+            int p = factor[value];
+            for (int n = p; n <= last; n += p) blocked[n] = m;
+            do { value /= p; } while (value % p == 0);
+        }
         for (int n = 1; n <= last; ++n) {
-            if (gcd(m, n) != 1)
-                continue;
+            if (blocked[n] == m) continue;
             int base = m * m + 2 * n * n;
             int cost = base + 4 * m * n;
             // Two orders for unequal sides, one for the symmetric case.
