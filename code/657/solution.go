@@ -17,30 +17,22 @@ func power(a, e int64) int64 {
 	return result
 }
 func solve(k, n int64) int64 {
-	inv := make([]int32, k+1)
-	inv[1] = 1
-	exponent := (n + 1) % (mod - 1)
-	total, choose := int64(0), int64(1)
-
-	for j := int64(0); j < k; j++ {
-		if j >= 2 {
-			inv[j] = mod - int32((mod/j)*int64(inv[mod%j])%mod)
-		}
-		if j > 0 {
-			choose = choose * (k + 1 - j) % mod * int64(inv[j]) % mod
-		}
-		words := int64(1)
-		if j == 1 {
-			words = (n + 1) % mod
-		} else if j >= 2 {
-			words = (power(j, exponent) - 1) * int64(inv[j-1]) % mod
-		}
-		weight := choose
-		if (k-j)%2 == 0 {
-			weight = -choose
-		}
-		total += weight * words % mod
+	if k == 1 {
+		return 1
 	}
-	return (total%mod + mod) % mod
+	exponent := (n + 1) % (mod - 1)
+	// Factor out (-1)^(k+1), then scale the j-th partial sum by j! (j-1)!.
+	total := (1 - k*((n+1)%mod)) % mod
+	den, weight := int64(1), k*(k-1)%mod
+	for j := int64(2); j < k; j++ {
+		ratio := j * (j - 1) % mod
+		total = (total*ratio + weight*(power(j, exponent)-1)) % mod
+		den = den * ratio % mod
+		weight = (mod - weight) * (k - j) % mod * (j - 1) % mod
+	}
+	if k%2 == 0 {
+		total = -total
+	}
+	return (total + mod) * power(den, mod-2) % mod
 }
 func main() { fmt.Println(solve(10000000, 1e12)) }
