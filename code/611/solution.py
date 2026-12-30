@@ -5,21 +5,35 @@ from numba import njit
 @njit
 def solve(n):
     root = int(n**0.5)
-    one = np.zeros(root+1, np.int64)
+    one = np.zeros(root+1, np.int32)
     three = np.zeros_like(one)
-    high1 = np.zeros_like(one)
-    high3 = np.zeros_like(one)
+    high1 = np.zeros(root+1, np.int64)
+    high3 = np.zeros_like(high1)
     for i in range(1, root+1):
         one[i], three[i] = (i-1)//4, (i+1)//4
         high1[i], high3[i] = (n//i-1)//4, (n//i+1)//4
 
-    # Sieve primes in the two odd residue classes.
+    # Final high denominators are squares or twice squares.
+    active = np.arange(1, root+1, dtype=np.int32)
+    size = root
     for p in range(3, root+1, 2):
         a, b = one[p-1], three[p-1]
         if one[p] == a and three[p] == b:
             continue
         flip = p % 4 == 3
-        for i in range(1, min(root, n//(p*p))+1):
+        keep, end = 0, n//(p*p)
+        for t in range(size):
+            i = active[t]
+            if i > end:
+                break
+            v, odd = i, False
+            while v % p == 0:
+                v //= p
+                odd = not odd
+            if odd:
+                continue
+            active[keep] = i
+            keep += 1
             j = i*p
             if j <= root:
                 u, v = high1[j]-a, high3[j]-b
@@ -27,6 +41,7 @@ def solve(n):
                 u, v = one[n//j]-a, three[n//j]-b
             high1[i] -= v if flip else u
             high3[i] -= u if flip else v
+        size = keep
         for i in range(root, p*p-1, -1):
             u, v = one[i//p]-a, three[i//p]-b
             one[i] -= v if flip else u
