@@ -12,22 +12,21 @@ func search(x, offset, base int, steps []int) int {
 	return best
 }
 func distances(n, base int) []int {
-	digits := make([]int, max(n+1, 64))
 	steps := make([]int, n+1)
 	var accept uint64
-	for i := 1; i < len(digits); i++ {
-		digits[i] = digits[i/base] + i%base
-		if i < 63 && digits[i] < base {
-			accept |= 1 << i
-		}
-	}
+	digitSum := 0
 	masks := make([]uint64, n/base+1)
 	for x := 1; x <= n; x++ {
+		digitSum++
 		var bits uint64
 		for p := base; p <= x; p *= base {
 			tail := x % p
 			if tail >= 63 {
 				break
+			}
+			// Each trailing zero of x corresponds to one carry from x-1.
+			if tail == 0 {
+				digitSum -= base - 1
 			}
 			bits |= masks[x/p] << tail
 		}
@@ -37,16 +36,19 @@ func distances(n, base int) []int {
 				masks[x] |= 1 << x
 			}
 		}
+		if x < 63 && digitSum < base {
+			accept |= 1 << x
+		}
 		switch {
 		case x < base:
 			continue
-		case digits[x] < base:
+		case digitSum < base:
 			steps[x] = 1
 		case bits&accept != 0:
 			steps[x] = 2
 		default:
 			// Check all remaining cuts when the small sums are inconclusive.
-			best := 1 + steps[digits[x]]
+			best := 1 + steps[digitSum]
 			for p := base; p <= x && best > 2; p *= base {
 				best = min(best, search(x/p, x%p, base, steps))
 			}
