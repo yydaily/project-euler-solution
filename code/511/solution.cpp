@@ -4,16 +4,42 @@
 
 const long long MOD = 1000000000;
 
-std::vector<long long> multiply(const std::vector<long long>& a, const std::vector<long long>& b) {
-    int k = a.size();
-    std::vector<long long> raw(2*k);
-    // In each batch, a cell receives at most eight products.
-    for (int i = 0; i < k; i++) {
-        if (a[i] != 0)
-            for (int j = 0; j < k; j++) raw[i+j] += a[i]*b[j];
-        if (i%8 == 7 || i == k-1)
-            for (int j = 0; j < 2*k; j++) raw[j] %= MOD;
+using Coeffs = std::vector<long long>;
+
+Coeffs product(const long long* a, const long long* b, int k) {
+    Coeffs raw(2*k);
+    if (k <= 96) {
+        // In each batch, a cell receives at most eight products.
+        for (int i = 0; i < k; i++) {
+            if (a[i] != 0)
+                for (int j = 0; j < k; j++) raw[i+j] += a[i]*b[j];
+            if (i%8 == 7 || i == k-1)
+                for (auto& v : raw) v %= MOD;
+        }
+        return raw;
     }
+
+    int m = (k+1)/2;
+    Coeffs x(m), y(m);
+    for (int i = 0; i < m; i++) {
+        x[i] = (a[i]+(i+m < k ? a[i+m] : 0))%MOD;
+        y[i] = (b[i]+(i+m < k ? b[i+m] : 0))%MOD;
+    }
+    auto lo = product(a, b, m);
+    auto hi = product(a+m, b+m, k-m);
+    auto mid = product(x.data(), y.data(), m);
+    for (int i = 0; i < 2*m; i++) raw[i] = lo[i];
+    for (int i = 0; i < 2*(k-m); i++) raw[i+2*m] = hi[i];
+    for (int i = 0; i < 2*m; i++) {
+        long long cross = mid[i]-lo[i]-(i < 2*(k-m) ? hi[i] : 0);
+        raw[i+m] = (raw[i+m]+cross+2*MOD)%MOD;
+    }
+    return raw;
+}
+
+Coeffs multiply(const Coeffs& a, const Coeffs& b) {
+    int k = a.size();
+    auto raw = product(a.data(), b.data(), k);
     std::vector<long long> result(k);
     for (int i = 0; i < k; i++) result[i] = (raw[i]+raw[i+k])%MOD;
     return result;
