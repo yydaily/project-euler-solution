@@ -33,6 +33,16 @@ func main() {
 					}
 					return
 				}
+				// For non-integers only multiplication or a reciprocal can work.
+				if length == 8 {
+					digit := int64(9)
+					if l != 0 {
+						digit = 1
+					}
+					if digit*p%q != 0 && (l == 0 || digit*q%p != 0) {
+						return
+					}
+				}
 				g := gcd(p, q)
 				if q < 0 {
 					g = -g

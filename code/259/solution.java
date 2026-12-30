@@ -19,6 +19,15 @@ class Solver {
         values.add(new Fraction(p / g, q / g));
     }
 
+    static void add(Set<Fraction> values, long p, long q, int len, int left) {
+        // For non-integers only multiplication or a reciprocal can work.
+        if (len == 8) {
+            long digit = left == 0 ? 9 : 1;
+            if (digit * p % q != 0 && (left == 0 || digit * q % p != 0)) return;
+        }
+        add(values, p, q, len == 9);
+    }
+
     public static void main(String[] args) {
         String digits = "123456789";
         @SuppressWarnings("unchecked")
@@ -32,10 +41,10 @@ class Solver {
                     for (Fraction x : dp[l][k]) {
                         for (Fraction y : dp[k][r]) {
                             long a = x.p, b = x.q, c = y.p, d = y.q;
-                            add(values, a * d + b * c, b * d, len == 9);
-                            add(values, a * d - b * c, b * d, len == 9);
-                            add(values, a * c, b * d, len == 9);
-                            if (c != 0) add(values, a * d, b * c, len == 9);
+                            add(values, a * d + b * c, b * d, len, l);
+                            add(values, a * d - b * c, b * d, len, l);
+                            add(values, a * c, b * d, len, l);
+                            if (c != 0) add(values, a * d, b * c, len, l);
                         }
                     }
                 }

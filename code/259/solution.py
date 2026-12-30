@@ -6,6 +6,9 @@ def solve(digits):
     @lru_cache(None)
     def values(left, right):
         final = right - left == len(digits)
+        outside = None
+        if right - left == len(digits) - 1:
+            outside = int(digits[0] if left else digits[-1])
         number = int(digits[left:right])
         result = {number} if final else {(number, 1)}
 
@@ -14,6 +17,11 @@ def solve(digits):
                 if p % q == 0 and p // q > 0:
                     result.add(p // q)
             else:
+                # With only one digit left, either multiplication or a reciprocal
+                # must clear the denominator of a non-integer.
+                if outside is not None and (outside * p) % q:
+                    if not left or (outside * q) % p:
+                        return
                 g = gcd(p, q) if q > 0 else -gcd(p, q)
                 result.add((p // g, q // g))
 
