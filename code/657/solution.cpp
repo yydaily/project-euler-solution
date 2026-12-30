@@ -1,5 +1,4 @@
 #include <iostream>
-#include <vector>
 
 const int MOD = 1000000007;
 
@@ -13,20 +12,19 @@ long long power(long long a, long long e) {
 }
 
 long long solve(int k, long long n) {
-    std::vector<int> inv(k+1);
-    inv[1] = 1;
+    if (k == 1) return 1;
     long long exponent = (n+1)%(MOD-1);
-    long long total = 0, choose = 1;
-    for (int j = 0; j < k; ++j) {
-        if (j >= 2) inv[j] = MOD-(int)((long long)(MOD/j)*inv[MOD%j]%MOD);
-        if (j > 0) choose = choose*(k+1-j)%MOD*inv[j]%MOD;
-        long long words = 1;
-        if (j == 1) words = (n+1)%MOD;
-        else if (j >= 2) words = (power(j, exponent)-1)*inv[j-1]%MOD;
-        long long weight = (k-j)%2 == 1 ? choose : -choose;
-        total += weight*words%MOD;
+    // Factor out (-1)^(k+1), then scale the j-th partial sum by j! (j-1)!.
+    long long total = (1-k*((n+1)%MOD))%MOD;
+    long long den = 1, weight = (long long)k*(k-1)%MOD;
+    for (long long j = 2; j < k; ++j) {
+        long long ratio = j*(j-1)%MOD;
+        total = (total*ratio + weight*(power(j, exponent)-1))%MOD;
+        den = den*ratio%MOD;
+        weight = (MOD-weight)*(k-j)%MOD*(j-1)%MOD;
     }
-    return (total%MOD+MOD)%MOD;
+    if (k%2 == 0) total = -total;
+    return (total+MOD)*power(den, MOD-2)%MOD;
 }
 
 int main() {
