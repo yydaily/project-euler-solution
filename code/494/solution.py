@@ -23,16 +23,28 @@ def reversed_pair(path):
     return False
 
 
-@lru_cache(None)
+def branch(x, steps):
+    # Here x % 6 == 4. Both predecessors force a doubling next.
+    if steps == 1:
+        return 2
+    return ancestors(4*x, steps-2) + ancestors(2*((x-1)//3), steps-2)
+
+
+cached_branch = lru_cache(None)(branch)
+
+
 def ancestors(x, steps):
     if not steps or x % 3 == 0:
         return 1
-    # At most ceil(steps/2) odd predecessors are possible.
-    mod = 2*3**(steps//2)
-    total = ancestors(2*x % mod, steps-1)
-    if x % 6 == 4:
-        total += ancestors((x-1)//3 % mod, steps-1)
-    return total
+    # Follow forced even predecessors until the next branching point.
+    while x % 6 != 4:
+        x *= 2
+        steps -= 1
+        if not steps:
+            return 1
+    if steps <= 20:
+        return cached_branch(x % (2*3**((steps+1)//2)), steps)
+    return branch(x, steps)
 
 
 def solve(m):
