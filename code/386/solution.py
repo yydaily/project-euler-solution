@@ -1,3 +1,4 @@
+from functools import lru_cache
 from math import isqrt
 
 
@@ -21,6 +22,20 @@ def prime_counts(n):
 def solve(n):
     primes, pi = prime_counts(n)
 
+    @lru_cache(None)
+    def multiply(poly, e):
+        # The new coefficients depend on the exponent, not on the prime.
+        # Multiply by 1 + x + ... + x^e with a sliding window.
+        new = []
+        window = 0
+        for j in range(len(poly)+e):
+            if j < len(poly):
+                window += poly[j]
+            if j > e:
+                window -= poly[j-e-1]
+            new.append(window)
+        return tuple(new)
+
     def visit(bound, first, poly):
         # Count every single remaining prime of exponent one in one step.
         half = len(poly)//2
@@ -32,15 +47,7 @@ def solve(n):
                 break
             rest, e = bound//p, 1
             while rest:
-                # Multiply by 1 + x + ... + x^e with a sliding window.
-                new = []
-                window = 0
-                for j in range(len(poly)+e):
-                    if j < len(poly):
-                        window += poly[j]
-                    if j > e:
-                        window -= poly[j-e-1]
-                    new.append(window)
+                new = multiply(poly, e)
                 if e > 1:
                     total += new[len(new)//2]
                 if rest > p:
@@ -49,7 +56,7 @@ def solve(n):
                 e += 1
         return total
 
-    return 1 + visit(n, 0, [1])
+    return 1 + visit(n, 0, (1,))
 
 
 if __name__ == "__main__":
