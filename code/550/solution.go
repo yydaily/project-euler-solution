@@ -18,13 +18,14 @@ func power(x, k int64) int64 {
 	return value
 }
 func solve(n int, k int64) int64 {
-	omega := make([]byte, n+1)
-	for p := 2; p <= n; p++ {
-		if omega[p] != 0 {
+	// Index i represents the odd part 2*i+1.
+	omega := make([]byte, (n+1)/2)
+	for p := 3; p <= n; p += 2 {
+		if omega[p/2] != 0 {
 			continue
 		}
 		for q := p; q <= n; {
-			for j := q; j <= n; j += q {
+			for j := q / 2; j < len(omega); j += q {
 				omega[j]++
 			}
 			if q > n/p {
@@ -46,8 +47,15 @@ func solve(n int, k int64) int64 {
 		}
 	}
 	var count [64]int64
-	for i := 2; i <= n; i++ {
-		count[sg[omega[i]]]++
+	// For x = 2^a * m with m odd, Omega(x) = a + Omega(m).
+	for a, limit := 0, n; limit > 0; a, limit = a+1, limit/2 {
+		first := 0
+		if a == 0 {
+			first = 1
+		}
+		for i := first; i < (limit+1)/2; i++ {
+			count[sg[a+int(omega[i])]]++
+		}
 	}
 	for step := 1; step < 64; step *= 2 {
 		for i := 0; i < 64; i += 2 * step {

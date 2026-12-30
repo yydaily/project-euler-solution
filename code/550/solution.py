@@ -6,18 +6,24 @@ MOD = 987654321
 
 @njit
 def distribution(n):
-    omega = np.zeros(n+1, dtype=np.uint8)
-    for p in range(2, n+1):
-        if omega[p]:
+    # Index i represents the odd part 2*i+1.
+    omega = np.zeros((n+1)//2, dtype=np.uint8)
+    for p in range(3, n+1, 2):
+        if omega[p//2]:
             continue
         power = p
         while power <= n:
-            for j in range(power, n+1, power):
+            for j in range(power//2, len(omega), power):
                 omega[j] += 1
             power *= p
     freq = np.zeros(24, dtype=np.int64)
-    for i in range(2, n+1):
-        freq[omega[i]] += 1
+    # For x = 2**a * m with m odd, Omega(x) = a + Omega(m).
+    a, limit = 0, n
+    while limit:
+        for i in range(1 if a == 0 else 0, (limit+1)//2):
+            freq[a+omega[i]] += 1
+        a += 1
+        limit //= 2
     return freq
 
 
