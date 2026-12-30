@@ -31,20 +31,30 @@ def solve(n, k):
         # z H' = H * (z log(H)').
         v = i*h[i]
         for j in range(1, i):
-            v = (v-derivative[j]*h[i-j]) % MOD
+            v -= derivative[j]*h[i-j]
+            if j % 8 == 0:
+                v %= MOD
+        v %= MOD
         derivative[i] = v
         connected[i] = v*inv[i] % MOD
     connected[1] -= 1  # an unused label is not a component
 
-    power = connected.copy()
-    bit = 1
-    while 2*bit <= k:
-        bit *= 2
-    while bit > 1:
-        bit //= 2
-        power = multiply(power, power)
-        if k & bit:
-            power = multiply(power, connected)
+    if k == 1:
+        power = connected
+    elif k == 2:
+        power = multiply(connected, connected)
+    else:
+        # F = A/z, G = F^k. Compare coefficients in F*G' = k*F'*G.
+        power = np.zeros_like(inv)
+        power[k] = 1
+        for i in range(1, n-k+1):
+            plain = weighted = 0
+            for j in range(1, i+1):
+                term = connected[j+1]*power[k+i-j] % MOD
+                plain += term
+                weighted += j*term
+            v = ((k+1)*(weighted % MOD)-i*(plain % MOD)) % MOD
+            power[k+i] = v*inv[i] % MOD
     total = 0
     for i in range(n+1):
         total = (total+power[i]*exp[n-i]) % MOD
