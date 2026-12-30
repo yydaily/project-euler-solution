@@ -27,7 +27,12 @@ func solve(n int64) int64 {
 	var total int64
 	for m := int64(2); m < n; m++ {
 		mod := 7*m + 10
-		value := power(2, 2*m-1, mod) - power(3, m-1, mod)
+		// The difference is coprime to 3. Use the residue of 4/3.
+		for mod%3 == 0 {
+			mod /= 3
+		}
+		r := (4 + (3-mod%3)*mod) / 3
+		value := 2*power(r, m-1, mod) - 1
 		if value < 0 {
 			value = -value
 		}
