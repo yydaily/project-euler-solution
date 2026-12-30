@@ -24,7 +24,12 @@ func solve(last int) int64 {
 				composite[j] = true
 			}
 		}
-		for j := p; j <= n; j++ {
+		// Above n-p only the requested sums can still matter.
+		for j := p; j <= n-p; j++ {
+			dp[j] = (dp[j] + int64(p)*dp[j-p]) % mod
+		}
+		for k := last; k >= 2 && fib[k] > n-p && fib[k] >= p; k-- {
+			j := fib[k]
 			dp[j] = (dp[j] + int64(p)*dp[j-p]) % mod
 		}
 	}
