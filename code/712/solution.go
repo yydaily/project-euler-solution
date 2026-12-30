@@ -27,11 +27,27 @@ func solve(n int64) int64 {
 		for i := int64(1); i <= split; i++ {
 			large[i] -= large[i*p] - before
 		}
-		for i := split + 1; i <= end; i++ {
-			large[i] -= small[n/(i*p)] - before
+		// For large i, update each block with the same quotient together.
+		quotient := n / p
+		stop := min(end, int64(2*math.Sqrt(float64(quotient))))
+		for i := split + 1; i <= stop; i++ {
+			large[i] -= small[quotient/i] - before
 		}
-		for x := r; x >= p*p; x-- {
-			small[x] -= small[x/p] - before
+		for i := stop + 1; i <= end; {
+			k := quotient / i
+			last := min(end, quotient/k)
+			delta := small[k] - before
+			for ; i <= last; i++ {
+				large[i] -= delta
+			}
+		}
+		high := r
+		for k := r / p; k >= p; k-- {
+			delta := small[k] - before
+			for j := k * p; j <= high; j++ {
+				small[j] -= delta
+			}
+			high = k*p - 1
 		}
 	}
 	previous := small[r]

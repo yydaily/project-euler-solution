@@ -23,10 +23,23 @@ long long solve(long long n) {
         int split = std::min(end, r / p);
         for (int i = 1; i <= split; ++i)
             large[i] -= large[i * p] - before;
-        for (int i = split + 1; i <= end; ++i)
-            large[i] -= small[(int) (n / ((long long) i * p))] - before;
-        for (int x = r; x >= square; --x)
-            small[x] -= small[x / p] - before;
+        // For large i, update each block with the same quotient together.
+        long long quotient = n / p;
+        int stop = std::min(end, (int) (2 * std::sqrt(quotient)));
+        for (int i = split + 1; i <= stop; ++i)
+            large[i] -= small[(int) (quotient / i)] - before;
+        for (int i = stop + 1; i <= end; ) {
+            int k = (int) (quotient / i);
+            int last = std::min(end, (int) (quotient / k));
+            long long delta = small[k] - before;
+            while (i <= last) large[i++] -= delta;
+        }
+        int high = r;
+        for (int k = r / p; k >= p; --k) {
+            long long delta = small[k] - before;
+            for (int j = k * p; j <= high; ++j) small[j] -= delta;
+            high = k * p - 1;
+        }
     }
     long long previous = small[r];
     for (int i = r; i >= 1; --i) {
