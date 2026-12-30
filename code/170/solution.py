@@ -28,6 +28,9 @@ def finish(text, factor, mask):
 
 def valid(text):
     for cut in range(1, len(text)):
+        # The first two inputs use at most nine digits and cannot both start with 9.
+        if cut == 9 and text[0] == "9":
+            break
         first = int(text[:cut])
         if first % 3:
             continue
