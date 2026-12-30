@@ -14,25 +14,24 @@ def prefix_product(a):
 
 
 def solve(n):
+    if n <= 1:
+        return n
     fact = np.arange(n + 1, dtype=np.int64)
     fact[0] = 1
     prefix_product(fact)
-    inv = np.arange(n + 1, dtype=np.int64) + 1
-    inv[n] = pow(int(fact[n]), -1, MOD)
-    prefix_product(inv[::-1])
+    inv_fact = pow(int(fact[n]), -1, MOD)
 
-    # left[m] = n^m/m!, right[j] = (1-n)^(j-1)/j!
-    left = np.full(n + 1, n, dtype=np.int64)
-    left[0] = 1
-    prefix_product(left)
-    left *= inv
-    left %= MOD
-    right = np.full(n + 1, 1-n, dtype=np.int64)
-    right[:2] = 1
-    prefix_product(right)
-    right *= inv
-    right %= MOD
-    del inv
+    def scaled(base, exponent):
+        # Going backwards, multiply by i/base to move from i to i-1.
+        a = np.arange(1, n + 2, dtype=np.int64)
+        a *= pow(base, -1, MOD)
+        a %= MOD
+        a[n] = pow(base, exponent, MOD) * inv_fact % MOD
+        prefix_product(a[::-1])
+        return a.astype(np.int32)
+
+    left = scaled(n, n)
+    right = scaled(1-n, n-1)
 
     def subtotal(m, j):
         term = fact[m+j-1] * left[m] % MOD
