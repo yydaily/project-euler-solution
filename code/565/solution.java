@@ -24,7 +24,8 @@ class Solver {
 
     static long solve(long n) {
         int root = (int)Math.sqrt(n), size = (int)((n+1)/4034);
-        boolean[] composite = new boolean[root+1], bad = new boolean[size+1];
+        boolean[] composite = new boolean[root+1];
+        int[] next = new int[root+1];
         java.util.List<Long> powers = new java.util.ArrayList<>(), bases = new java.util.ArrayList<>();
         long total = 0;
         for (long p = 2; p <= root; ++p) {
@@ -34,7 +35,7 @@ class Solver {
             if (4034%p != 0) {
                 long j = (p*p+4034)/4034;
                 j += (inverse(p)-j%p+p)%p;
-                for (; j <= size; j += p) bad[(int)j] = true;
+                next[(int)p] = (int)j;
             }
             long t = p, sigma = p+1;
             while (t <= n/p) {
@@ -48,13 +49,26 @@ class Solver {
                 }
             }
         }
-        for (int j = 1; j <= size; ++j) {
-            if (bad[j]) continue;
-            long p = 4034L*j-1;
-            total += exact(n,p,p);
-            if (p <= n/12101) {
-                powers.add(p);
-                bases.add(p);
+        // Keep the first unprocessed multiple of each prime between blocks.
+        final int block = 1 << 20;
+        boolean[] bad = new boolean[Math.min(block, size)];
+        for (int lo = 1; lo <= size; lo += block) {
+            int hi = Math.min(lo+block, size+1);
+            java.util.Arrays.fill(bad, false);
+            for (int p = 3; p <= root; p += 2) {
+                int j = next[p];
+                if (j == 0) continue;
+                for (; j < hi; j += p) bad[j-lo] = true;
+                next[p] = j;
+            }
+            for (int j = lo; j < hi; ++j) {
+                if (bad[j-lo]) continue;
+                long p = 4034L*j-1;
+                total += exact(n,p,p);
+                if (p <= n/12101) {
+                    powers.add(p);
+                    bases.add(p);
+                }
             }
         }
         // 12101^3 exceeds n, so intersections of two powers suffice.
