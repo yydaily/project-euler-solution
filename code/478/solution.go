@@ -37,20 +37,42 @@ func solve(n int) int64 {
 			}
 		}
 	}
-	var half, bad int64
-	for q := 1; q <= n; q++ {
-		// Every primitive direction of span q has the same multiplicity.
-		var size int64
-		limit := n / q
-		for d := 1; d <= limit; d++ {
-			if mu[d] == 0 {
-				continue
-			}
-			t := int64(limit / d)
-			size += int64(mu[d]) * (int64(n/d+1)*t - int64(q)*t*(t+1)/2)
+	// Group Mobius weights by the distinct quotients n / d.
+	var quot, coeff []int64
+	for d := 1; d <= n; {
+		m := n / d
+		end := n / m
+		var w int64
+		for ; d <= end; d++ {
+			w += int64(mu[d])
 		}
-		half = (half + 3*int64(phi[q])*(size%period)) % period
-		bad = (bad + 6*int64(phi[q])*(1-power(period-size%period))) % mod
+		if w != 0 {
+			quot = append(quot, int64(m))
+			coeff = append(coeff, w)
+		}
+	}
+	var half, bad int64
+	for lo := 1; lo <= n; {
+		hi := n / (n / lo)
+		// Within this block size decreases by a constant at every step.
+		var size, drop int64
+		for i, m := range quot {
+			if m < int64(lo) {
+				break
+			}
+			t := m / int64(lo)
+			tri := t * (t + 1) / 2
+			size += coeff[i] * ((m+1)*t - int64(lo)*tri)
+			drop += coeff[i] * tri
+		}
+		inv, ratio := power(period-size%period), power(drop%period)
+		for q := lo; q <= hi; q++ {
+			half = (half + 3*int64(phi[q])*(size%period)) % period
+			bad = (bad + 6*int64(phi[q])*(1-inv)) % mod
+			size -= drop
+			inv = inv * ratio % mod
+		}
+		lo = hi + 1
 	}
 	choices := power(half)
 	return ((2*choices*choices-1-bad*choices)%mod + mod) % mod
