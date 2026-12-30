@@ -24,11 +24,13 @@ long long solve(int n) {
     for (int i = 1; i <= n/2; ++i) {
         long long value = 0;
         if (n%2 != 0) value = i%2 == 0 ? inv[2*i+1] : -inv[2*i+1];
-        for (int j = 1; j <= i; ++j) {
-            long long term = inv[2*j]*coeff[i-j];
-            value = (j%2 != 0 ? value+term : value-term) % MOD;
+        // Eight pairs fit in a signed 64-bit accumulator.
+        for (int j = 1; j < i; j += 2) {
+            value += inv[2*j]*coeff[i-j] - inv[2*j+2]*coeff[i-j-1];
+            if (j%16 == 15) value %= MOD;
         }
-        coeff[i] = (value+MOD) % MOD;
+        if (i%2 != 0) value += inv[2*i];
+        coeff[i] = (value%MOD+MOD)%MOD;
     }
     return fact*coeff[n/2] % MOD;
 }
