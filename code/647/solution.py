@@ -1,23 +1,21 @@
+from math import isqrt
+
+
 def main():
     limit = 1000000000000
     total = 0
-    sides = 3
+    d = 1
     while True:
-        before = total
-        k = 1
-        factor = max(1, sides - 4)
-        while True:
-            root = 2 * (sides - 2) * k + 1
-            if root > limit // root:
-                break
-            other = (sides - 2) * k + 1
-            if 2 * limit // factor // factor // k < other:
-                break
-            total += root * root + factor * factor * k * other // 2
-            k += 1
-        if total == before:
+        c = d-2
+        # B = c^2 * (A-1) / (8*d), so both bounds constrain the same square.
+        bound = min(limit, 1+8*d*limit//(c*c))
+        m = (isqrt(bound)-1)//(2*d)
+        if m == 0:
             break
-        sides += 2
+        first = m*(m+1)//2
+        squares = m*(m+1)*(2*m+1)//6
+        total += m + (d+2)**2*((d*squares+first)//2)
+        d += 2
     print(total)
 
 
