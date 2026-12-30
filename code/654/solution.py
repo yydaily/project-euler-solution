@@ -5,17 +5,21 @@ MOD = 10**9+7
 
 
 @njit
-def section(a, b, odd):
+def section(a, b, odd, symmetric=False):
     # Keep only coefficients of the specified parity.
     n = len(a)
     out = np.zeros(n, np.int64)
     for i in range(n):
         target = 2*i+odd
         total = 0
-        for j in range(max(0, target-n+1), min(n, target+1)):
+        end = i if symmetric else min(n, target+1)
+        for j in range(max(0, target-n+1), end):
             total += a[j]*b[target-j]
             if j % 8 == 7:
                 total %= MOD
+        if symmetric:
+            # For Q(z) Q(-z), off-diagonal terms at degree 2*i occur in pairs.
+            total = 2*(total % MOD) + a[i]*b[i]
         out[i] = total % MOD
     return out
 
@@ -37,11 +41,14 @@ def solve(n, m):
 
     k = m+1
     while k:
+        if k < len(curr)-1:
+            prev = prev[:k+1]
+            curr = curr[:k+1]
         neg = curr.copy()
-        for i in range(1, n, 2):
+        for i in range(1, len(curr), 2):
             neg[i] = -neg[i]
         prev = section(prev, neg, k % 2)
-        curr = section(curr, neg, 0)
+        curr = section(curr, neg, 0, True)
         k //= 2
     return prev[0]
 
