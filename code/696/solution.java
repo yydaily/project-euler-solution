@@ -34,9 +34,13 @@ class Solver {
             moves.add(row);
         }
         int size = masks.size();
-        long[][] dp = new long[size][m+1], sample = new long[m+1][m+1];
+        long[][] dp = new long[size][m+1];
+        long[] ans = new long[m+1], inv = new long[m+1];
+        int lo = n <= 2*m ? n : m, hi = n <= 2*m ? n : 2*m;
+        inv[1] = 1;
+        for (int i = 2; i <= m; ++i) inv[i] = MOD-MOD/i*inv[(int)(MOD%i)]%MOD;
         dp[0][0] = 1;
-        for (int len = 1; len <= 2*m; ++len) {
+        for (int len = 1; len <= hi; ++len) {
             long[][] next = new long[size][m+1];
             for (int i = 0; i < size; ++i)
                 for (int c = 0; c <= 4; ++c) {
@@ -46,27 +50,18 @@ class Solver {
                         next[j][k] = (next[j][k]+dp[i][k-c]) % MOD;
                 }
             dp = next;
-            if (len < m && len != n) continue;
-            int index = len < m ? 0 : len-m;
+            if (len < lo) continue;
+            // This sample has the same Lagrange weight for every tile count.
+            long weight = 1;
+            for (int j = lo; j <= hi; ++j) {
+                if (j == len) continue;
+                long factor = j < len ? inv[len-j] : MOD-inv[j-len];
+                weight = weight*(n-j)%MOD*factor%MOD;
+            }
             for (int i = 0; i < size; ++i)
                 if ((masks.get(i) & 3) != 0)
                     for (int k = 0; k <= m; ++k)
-                        sample[index][k] = (sample[index][k]+dp[i][k]) % MOD;
-            if (len == n) return sample[index];
-        }
-
-        // Newton interpolation from lengths m through 2m.
-        long[] ans = new long[m+1], inv = new long[m+2];
-        inv[1] = 1;
-        for (int i = 2; i <= m+1; ++i) inv[i] = MOD-MOD/i*inv[(int)(MOD%i)]%MOD;
-        long weight = 1;
-        for (int j = 0; j <= m; ++j) {
-            for (int k = 0; k <= m; ++k)
-                ans[k] = (ans[k]+weight*sample[0][k]) % MOD;
-            for (int i = 0; i < m-j; ++i)
-                for (int k = 0; k <= m; ++k)
-                    sample[i][k] = (sample[i+1][k]-sample[i][k]+MOD) % MOD;
-            weight = weight*(n-m-j)%MOD*inv[j+1]%MOD;
+                        ans[k] = (ans[k]+weight*dp[i][k])%MOD;
         }
         return ans;
     }

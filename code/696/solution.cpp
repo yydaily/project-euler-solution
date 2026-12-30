@@ -36,9 +36,13 @@ Row oneSuit(int n, int m) {
         moves.push_back(row);
     }
     int size = masks.size();
-    std::vector<Row> dp(size, Row(m+1)), sample(m+1, Row(m+1));
+    std::vector<Row> dp(size, Row(m+1));
+    Row ans(m+1), inv(m+1);
+    int lo = n <= 2*m ? n : m, hi = n <= 2*m ? n : 2*m;
+    inv[1] = 1;
+    for (int i = 2; i <= m; ++i) inv[i] = MOD-MOD/i*inv[(int)(MOD%i)]%MOD;
     dp[0][0] = 1;
-    for (int len = 1; len <= 2*m; ++len) {
+    for (int len = 1; len <= hi; ++len) {
         std::vector<Row> next(size, Row(m+1));
         for (int i = 0; i < size; ++i)
             for (int c = 0; c <= 4; ++c) {
@@ -48,27 +52,18 @@ Row oneSuit(int n, int m) {
                     next[j][k] = (next[j][k]+dp[i][k-c]) % MOD;
             }
         dp.swap(next);
-        if (len < m && len != n) continue;
-        int index = len < m ? 0 : len-m;
+        if (len < lo) continue;
+        // This sample has the same Lagrange weight for every tile count.
+        long long weight = 1;
+        for (int j = lo; j <= hi; ++j) {
+            if (j == len) continue;
+            long long factor = j < len ? inv[len-j] : MOD-inv[j-len];
+            weight = weight*(n-j)%MOD*factor%MOD;
+        }
         for (int i = 0; i < size; ++i)
             if ((masks[i] & 3) != 0)
                 for (int k = 0; k <= m; ++k)
-                    sample[index][k] = (sample[index][k]+dp[i][k]) % MOD;
-        if (len == n) return sample[index];
-    }
-
-    // Newton interpolation from lengths m through 2m.
-    Row ans(m+1), inv(m+2);
-    inv[1] = 1;
-    for (int i = 2; i <= m+1; ++i) inv[i] = MOD-MOD/i*inv[(int)(MOD%i)]%MOD;
-    long long weight = 1;
-    for (int j = 0; j <= m; ++j) {
-        for (int k = 0; k <= m; ++k)
-            ans[k] = (ans[k]+weight*sample[0][k]) % MOD;
-        for (int i = 0; i < m-j; ++i)
-            for (int k = 0; k <= m; ++k)
-                sample[i][k] = (sample[i+1][k]-sample[i][k]+MOD) % MOD;
-        weight = weight*(n-m-j)%MOD*inv[j+1]%MOD;
+                    ans[k] = (ans[k]+weight*dp[i][k])%MOD;
     }
     return ans;
 }
