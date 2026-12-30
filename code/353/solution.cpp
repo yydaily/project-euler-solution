@@ -63,6 +63,7 @@ double relax(Point p, Point q, double cost, double best, int r) {
 
 double risk(int r) {
     auto a = stations(r);
+    a.erase(a.begin(), find_if(a.begin(), a.end(), [](Point p) { return p.z >= 0; }));
     int size = a.size(), next = size - 1;
     vector<double> dist(size, 1e30);
     dist[next] = 0;
@@ -73,23 +74,31 @@ double risk(int r) {
             dist[i] = relax(a[j], a[i], dist[j], dist[i], r);
         }
     }
-    while (true) {
+    while (size > 1) {
         Point p = a[next];
         double cost = dist[next];
-        if (p.z == -r) {
-            double halfCircle = acos(-1.0) * r;
-            return cost / (halfCircle * halfCircle);
-        }
-        // Remove the settled vertex and relax every remaining station.
+        // Keep the settled points and their final distances at the back.
         --size;
-        a[next] = a[size];
-        dist[next] = dist[size];
+        swap(a[next], a[size]);
+        swap(dist[next], dist[size]);
         next = 0;
         for (int j = 0; j < size; ++j) {
             dist[j] = relax(p, a[j], cost, dist[j], r);
             if (dist[j] < dist[next]) next = j;
         }
     }
+
+    // Join a northern path to the reflection of another such path.
+    double answer = 1e30;
+    for (int i = 0; i < int(a.size()); ++i) {
+        Point p = a[i];
+        p.z = -p.z;
+        if (dist[i] + 1.0 * p.z * p.z >= answer) continue;
+        for (int j = 0; j <= i; ++j)
+            answer = relax(p, a[j], dist[i] + dist[j], answer, r);
+    }
+    double halfCircle = acos(-1.0) * r;
+    return answer / (halfCircle * halfCircle);
 }
 
 double solve() {

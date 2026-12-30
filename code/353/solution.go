@@ -77,6 +77,9 @@ func relax(p, q point, cost, best, diameter float64) float64 {
 
 func risk(r int) float64 {
 	a := stations(r)
+	for a[0].z < 0 {
+		a = a[1:]
+	}
 	next := len(a) - 1
 	dist := make([]float64, len(a))
 	for i := range dist {
@@ -91,24 +94,32 @@ func risk(r int) float64 {
 			dist[i] = relax(a[j], a[i], dist[j], dist[i], diameter)
 		}
 	}
-	for {
+	for size := len(a) - 1; size > 0; size-- {
 		p, cost := a[next], dist[next]
-		if p.z == -r {
-			halfCircle := math.Pi * float64(r)
-			return cost / (halfCircle * halfCircle)
-		}
-		// Remove the settled vertex and relax every remaining station.
-		last := len(a) - 1
-		a[next], dist[next] = a[last], dist[last]
-		a, dist = a[:last], dist[:last]
+		// Keep the settled points and their final distances at the back.
+		a[next], a[size] = a[size], a[next]
+		dist[next], dist[size] = dist[size], dist[next]
 		next = 0
-		for j, q := range a {
+		for j, q := range a[:size] {
 			dist[j] = relax(p, q, cost, dist[j], diameter)
 			if dist[j] < dist[next] {
 				next = j
 			}
 		}
 	}
+	// Join a northern path to the reflection of another such path.
+	answer := math.Inf(1)
+	for i, p := range a {
+		p.z = -p.z
+		if dist[i]+float64(p.z*p.z) >= answer {
+			continue
+		}
+		for j, q := range a[:i+1] {
+			answer = relax(p, q, dist[i]+dist[j], answer, diameter)
+		}
+	}
+	halfCircle := math.Pi * float64(r)
+	return answer / (halfCircle * halfCircle)
 }
 func main() {
 	total := 0.0
