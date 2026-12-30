@@ -1,34 +1,49 @@
-from math import asin, pi, sqrt
+from math import asin, cos, pi, sin, sqrt
 from numba import njit
 import numpy as np
 
 
 @njit
 def area(length, count, size):
-    # x = 1/(2R); the longest edge may use the major arc.
-    hi = 1.0/length[0]
+    # t is the actual half-angle of the longest edge, including a major arc.
+    longest = length[0]
     angle = count[0]*pi/2
     for i in range(1, size):
-        angle += count[i]*asin(length[i]*hi)
-    outside = angle < pi
-    lo = 0.0
-    for _ in range(44):
-        x = (lo+hi)/2
-        angle = 0.0
-        for i in range(size):
-            sign = -1 if outside and i == 0 else 1
-            angle += sign*count[i]*asin(length[i]*x)
-        if (outside and angle > 0) or (not outside and angle < pi):
-            lo = x
-        else:
-            hi = x
+        angle += count[i]*asin(length[i]/longest)
 
-    x = (lo+hi)/2
-    value = 0.0
-    for i in range(size):
+    if angle < pi:
+        lo, hi = pi/2, pi
+        for _ in range(50):
+            t = (lo+hi)/2
+            x = sin(t)/longest
+            angle = t
+            for i in range(1, size):
+                angle += count[i]*asin(length[i]*x)
+            if angle < pi:
+                lo = t
+            else:
+                hi = t
+        t = (lo+hi)/2
+    else:
+        # The angle sum is increasing and concave here. Newton from below.
+        t = 0.0
+        for _ in range(50):
+            x = sin(t)/longest
+            angle = count[0]*t
+            slope = 0.0
+            for i in range(1, size):
+                y = length[i]*x
+                angle += count[i]*asin(y)
+                slope += count[i]*length[i]/sqrt(1-y*y)
+            if pi-angle <= 1e-14:
+                break
+            t = min(pi/2, t + (pi-angle)/(count[0]+cos(t)*slope/longest))
+
+    x = sin(t)/longest
+    value = count[0]*longest*cos(t)
+    for i in range(1, size):
         y = length[i]*x
-        sign = -1 if outside and i == 0 else 1
-        value += sign*count[i]*length[i]*sqrt(max(0.0, 1-y*y))
+        value += count[i]*length[i]*sqrt(1-y*y)
     return value/(4*x)
 
 
@@ -40,9 +55,7 @@ def partitions(extra, cap, left, size, length, count, fact):
     total = 0.0
     for d in range(min(cap, extra), 0, -1):
         length[size] = d+1
-        for t in range(1, extra//d+1):
-            if d == 1 and t < extra:
-                continue
+        for t in range(extra if d == 1 else 1, extra//d+1):
             count[size] = t
             total += partitions(extra-d*t, d-1, left-t, size+1,
                                 length, count, fact)/fact[t]

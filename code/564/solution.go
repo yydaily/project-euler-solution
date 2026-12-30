@@ -9,35 +9,49 @@ var length, count [51]int
 var fact [101]float64
 
 func area(size int) float64 {
-	lo, hi := 0.0, 1/float64(length[0])
+	// t is the actual half-angle of the longest edge, including a major arc.
+	longest, t := float64(length[0]), 0.0
 	angle := float64(count[0]) * math.Pi / 2
 	for i := 1; i < size; i++ {
-		angle += float64(count[i]) * math.Asin(float64(length[i])*hi)
+		angle += float64(count[i]) * math.Asin(float64(length[i])/longest)
 	}
-	outside := angle < math.Pi
-	if outside {
-		count[0] = -count[0]
-	}
-	// The major arc, when present, contributes with the opposite sign.
-	for it := 0; it < 44; it++ {
-		x := (lo + hi) / 2
-		angle = 0
-		for i := 0; i < size; i++ {
-			angle += float64(count[i]) * math.Asin(float64(length[i])*x)
+	if angle < math.Pi {
+		lo, hi := math.Pi/2, math.Pi
+		for it := 0; it < 50; it++ {
+			t = (lo + hi) / 2
+			x := math.Sin(t) / longest
+			angle = t
+			for i := 1; i < size; i++ {
+				angle += float64(count[i]) * math.Asin(float64(length[i])*x)
+			}
+			if angle < math.Pi {
+				lo = t
+			} else {
+				hi = t
+			}
 		}
-		if outside && angle > 0 || !outside && angle < math.Pi {
-			lo = x
-		} else {
-			hi = x
+		t = (lo + hi) / 2
+	} else {
+		// The angle sum is increasing and concave here. Newton from below.
+		for it := 0; it < 50; it++ {
+			x, slope := math.Sin(t)/longest, 0.0
+			angle = float64(count[0]) * t
+			for i := 1; i < size; i++ {
+				y := float64(length[i]) * x
+				angle += float64(count[i]) * math.Asin(y)
+				slope += float64(count[i]*length[i]) / math.Sqrt(1-y*y)
+			}
+			if math.Pi-angle <= 1e-14 {
+				break
+			}
+			t = min(math.Pi/2, t+(math.Pi-angle)/(float64(count[0])+math.Cos(t)*slope/longest))
 		}
 	}
-	x, value := (lo+hi)/2, 0.0
-	for i := 0; i < size; i++ {
+	x := math.Sin(t) / longest
+	value := float64(count[0]) * longest * math.Cos(t)
+	for i := 1; i < size; i++ {
 		y := float64(length[i]) * x
-		value += float64(count[i]*length[i]) * math.Sqrt(max(0.0, 1-y*y))
-	}
-	if outside {
-		count[0] = -count[0]
+		value += float64(count[i]*length[i]) * math.Sqrt(1-y*y)
 	}
 	return value / (4 * x)
 }
