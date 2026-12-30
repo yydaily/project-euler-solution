@@ -8,6 +8,9 @@ class Solver {
         double[] clear = new double[bound + 1], weighted = new double[bound + 1];
         double[] cost = new double[size + 1];
         for (int i = 0; i <= bound; ++i) clear[i] = Math.pow(q, i);
+        int[] choices = new int[bound];
+        choices[0] = 1;
+        int count = 1;
         for (int n = 1; n <= size; ++n) {
             if (n > 1 && n <= bound) {
                 double best = n;
@@ -19,8 +22,14 @@ class Solver {
                 weighted[n] = 1 - clear[n] + best;
             }
             cost[n] = n;
-            for (int k = 1; k <= Math.min(n, bound); ++k) {
+            for (int i = 0; i < count; ++i) {
+                int k = choices[i];
                 cost[n] = Math.min(cost[n], 1 + weighted[k] + cost[n - k]);
+            }
+            // Keep a whole group only if it beats every split into smaller groups.
+            if (n > 1 && n <= bound && 1 + weighted[n] < cost[n]) {
+                cost[n] = 1 + weighted[n];
+                choices[count++] = n;
             }
         }
         return cost[size];
