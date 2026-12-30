@@ -41,13 +41,20 @@ func main() {
 	const last = n / (limit + 1)
 	large := make([]int64, last+1)
 	for i := int64(last); i >= 1; i-- {
+		// Starting at i = 1, only coprime multipliers d lead to i*d.
+		if prefix[i] == prefix[i-1] {
+			continue
+		}
 		x := n / i
 		value := x % (2 * mod) * ((x + 1) % (2 * mod)) / 2 % mod
 		previous := int64(1)
-		for d := int64(2); d <= x; {
+		for d, end := int64(2), int64(0); d <= x; d = end + 1 {
 			q := x / d
-			end := x / q
+			end = x / q
 			count := end/k*prefix[k] + prefix[end%k]
+			if count == previous {
+				continue
+			}
 			var sub int64
 			if q <= limit {
 				sub = small[q]
@@ -56,7 +63,6 @@ func main() {
 			}
 			value -= (count - previous) % mod * sub % mod
 			previous = count
-			d = end + 1
 		}
 		large[i] = (value%mod + mod) % mod
 	}

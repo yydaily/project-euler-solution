@@ -23,6 +23,8 @@ class Solver {
         int last = (int) (n / (limit + 1));
         int[] large = new int[last + 1];
         for (int i = last; i >= 1; i--) {
+            // Starting at i = 1, only coprime multipliers d lead to i*d.
+            if (prefix[i] == prefix[i - 1]) continue;
             long x = n / i;
             long value = (x % (2 * mod)) * ((x + 1) % (2 * mod)) / 2 % mod;
             long previous = 1;
@@ -30,6 +32,7 @@ class Solver {
                 long q = x / d;
                 end = x / q;
                 long count = end / k * prefix[k] + prefix[(int) (end % k)];
+                if (count == previous) continue;
                 long sub = q <= limit ? small[(int) q] : large[(int) (n / q)];
                 value -= (count - previous) % mod * sub % mod;
                 previous = count;

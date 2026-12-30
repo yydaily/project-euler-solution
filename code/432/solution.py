@@ -1,4 +1,4 @@
-from math import isqrt
+from math import gcd, isqrt
 import numpy as np
 
 K = 510510
@@ -34,6 +34,9 @@ def solve(n):
     indices = np.arange(1, isqrt(n) + 1, dtype=np.int64)
     valid = indices[(indices > 1) & (np.gcd(indices, K) == 1)]
     for i in range(len(large) - 1, 0, -1):
+        # Starting at i = 1, only coprime multipliers d lead to i*d.
+        if gcd(i, K) != 1:
+            continue
         x = n // i
         root = isqrt(x)
         d = valid[:valid.searchsorted(root, side="right")]
