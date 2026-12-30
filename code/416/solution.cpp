@@ -8,13 +8,15 @@ constexpr long long mod = 1000000000LL;
 Matrix multiply(const Matrix& a, const Matrix& b, int size) {
     Matrix result(a.size(), vector<long long>(size));
     for (int i = 0; i < (int)a.size(); i++) {
-        for (int k = 0; k < size; k++) {
-            long long factor = a[i][k];
-            if (factor != 0) {
-                for (int j = 0; j < size; j++) {
-                    result[i][j] = (result[i][j] + factor * b[k][j]) % mod;
-                }
+        auto& row = result[i];
+        // Eight products plus one residue fit in a signed 64-bit integer.
+        for (int start = 0; start < size; start += 8) {
+            for (int k = start; k < size && k < start + 8; ++k) {
+                long long factor = a[i][k];
+                if (factor == 0) continue;
+                for (int j = 0; j < size; ++j) row[j] += factor * b[k][j];
             }
+            for (auto& value : row) value %= mod;
         }
     }
     return result;

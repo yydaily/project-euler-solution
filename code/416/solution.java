@@ -4,13 +4,15 @@ class Solver {
     static long[][] multiply(long[][] a, long[][] b, int size) {
         long[][] result = new long[a.length][size];
         for (int i = 0; i < a.length; i++) {
-            for (int k = 0; k < size; k++) {
-                long factor = a[i][k];
-                if (factor != 0) {
-                    for (int j = 0; j < size; j++) {
-                        result[i][j] = (result[i][j] + factor * b[k][j]) % mod;
-                    }
+            long[] row = result[i];
+            // Eight products plus one residue fit in a signed 64-bit integer.
+            for (int start = 0; start < size; start += 8) {
+                for (int k = start; k < size && k < start + 8; ++k) {
+                    long factor = a[i][k];
+                    if (factor == 0) continue;
+                    for (int j = 0; j < size; ++j) row[j] += factor * b[k][j];
                 }
+                for (int j = 0; j < size; ++j) row[j] %= mod;
             }
         }
         return result;
