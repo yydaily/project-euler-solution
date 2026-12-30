@@ -23,37 +23,54 @@ func solve(factors, rank int) int64 {
 	// At most 34 odd factors when rank <= 10^6.
 	shift := min(factors, 34)
 	unit := int64(1) << shift
-	var values []int64
-	for bound := int64(1); ; bound = min(2*bound, int64(rank)) {
-		limit := bound * unit
-		values = values[:0]
+	countUpTo := func(limit int64) int {
+		count := 0
 		var visit func(int64, int)
 		visit = func(x int64, start int) {
-			values = append(values, x)
 			if x%2 != 0 {
 				return
 			}
 			half := x / 2
-			largest := limit / half
-			for j := start; j < len(primes) && primes[j] <= largest; j++ {
-				visit(half*primes[j], j)
+			twice := 2 * limit / half
+			children, _ := slices.BinarySearch(primes[start:], twice/2+1)
+			count += children // All children, including leaves.
+			if half%2 != 0 {
+				return
+			}
+			for j := start; j < start+children; j++ {
+				p := primes[j]
+				if p*p > twice {
+					break
+				}
+				visit(half*p, j)
 			}
 		}
 		for x := unit; x <= limit; x *= 2 {
+			count++
 			visit(x, 0)
 		}
-		if len(values) < rank {
-			continue
-		}
-		slices.Sort(values)
-		answer, base := values[rank-1]%mod, int64(2)
-		for e := factors - shift; e > 0; e /= 2 {
-			if e%2 == 1 {
-				answer = answer * base % mod
-			}
-			base = base * base % mod
-		}
-		return answer
+		return count
 	}
+	lo, hi := unit-1, unit
+	for countUpTo(hi) < rank {
+		lo, hi = hi, min(2*hi, int64(rank)*unit)
+	}
+	for hi-lo > 1 {
+		mid := (lo + hi) / 2
+		if countUpTo(mid) >= rank {
+			hi = mid
+		} else {
+			lo = mid
+		}
+	}
+	answer, base := hi%mod, int64(2)
+	for e := factors - shift; e > 0; e /= 2 {
+		if e%2 == 1 {
+			answer = answer * base % mod
+		}
+		base = base * base % mod
+	}
+	return answer
 }
+
 func main() { fmt.Println(solve(1000000, 1000000)) }
