@@ -17,17 +17,15 @@ func power(x, e int64) int64 {
 	return value
 }
 func solve(n int64) int64 {
-	// Floors without incoming edges, then isolated proper cycles.
-	total := n * (n - 1) % mod * power(n-2, n-1) % mod
-	inv := make([]int32, n)
-	inv[1] = 1
-	falling := n
+	// Keep one fraction for all cycle lengths, starting with the zero-indegree term.
+	num := n * (n - 1) % mod * power(n-2, n-1) % mod
+	den, falling := int64(1), n
 	for k := int64(2); k <= n-2; k++ {
-		inv[k] = int32(mod - mod/k*int64(inv[mod%k])%mod)
 		falling = falling * (n - k + 1) % mod
-		cycles := falling * int64(inv[k]) % mod
-		total += cycles * power(n-k-1, n-k) % mod
+		term := falling * power(n-k-1, n-k) % mod
+		num = (num*k + den*term) % mod
+		den = den * k % mod
 	}
-	return total % mod
+	return num * power(den, mod-2) % mod
 }
 func main() { fmt.Println(solve(12344321)) }

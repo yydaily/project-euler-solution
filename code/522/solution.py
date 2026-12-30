@@ -1,5 +1,4 @@
 from numba import njit
-import numpy as np
 
 MOD = 135707531
 
@@ -17,17 +16,15 @@ def power(x, exponent):
 
 @njit
 def solve(n):
-    # Floors without incoming edges, then isolated proper cycles.
-    total = n*(n-1) % MOD * power(n-2, n-1) % MOD
-    inv = np.empty(n, dtype=np.int32)
-    inv[1] = 1
-    falling = n
+    # Keep one fraction for all cycle lengths, starting with the zero-indegree term.
+    num = n*(n-1) % MOD * power(n-2, n-1) % MOD
+    den, falling = 1, n
     for k in range(2, n-1):
-        inv[k] = MOD - MOD//k * inv[MOD % k] % MOD
         falling = falling * (n-k+1) % MOD
-        cycles = falling * inv[k] % MOD
-        total += cycles * power(n-k-1, n-k) % MOD
-    return total % MOD
+        term = falling * power(n-k-1, n-k) % MOD
+        num = (num*k + den*term) % MOD
+        den = den*k % MOD
+    return num * power(den, MOD-2) % MOD
 
 
 if __name__ == "__main__":
