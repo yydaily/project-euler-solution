@@ -26,7 +26,8 @@ type event struct{ t, p int64 }
 
 func solve(n int64) int64 {
 	root, size := int64(math.Sqrt(float64(n))), (n+1)/4034
-	composite, bad := make([]bool, root+1), make([]bool, size+1)
+	composite := make([]bool, root+1)
+	next := make([]int64, root+1)
 	var total int64
 	var small []event
 	for p := int64(2); p <= root; p++ {
@@ -39,9 +40,7 @@ func solve(n int64) int64 {
 		if 4034%p != 0 {
 			j := (p*p + 4034) / 4034
 			j += (inverse(p) - j%p + p) % p
-			for ; j <= size; j += p {
-				bad[j] = true
-			}
+			next[p] = j
 		}
 		t, sigma := p, p+1
 		for t <= n/p {
@@ -55,14 +54,31 @@ func solve(n int64) int64 {
 			}
 		}
 	}
-	for j := int64(1); j <= size; j++ {
-		if bad[j] {
-			continue
+	// Keep the first unprocessed multiple of each prime between blocks.
+	const block = 1 << 20
+	bad := make([]bool, min(int64(block), size))
+	for lo := int64(1); lo <= size; lo += block {
+		hi := min(lo+block, size+1)
+		clear(bad)
+		for p := int64(3); p <= root; p += 2 {
+			j := next[p]
+			if j == 0 {
+				continue
+			}
+			for ; j < hi; j += p {
+				bad[j-lo] = true
+			}
+			next[p] = j
 		}
-		p := 4034*j - 1
-		total += exact(n, p, p)
-		if p <= n/12101 {
-			small = append(small, event{p, p})
+		for j := lo; j < hi; j++ {
+			if bad[j-lo] {
+				continue
+			}
+			p := 4034*j - 1
+			total += exact(n, p, p)
+			if p <= n/12101 {
+				small = append(small, event{p, p})
+			}
 		}
 	}
 	// No three qualifying prime powers can fit.
