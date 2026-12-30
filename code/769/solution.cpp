@@ -12,16 +12,24 @@ long long root(long long n) {
 long long count(long long bound, bool special, const std::vector<signed char>& mu) {
     long long total = 0;
     int first = special ? 9 : 1;
-    int end = (int)root(bound/(2*first*first));
-    for (int d = 1; d <= end; ++d) {
+    int end = (int)root(50*bound/(133*first*first));
+    long long next = first, prefix = 0;
+    for (int d = end; d > 0; --d) {
         if (mu[d] == 0 || (special && d%13 == 0)) continue;
-        long long limit = bound/((long long)d*d), last = root(limit/2);
-        long long subtotal = 0;
-        for (long long q = first; q <= last; ++q) {
+        long long limit = bound/((long long)d*d), last = root(50*limit/133);
+        // Rows with 13*q*q <= 4*limit remain complete as d decreases.
+        long long full = root(4*limit/13);
+        for (; next <= full; ++next) {
+            if (special && next%13 == 0) continue;
+            long long lo = root(3*next*next), hi = (5*next-1)/2;
+            if (special) prefix += (hi+4*next)/13 - (lo+4*next)/13;
+            else prefix += hi-lo;
+        }
+        long long subtotal = prefix;
+        for (long long q = next; q <= last; ++q) {
             if (special && q%13 == 0) continue;
             long long lo = root(3*q*q);
-            long long disc = 13*q*q - 4*limit;
-            long long gap = disc <= 0 ? 1 : 1+root(disc-1);
+            long long gap = 1 + root(13*q*q - 4*limit - 1);
             long long hi = (5*q-gap)/2;
             if (hi <= lo) continue;
             if (special) subtotal += (hi+4*q)/13 - (lo+4*q)/13;

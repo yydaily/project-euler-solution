@@ -21,24 +21,34 @@ func count(bound int64, special bool, mu []int8) int64 {
 	if special {
 		first = 9
 	}
-	end := root(bound / (2 * first * first))
-	for d := int64(1); d <= end; d++ {
+	end := root(50 * bound / (133 * first * first))
+	next, prefix := first, int64(0)
+	for d := end; d > 0; d-- {
 		if mu[d] == 0 || special && d%13 == 0 {
 			continue
 		}
 		limit := bound / (d * d)
-		last := root(limit / 2)
-		var subtotal int64
-		for q := first; q <= last; q++ {
+		last := root(50 * limit / 133)
+		// Rows with 13*q*q <= 4*limit remain complete as d decreases.
+		full := root(4 * limit / 13)
+		for ; next <= full; next++ {
+			if special && next%13 == 0 {
+				continue
+			}
+			lo, hi := root(3*next*next), (5*next-1)/2
+			if special {
+				prefix += (hi+4*next)/13 - (lo+4*next)/13
+			} else {
+				prefix += hi - lo
+			}
+		}
+		subtotal := prefix
+		for q := next; q <= last; q++ {
 			if special && q%13 == 0 {
 				continue
 			}
 			lo := root(3 * q * q)
-			disc := 13*q*q - 4*limit
-			gap := int64(1)
-			if disc > 0 {
-				gap = 1 + root(disc-1)
-			}
+			gap := 1 + root(13*q*q-4*limit-1)
 			hi := (5*q - gap) / 2
 			if hi <= lo {
 				continue

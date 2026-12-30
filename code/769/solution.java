@@ -8,16 +8,24 @@ class Solver {
     static long count(long bound, boolean special, byte[] mu) {
         long total = 0;
         int first = special ? 9 : 1;
-        int end = (int)root(bound/(2*first*first));
-        for (int d = 1; d <= end; ++d) {
+        int end = (int)root(50*bound/(133*first*first));
+        long next = first, prefix = 0;
+        for (int d = end; d > 0; --d) {
             if (mu[d] == 0 || (special && d%13 == 0)) continue;
-            long limit = bound/((long)d*d), last = root(limit/2);
-            long subtotal = 0;
-            for (long q = first; q <= last; ++q) {
+            long limit = bound/((long)d*d), last = root(50*limit/133);
+            // Rows with 13*q*q <= 4*limit remain complete as d decreases.
+            long full = root(4*limit/13);
+            for (; next <= full; ++next) {
+                if (special && next%13 == 0) continue;
+                long lo = root(3*next*next), hi = (5*next-1)/2;
+                if (special) prefix += (hi+4*next)/13 - (lo+4*next)/13;
+                else prefix += hi-lo;
+            }
+            long subtotal = prefix;
+            for (long q = next; q <= last; ++q) {
                 if (special && q%13 == 0) continue;
                 long lo = root(3*q*q);
-                long disc = 13*q*q - 4*limit;
-                long gap = disc <= 0 ? 1 : 1+root(disc-1);
+                long gap = 1 + root(13*q*q - 4*limit - 1);
                 long hi = (5*q-gap)/2;
                 if (hi <= lo) continue;
                 if (special) subtotal += (hi+4*q)/13 - (lo+4*q)/13;
