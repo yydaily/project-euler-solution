@@ -13,11 +13,13 @@ int gcd(int x, int y) {
     return x;
 }
 
-void divisors(int n, const vector<int>& factor, vector<int>& values) {
+void divisors(int n, const vector<unsigned short>& factor, vector<int>& values) {
     values.clear();
     values.push_back(1);
     while (n > 1) {
-        int p = factor[n], size = values.size();
+        int p = n % 2 ? factor[n / 2] : 2;
+        if (!p) p = n;
+        int size = values.size();
         while (n % p == 0) {
             n /= p;
             int end = values.size();
@@ -29,13 +31,12 @@ void divisors(int n, const vector<int>& factor, vector<int>& values) {
 
 i64 solve(int limit) {
     int bound = 4 * limit * limit;
-    vector<int> factor(bound + 1);
-    for (int i = 2; i <= bound; ++i)
-        factor[i] = i;
-    for (int p = 2; p * p <= bound; ++p)
-        if (factor[p] == p)
-            for (int i = p * p; i <= bound; i += p)
-                factor[i] = p;
+    // Only odd composites need a stored factor, at most sqrt(bound).
+    vector<unsigned short> factor(bound / 2 + 1);
+    for (int p = 3; p * p <= bound; p += 2)
+        if (!factor[p / 2])
+            for (int i = p * p; i <= bound; i += 2 * p)
+                factor[i / 2] = p;
 
     vector<int> head(2 * limit, -1);
     vector<int> first, second;
