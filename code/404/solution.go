@@ -5,13 +5,6 @@ import (
 	"math"
 )
 
-func gcd(a, b int64) int64 {
-	for b != 0 {
-		a, b = b, a%b
-	}
-	return a
-}
-
 func abs(x int64) int64 {
 	if x < 0 {
 		return -x
@@ -21,18 +14,48 @@ func abs(x int64) int64 {
 
 func count(limit int64) int64 {
 	capNorm := int64(math.Sqrt(float64(limit)))
+	bound := int(math.Sqrt(float64(capNorm)))
+	factor, blocked := make([]int, bound+1), make([]int, bound+1)
+	for p := 2; p <= bound; p++ {
+		if factor[p] != 0 {
+			continue
+		}
+		for k := p; k <= bound; k += p {
+			factor[k] = p
+		}
+	}
 	var total int64
-	for m := int64(1); m*m <= capNorm; m++ {
-		for n := 1 + m%2; m*m+n*n <= capNorm; n += 2 {
-			u, v := m*m-n*n, 2*m*n
-			a, b := abs(2*u-v), abs(u+2*v)
-			if a >= 2*b || b >= 2*a || a*b > 2*limit {
-				continue
+	for m := 1; m <= bound; m++ {
+		last := int(math.Sqrt(float64(capNorm - int64(m*m))))
+		if last >= 2*m {
+			last = 2*m - 1
+		}
+		for k := m; k > 1; {
+			p := factor[k]
+			for n := p; n <= last; n += p {
+				blocked[n] = m
 			}
-			if a%5 == 0 || gcd(m, n) != 1 {
-				continue
+			for k%p == 0 {
+				k /= p
 			}
-			total += limit / (a * b / 2)
+		}
+		// The strict ratio bounds give 3n < m or m < n < 2m.
+		for band := 0; band < 2; band++ {
+			first, end := m+1, last
+			if band == 0 {
+				first = 1 + m%2
+				if (m-1)/3 < end {
+					end = (m - 1) / 3
+				}
+			}
+			for n := first; n <= end; n += 2 {
+				if blocked[n] == m || (2*m-n)%5 == 0 {
+					continue
+				}
+				u, v := int64(m*m-n*n), int64(2*m*n)
+				base := abs((2*u-v)*(u+2*v)) / 2
+				total += limit / base
+			}
 		}
 	}
 	return total
