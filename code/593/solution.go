@@ -21,12 +21,17 @@ func power(p, k int) int {
 
 func twiceSum(n, width int) int64 {
 	limit := 18*n + 100
-	composite := make([]bool, limit/2)
-	for p := 3; p*p < limit; p += 2 {
-		if !composite[p/2] {
-			for j := p * p / 2; j < limit/2; j += p {
-				composite[j] = true
-			}
+	const block = 1 << 16
+	low, high := 3, 3
+	composite := make([]bool, block)
+	var primes []int
+	for d := 3; d*d < limit; d += 2 {
+		if composite[d/2] {
+			continue
+		}
+		primes = append(primes, d)
+		for j := d * d / 2; j < block; j += d {
+			composite[j] = true
 		}
 	}
 	prefix, window, freq := make([]int, n/10000+2), make([]int, width), make([]int, 20013)
@@ -39,7 +44,27 @@ func twiceSum(n, width int) int64 {
 			} else {
 				p += 2
 			}
-			for p < limit && composite[p/2] {
+			for p < limit {
+				if p == high {
+					// Reuse the odd sieve for the next block.
+					low, high = p, p+2*block
+					clear(composite)
+					for _, d := range primes {
+						if d*d >= high {
+							break
+						}
+						first := max(d*d, (low+d-1)/d*d)
+						if first&1 == 0 {
+							first += d
+						}
+						for j := (first - low) / 2; j < block; j += d {
+							composite[j] = true
+						}
+					}
+				}
+				if !composite[(p-low)/2] {
+					break
+				}
 				p += 2
 			}
 			if p >= limit {

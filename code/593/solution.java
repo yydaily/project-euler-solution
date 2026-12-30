@@ -12,10 +12,16 @@ class Solver {
 
     static long twiceSum(int n, int width) {
         int limit = 18*n+100;
-        boolean[] composite = new boolean[limit/2];
-        for (int p = 3; p*p < limit; p += 2)
-            if (!composite[p/2])
-                for (int j = p*p/2; j < limit/2; j += p) composite[j] = true;
+        final int block = 1 << 16;
+        int low = 3, high = 3;
+        boolean[] composite = new boolean[block];
+        int[] primes = new int[(int)Math.sqrt(limit)+1];
+        int count = 0;
+        for (int d = 3; d*d < limit; d += 2) {
+            if (composite[d/2]) continue;
+            primes[count++] = d;
+            for (int j = d*d/2; j < block; j += d) composite[j] = true;
+        }
 
         int[] prefix = new int[n/10000+2], window = new int[width], freq = new int[20013];
         int rank = (width-1)/2, median = 0, below = 0, p = 2;
@@ -23,7 +29,23 @@ class Solver {
         for (int k = 1; k <= n; ++k) {
             if (k > 1) {
                 p = k == 2 ? 3 : p+2;
-                while (p < limit && composite[p/2]) p += 2;
+                while (p < limit) {
+                    if (p == high) {
+                        // Reuse the odd sieve for the next block.
+                        low = p;
+                        high = low+2*block;
+                        java.util.Arrays.fill(composite, false);
+                        for (int i = 0; i < count; i++) {
+                            int d = primes[i];
+                            if (d*d >= high) break;
+                            int first = Math.max(d*d, (low+d-1)/d*d);
+                            if ((first & 1) == 0) first += d;
+                            for (int j = (first-low)/2; j < block; j += d) composite[j] = true;
+                        }
+                    }
+                    if (!composite[(p-low)/2]) break;
+                    p += 2;
+                }
                 if (p >= limit) throw new ArithmeticException("prime bound");
             }
             int value = power(p, k);
