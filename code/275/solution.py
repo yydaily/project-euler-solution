@@ -85,24 +85,27 @@ def columns(n):
     dp = {((), 0, 0, False): 1}
     total = 0
     for x in range(n):
+        extra = max(0, WIDTH - x)
         following = defaultdict(int)
         for (old, used, moment, marked), ways in dp.items():
             for minimum, groups, mask, cost, _ in transitions(old):
                 if used + minimum > n:
                     break
                 size = used + cost
-                if size + max(0, WIDTH - x) > n:
+                if size + extra > n:
                     continue
                 s = moment + x*cost
                 if size == n:
                     if len(groups) == 1 and (s == 0 if marked else mask & 1 and s == n*x):
                         total += ways
                     continue
-                # All future blocks are at x+1 or farther right.
-                lower = s + (n - size)*(x + 1)
-                if not marked or lower <= 0:
+                # Future columns are contiguous, with at least one cell in each.
+                r = n - size
+                lower = s + r*(x + 1) + extra*(extra - 1)//2
+                upper = s + r*x + r*(r + 1)//2
+                if (marked and lower <= 0 <= upper) or (not marked and upper >= n*(x + 1)):
                     following[groups, size, s, marked] += ways
-                if not marked and mask & 1 and lower <= n*x:
+                if not marked and mask & 1 and lower <= n*x <= upper:
                     following[groups, size, s - n*x, True] += ways
         dp = following
     return total

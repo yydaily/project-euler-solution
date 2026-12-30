@@ -8,7 +8,7 @@
 
 constexpr int N = 18, W = 9, MASK = (1 << W) - 1;
 using Int = long long;
-struct Move { Int profile; int mask, cost, weight; };
+struct Move { Int profile; int mask, cost, weight, minimum; };
 
 // Pack the components on the frontier as successive nine-bit masks.
 Int advance(Int old, int mask) {
@@ -31,6 +31,20 @@ Int advance(Int old, int mask) {
     return profile;
 }
 
+// Each component needs a contact. Gaps outside all spans must be bridged too.
+int minimumSize(Int profile, int cost) {
+    if (profile <= MASK) return cost;
+    int covered = 0;
+    for (; profile; profile >>= W) {
+        int group = profile & MASK;
+        ++cost;
+        for (int bit = group & -group; bit <= group; bit <<= 1) covered |= bit;
+    }
+    for (int bit = covered & -covered; bit <= covered; bit <<= 1)
+        if (!(covered & bit)) ++cost;
+    return cost;
+}
+
 const std::vector<Move>& moves(Int old) {
     static std::unordered_map<Int, std::vector<Move>> cache;
     auto [it, fresh] = cache.try_emplace(old);
@@ -42,10 +56,11 @@ const std::vector<Move>& moves(Int old) {
         int weight = 0;
         for (int x = 0; x < W; ++x)
             if (mask & (1 << x)) weight += x;
-        result.push_back({profile, mask, __builtin_popcount(mask), weight});
+        int cost = __builtin_popcount(mask);
+        result.push_back({profile, mask, cost, weight, minimumSize(profile, cost)});
     }
     std::sort(result.begin(), result.end(), [](const Move& a, const Move& b) {
-        return a.cost < b.cost;
+        return a.minimum < b.minimum;
     });
     return result;
 }
@@ -58,7 +73,7 @@ Int rows(bool symmetric) {
     for (int used = 0; used < N; ++used) {
         for (const auto& [key, counts] : dp[used]) {
             for (auto m : moves(key >> 1)) {
-                if (used + m.cost > N) break;
+                if (used + m.minimum > N) break;
                 int size = used + (symmetric ? 2*m.cost - (m.mask & 1) : m.cost);
                 Int hit = (key | m.mask) & 1;
                 int shift = symmetric ? 0 : m.weight;
@@ -87,12 +102,14 @@ Int columns() {
     dp[{0, 0, 0, false}] = 1;
     Int total = 0;
     for (int x = 0; x < N; ++x) {
+        int extra = std::max(0, W - x);
         std::map<State, Int> next;
         for (const auto& [state, ways] : dp) {
             auto [profile, used, moment, marked] = state;
             for (auto m : moves(profile)) {
+                if (used + m.minimum > N) break;
                 int size = used + m.cost;
-                if (size + std::max(0, W - x) > N) break;
+                if (size + extra > N) continue;
                 int s = moment + x * m.cost;
                 bool support = !marked && (m.mask & 1);
                 if (size == N) {
@@ -100,10 +117,13 @@ Int columns() {
                         total += ways;
                     continue;
                 }
-                int lower = s + (N - size) * (x + 1);
-                if (!marked || lower <= 0)
+                // Future columns are contiguous, with at least one cell in each.
+                int r = N - size;
+                int lower = s + r * (x + 1) + extra * (extra - 1) / 2;
+                int upper = s + r * x + r * (r + 1) / 2;
+                if (marked ? (lower <= 0 && upper >= 0) : upper >= N * (x + 1))
                     next[{m.profile, size, s, marked}] += ways;
-                if (support && lower <= N*x)
+                if (support && lower <= N*x && N*x <= upper)
                     next[{m.profile, size, s - N*x, true}] += ways;
             }
         }
