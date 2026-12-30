@@ -7,16 +7,13 @@ import (
 func solve(n int) int64 {
 	const mod = 1000000007
 	const block = 256
-	values := make([]int32, n+1)
-	for t := 0; t*(t+1)/2 <= n; t++ {
-		values[t*(t+1)/2] = 1
-	}
-	var total int64
-	for lo := 0; lo <= n; lo += block {
-		hi := min(n+1, lo+block)
+	limit := n / 4
+	values := make([]int32, limit+1)
+	for lo := 0; lo <= limit; lo += block {
+		hi := min(limit+1, lo+block)
 		var buf [block]int64
-		for k := 8; 4*k*k < hi; k++ {
-			shift := 4 * k * k
+		for k := 16; k*k < hi; k++ {
+			shift := k * k
 			sign := int32(1)
 			if k%2 == 0 {
 				sign = -1
@@ -27,21 +24,25 @@ func solve(n int) int64 {
 		}
 		for i := lo; i < hi; i++ {
 			acc := buf[i-lo]
-			for k := 1; k < 8 && 4*k*k <= i; k++ {
+			for k := 1; k < 16 && k*k <= i; k++ {
 				if k%2 == 0 {
-					acc -= int64(values[i-4*k*k])
+					acc -= int64(values[i-k*k])
 				} else {
-					acc += int64(values[i-4*k*k])
+					acc += int64(values[i-k*k])
 				}
 			}
-			value := (int64(values[i]) + 2*acc) % mod
+			value := (1 + 2*acc) % mod
 			if value < 0 {
 				value += mod
 			}
 			values[i] = int32(value)
-			total += value
 		}
 	}
-	return (total - 1) % mod
+	// Each triangular number shifts the prefix series by its own degree.
+	total := int64(mod - 1)
+	for t := 0; t*(t+1)/2 <= n; t++ {
+		total += int64(values[(n-t*(t+1)/2)/4])
+	}
+	return total % mod
 }
 func main() { fmt.Println(solve(10000000)) }
