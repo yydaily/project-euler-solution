@@ -9,6 +9,13 @@ def search(n, k, x, parent, low, high, left_first):
         return x
     even = (3*x+2*parent) & MASK
     odd = (2*x+3*parent) & MASK
+    # Evaluate one or two complete levels directly.
+    if 2*k >= n:
+        return MASK-max(even, odd)
+    if 2*k+1 < n and 4*k >= n:
+        left = max((3*even+2*x) & MASK, (2*even+3*x) & MASK)
+        right = max((3*odd+2*x) & MASK, (2*odd+3*x) & MASK)
+        return min(left, right)
     for offset in range(2):
         child = offset if left_first else 1-offset
         y = search(n, 2*k+child, odd if child else even, x,
