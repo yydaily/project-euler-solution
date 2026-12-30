@@ -6,8 +6,8 @@ import (
 )
 
 func digits(n uint64) uint64 {
-	const block uint64 = 1 << 24
-	const mask = block*block - 1
+	const block uint64 = 1 << 17
+	const mask = (1 << 48) - 1
 	var twos, blocks uint64
 	var queries []uint64
 	for n > 0 {
@@ -17,16 +17,18 @@ func digits(n uint64) uint64 {
 		twos += n
 	}
 	sort.Slice(queries, func(i, j int) bool { return queries[i]%block < queries[j]%block })
-	var product, derivative, odd uint64 = 1, 0, 1
+	var product, linear, quadratic, odd uint64 = 1, 0, 0, 1
 	result := uint64(1) << (twos % 4)
 	for _, x := range queries {
 		r, q := x%block, x/block
 		for odd <= r {
-			derivative = (derivative*odd + product) % block
+			// Low three coefficients of the product of (odd + q*block).
+			quadratic = (quadratic*odd + linear*block) & mask
+			linear = (linear*odd + product*block) & mask
 			product = product * odd & mask
 			odd += 2
 		}
-		result = result * (product + (q*derivative%block)*block) & mask
+		result = result * (product + q*(linear+q*quadratic)) & mask
 	}
 	for ; odd < block; odd += 2 {
 		product = product * odd & mask
