@@ -5,20 +5,40 @@ MOD = 10**9
 
 
 def small_sums(limit):
-    # Add both divisors in each factor pair, counting a square root once.
-    sigma = np.zeros(limit+1, dtype=np.int64)
-    for i in range(1, isqrt(limit)+1):
-        sigma[i*i::i] += i + np.arange(i, limit//i+1, dtype=np.int64)
-        sigma[i*i] -= i
-    t = sigma.cumsum() % MOD
-    delta = np.diff(t*t % MOD, prepend=0)
-    # Invert the weighted divisor sum, one prime at a time.
+    root = isqrt(limit)
     prime = np.ones(limit+1, dtype=bool)
-    for p in range(2, isqrt(limit)+1):
+    for p in range(2, root+1):
         if prime[p]:
             prime[p*p::p] = False
-    for p in np.flatnonzero(prime[2:]) + 2:
+    primes = np.flatnonzero(prime[2:]) + 2
+    cut = primes.searchsorted(root, side="right")
+    small, large = primes[:cut], primes[cut:]
+
+    # For p > root, each index p*k has a unique large prime and k <= root.
+    def batches():
+        for k in range(1, root+1):
+            stop = large.searchsorted(limit//k, side="right")
+            if not stop:
+                break
+            yield k, large[:stop]
+
+    # Add prime powers in binary groups of exponents.
+    sigma = np.ones(limit+1, dtype=np.int64)
+    sigma[0] = 0
+    for p in small:
+        q = int(p)
+        while q <= limit:
+            sigma[q::q] += q * sigma[1:limit//q+1]
+            q *= q
+    for k, ps in batches():
+        sigma[ps*k] = (1 + ps) * sigma[k]
+
+    t = sigma.cumsum() % MOD
+    delta = np.diff(t*t % MOD, prepend=0)
+    for p in small:
         delta[p::p] = (delta[p::p] - p*delta[1:limit//p+1]) % MOD
+    for k, ps in batches():
+        delta[ps*k] = (delta[ps*k] - ps*delta[k]) % MOD
     return delta.cumsum() % MOD
 
 

@@ -15,9 +15,18 @@ func triangle(x int64) int64 {
 func main() {
 	const n, limit = 100000000000, 2000000
 	small := make([]int64, limit+1)
+	prime := make([]bool, limit+1)
 	for i := 1; i <= limit; i++ {
-		for j := i; j <= limit; j += i {
-			small[j] += int64(i)
+		small[i] = 1
+	}
+	// Ascending order includes every power of p in the divisor sum.
+	for p := 2; p <= limit; p++ {
+		if small[p] != 1 {
+			continue
+		}
+		prime[p] = true
+		for k := 1; k <= limit/p; k++ {
+			small[p*k] += int64(p) * small[k]
 		}
 	}
 	var t, previous int64
@@ -27,15 +36,11 @@ func main() {
 		small[j] = (square - previous + mod) % mod
 		previous = square
 	}
-	composite := make([]bool, limit+1)
 	for p := 2; p <= limit; p++ {
-		if composite[p] {
+		if !prime[p] {
 			continue
 		}
 		for k := limit / p; k > 0; k-- {
-			if k > 1 {
-				composite[p*k] = true
-			}
 			small[p*k] = (small[p*k] + mod - int64(p)*small[k]%mod) % mod
 		}
 	}
@@ -60,7 +65,7 @@ func main() {
 				if q <= limit {
 					sub = small[q]
 				} else {
-					sub = large[n/q]
+					sub = large[i*d]
 				}
 				subtract += d * sub % mod
 			}
