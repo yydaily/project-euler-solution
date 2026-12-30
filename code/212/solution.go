@@ -40,12 +40,27 @@ func main() {
 			s[k] = (s[k-24] + s[k-55]) % 1_000_000
 		}
 	}
-	boxes := make([]box, 0, count)
+	// Clip each box to disjoint 800-by-800 cells in the yz-plane.
+	const width = 800
+	const side = (10000 + 399 + width - 1) / width
+	cells := make([][]box, side*side)
 	for i := 1; i <= 6*count; i += 6 {
 		x, y, z := s[i]%10000, s[i+1]%10000, s[i+2]%10000
-		boxes = append(boxes, box{x, y, z, x + 1 + s[i+3]%399,
-			y + 1 + s[i+4]%399, z + 1 + s[i+5]%399})
+		x1 := x + 1 + s[i+3]%399
+		y1 := y + 1 + s[i+4]%399
+		z1 := z + 1 + s[i+5]%399
+		for j := y / width * width; j < y1; j += width {
+			for k := z / width * width; k < z1; k += width {
+				id := j/width*side + k/width
+				cells[id] = append(cells[id], box{x, max(y, j), max(z, k),
+					x1, min(y1, j+width), min(z1, k+width)})
+			}
+		}
 	}
-	sort.Slice(boxes, func(i, j int) bool { return boxes[i].x < boxes[j].x })
-	fmt.Println(volume(boxes))
+	var total int64
+	for _, cell := range cells {
+		sort.Slice(cell, func(i, j int) bool { return cell[i].x < cell[j].x })
+		total += volume(cell)
+	}
+	fmt.Println(total)
 }

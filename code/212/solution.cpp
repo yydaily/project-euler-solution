@@ -35,12 +35,27 @@ int main() {
         else
             s[k] = (s[k - 24] + s[k - 55]) % 1'000'000;
     }
-    std::vector<Box> boxes;
+    // Clip each box to disjoint 800-by-800 cells in the yz-plane.
+    constexpr int width = 800;
+    constexpr int side = (10000 + 399 + width - 1) / width;
+    std::vector<std::vector<Box>> cells(side * side);
     for (int i = 1; i <= 6 * count; i += 6) {
         int x = s[i] % 10000, y = s[i + 1] % 10000, z = s[i + 2] % 10000;
-        boxes.push_back({x, y, z, x + 1 + s[i + 3] % 399,
-                         y + 1 + s[i + 4] % 399, z + 1 + s[i + 5] % 399});
+        int x1 = x + 1 + s[i + 3] % 399;
+        int y1 = y + 1 + s[i + 4] % 399;
+        int z1 = z + 1 + s[i + 5] % 399;
+        for (int j = y / width * width; j < y1; j += width) {
+            for (int k = z / width * width; k < z1; k += width) {
+                cells[j / width * side + k / width].push_back({
+                    x, std::max(y, j), std::max(z, k),
+                    x1, std::min(y1, j + width), std::min(z1, k + width)});
+            }
+        }
     }
-    std::sort(boxes.begin(), boxes.end(), [](const Box& a, const Box& b) { return a.x < b.x; });
-    std::cout << volume(boxes) << '\n';
+    long long total = 0;
+    for (auto& cell : cells) {
+        std::sort(cell.begin(), cell.end(), [](const Box& a, const Box& b) { return a.x < b.x; });
+        total += volume(cell);
+    }
+    std::cout << total << '\n';
 }
