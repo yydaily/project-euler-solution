@@ -16,34 +16,33 @@ func power(x int64, e int) int64 {
 }
 
 func solve(n int) int64 {
-	m := (n + 1) / 2
-	fact, inv := make([]int64, m+1), make([]int64, m+1)
-	fact[0] = 1
-	for i := 1; i <= m; i++ {
-		fact[i] = fact[i-1] * int64(i) % mod
+	// a first-phase seats, r second-phase seats, k = a+1-r.
+	a := int64((n + 2) / 3)
+	r, k := int64(n)+1-2*a, 3*a-int64(n)
+	fact := int64(1)
+	for i := int64(2); i < a; i++ {
+		fact = fact * i % mod
 	}
-	inv[m] = power(fact[m], int(mod-2))
-	for i := m; i > 0; i-- {
-		inv[i-1] = inv[i] * int64(i) % mod
+	weight := fact * fact % mod * fact % mod * a % mod * power(2, int(r)) % mod
+	denominator := int64(4) // Initially 4*k!, with k <= 2.
+	if k == 2 {
+		denominator *= 2
 	}
-
-	var total int64
-	for edges := 0; edges <= 2; edges++ {
-		// d double gaps, a occupied seats after phase one: n = 2a - 1 + d + edges.
-		start := (n + 4 - edges) / 3
-		choices := power(2, n+1-edges-2*start)
-		if edges == 1 {
-			choices *= 2
+	var numerator int64
+	for {
+		layouts := (4*a*k + r*(r-1)) % mod
+		numerator = (numerator + weight*layouts) % mod
+		if r < 2 {
+			break
 		}
-		for a := start; 2*a <= n+1-edges; a++ {
-			d := n + 1 - edges - 2*a
-			layouts := fact[a-1] * inv[d] % mod * inv[a-1-d] % mod
-			orders := fact[a] * fact[d+edges] % mod * fact[a-1] % mod
-			total += layouts * orders % mod * choices % mod
-			choices = choices * ((mod + 1) / 4) % mod // d decreases by two.
-		}
+		// Rescale the entire partial sum to the next common denominator.
+		growth := 4 * (k + 1) * (k + 2) % mod * (k + 3) % mod
+		denominator = denominator * growth % mod
+		numerator = numerator * growth % mod
+		weight = weight * a % mod * a % mod * (a + 1) % mod
+		a, r, k = a+1, r-2, k+3
 	}
-	return total % mod
+	return numerator * power(denominator, int(mod-2)) % mod
 }
 
 func main() { fmt.Println(solve(1000000)) }
