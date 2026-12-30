@@ -1,3 +1,5 @@
+import java.math.BigInteger;
+
 class Solver {
     static int solve(int n) {
         int[] a = new int[n];
@@ -15,23 +17,23 @@ class Solver {
             if (p == n && c == n) break;
         }
 
-        // LCS lengths use two rows. Keep only the chosen direction per cell.
-        boolean[] takeA = new boolean[n*n];
-        int[] below = new int[n+1];
-        int[] row = new int[n+1];
+        // Bit k represents column n-1-k. Store the horizontal differences of LCS.
+        BigInteger[] same = new BigInteger[10], greater = new BigInteger[10];
+        for (int d = 1; d <= 9; d++) same[d] = BigInteger.ZERO;
+        for (int k = 0; k < n; k++) {
+            int d = b[n-1-k];
+            same[d] = same[d].setBit(k);
+        }
+        greater[9] = BigInteger.ZERO;
+        for (int d = 8; d >= 1; d--) greater[d] = greater[d+1].or(same[d+1]);
+
+        BigInteger row = BigInteger.ZERO;
+        BigInteger[] takeA = new BigInteger[n];
         for (int i = n-1; i >= 0; i--) {
-            for (int j = n-1; j >= 0; j--) {
-                if (a[i] == b[j]) row[j] = below[j+1]+1;
-                else {
-                    boolean first = below[j] > row[j+1] ||
-                        (below[j] == row[j+1] && a[i] < b[j]);
-                    takeA[i*n+j] = first;
-                    row[j] = first ? below[j] : row[j+1];
-                }
-            }
-            int[] temp = below;
-            below = row;
-            row = temp;
+            BigInteger match = same[a[i]];
+            BigInteger diff = row.subtract(match.andNot(row));
+            row = row.or(match).and(diff);
+            takeA[i] = row.or(greater[a[i]].andNot(diff));
         }
 
         long value = 0;
@@ -41,7 +43,7 @@ class Solver {
             if (i < n && j < n && a[i] == b[j]) {
                 digit = a[i++];
                 j++;
-            } else if (j == n || (i < n && takeA[i*n+j])) digit = a[i++];
+            } else if (j == n || (i < n && takeA[i].testBit(n-1-j))) digit = a[i++];
             else digit = b[j++];
             value = (10*value+digit)%1000000007;
         }

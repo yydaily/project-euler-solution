@@ -21,17 +21,20 @@ def roots(n):
 
 def solve(n, mod=MOD):
     a, b = roots(n)
-    # LCS of suffixes. Only the choice of next digit is kept for each cell.
-    take_a = np.empty((n, n), dtype=bool)
-    below = np.zeros(n+1, dtype=np.int32)
+    # Bit k represents column n-1-k. Store the horizontal differences of LCS.
+    same, greater = [0]*10, [0]*10
+    for k, digit in enumerate(reversed(b)):
+        same[digit] |= 1 << k
+    for d in range(8, 0, -1):
+        greater[d] = greater[d+1] | same[d+1]
+
+    row = 0
+    take_a = [0]*n
     for i in range(n-1, -1, -1):
-        same = a[i] == b
-        row = below.copy()
-        row[:-1] = np.maximum(below[:-1], below[1:]+same)
-        np.maximum.accumulate(row[::-1], out=row[::-1])
-        take_a[i] = ((below[:-1] > row[1:]) |
-                     ((below[:-1] == row[1:]) & (a[i] < b)))
-        below = row
+        match = same[a[i]]
+        diff = row - (match & ~row)
+        row = (row | match) & diff
+        take_a[i] = row | (greater[a[i]] & ~diff)
 
     value = i = j = 0
     while i < n or j < n:
@@ -39,7 +42,7 @@ def solve(n, mod=MOD):
             digit = a[i]
             i += 1
             j += 1
-        elif j == n or (i < n and take_a[i, j]):
+        elif j == n or (i < n and (take_a[i] >> (n-1-j)) & 1):
             digit = a[i]
             i += 1
         else:
