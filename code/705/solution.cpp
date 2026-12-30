@@ -1,12 +1,15 @@
+#include <algorithm>
+#include <cmath>
 #include <iostream>
 #include <vector>
 
 long long solve(int n) {
     const long long mod = 1000000007, inverse144 = 506944448;
-    std::vector<bool> composite(n);
-    for (int p = 2; p*p < n; ++p)
-        if (!composite[p])
-            for (int j = p*p; j < n; j += p) composite[j] = true;
+    int root = (int)std::sqrt(n);
+    std::vector<bool> small(root+1);
+    for (int p = 2; p*p <= root; ++p)
+        if (!small[p])
+            for (int j = p*p; j <= root; j += p) small[j] = true;
 
     // A pair weight is 144 times the probability of an inversion.
     int choices[10]{}, weight[10][10]{};
@@ -20,16 +23,34 @@ long long solve(int n) {
                     if (a%u == 0 && b%v == 0)
                         weight[a][b] += 144/(choices[a]*choices[b]);
 
+    int size = std::max(65536, root);
+    std::vector<char> composite(size);
     long long right[10]{};
-    long long ways = 1, scaled = 0;
-    for (int p = n-1; p >= 2; --p) {
-        if (composite[p]) continue;
-        for (int x = p; x > 0; x /= 10) {
-            int d = x%10;
-            if (d == 0) continue;
-            for (int b = 1; b <= 9; ++b) scaled += weight[d][b]*right[b];
-            ++right[d];
-            ways = ways*choices[d] % mod;
+    long long scaled = 0;
+    for (int high = n; high > 2; high -= size) {
+        int low = std::max(2, high-size), length = high-low;
+        std::fill(composite.begin(), composite.begin()+length, false);
+        for (int p = 2; p*p < high; ++p) {
+            if (small[p]) continue;
+            int start = std::max(p*p-low, (p-low%p)%p);
+            for (int j = start; j < length; j += p) composite[j] = true;
+        }
+        for (int k = length-1; k >= 0; --k) {
+            if (composite[k]) continue;
+            for (int x = low+k; x > 0; x /= 10) {
+                int d = x%10;
+                if (d == 0) continue;
+                for (int b = 1; b <= 9; ++b) scaled += weight[d][b]*right[b];
+                ++right[d];
+            }
+        }
+    }
+    long long ways = 1;
+    for (int d = 1; d <= 9; ++d) {
+        long long value = choices[d];
+        for (long long count = right[d]; count > 0; count /= 2) {
+            if (count%2 == 1) ways = ways*value%mod;
+            value = value*value%mod;
         }
     }
     return scaled%mod*ways%mod*inverse144%mod;
