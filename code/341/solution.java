@@ -9,15 +9,23 @@ class Solver {
             if (v == g.size()) {
                 g.add(1 + g.get(v - g.get(g.get(v - 1))));
             }
-            for (int r = 0; r < g.get(v); ++r, ++i) {
-                long end = position + i * v;
-                while (n < limit && n * n * n <= end) {
-                    answer += last + (n * n * n - position + i - 1) / i;
-                    ++n;
+            long length = g.get(v);
+            long end = position + v * length * (2*i + length - 1) / 2;
+            while (n < limit && n * n * n <= end) {
+                long offset = n * n * n - position - 1;
+                // Assuming all groups have size i*v overshoots by at most one group.
+                long skip = offset / (i * v);
+                long used = v * skip * (2*i + skip - 1) / 2;
+                if (used > offset) {
+                    --skip;
+                    used -= v * (i + skip);
                 }
-                position = end;
-                last += v;
+                answer += last + skip * v + 1 + (offset - used) / (i + skip);
+                ++n;
             }
+            position = end;
+            last += v * length;
+            i += length;
         }
         return answer;
     }

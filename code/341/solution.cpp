@@ -12,15 +12,23 @@ i64 solve(int limit) {
         if (v == (int) g.size()) {
             g.push_back(1 + g[v - g[g[v - 1]]]);
         }
-        for (int r = 0; r < g[v]; ++r, ++i) {
-            i64 end = position + i * v;
-            while (n < limit && n * n * n <= end) {
-                answer += last + (n * n * n - position + i - 1) / i;
-                ++n;
+        i64 length = g[v];
+        i64 end = position + v * length * (2*i + length - 1) / 2;
+        while (n < limit && n * n * n <= end) {
+            i64 offset = n * n * n - position - 1;
+            // Assuming all groups have size i*v overshoots by at most one group.
+            i64 skip = offset / (i * v);
+            i64 used = v * skip * (2*i + skip - 1) / 2;
+            if (used > offset) {
+                --skip;
+                used -= v * (i + skip);
             }
-            position = end;
-            last += v;
+            answer += last + skip * v + 1 + (offset - used) / (i + skip);
+            ++n;
         }
+        position = end;
+        last += v * length;
+        i += length;
     }
     return answer;
 }
