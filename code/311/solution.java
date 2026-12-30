@@ -37,16 +37,19 @@ class Solver {
         long cap = limit / 4;
         int root = (int) Math.sqrt(cap);
         int bound = Math.max(root, (int) (cap / 25));
-        boolean[] composite = new boolean[bound / 2 + 1];
-        for (int p = 3; p * p <= bound; p += 2) {
-            if (composite[p / 2]) continue;
-            for (int j = p * p; j <= bound; j += 2 * p) composite[j / 2] = true;
+        // Keep only 4*i+1 in the large sieve. Every odd p has p*p == 1 mod 4.
+        int small = (int) Math.sqrt(bound);
+        boolean[] marked = new boolean[small + 1], composite = new boolean[bound / 4 + 1];
+        for (int p = 3; p <= small; p += 2) {
+            if (marked[p]) continue;
+            for (int j = p * p; j <= small; j += 2 * p) marked[j] = true;
+            for (int i = p * p / 4; i <= bound / 4; i += p) composite[i] = true;
         }
         boolean[] excluded = new boolean[root + 1];
         primes = new int[1024];
         size = 0;
         for (int p = 5; p <= bound; p += 4) {
-            if (composite[p / 2]) continue;
+            if (composite[p / 4]) continue;
             if (size == primes.length) primes = Arrays.copyOf(primes, 2 * size);
             primes[size++] = p;
             for (int j = p; j <= root; j += p) excluded[j] = true;

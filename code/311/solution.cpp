@@ -36,15 +36,18 @@ i64 solve(i64 limit) {
     i64 cap = limit / 4;
     int root = (int) sqrt(cap);
     int bound = max(root, (int) (cap / 25));
-    vector<bool> composite(bound / 2 + 1);
-    for (int p = 3; p * p <= bound; p += 2) {
-        if (composite[p / 2]) continue;
-        for (int j = p * p; j <= bound; j += 2 * p) composite[j / 2] = true;
+    // Keep only 4*i+1 in the large sieve. Every odd p has p*p == 1 mod 4.
+    int small = (int) sqrt(bound);
+    vector<bool> marked(small + 1), composite(bound / 4 + 1);
+    for (int p = 3; p <= small; p += 2) {
+        if (marked[p]) continue;
+        for (int j = p * p; j <= small; j += 2 * p) marked[j] = true;
+        for (int i = p * p / 4; i <= bound / 4; i += p) composite[i] = true;
     }
     vector<bool> excluded(root + 1);
     primes.clear();
     for (int p = 5; p <= bound; p += 4) {
-        if (composite[p / 2]) continue;
+        if (composite[p / 4]) continue;
         primes.push_back(p);
         for (int j = p; j <= root; j += p) excluded[j] = true;
     }

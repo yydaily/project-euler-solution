@@ -38,19 +38,24 @@ func solve(limit int64) int64 {
 	if bound < root {
 		bound = root
 	}
-	composite := make([]bool, bound/2+1)
-	for p := 3; p*p <= bound; p += 2 {
-		if composite[p/2] {
+	// Keep only 4*i+1 in the large sieve. Every odd p has p*p == 1 mod 4.
+	small := int(math.Sqrt(float64(bound)))
+	marked, composite := make([]bool, small+1), make([]bool, bound/4+1)
+	for p := 3; p <= small; p += 2 {
+		if marked[p] {
 			continue
 		}
-		for j := p * p; j <= bound; j += 2 * p {
-			composite[j/2] = true
+		for j := p * p; j <= small; j += 2 * p {
+			marked[j] = true
+		}
+		for i := p * p / 4; i <= bound/4; i += p {
+			composite[i] = true
 		}
 	}
 	var primes []int
 	excluded := make([]bool, root+1)
 	for p := 5; p <= bound; p += 4 {
-		if composite[p/2] {
+		if composite[p/4] {
 			continue
 		}
 		primes = append(primes, p)
