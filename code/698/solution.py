@@ -1,5 +1,3 @@
-from functools import lru_cache
-
 MOD = 123_123_123
 
 
@@ -11,31 +9,38 @@ def valid(n):
 
 
 def solve(rank):
+    allowed = [True]
+    choose = [[1]]
+    used = [0, 0, 0]
+
+    def count():
+        a, b, c = used
+        n = length-a-b-c
+        total = 0
+        for i in range(n+1):
+            if not allowed[a+i]:
+                continue
+            for j in range(n-i+1):
+                if allowed[b+j] and allowed[c+n-i-j]:
+                    total += choose[n][i]*choose[n-i][j]
+        return total
+
     length = 0
-    cap = rank
-    allowed = [True]  # zero occurrences are always allowed
-
-    @lru_cache(None)
-    def count(a, b, c):
-        if a+b+c == length:
-            return int(allowed[a] and allowed[b] and allowed[c])
-        return min(cap, count(a+1, b, c)+count(a, b+1, c)+count(a, b, c+1))
-
     while True:
         length += 1
         allowed.append(valid(length))
-        count.cache_clear()
-        size = count(0, 0, 0)
+        prev = choose[-1]
+        choose.append([1]+[prev[i-1]+prev[i] for i in range(1, length)]+[1])
+        size = count()
         if rank <= size:
             break
         rank -= size
 
-    used = [0]*3
     ans = 0
     for _ in range(length):
         for digit in range(3):
             used[digit] += 1
-            size = count(*used)
+            size = count()
             if rank <= size:
                 ans = (10*ans+digit+1) % MOD
                 break

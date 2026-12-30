@@ -1,6 +1,5 @@
 #include <iostream>
 #include <vector>
-#include <algorithm>
 
 const int MOD = 123123123;
 
@@ -18,36 +17,45 @@ bool valid(int n) {
 }
 
 long long solve(long long rank) {
+    std::vector<bool> allowed{true};
+    std::vector<std::vector<long long>> choose{{1}};
+    int used[3]{};
     for (int length = 1; ; ++length) {
-        int w = length+1;
-        std::vector<bool> allowed(w);
-        for (int i = 0; i <= length; ++i) allowed[i] = valid(i);
-        std::vector<long long> dp(w*w*w);
-        for (int a = length; a >= 0; --a)
-            for (int b = length-a; b >= 0; --b)
-                for (int c = length-a-b; c >= 0; --c) {
-                    int i = (a*w+b)*w+c;
-                    if (a+b+c == length)
-                        dp[i] = allowed[a] && allowed[b] && allowed[c] ? 1 : 0;
-                    else
-                        dp[i] = std::min(rank, dp[i+w*w]+dp[i+w]+dp[i+1]);
+        allowed.push_back(valid(length));
+        choose.emplace_back(length+1, 1);
+        for (int i = 1; i < length; ++i)
+            choose[length][i] = choose[length-1][i-1] + choose[length-1][i];
+
+        auto count = [&]() {
+            int n = length-used[0]-used[1]-used[2];
+            long long total = 0;
+            for (int i = 0; i <= n; ++i) {
+                if (!allowed[used[0]+i]) continue;
+                for (int j = 0; j <= n-i; ++j) {
+                    if (!allowed[used[1]+j] || !allowed[used[2]+n-i-j]) continue;
+                    long long a = choose[n][i], b = choose[n-i][j];
+                    if (a > (rank-total-1)/b) return rank;
+                    total += a*b;
                 }
-        if (rank > dp[0]) {
-            rank -= dp[0];
+            }
+            return total;
+        };
+        long long size = count();
+        if (rank > size) {
+            rank -= size;
             continue;
         }
-        int step[] = {w*w, w, 1};
-        int prefix = 0;
         long long ans = 0;
-        for (int i = 0; i < length; ++i) {
+        for (int pos = 0; pos < length; ++pos) {
             for (int d = 0; d < 3; ++d) {
-                long long size = dp[prefix+step[d]];
+                ++used[d];
+                size = count();
                 if (rank <= size) {
-                    prefix += step[d];
                     ans = (10*ans+d+1)%MOD;
                     break;
                 }
                 rank -= size;
+                --used[d];
             }
         }
         return ans;
