@@ -19,14 +19,17 @@ def divisors(n, primes):
 
 
 def solve(limit):
+    if limit < 5:
+        return 0
     budget = limit + 1
+    # AM-GM on b/2, b/2, c gives b+c >= 3*t.
     primes = []
-    for p in range(2, isqrt(budget // 3) + 1):
+    for p in range(2, isqrt(budget // 6) + 1):
         if all(p % q for q in range(2, isqrt(p) + 1)):
             primes.append(p)
 
     count = 0
-    for d in range(1, isqrt((8 * (budget // 3) - 3) // 5) + 1, 2):
+    for d in range(1, isqrt((8 * (budget // 6) - 3) // 5) + 1, 2):
         square = d * d
         # Write b/t = d/e in lowest terms, t = e*h.
         if d < 101:
@@ -39,7 +42,7 @@ def solve(limit):
                     count += (high + square - first) // square
         else:
             # q = (8*t - 3)/d^2 is 5 modulo 8.
-            for q in range(5, (8 * (budget // 3) - 3) // square + 1, 8):
+            for q in range(5, (8 * (budget // 6) - 3) // square + 1, 8):
                 t = (q * square + 3) // 8
                 for e in divisors(t, primes):
                     if gcd(e, d) == 1 and 3 * t + t // e * d + q * e * e <= budget:
