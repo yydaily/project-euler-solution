@@ -4,8 +4,10 @@ from numba import njit
 
 @njit
 def solve(n):
-    length, link, occ, zero, one = np.zeros((5, 2*n+1), np.int32)
-    last = size = 1
+    if n == 0:
+        return 0
+    length, link, zero, one = np.zeros((4, 2*n+1), np.int32)
+    last, size = 1, n+1
     rem = 0
     parity = np.zeros(n, np.int8)
     for i in range(n):
@@ -17,10 +19,8 @@ def solve(n):
             bit ^= 1
         edge = one if bit else zero
         p = last
-        size += 1
-        cur = size
+        cur = i+2
         length[cur] = length[last]+1
-        occ[cur] = 1
         while p and not edge[p]:
             edge[p] = cur
             p = link[p]
@@ -42,27 +42,26 @@ def solve(n):
                 link[q] = link[cur] = clone
         last = cur
 
-    # Reuse the transitions for child counts and a leaf queue.
-    zero.fill(0)
-    best = np.zeros(n+1, np.int32)
+    # Prefix states are 2..n+1. All subsequent states are clones.
+    degree, occ = zero, one
+    degree.fill(0)
+    occ[1] = 0
     for i in range(2, size+1):
-        zero[link[i]] += 1
-    tail = 0
+        degree[link[i]] += 1
+        occ[i] = 1 if i <= n+1 else 0
     for i in range(2, size+1):
-        if not zero[i]:
-            one[tail] = i
-            tail += 1
-    head = 0
-    while head < tail:
-        v = one[head]
-        head += 1
-        p = link[v]
+        v = i
+        while v != 1 and degree[v] == 0:
+            degree[v] = -1
+            p = link[v]
+            occ[p] += occ[v]
+            degree[p] -= 1
+            v = p
+
+    best = degree[:n+1]
+    best.fill(0)
+    for v in range(2, size+1):
         best[occ[v]] = max(best[occ[v]], length[v])
-        occ[p] += occ[v]
-        zero[p] -= 1
-        if not zero[p] and p != 1:
-            one[tail] = p
-            tail += 1
     ans = longest = 0
     for i in range(n, 0, -1):
         longest = max(longest, best[i])

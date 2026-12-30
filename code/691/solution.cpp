@@ -3,9 +3,10 @@
 #include <algorithm>
 
 long long solve(int n) {
+    if (n == 0) return 0;
     int cap = 2*n+1;
-    std::vector<int> len(cap), link(cap), occ(cap), zero(cap), one(cap);
-    int last = 1, size = 1;
+    std::vector<int> len(cap), link(cap), zero(cap), one(cap);
+    int last = 1, size = n+1;
     long long rem = 0;
     for (int i = 0; i < n; ++i) {
         rem += 9227465;
@@ -15,9 +16,8 @@ long long solve(int n) {
             bit ^= 1;
         }
         auto &next = bit == 0 ? zero : one;
-        int p = last, cur = ++size;
+        int p = last, cur = i+2;
         len[cur] = len[last]+1;
-        occ[cur] = 1;
         while (p != 0 && next[p] == 0) {
             next[p] = cur;
             p = link[p];
@@ -41,19 +41,29 @@ long long solve(int n) {
         }
         last = cur;
     }
-    // Reuse the transitions for child counts and a leaf queue.
-    std::fill(zero.begin(), zero.end(), 0);
-    std::vector<int> best(n+1);
-    for (int i = 2; i <= size; ++i) ++zero[link[i]];
-    int tail = 0;
-    for (int i = 2; i <= size; ++i)
-        if (zero[i] == 0) one[tail++] = i;
-    for (int i = 0; i < tail; ++i) {
-        int v = one[i], p = link[v];
-        best[occ[v]] = std::max(best[occ[v]], len[v]);
-        occ[p] += occ[v];
-        if (--zero[p] == 0 && p != 1) one[tail++] = p;
+    // Prefix states are 2..n+1. All subsequent states are clones.
+    auto& degree = zero;
+    auto& occ = one;
+    std::fill(degree.begin(), degree.end(), 0);
+    occ[1] = 0;
+    for (int i = 2; i <= size; ++i) {
+        ++degree[link[i]];
+        occ[i] = i <= n+1;
     }
+    for (int i = 2; i <= size; ++i) {
+        int v = i;
+        while (v != 1 && degree[v] == 0) {
+            degree[v] = -1;
+            int p = link[v];
+            occ[p] += occ[v];
+            --degree[p];
+            v = p;
+        }
+    }
+    auto& best = degree;
+    std::fill_n(best.begin(), n+1, 0);
+    for (int v = 2; v <= size; ++v)
+        best[occ[v]] = std::max(best[occ[v]], len[v]);
     long long ans = 0;
     int longest = 0;
     for (int i = n; i > 0; --i) {
