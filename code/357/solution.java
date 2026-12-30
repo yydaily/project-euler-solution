@@ -12,6 +12,8 @@ class Solver {
             if (rest % p == 0 || composite[(p + n / p) / 2]) return false;
             int size = divisors.size();
             for (int i = 0; i < size; ++i) divisors.add(divisors.get(i) * p);
+            // The odd sieve can recognize the last prime factor immediately.
+            if (!composite[rest / 2]) break;
         }
         if (rest > 1) {
             int size = divisors.size();
@@ -36,7 +38,8 @@ class Solver {
         long total = 1;
         for (int m = 1; m <= limit / 2; m += 2) {
             if (composite[m] || composite[m / 2 + 1]) continue;
-            if (valid(2 * m, composite, small)) total += 2 * m;
+            // For prime m, divisors 1 and 2 cover both factor pairs.
+            if (m == 1 || !composite[m / 2] || valid(2 * m, composite, small)) total += 2 * m;
         }
         return total;
     }
