@@ -7,6 +7,21 @@ import (
 )
 
 func longest(n int) int {
+	if n == 1 {
+		return 1
+	}
+	m := n
+	for m%3 == 0 {
+		m /= 3
+	}
+	if m == 1 {
+		// For powers of three the whole horizontal cycle is optimal.
+		length := 1
+		for x := 2; x != 1; x = 2 * x % n {
+			length++
+		}
+		return length
+	}
 	prefix := 0
 	for p := 2; p <= 3; p++ {
 		e := 0
@@ -15,7 +30,7 @@ func longest(n int) int {
 		}
 		prefix = max(prefix, e)
 	}
-	keys := make([]int64, 0, 2*n+1)
+	keys := make([]int64, 0, n+prefix)
 	x, y := 1%n, 1%n
 	for len(keys) < cap(keys) {
 		key := int64(x)*int64(n) + int64(y)

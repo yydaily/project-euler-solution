@@ -15,7 +15,7 @@ def stations(n):
         prefix = max(prefix, e)
     start = (pow(2, prefix, n), pow(3, prefix, n))
     x, y = start
-    keys = np.empty(2*n + 1, dtype=np.int64)
+    keys = np.empty(n + prefix, dtype=np.int64)
     for i in range(prefix, len(keys)):
         keys[i] = x*n + y
         x, y = 2*x % n, 3*y % n
@@ -27,6 +27,18 @@ def stations(n):
 
 
 def longest(n):
+    if n == 1:
+        return 1
+    m = n
+    while m % 3 == 0:
+        m //= 3
+    if m == 1:
+        # For powers of three the whole horizontal cycle is optimal.
+        length, x = 1, 2
+        while x != 1:
+            x = 2*x % n
+            length += 1
+        return length
     keys = stations(n)
     keys.sort()
     tails = []
