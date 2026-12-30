@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <iomanip>
 
-const unsigned long long BLOCK = 1L << 24, MASK = BLOCK*BLOCK - 1;
+const unsigned long long BLOCK = 1ULL << 17, MASK = (1ULL << 48) - 1;
 
 unsigned long long digits(unsigned long long n) {
     unsigned long long twos = 0, blocks = 0;
@@ -16,16 +16,18 @@ unsigned long long digits(unsigned long long n) {
     }
     std::sort(queries.begin(), queries.end(), [](unsigned long long a, unsigned long long b) { return a%BLOCK < b%BLOCK; });
 
-    unsigned long long product = 1, derivative = 0, odd = 1;
+    unsigned long long product = 1, linear = 0, quadratic = 0, odd = 1;
     unsigned long long result = 1L << (twos%4);
     for (unsigned long long x : queries) {
         unsigned long long r = x%BLOCK, q = x/BLOCK;
         while (odd <= r) {
-            derivative = (derivative*odd + product)%BLOCK;
+            // Low three coefficients of the product of (odd + q*BLOCK).
+            quadratic = (quadratic*odd + linear*BLOCK) & MASK;
+            linear = (linear*odd + product*BLOCK) & MASK;
             product = product*odd & MASK;
             odd += 2;
         }
-        result = result*(product + (q*derivative%BLOCK)*BLOCK) & MASK;
+        result = result*(product + q*(linear + q*quadratic)) & MASK;
     }
     for (; odd < BLOCK; odd += 2) product = product*odd & MASK;
     while (blocks > 0) {
