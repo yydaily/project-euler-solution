@@ -23,7 +23,12 @@ def solve(n, k):
         block = f.reshape(-1, 2 * step)
         block[:, step:] += block[:, :step]
         step *= 2
-    powers = np.array([pow(i, k, MOD) for i in range(int(f.max()) + 1)])
+    # Compute powers only for distinct counts present after the transform.
+    used = np.zeros(int(f[-1]) + 1, dtype=bool)
+    used[f] = True
+    counts = np.flatnonzero(used)
+    powers = np.empty(len(used), dtype=np.int64)
+    powers[counts] = [pow(int(i), k, MOD) for i in counts]
     f = powers[f]
     step = 1
     while step < size:

@@ -32,29 +32,30 @@ func solve(n, k int) int64 {
 	}
 	f[1]++ // 2 and 3 both map to 1
 	for bit := 1; bit < size; bit *= 2 {
-		for i := range f {
-			if i&bit != 0 {
+		for base := bit; base < size; base += 2 * bit {
+			for i := base; i < base+bit; i++ {
 				f[i] += f[i-bit]
 			}
 		}
 	}
+	// Every positive count is below the prime modulus, so its power is nonzero.
 	powers := make([]int64, f[size-1]+1)
-	for i := 1; i < len(powers); i++ {
-		x, y := int64(i), int64(1)
-		for e := k; e > 0; e >>= 1 {
-			if e&1 != 0 {
-				y = y * x % mod
-			}
-			x = x * x % mod
-		}
-		powers[i] = y
-	}
 	for i, v := range f {
+		if v > 0 && powers[v] == 0 {
+			x, y := v, int64(1)
+			for e := k; e > 0; e >>= 1 {
+				if e&1 != 0 {
+					y = y * x % mod
+				}
+				x = x * x % mod
+			}
+			powers[v] = y
+		}
 		f[i] = powers[v]
 	}
 	for bit := 1; bit < size; bit *= 2 {
-		for i := range f {
-			if i&bit != 0 {
+		for base := bit; base < size; base += 2 * bit {
+			for i := base; i < base+bit; i++ {
 				f[i] -= f[i-bit]
 				if f[i] < 0 {
 					f[i] += mod
