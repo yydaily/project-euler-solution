@@ -2,14 +2,28 @@ from math import isqrt
 
 
 def primes(limit):
-    sieve = bytearray(b'\x01') * (limit + 1)
-    for i in range(2, isqrt(limit) + 1):
-        if sieve[i]:
-            sieve[i*i::i] = bytes((limit - i*i) // i + 1)
-    p = sieve.find(1, 2)
-    while p >= 0:
-        yield p
-        p = sieve.find(1, p + 1)
+    if limit < 2:
+        return
+    yield 2
+    root = isqrt(limit)
+    small = [p for p in primes(root) if p != 2]
+    block = max(1 << 17, root)
+    for low in range(3, limit + 1, 2 * block):
+        size = min(block, (limit - low) // 2 + 1)
+        sieve = bytearray(b'\x01') * size
+        for p in small:
+            if p*p >= low + 2*size:
+                break
+            first = max(p*p, (low + p - 1) // p * p)
+            if first % 2 == 0:
+                first += p
+            i = (first - low) // 2
+            if i < size:
+                sieve[i::p] = bytes((size - 1 - i) // p + 1)
+        i = sieve.find(1)
+        while i >= 0:
+            yield low + 2*i
+            i = sieve.find(1, i + 1)
 
 
 def solve(n):
