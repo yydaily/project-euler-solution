@@ -40,15 +40,40 @@ long long visit(const std::string& board, long long checksum, const Distances& d
 }
 
 int main() {
-    Distances distance{{target, 0}};
-    std::queue<std::string> queue;
-    queue.push(target);
-    while (!distance.count(start)) {
-        auto board = queue.front();
-        queue.pop();
-        int depth = distance.at(board) + 1;
-        for (const auto& move : moves(board)) {
-            if (distance.emplace(move.first, depth).second) queue.push(move.first);
+    Distances distances[2] = {{{start, 0}}, {{target, 0}}};
+    std::vector<std::string> layers[2] = {{start}, {target}};
+    std::queue<std::string> meeting;
+    if (start == target) meeting.push(start);
+    while (meeting.empty()) {
+        int side = layers[0].size() <= layers[1].size() ? 0 : 1;
+        auto& current = distances[side];
+        const auto& other = distances[1 - side];
+        std::vector<std::string> following;
+        // Finish the whole layer so all shortest-path intersections survive.
+        for (const auto& board : layers[side]) {
+            int depth = current.at(board) + 1;
+            for (const auto& [next, letter] : moves(board)) {
+                if (!current.emplace(next, depth).second) continue;
+                following.push_back(next);
+                if (other.count(next)) meeting.push(next);
+            }
+        }
+        layers[side].swap(following);
+    }
+
+    // Extend distances to the target along all shortest prefixes.
+    const auto& forward = distances[0];
+    auto& distance = distances[1];
+    while (!meeting.empty()) {
+        auto board = meeting.front();
+        meeting.pop();
+        int depth = forward.at(board) - 1;
+        for (const auto& [next, letter] : moves(board)) {
+            auto it = forward.find(next);
+            if (it != forward.end() && it->second == depth &&
+                distance.emplace(next, distance.at(board) + 1).second) {
+                meeting.push(next);
+            }
         }
     }
     std::cout << visit(start, 0, distance) << '\n';

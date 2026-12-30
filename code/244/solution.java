@@ -41,15 +41,39 @@ class Solver {
     }
 
     public static void main(String[] args) {
-        Map<String, Integer> distance = new HashMap<>();
-        ArrayDeque<String> queue = new ArrayDeque<>();
+        Map<String, Integer> forward = new HashMap<>(), distance = new HashMap<>();
+        forward.put(START, 0);
         distance.put(TARGET, 0);
-        queue.add(TARGET);
-        while (!distance.containsKey(START)) {
-            String board = queue.remove();
+        ArrayDeque<String> front = new ArrayDeque<>(), back = new ArrayDeque<>();
+        front.add(START);
+        back.add(TARGET);
+        ArrayDeque<String> meeting = new ArrayDeque<>();
+        if (START.equals(TARGET)) meeting.add(START);
+        while (meeting.isEmpty()) {
+            boolean fromStart = front.size() <= back.size();
+            ArrayDeque<String> layer = fromStart ? front : back;
+            Map<String, Integer> current = fromStart ? forward : distance;
+            Map<String, Integer> other = fromStart ? distance : forward;
+            // Finish the whole layer so all shortest-path intersections survive.
+            for (int size = layer.size(); size > 0; --size) {
+                String board = layer.remove();
+                int depth = current.get(board) + 1;
+                for (Move next : moves(board)) {
+                    if (current.putIfAbsent(next.board(), depth) != null) continue;
+                    layer.add(next.board());
+                    if (other.containsKey(next.board())) meeting.add(next.board());
+                }
+            }
+        }
+
+        // Extend distances to the target along all shortest prefixes.
+        while (!meeting.isEmpty()) {
+            String board = meeting.remove();
+            int depth = forward.get(board) - 1;
             for (Move next : moves(board)) {
-                if (distance.putIfAbsent(next.board(), distance.get(board) + 1) == null) {
-                    queue.add(next.board());
+                if (forward.getOrDefault(next.board(), -2) == depth
+                        && distance.putIfAbsent(next.board(), distance.get(board) + 1) == null) {
+                    meeting.add(next.board());
                 }
             }
         }
