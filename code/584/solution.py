@@ -25,22 +25,29 @@ def solve(days, gap, group):
             count += 1
 
     cap = days*(group-1)//(gap+1)
-    weight = np.ones((group, cap+1))
+    weight = np.ones((group, cap))
     for t in range(1, group):
-        for k in range(cap+1-t):
+        for k in range(cap-t):
             weight[t, k] = weight[t-1, k]*(k+t)/(t*days)
 
-    current = np.zeros((states, cap+1))
+    current = np.zeros((states, cap))
     nxt = np.zeros_like(current)
-    total = 0.0
-    for start in range(states):
+    # Fix the first person's birthday on day one. Count only the others.
+    total = 1.0
+    for s in range(size):
+        if used[s] >= group-1:
+            continue
+        start = index[s]
         current.fill(0)
-        current[start, 0] = 1
-        for day in range(days):
+        for t in range(1, min(group-used[s], cap+1)):
+            j = index[(s*group+t) % size]
+            current[j, t-1] = weight[t-1, 0]
+        for day in range(1, days):
+            limit = min(cap, (day//(gap+1)+1)*(group-1))
             nxt.fill(0)
             for e in range(count):
                 i, j, t = edges[e]
-                for k in range(cap+1-t):
+                for k in range(limit-t):
                     nxt[j, k+t] += current[i, k]*weight[t, k]
             current, nxt = nxt, current
         total += current[start].sum()
