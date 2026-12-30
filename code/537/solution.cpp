@@ -47,8 +47,8 @@ void transform(std::vector<long long>& a, bool inverse) {
 
 long long solve(int n, int k) {
     int size = 1;
-    while (size <= 2*n) size *= 2;
-    std::vector<long long> base(size), a(size);
+    while (size <= 3*n) size *= 2;
+    std::vector<long long> base(size);
     std::vector<bool> composite(300000);
     int last = 1, count = 0;
     for (int p = 2; p < 300000 && count <= n; ++p) {
@@ -59,19 +59,20 @@ long long solve(int n, int k) {
             for (int j = p*p; j < 300000; j += p) composite[j] = true;
     }
     if (count <= n) throw std::logic_error("sieve too short");
+    if (k == 0) return n == 0 ? 1 : 0;
+    auto a = base;
     transform(base, false);
-    a[0] = 1;
-    // Consume one exponent bit at a time and truncate after each product.
+    // The leading bit is already in a. One transform pair covers a^2 or a^2*base.
     int bit = 1;
     while (bit <= k/2) bit *= 2;
-    for (; bit > 0; bit >>= 1) {
-        for (int pass = 0; pass <= ((k&bit) != 0 ? 1 : 0); ++pass) {
-            transform(a, false);
-            for (int i = 0; i < size; ++i)
-                a[i] = a[i]*(pass == 0 ? a[i] : base[i])%MOD;
-            transform(a, true);
-            for (int i = n+1; i < size; ++i) a[i] = 0;
+    for (bit >>= 1; bit > 0; bit >>= 1) {
+        transform(a, false);
+        for (int i = 0; i < size; ++i) {
+            a[i] = a[i]*a[i]%MOD;
+            if ((k&bit) != 0) a[i] = a[i]*base[i]%MOD;
         }
+        transform(a, true);
+        for (int i = n+1; i < size; ++i) a[i] = 0;
     }
     return a[n];
 }
