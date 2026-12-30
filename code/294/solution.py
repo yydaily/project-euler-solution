@@ -2,17 +2,19 @@ MOD = 10**9
 
 
 def join(left, right, shift):
-    result = [[0] * 23 for _ in range(24)]
-    for a, row in enumerate(left):
-        for x, count in enumerate(row):
-            if not count:
-                continue
-            base = x * shift % 23
-            for b in range(24 - a):
-                dest = result[a + b]
-                for y, ways in enumerate(right[b]):
-                    dest[(base + y) % 23] += count * ways
-    return [[v % MOD for v in row] for row in result]
+    # Each coefficient is below 552*MOD**2, so 72 bits prevent carries.
+    width = 72
+    mask = (1 << width) - 1
+    a = [sum(v << (width * (r * shift % 23)) for r, v in enumerate(row))
+         for row in left]
+    b = [sum(v << (width * r) for r, v in enumerate(row)) for row in right]
+    result = []
+    for s in range(24):
+        packed = sum(a[i] * b[s - i] for i in range(s + 1))
+        # Fold degrees 23..44 onto 0..21 to add residues modulo 23.
+        packed += packed >> (23 * width)
+        result.append([((packed >> (r * width)) & mask) % MOD for r in range(23)])
+    return result
 
 
 def solve(length):
