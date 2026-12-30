@@ -1,4 +1,4 @@
-from math import comb
+from math import comb, isqrt
 
 MOD = 10**9+7
 
@@ -6,6 +6,7 @@ MOD = 10**9+7
 def ways(length, deficit):
     if length == 0:
         return int(deficit == 0)
+    deficit = min(deficit, 9*length-deficit)
     return sum((-1)**i*comb(length, i)*comb(length+deficit-10*i-1, deficit-10*i)
                for i in range(deficit//10+1))
 
@@ -18,17 +19,27 @@ def select(target, rank):
         h += 9
     ans = pow(10, length, MOD)-1
     while h:
-        # Locate the first non-nine digit by counting prefixes of nines.
+        if h == 1:
+            ans -= pow(10, length-rank, MOD)
+            break
+        if h == 2:
+            # Count from the end to locate the group of the first non-nine.
+            after = length*(length+1)//2-rank
+            size = (isqrt(8*after+1)+1)//2
+            index = size*(size+1)//2-after
+            ans -= pow(10, size-1, MOD) + pow(10, size-index, MOD)
+            break
         total = ways(length, h)
-        lo, hi = 0, length
-        while lo+1 < hi:
-            mid = (lo+hi)//2
-            if total-ways(length-mid, h) < rank:
-                lo = mid
-            else:
-                hi = mid
-        length -= lo
-        rank -= total-ways(length, h)
+        if total-ways(length-1, h) < rank:
+            lo, hi = 1, length
+            while lo+1 < hi:
+                mid = (lo+hi)//2
+                if total-ways(length-mid, h) < rank:
+                    lo = mid
+                else:
+                    hi = mid
+            length -= lo
+            rank -= total-ways(length, h)
         length -= 1
         for d in range(min(9, h), 0, -1):
             count = ways(length, h-d)
