@@ -18,7 +18,7 @@ class Solver {
             }
         }
 
-        int width = days*(group-1)/(gap+1) + 1;
+        int width = days*(group-1)/(gap+1);
         double[][] weight = new double[group][width];
         for (int k = 0; k < width; ++k) {
             weight[0][k] = 1;
@@ -27,15 +27,22 @@ class Solver {
         }
 
         double[] current = new double[states*width], next = new double[states*width];
-        double total = 0;
-        for (int start = 0; start < states; ++start) {
+        // Fix the first person's birthday on day one. Count only the others.
+        double total = 1;
+        for (int s = 0; s < size; ++s) {
+            if (used[s] >= group-1) continue;
+            int start = index[s];
             java.util.Arrays.fill(current, 0);
-            current[start*width] = 1;
-            for (int day = 0; day < days; ++day) {
+            for (int t = 1; t+used[s] < group && t <= width; ++t) {
+                int j = index[(s*group+t)%size];
+                current[j*width+t-1] = weight[t-1][0];
+            }
+            for (int day = 1; day < days; ++day) {
+                int limit = Math.min(width, (day/(gap+1)+1)*(group-1));
                 java.util.Arrays.fill(next, 0);
                 for (int e = 0; e < edges; ++e) {
                     int i = from[e]*width, j = to[e]*width, t = add[e];
-                    for (int k = 0; k+t < width; ++k)
+                    for (int k = 0; k+t < limit; ++k)
                         next[j+k+t] += current[i+k]*weight[t][k];
                 }
                 double[] temp = current; current = next; next = temp;

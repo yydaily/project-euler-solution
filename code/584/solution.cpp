@@ -22,7 +22,7 @@ double solve(int days, int gap, int group) {
         }
     }
 
-    int width = days*(group-1)/(gap+1) + 1;
+    int width = days*(group-1)/(gap+1);
     std::vector<std::vector<double>> weight(group, std::vector<double>(width));
     for (int k = 0; k < width; ++k) {
         weight[0][k] = 1;
@@ -31,15 +31,22 @@ double solve(int days, int gap, int group) {
     }
 
     std::vector<double> current(states*width), next(states*width);
-    double total = 0;
-    for (int start = 0; start < states; ++start) {
+    // Fix the first person's birthday on day one. Count only the others.
+    double total = 1;
+    for (int s = 0; s < size; ++s) {
+        if (used[s] >= group-1) continue;
+        int start = index[s];
         std::fill(current.begin(), current.end(), 0);
-        current[start*width] = 1;
-        for (int day = 0; day < days; ++day) {
+        for (int t = 1; t+used[s] < group && t <= width; ++t) {
+            int j = index[(s*group+t)%size];
+            current[j*width+t-1] = weight[t-1][0];
+        }
+        for (int day = 1; day < days; ++day) {
+            int limit = std::min(width, (day/(gap+1)+1)*(group-1));
             std::fill(next.begin(), next.end(), 0);
             for (int e = 0; e < edges; ++e) {
                 int i = from[e]*width, j = to[e]*width, t = add[e];
-                for (int k = 0; k+t < width; ++k)
+                for (int k = 0; k+t < limit; ++k)
                     next[j+k+t] += current[i+k]*weight[t][k];
             }
             current.swap(next);
