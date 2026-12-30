@@ -1,7 +1,7 @@
 class Solver {
     // Bounds from the feasible exponent profiles.
     static final int LIMIT = 4000000, BASE_LIMIT = 100000;
-    static int[] split = new int[LIMIT+1], cost = new int[82];
+    static int[] split = new int[1024], cost = new int[82];
     static int size = 0;
 
     static boolean fits(long x, int p, int e) {
@@ -35,13 +35,17 @@ class Solver {
     }
 
     static long solve(long n, int r) {
-        boolean[] composite = new boolean[LIMIT+1], excluded = new boolean[317];
+        // Two is allowed in q and never belongs in split.
+        boolean[] composite = new boolean[LIMIT/2+1], excluded = new boolean[317];
         size = 0;
-        for (int p = 2; p <= LIMIT; ++p) {
-            if (composite[p]) continue;
+        for (int p = 3; p <= LIMIT; p += 2) {
+            if (composite[p/2]) continue;
             if (p <= LIMIT/p)
-                for (int j = p*p; j <= LIMIT; j += p) composite[j] = true;
-            if (p%5 == 1 || p%5 == 4) split[size++] = p;
+                for (int j = p*p; j <= LIMIT; j += 2*p) composite[j/2] = true;
+            if (p%5 == 1 || p%5 == 4) {
+                if (size == split.length) split = java.util.Arrays.copyOf(split, 2*size);
+                split[size++] = p;
+            }
             if (p%5 != 2 && p%5 != 3)
                 for (int j = p; j <= 316; j += p) excluded[j] = true;
         }

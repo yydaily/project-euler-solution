@@ -6,22 +6,29 @@ LIMIT = 4_000_000
 BASE_LIMIT = 100_000
 
 
-def primes_up_to(n):
-    sieve = bytearray([1]) * (n+1)
-    for p in range(2, isqrt(n)+1):
-        if sieve[p]:
-            sieve[p*p::p] = bytes((n-p*p)//p + 1)
-    return [p for p in range(2, n+1) if sieve[p]]
+def primes_up_to(n, *, stream=False):
+    # Odd integer 2*i+1 occupies slot i.
+    sieve = bytearray([1]) * ((n+1)//2)
+    for p in range(3, isqrt(n)+1, 2):
+        if sieve[p//2]:
+            sieve[p*p//2::p] = bytes((n-p*p)//(2*p)+1)
+    def primes():
+        if n >= 2:
+            yield 2
+        for p in range(3, n+1, 2):
+            if sieve[p//2]:
+                yield p
+
+    return primes() if stream else list(primes())
 
 
 def solve(n, r):
-    primes = primes_up_to(LIMIT)
-    split = [p for p in primes if p % 5 in (1, 4)]
+    split = []
     allowed = [True] * (isqrt(BASE_LIMIT)+1)
-    for p in primes:
-        if p >= len(allowed):
-            break
-        if p % 5 not in (2, 3):
+    for p in primes_up_to(LIMIT, stream=True):
+        if p % 5 in (1, 4):
+            split.append(p)
+        if p < len(allowed) and p % 5 not in (2, 3):
             for j in range(p, len(allowed), p):
                 allowed[j] = False
 

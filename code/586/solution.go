@@ -45,16 +45,17 @@ func search(x int64, i, t int) int64 {
 }
 
 func solve(n int64, r int) int64 {
-	composite := make([]bool, limit+1)
+	// Two is allowed in q and never belongs in split.
+	composite := make([]bool, limit/2+1)
 	var excluded [317]bool
 	split = nil
-	for p := 2; p <= limit; p++ {
-		if composite[p] {
+	for p := 3; p <= limit; p += 2 {
+		if composite[p/2] {
 			continue
 		}
 		if p <= limit/p {
-			for j := p * p; j <= limit; j += p {
-				composite[j] = true
+			for j := p * p; j <= limit; j += 2 * p {
+				composite[j/2] = true
 			}
 		}
 		if p%5 == 1 || p%5 == 4 {
