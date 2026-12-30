@@ -17,8 +17,13 @@ class Solver {
                 den *= i;
             }
             den <<= n;
-            while (num < 1000000*den) num *= 10;
-            return (int)(num/den);
+            int digits = 0;
+            while (digits < 1000000) {
+                num *= 10;
+                digits = 10*digits + (int)(num/den);
+                num %= den;
+            }
+            return digits;
         }
         // Remove the large integer part before converting to floating point.
         double part = n*301029995L % 1000000000 / 1e9 + n*6.639811952137389e-10;
