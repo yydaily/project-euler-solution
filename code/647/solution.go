@@ -1,31 +1,24 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"math"
+)
 
 func main() {
-	var limit int64 = 1000000000000
-	var total int64 = 0
-	var sides int64 = 3
-	for true {
-		var before int64 = total
-		var k int64 = 1
-		var factor int64 = max(int64(1), sides-4)
-		for true {
-			var root int64 = 2*(sides-2)*k + 1
-			if root > limit/root {
-				break
-			}
-			var other int64 = (sides-2)*k + 1
-			if 2*limit/factor/factor/k < other {
-				break
-			}
-			total += root*root + factor*factor*k*other/2
-			k += 1
-		}
-		if total == before {
+	const limit int64 = 1000000000000
+	var total int64
+	for d := int64(1); ; d += 2 {
+		c := d - 2
+		// B = c^2 * (A-1) / (8*d), so both bounds constrain the same square.
+		bound := min(limit, 1+8*d*limit/(c*c))
+		m := (int64(math.Sqrt(float64(bound))) - 1) / (2 * d)
+		if m == 0 {
 			break
 		}
-		sides += 2
+		sum := m * (m + 1) / 2
+		squares := m * (m + 1) * (2*m + 1) / 6
+		total += m + (d+2)*(d+2)*((d*squares+sum)/2)
 	}
 	fmt.Println(total)
 }

@@ -1,28 +1,16 @@
 class Solver {
     public static void main(String[] args) {
-        long limit = 1000000000000L;
-        long total = 0L;
-        long sides = 3L;
-        while (true) {
-            long before = total;
-            long k = 1L;
-            long factor = Math.max(1L, sides - 4);
-            while (true) {
-                long root = 2 * (sides - 2) * k + 1;
-                if (root > limit / root) {
-                    break;
-                }
-                long other = (sides - 2) * k + 1;
-                if (2 * limit / factor / factor / k < other) {
-                    break;
-                }
-                total += root * root + factor * factor * k * other / 2;
-                k += 1;
-            }
-            if (total == before) {
-                break;
-            }
-            sides += 2;
+        final long limit = 1000000000000L;
+        long total = 0;
+        for (long d = 1; ; d += 2) {
+            long c = d-2;
+            // B = c^2 * (A-1) / (8*d), so both bounds constrain the same square.
+            long bound = Math.min(limit, 1+8*d*limit/(c*c));
+            long m = ((long)Math.sqrt(bound)-1)/(2*d);
+            if (m == 0) break;
+            long sum = m*(m+1)/2;
+            long squares = m*(m+1)*(2*m+1)/6;
+            total += m + (d+2)*(d+2)*((d*squares+sum)/2);
         }
         System.out.println(total);
     }
