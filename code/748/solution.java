@@ -1,21 +1,20 @@
 class Solver {
-    static long gcd(long a, long b) {
-        while (b != 0) {
-            long r = a%b;
-            a = b;
-            b = r;
-        }
-        return a;
-    }
-
-
     static long solve(long n) {
         long total = 0;
-        for (long u = 1; 2*u*u*u*u <= n; ++u) {
-            for (long v = 1 - u % 2; v < u; v += 2) {
+        for (long u = 1; 3*u*u*u*u <= n; ++u) {
+            int first = 1 - (int)(u % 2), t = (int)u;
+            boolean[] bad = new boolean[t];
+            while (t % 2 == 0) t /= 2;
+            for (int p = 3; t > 1; p += 2) {
+                if (p*p > t) p = t;
+                if (t % p != 0) continue;
+                for (int v = first*p; v < u; v += 2*p) bad[v] = true;
+                while (t % p == 0) t /= p;
+            }
+            for (long v = first; v < u; v += 2) {
                 long c = u*u + v*v;
-                if (2*c*c > n) break;
-                if (gcd(u, v) != 1) continue;
+                if (3*c*c > n) break;
+                if (bad[(int)v]) continue;
                 long real = u*u - v*v, imag = 2*u*v;
                 for (int sign = 1; sign >= -1; sign -= 2) {
                     if (v == 0 && sign < 0) continue;

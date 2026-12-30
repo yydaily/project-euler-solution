@@ -1,4 +1,4 @@
-from math import gcd
+import numpy as np
 
 from numba import njit
 
@@ -9,12 +9,27 @@ MOD = 10**9
 def solve(n):
     total = 0
     u = 1
-    while 2*u**4 <= n:
-        for v in range(1 - u % 2, u, 2):
+    while 3*u**4 <= n:
+        first = 1 - u % 2
+        bad = np.zeros(u, dtype=np.bool_)
+        t = u
+        while t % 2 == 0:
+            t //= 2
+        p = 3
+        while t > 1:
+            if p*p > t:
+                p = t
+            if t % p == 0:
+                for v in range(first*p, u, 2*p):
+                    bad[v] = True
+                while t % p == 0:
+                    t //= p
+            p += 2
+        for v in range(first, u, 2):
             c = u*u + v*v
-            if 2*c*c > n:
+            if 3*c*c > n:
                 break
-            if gcd(u, v) != 1:
+            if bad[v]:
                 continue
             real, imag = u*u - v*v, 2*u*v
             for sign in (1, -1):

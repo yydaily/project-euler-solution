@@ -4,13 +4,6 @@ import (
 	"fmt"
 )
 
-func gcd(a, b int64) int64 {
-	for b != 0 {
-		a, b = b, a%b
-	}
-	return a
-}
-
 func abs(x int64) int64 {
 	if x < 0 {
 		return -x
@@ -19,13 +12,33 @@ func abs(x int64) int64 {
 }
 func solve(n int64) int64 {
 	var total int64
-	for u := int64(1); 2*u*u*u*u <= n; u++ {
-		for v := 1 - u%2; v < u; v += 2 {
+	for u := int64(1); 3*u*u*u*u <= n; u++ {
+		first := 1 - u%2
+		bad := make([]bool, u)
+		t := u
+		for t%2 == 0 {
+			t /= 2
+		}
+		for p := int64(3); t > 1; p += 2 {
+			if p*p > t {
+				p = t
+			}
+			if t%p != 0 {
+				continue
+			}
+			for v := first * p; v < u; v += 2 * p {
+				bad[v] = true
+			}
+			for t%p == 0 {
+				t /= p
+			}
+		}
+		for v := first; v < u; v += 2 {
 			c := u*u + v*v
-			if 2*c*c > n {
+			if 3*c*c > n {
 				break
 			}
-			if gcd(u, v) != 1 {
+			if bad[v] {
 				continue
 			}
 			real, imag := u*u-v*v, 2*u*v
