@@ -68,12 +68,30 @@ class Solver {
         for (int d : numbers) scale = scale / gcd(scale, d * d) * d * d;
         List<Long> values = new ArrayList<>();
         for (int d : numbers) values.add(scale / (d * d));
-        int mid = values.size() / 2;
+        // Put two extra weights on the side that benefits from pruning.
+        int mid = Math.min(values.size(), (values.size() + 1) / 2 + 2);
+        long remaining = 0;
+        for (long value : values) remaining += value;
+        long[] needs = {scale / 2};
+        int size = 1;
+        for (int i = 0; i < mid; ++i) {
+            long value = values.get(i);
+            remaining -= value;
+            long[] next = new long[2 * size];
+            int count = 0;
+            for (int j = 0; j < size; ++j) {
+                long s = needs[j];
+                if (s <= remaining) next[count++] = s;
+                if (s >= value) next[count++] = s - value;
+            }
+            needs = next;
+            size = count;
+        }
         Map<Long, Integer> counts = new HashMap<>();
-        for (long s : subsetSums(values.subList(0, mid))) counts.merge(s, 1, Integer::sum);
+        for (int i = 0; i < size; ++i) counts.merge(needs[i], 1, Integer::sum);
         int answer = 0;
         for (long s : subsetSums(values.subList(mid, values.size()))) {
-            answer += counts.getOrDefault(scale / 2 - s, 0);
+            answer += counts.getOrDefault(s, 0);
         }
         System.out.println(answer);
     }

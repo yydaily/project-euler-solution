@@ -84,17 +84,37 @@ func main() {
 		scale = scale / gcd(scale, square) * square
 	}
 	values := make([]int64, len(numbers))
+	var remaining int64
 	for i, d := range numbers {
 		values[i] = scale / int64(d*d)
+		remaining += values[i]
 	}
-	mid := len(values) / 2
+	// Put two extra weights on the side that benefits from pruning.
+	mid := (len(values)+1)/2 + 2
+	if mid > len(values) {
+		mid = len(values)
+	}
+	needs := []int64{scale / 2}
+	for _, value := range values[:mid] {
+		remaining -= value
+		next := make([]int64, 0, 2*len(needs))
+		for _, s := range needs {
+			if s <= remaining {
+				next = append(next, s)
+			}
+			if s >= value {
+				next = append(next, s-value)
+			}
+		}
+		needs = next
+	}
 	counts := make(map[int64]int)
-	for _, s := range subsetSums(values[:mid]) {
+	for _, s := range needs {
 		counts[s]++
 	}
 	answer := 0
 	for _, s := range subsetSums(values[mid:]) {
-		answer += counts[scale/2-s]
+		answer += counts[s]
 	}
 	fmt.Println(answer)
 }
