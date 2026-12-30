@@ -4,7 +4,8 @@ from math import gcd
 
 
 def count(limit):
-    bound = 10**6  # The largest prime occurs at least three times.
+    # Another prime square must accompany the largest prime cube.
+    bound = 630_000
     divisor = [0] * (bound + 1)
     primes = []
     for p in range(2, bound + 1):
@@ -13,7 +14,7 @@ def count(limit):
             for multiple in range(p, bound + 1, p):
                 divisor[multiple] = p
 
-    @lru_cache(None)
+    @lru_cache(1024)
     def factors(n):
         result = {}
         while n > 1:
@@ -40,6 +41,16 @@ def count(limit):
         for p in choices:
             exponent = 2 if p in phi else 3
             left = budget // p**exponent
+            if p == 2:
+                # No smaller prime can follow. Only the exponent of 2 changes.
+                other = gcd(*(e for q, e in phi.items() if q != 2))
+                old = phi.get(2, 0)
+                while left:
+                    if gcd(common, exponent) == 1 and gcd(other, old + exponent - 1) == 1:
+                        total += 1
+                    left //= 2
+                    exponent += 1
+                continue
             updated = phi.copy()
             for q, value in factors(p - 1):
                 updated[q] = updated.get(q, 0) + value
