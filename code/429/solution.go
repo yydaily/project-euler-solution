@@ -1,6 +1,9 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"math"
+)
 
 func power(a, e, mod int64) int64 {
 	r := int64(1)
@@ -13,26 +16,52 @@ func power(a, e, mod int64) int64 {
 	return r
 }
 
+func contribution(p, limit, mod int64) int64 {
+	square := p * p % mod
+	if p <= limit/2 {
+		var exponent int64
+		for q := limit / p; q > 0; q /= p {
+			exponent += q
+		}
+		square = power(square, exponent, mod)
+	}
+	return 1 + square
+}
+
 func main() {
 	const limit, mod = 100000000, 1000000009
-	composite := make([]bool, limit+1)
-	result := int64(1)
-	for p := int64(2); p <= limit; p++ {
-		if composite[p] {
-			continue
-		}
-		for j := p * p; j <= limit; j += p {
-			composite[j] = true
-		}
-		square := p * p % mod
-		if p <= limit/2 {
-			var exponent int64
-			for q := limit / p; q > 0; q /= p {
-				exponent += q
+	result := contribution(2, limit, mod)
+	root := int(math.Sqrt(limit))
+	small := make([]bool, root+1)
+	for p := 3; p*p <= root; p += 2 {
+		if !small[p] {
+			for j := p * p; j <= root; j += 2 * p {
+				small[j] = true
 			}
-			square = power(square, exponent, mod)
 		}
-		result = result * (1 + square) % mod
+	}
+	block := max(32768, root)
+	composite := make([]bool, block)
+	for low := 3; low <= limit; low += 2 * block {
+		high := min(limit, low+2*block-1)
+		clear(composite)
+		for p := 3; p*p <= high; p += 2 {
+			if small[p] {
+				continue
+			}
+			first := max(p*p, (low+p-1)/p*p)
+			if first%2 == 0 {
+				first += p
+			}
+			for j := first; j <= high; j += 2 * p {
+				composite[(j-low)/2] = true
+			}
+		}
+		for p := low; p <= high; p += 2 {
+			if !composite[(p-low)/2] {
+				result = result * contribution(int64(p), limit, mod) % mod
+			}
+		}
 	}
 	fmt.Println(result)
 }
