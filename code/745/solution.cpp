@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <iostream>
 #include <vector>
 #include <cmath>
@@ -5,18 +6,37 @@
 long long solve(long long n) {
     const int bound = (int) std::sqrt(n);
     const long long mod = 1000000007;
-    std::vector<long long> jordan(bound + 1);
-    for (int d = 1; d <= bound; ++d) jordan[d] = (long long) d * d;
-    for (int p = 2; p <= bound; ++p) {
+    int cut = std::min(bound, (int)std::pow(n, 0.4) + 1);
+    std::vector<long long> jordan(cut + 1);
+    for (int d = 1; d <= cut; ++d) jordan[d] = (long long) d * d;
+    for (int p = 2; p <= cut; ++p) {
         long long square = (long long) p * p;
         if (jordan[p] != square) continue;
-        for (int j = p; j <= bound; j += p)
+        for (int j = p; j <= cut; j += p)
             jordan[j] -= jordan[j] / square;
     }
     long long total = 0;
-    for (long long d = 1; d <= bound; ++d)
-        total += jordan[(int) d] * (n / (d * d)) % mod;
-    return total % mod;
+    for (long long d = 1; d <= cut; ++d) {
+        total += jordan[(int)d] * (n/(d*d)) % mod;
+        jordan[(int)d] = (jordan[(int)d-1]+jordan[(int)d])%mod;
+    }
+
+    // For d > cut, collect all weights with t*d^2 <= n by prefix sums.
+    int size = (int)(n/((long long)(cut+1)*(cut+1)));
+    std::vector<long long> large(size+1);
+    for (int t = size; t >= 1; --t) {
+        long long x = (long long)std::sqrt(n/t);
+        long long value = x*(x+1)%mod*(2*x+1)%mod*166666668%mod;
+        for (long long i = 2; i <= x; ) {
+            long long q = x/i, last = x/q;
+            long long sub = q <= cut ? jordan[(int)q] : large[(int)(t*i*i)];
+            value -= (last-i+1)*sub;
+            i = last+1;
+        }
+        large[t] = (value%mod+mod)%mod;
+        total += large[t]-jordan[cut];
+    }
+    return (total%mod+mod)%mod;
 }
 
 int main() {
