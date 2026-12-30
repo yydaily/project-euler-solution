@@ -41,12 +41,18 @@ func maximize(f func(float64) float64, lo, hi float64, parts int) float64 {
 			continue
 		}
 		a, b := lo+float64(i-1)*step, lo+float64(i+1)*step
-		for j := 0; j < 75; j++ {
-			u, v := (2*a+b)/3, (a+2*b)/3
-			if f(u) < f(v) {
-				a = u
+		r := (math.Sqrt(5) - 1) / 2
+		u, v := b-r*(b-a), a+r*(b-a)
+		fu, fv := f(u), f(v)
+		for j := 0; j < 64; j++ {
+			if fu < fv {
+				a, u, fu = u, v, fv
+				v = a + r*(b-a)
+				fv = f(v)
 			} else {
-				b = v
+				b, v, fv = v, u, fu
+				u = b - r*(b-a)
+				fu = f(u)
 			}
 		}
 		best = max(best, f((a+b)/2))

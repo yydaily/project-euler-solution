@@ -35,10 +35,23 @@ class Solver {
         for (int i = 1; i < parts; ++i) {
             if (values[i] < Math.max(values[i-1], values[i+1])) continue;
             double a = lo+(i-1)*step, b = lo+(i+1)*step;
-            for (int j = 0; j < 75; ++j) {
-                double u = (2*a+b)/3, v = (a+2*b)/3;
-                if (f.applyAsDouble(u) < f.applyAsDouble(v)) a = u;
-                else b = v;
+            double r = (Math.sqrt(5.0)-1)/2;
+            double u = b-r*(b-a), v = a+r*(b-a);
+            double fu = f.applyAsDouble(u), fv = f.applyAsDouble(v);
+            for (int j = 0; j < 64; ++j) {
+                if (fu < fv) {
+                    a = u;
+                    u = v;
+                    fu = fv;
+                    v = a+r*(b-a);
+                    fv = f.applyAsDouble(v);
+                } else {
+                    b = v;
+                    v = u;
+                    fv = fu;
+                    u = b-r*(b-a);
+                    fu = f.applyAsDouble(u);
+                }
             }
             best = Math.max(best, f.applyAsDouble((a+b)/2));
         }
