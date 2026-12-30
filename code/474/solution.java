@@ -17,6 +17,7 @@ class Solver {
         long[] b = new long[m];
         dp[digits] = 1;
         boolean[] composite = new boolean[n+1];
+        int bound = 1;  // Each entry is below bound * mod.
         for (int p = 2; p <= n; p++) {
             if (composite[p]) continue;
             if (p <= n/p)
@@ -30,6 +31,11 @@ class Solver {
                 if (m%2 == 0) continue;
             }
 
+            if (bound * terms > 900) {
+                for (int j = 0; j < size; j++) dp[units[j]] %= mod;
+                bound = 1;
+            }
+            if (terms <= 900) bound *= terms;
             int shift = p%m, bit = 1;
             while (2*bit <= terms) bit *= 2;
             long[] row = dp;
@@ -42,7 +48,7 @@ class Solver {
                     int i = units[j];
                     long v = row[i]+row[i*shift%m];
                     if (extra) v += dp[i*square%m];
-                    out[i] = v%mod;
+                    out[i] = terms > 900 ? v%mod : v;
                 }
                 shift = extra ? square*(p%m)%m : square;
                 row = out;
@@ -55,7 +61,7 @@ class Solver {
                 dp = row;
             }
         }
-        return dp[1];
+        return dp[1] % mod;
     }
 
     public static void main(String[] args) {
