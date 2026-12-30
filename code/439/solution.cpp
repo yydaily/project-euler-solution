@@ -10,9 +10,15 @@ long long triangle(long long x) {
 int main() {
     long long n = 100000000000L, mod = 1000000000;
     int limit = 2000000;
-    std::vector<int> small(limit + 1);
-    for (int i = 1; i <= limit; i++)
-        for (int j = i; j <= limit; j += i) small[j] += i;
+    std::vector<int> small(limit + 1, 1);
+    std::vector<bool> prime(limit + 1);
+    small[0] = 0;
+    // Ascending order includes every power of p in the divisor sum.
+    for (int p = 2; p <= limit; p++) {
+        if (small[p] != 1) continue;
+        prime[p] = true;
+        for (int k = 1; k <= limit / p; k++) small[p * k] += p * small[k];
+    }
     long long t = 0, previous = 0;
     for (int j = 1; j <= limit; j++) {
         t = (t + small[j]) % mod;
@@ -22,11 +28,9 @@ int main() {
     }
 
     // Invert the divisor sum in descending order for each prime.
-    std::vector<bool> composite(limit + 1);
     for (int p = 2; p <= limit; p++) {
-        if (composite[p]) continue;
+        if (!prime[p]) continue;
         for (int k = limit / p; k > 0; k--) {
-            if (k > 1) composite[p * k] = true;
             small[p * k] = (int) ((small[p * k] + mod - (long long) p * small[k] % mod) % mod);
         }
     }
@@ -44,7 +48,7 @@ int main() {
             t += d * q + tail;
             subtract += tail * (small[d] - small[d - 1]) % mod;
             if (d > 1) {
-                long long sub = q <= limit ? small[(int) q] : large[(int) (n / q)];
+                long long sub = q <= limit ? small[(int) q] : large[i * d];
                 subtract += d * sub % mod;
             }
         }

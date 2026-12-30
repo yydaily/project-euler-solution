@@ -8,8 +8,15 @@ class Solver {
         long n = 100000000000L, mod = 1000000000;
         int limit = 2000000;
         int[] small = new int[limit + 1];
-        for (int i = 1; i <= limit; i++)
-            for (int j = i; j <= limit; j += i) small[j] += i;
+        java.util.Arrays.fill(small, 1);
+        boolean[] prime = new boolean[limit + 1];
+        small[0] = 0;
+        // Ascending order includes every power of p in the divisor sum.
+        for (int p = 2; p <= limit; p++) {
+            if (small[p] != 1) continue;
+            prime[p] = true;
+            for (int k = 1; k <= limit / p; k++) small[p * k] += p * small[k];
+        }
         long t = 0, previous = 0;
         for (int j = 1; j <= limit; j++) {
             t = (t + small[j]) % mod;
@@ -19,11 +26,9 @@ class Solver {
         }
 
         // Invert the divisor sum in descending order for each prime.
-        boolean[] composite = new boolean[limit + 1];
         for (int p = 2; p <= limit; p++) {
-            if (composite[p]) continue;
+            if (!prime[p]) continue;
             for (int k = limit / p; k > 0; k--) {
-                if (k > 1) composite[p * k] = true;
                 small[p * k] = (int) ((small[p * k] + mod - (long) p * small[k] % mod) % mod);
             }
         }
@@ -41,7 +46,7 @@ class Solver {
                 t += d * q + tail;
                 subtract += tail * (small[d] - small[d - 1]) % mod;
                 if (d > 1) {
-                    long sub = q <= limit ? small[(int) q] : large[(int) (n / q)];
+                    long sub = q <= limit ? small[(int) q] : large[i * d];
                     subtract += d * sub % mod;
                 }
             }
