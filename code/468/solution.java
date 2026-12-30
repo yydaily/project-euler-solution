@@ -1,4 +1,15 @@
 class Solver {
+    static void pull(int node, int next, long[] prod, long[] weight, long mod) {
+        // Stop below the first ancestor shared with the next changed leaf.
+        while (node != 0 && (node ^ next) > 1) {
+            node /= 2;
+            int left = 2*node;
+            prod[node] = prod[left]*prod[left+1]%mod;
+            weight[node] = (weight[left]+prod[left]*weight[left+1])%mod;
+            next /= 2;
+        }
+    }
+
     static long solve(int n) {
         long mod = 1000000993;
         int[] index = new int[n+1];
@@ -25,7 +36,7 @@ class Solver {
 
         long total = 2*n;
         for (int r = 1; r <= n/2; r++) {
-            int a = n-r+1, b = r;
+            int a = n-r+1, b = r, pending = 0;
             while (a > 1 || b > 1) {
                 int i = a > 1 ? index[a] : index[b];
                 if (b > 1 && index[b] < i) i = index[b];
@@ -43,12 +54,10 @@ class Solver {
                 // The leaf stores the exact prime power, at most n.
                 prod[node] = value;
                 weight[node] = value*(primes[i+1]-p)%mod;
-                for (node /= 2; node > 0; node /= 2) {
-                    int left = 2*node;
-                    prod[node] = prod[left]*prod[left+1]%mod;
-                    weight[node] = (weight[left]+prod[left]*weight[left+1])%mod;
-                }
+                pull(pending, node, prod, weight, mod);
+                pending = node;
             }
+            pull(pending, 0, prod, weight, mod);
             total += weight[1]*(2*r == n ? 1 : 2);
         }
         return total%mod;

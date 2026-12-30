@@ -25,9 +25,20 @@ long long solve(int n) {
     for (int i = 0; i < count; i++) weight[size+i] = primes[i+1]-primes[i];
     for (int i = size-1; i > 0; i--) weight[i] = weight[2*i]+weight[2*i+1];
 
+    auto pull = [&](int node, int next) {
+        // Stop below the first ancestor shared with the next changed leaf.
+        while (node != 0 && (node ^ next) > 1) {
+            node /= 2;
+            int left = 2*node;
+            prod[node] = prod[left]*prod[left+1]%mod;
+            weight[node] = (weight[left]+prod[left]*weight[left+1])%mod;
+            next /= 2;
+        }
+    };
+
     long long total = 2*n;
     for (int r = 1; r <= n/2; r++) {
-        int a = n-r+1, b = r;
+        int a = n-r+1, b = r, pending = 0;
         while (a > 1 || b > 1) {
             int i = a > 1 ? index[a] : index[b];
             if (b > 1 && index[b] < i) i = index[b];
@@ -45,12 +56,10 @@ long long solve(int n) {
             // The leaf stores the exact prime power, at most n.
             prod[node] = value;
             weight[node] = value*(primes[i+1]-p)%mod;
-            for (node /= 2; node > 0; node /= 2) {
-                int left = 2*node;
-                prod[node] = prod[left]*prod[left+1]%mod;
-                weight[node] = (weight[left]+prod[left]*weight[left+1])%mod;
-            }
+            pull(pending, node);
+            pending = node;
         }
+        pull(pending, 0);
         total += weight[1]*(2*r == n ? 1 : 2);
     }
     return total%mod;
