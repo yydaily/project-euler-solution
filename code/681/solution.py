@@ -6,6 +6,9 @@ from numba import njit
 @njit
 def tail(x, y, r, s, limit):
     # z = g*r*u^2, w = g*s*v^2, gcd(r*u^2, s*v^2) = 1.
+    # Since g and v are positive, s <= b < a+x+y and u <= limit.
+    if s >= r*limit*limit+x+y:
+        return 0
     total = 0
     u = 1
     while r*u**4 <= s*limit*limit:
@@ -13,7 +16,7 @@ def tail(x, y, r, s, limit):
         v = int(sqrt(a//s))
         if s*v*v < a:
             v += 1
-        while u*v <= limit and s*v*v < 3*a:
+        while u*v <= limit and s*v*v < min(3*a, a+x+y):
             b = s*v*v
             lo = (y+a-1)//a
             hi = limit//(u*v)
@@ -36,11 +39,11 @@ def tail(x, y, r, s, limit):
 
 @njit
 def solve(n):
-    root = np.ones(n+1, np.int64)
+    root = np.ones(n+1, np.int16)
     for i in range(2, int(sqrt(n))+1):
         root[i*i::i*i] = i
     # Store one prime factor per integer.
-    head = np.zeros(n+1, np.int64)
+    head = np.zeros(n+1, np.int32)
     for i in range(2, n+1):
         if not head[i]:
             for j in range(i, n+1, i):

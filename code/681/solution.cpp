@@ -15,12 +15,14 @@ long long gcd(long long a, long long b) {
 
 // z = g*r*u^2, w = g*s*v^2. Sum all admissible g at once.
 long long tail(long long x, long long y, long long r, long long s, long long limit) {
+    // Since g and v are positive, s <= b < a+x+y and u <= limit.
+    if (s >= r*limit*limit+x+y) return 0;
     long long total = 0;
     for (long long u = 1; r*u*u*u*u <= s*limit*limit; ++u) {
         long long a = r*u*u;
         long long v = (long long)std::sqrt(a/s);
         if (s*v*v < a) ++v;
-        for (; u*v <= limit && s*v*v < 3*a; ++v) {
+        for (; u*v <= limit && s*v*v < std::min(3*a, a+x+y); ++v) {
             long long b = s*v*v;
             long long lo = (y+a-1)/a, hi = limit/(u*v);
             if (b > a) hi = std::min(hi, (x+y-1)/(b-a));
@@ -39,7 +41,8 @@ long long tail(long long x, long long y, long long r, long long s, long long lim
 }
 
 long long solve(int n) {
-    std::vector<int> root(n+1), prime(n+1), divs(256);
+    std::vector<short> root(n+1);
+    std::vector<int> prime(n+1), divs(256);
     for (int i = 1; i*i <= n; ++i)
         for (int j = i*i; j <= n; j += i*i) root[j] = i;
     for (int i = 2; i <= n; ++i)

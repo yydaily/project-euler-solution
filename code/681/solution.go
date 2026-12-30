@@ -13,6 +13,10 @@ func gcd(a, b int64) int64 {
 }
 
 func tail(x, y, r, s, limit int64) int64 {
+	// Since g and v are positive, s <= b < a+x+y and u <= limit.
+	if s >= r*limit*limit+x+y {
+		return 0
+	}
 	var total int64
 	for u := int64(1); r*u*u*u*u <= s*limit*limit; u++ {
 		a := r * u * u
@@ -20,7 +24,7 @@ func tail(x, y, r, s, limit int64) int64 {
 		if s*v*v < a {
 			v++
 		}
-		for ; u*v <= limit && s*v*v < 3*a; v++ {
+		for ; u*v <= limit && s*v*v < min(3*a, a+x+y); v++ {
 			b := s * v * v
 			lo, hi := (y+a-1)/a, limit/(u*v)
 			if b > a {
@@ -46,16 +50,16 @@ func tail(x, y, r, s, limit int64) int64 {
 	return total
 }
 func solve(n int64) int64 {
-	root, prime := make([]int64, n+1), make([]int64, n+1)
+	root, prime := make([]int16, n+1), make([]int32, n+1)
 	for i := int64(1); i*i <= n; i++ {
 		for j := i * i; j <= n; j += i * i {
-			root[j] = i
+			root[j] = int16(i)
 		}
 	}
 	for i := int64(2); i <= n; i++ {
 		if prime[i] == 0 {
 			for j := i; j <= n; j += i {
-				prime[j] = i
+				prime[j] = int32(i)
 			}
 		}
 	}
@@ -64,13 +68,13 @@ func solve(n int64) int64 {
 	var result int64
 	for x := int64(1); x*x <= n; x++ {
 		for y := x; x*y*y*y <= n*n; y++ {
-			m := root[x*y]
+			m := int64(root[x*y])
 			h := x * y / (m * m)
 			limit := n / (h * m)
 			length := 1
-			for q := h; q > 1; q /= prime[q] {
+			for q := h; q > 1; q /= int64(prime[q]) {
 				for i := 0; i < length; i++ {
-					divs[length+i] = divs[i] * prime[q]
+					divs[length+i] = divs[i] * int64(prime[q])
 				}
 				length *= 2
 			}
