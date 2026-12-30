@@ -19,5 +19,5 @@ double density(int limit, int k) {
 }
 
 int main() {
-    std::cout << std::scientific << std::setprecision(4) << density(10000000, 7) << '\n';
+    std::cout << std::scientific << std::setprecision(4) << density(250000, 7) << '\n';
 }
