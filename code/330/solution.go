@@ -15,20 +15,21 @@ func power(a, n, p int64) int64 {
 }
 
 func residue(n, p int64) int64 {
-	result := int64(1)
+	factorial := int64(1)
 	for i := int64(1); i <= n && i <= p; i++ {
-		result = result * i % p
+		factorial = factorial * i % p
 	}
+	// Evaluate both polynomial sums by Horner's rule.
+	r, result := n%p, int64(0)
 	for k := int64(0); k < p; k++ {
-		// All falling factorials after i = n mod p vanish.
-		falling, value := int64(1), int64(0)
-		for i := int64(0); i <= n%p; i++ {
-			value += falling * power(k, n-i, p)
+		falling, value := int64(1), int64(1)
+		for i := int64(0); i < r; i++ {
 			falling = falling * (n - i) % p
+			value = (value*k + falling) % p
 		}
-		result -= power(2, p-1-k, p) * value
+		result = (2*result + value*power(k, n-r, p)) % p
 	}
-	return (result%p + p) % p
+	return (factorial - result + p) % p
 }
 
 func solve(n int64) int64 {

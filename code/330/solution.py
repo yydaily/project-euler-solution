@@ -3,15 +3,16 @@ def residue(n, p):
     factorial = 1
     for i in range(1, min(n, p) + 1):
         factorial = factorial * i % p
-    result = factorial
+    # Evaluate both polynomial sums by Horner's rule.
+    r = n % p
+    result = 0
     for k in range(p):
-        falling = 1
-        value = 0
-        for i in range(n % p + 1):
-            value += falling * pow(k, n - i, p)
+        falling = value = 1
+        for i in range(r):
             falling = falling * (n - i) % p
-        result -= pow(2, p - 1 - k, p) * value
-    return result % p
+            value = (value * k + falling) % p
+        result = (2 * result + value * pow(k, n - r, p)) % p
+    return (factorial - result) % p
 
 
 def solve(n):
