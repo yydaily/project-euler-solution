@@ -1,16 +1,19 @@
 #include <iostream>
 #include <vector>
+#include <bitset>
 
 long long solve(int n) {
     const int base = 10000019, mod = 1000000007;
-    std::vector<int> rank(base);
-    int x = 1, size = 0;
+    std::vector<unsigned short> masks((base+15)/16);
+    std::vector<int> prefix(masks.size()+1);
+    int x = 1;
     for (int i = 0; i < n; ++i) {
         x = x * 153 % base;
-        rank[x] = 1;
+        masks[x >> 4] |= 1 << (x & 15);
     }
-    for (int i = 0; i < base; ++i)
-        if (rank[i] != 0) rank[i] = ++size;
+    for (int i = 0; i < int(masks.size()); ++i)
+        prefix[i+1] = prefix[i] + std::bitset<16>(masks[i]).count();
+    int size = prefix.back();
 
     // Interleave count and sum for lengths one, two and three.
     std::vector<int> tree(6 * (size + 1));
@@ -19,8 +22,10 @@ long long solve(int n) {
     x = 1;
     for (int k = 0; k < n; ++k) {
         x = x * 153 % base;
+        int block = x >> 4, lower = (1 << (x & 15)) - 1;
+        int r = 1 + prefix[block] + std::bitset<16>(masks[block] & lower).count();
         for (int j = 0; j < 6; ++j) row[j] = 0;
-        for (int i = rank[x] - 1; i > 0; i -= i & -i)
+        for (int i = r - 1; i > 0; i -= i & -i)
             for (int j = 0; j < 6; ++j) row[j] += tree[6 * i + j];
         total = (total + row[5] + x * row[4]) % mod;
         for (int j = 4; j >= 2; j -= 2) {
@@ -29,9 +34,11 @@ long long solve(int n) {
         }
         row[0] = 1;
         row[1] = x;
-        for (int i = rank[x]; i <= size; i += i & -i)
-            for (int j = 0; j < 6; ++j)
-                tree[6 * i + j] = (int) ((tree[6 * i + j] + row[j]) % mod);
+        for (int i = r; i <= size; i += i & -i)
+            for (int j = 0; j < 6; ++j) {
+                int v = tree[6 * i + j] + (int)row[j];
+                tree[6 * i + j] = v >= mod ? v - mod : v;
+            }
     }
     return total;
 }

@@ -1,14 +1,16 @@
 class Solver {
     static long solve(int n) {
         final int base = 10000019, mod = 1000000007;
-        int[] rank = new int[base];
-        int x = 1, size = 0;
+        int[] masks = new int[(base+15)/16];
+        int[] prefix = new int[masks.length+1];
+        int x = 1;
         for (int i = 0; i < n; ++i) {
             x = x * 153 % base;
-            rank[x] = 1;
+            masks[x >> 4] |= 1 << (x & 15);
         }
-        for (int i = 0; i < base; ++i)
-            if (rank[i] != 0) rank[i] = ++size;
+        for (int i = 0; i < masks.length; ++i)
+            prefix[i+1] = prefix[i] + Integer.bitCount(masks[i]);
+        int size = prefix[masks.length];
 
         // Interleave count and sum for lengths one, two and three.
         int[] tree = new int[6 * (size + 1)];
@@ -17,8 +19,10 @@ class Solver {
         x = 1;
         for (int k = 0; k < n; ++k) {
             x = x * 153 % base;
+            int block = x >> 4, lower = (1 << (x & 15)) - 1;
+            int r = 1 + prefix[block] + Integer.bitCount(masks[block] & lower);
             for (int j = 0; j < 6; ++j) row[j] = 0;
-            for (int i = rank[x] - 1; i > 0; i -= i & -i)
+            for (int i = r - 1; i > 0; i -= i & -i)
                 for (int j = 0; j < 6; ++j) row[j] += tree[6 * i + j];
             total = (total + row[5] + x * row[4]) % mod;
             for (int j = 4; j >= 2; j -= 2) {
@@ -27,9 +31,11 @@ class Solver {
             }
             row[0] = 1;
             row[1] = x;
-            for (int i = rank[x]; i <= size; i += i & -i)
-                for (int j = 0; j < 6; ++j)
-                    tree[6 * i + j] = (int) ((tree[6 * i + j] + row[j]) % mod);
+            for (int i = r; i <= size; i += i & -i)
+                for (int j = 0; j < 6; ++j) {
+                    int v = tree[6 * i + j] + (int)row[j];
+                    tree[6 * i + j] = v >= mod ? v - mod : v;
+                }
         }
         return total;
     }
