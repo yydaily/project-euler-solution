@@ -6,18 +6,31 @@ import numpy as np
 
 def count(limit):
     cap = isqrt(limit)
+    bound = isqrt(cap)
+    factor = [0] * (bound + 1)
+    for p in range(2, bound + 1):
+        if not factor[p]:
+            for k in range(p, bound + 1, p):
+                factor[k] = p
+
     total = 0
-    for m in range(1, isqrt(cap) + 1):
-        n = np.arange(1 + m % 2, isqrt(cap - m*m) + 1, 2, dtype=np.int64)
+    for m in range(1, bound + 1):
+        last = min(2*m - 1, isqrt(cap - m*m))
+        keep = np.zeros(last + 1, dtype=bool)
+        # The strict ratio bounds give 3n < m or m < n < 2m.
+        keep[1 + m%2 : (m-1)//3 + 1 : 2] = True
+        keep[m+1::2] = True
+        keep[2*m % 5::5] = False
+        k = m
+        while k > 1:
+            p = factor[k]
+            keep[::p] = False
+            while k % p == 0:
+                k //= p
+        n = np.flatnonzero(keep)
         u = m*m - n*n
         v = 2*m*n
-        a = abs(2*u - v)
-        b = abs(u + 2*v)
-        keep = (np.maximum(a, b) < 2 * np.minimum(a, b)) & (a*b <= 2*limit)
-        # Only 5 can be common to the components of a primitive rotation.
-        keep &= (a % 5 != 0)
-        n = n[keep]
-        base = (a[keep] * b[keep] // 2)[np.gcd(m, n) == 1]
+        base = abs((2*u - v) * (u + 2*v)) // 2
         total += int((limit // base).sum())
     return total
 
