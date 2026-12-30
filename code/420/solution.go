@@ -16,10 +16,17 @@ func count(limit int) int64 {
 	capTrace := 2*limit - 1
 	largest := int(math.Sqrt(float64(capTrace / 5)))
 	bound := largest * largest / 4
-	divisors := make([]int, bound+1)
-	for d := 1; d <= bound; d++ {
-		for i := d; i <= bound; i += d {
-			divisors[i]++
+	// Add one prime at a time. Ascending indices include higher powers of p.
+	divisors := make([]int16, bound+1)
+	for i := range divisors {
+		divisors[i] = 1
+	}
+	for p := 2; p <= bound; p++ {
+		if divisors[p] != 1 {
+			continue
+		}
+		for i := 1; i <= bound/p; i++ {
+			divisors[p*i] += divisors[i]
 		}
 	}
 	var total int64
@@ -28,7 +35,7 @@ func count(limit int) int64 {
 		weight := 0
 		prefix[0] = 0
 		for t := g % 2; t < g; t += 2 {
-			ways := divisors[(g*g-t*t)/4]
+			ways := int(divisors[(g*g-t*t)/4])
 			if t != 0 {
 				ways *= 2
 			}

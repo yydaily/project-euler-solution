@@ -15,9 +15,12 @@ long long count(int limit) {
     int cap = 2 * limit - 1;
     int largest = (int)std::sqrt(cap / 5);
     int bound = largest * largest / 4;
-    std::vector<int> divisors(bound + 1);
-    for (int d = 1; d <= bound; ++d)
-        for (int i = d; i <= bound; i += d) ++divisors[i];
+    // Add one prime at a time. Ascending indices include higher powers of p.
+    std::vector<short> divisors(bound + 1, 1);
+    for (int p = 2; p <= bound; ++p) {
+        if (divisors[p] != 1) continue;
+        for (int i = 1; i <= bound / p; ++i) divisors[p*i] += divisors[i];
+    }
 
     long long total = 0;
     std::vector<int> prefix(largest + 1);
