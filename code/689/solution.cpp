@@ -10,9 +10,15 @@ double solve(int terms, int digits) {
     // Odd harmonics vanish, and multiples of four cancel at the endpoints.
     for (int k = 2; k <= terms; k += 4) {
         double t = pi*k;
-        double product = std::exp(-t*t/(24*tail*tail*tail));
-        for (int i = 1; i <= digits; ++i)
+        double product = 1;
+        int i = 1;
+        for (; i <= digits && i <= 128; ++i)
             product *= std::cos(t/(2.0*i*i));
+        // No remaining factor can increase the magnitude.
+        if (std::abs(product) < 1e-15) continue;
+        for (; i <= digits; ++i)
+            product *= std::cos(t/(2.0*i*i));
+        product *= std::exp(-t*t/(24*tail*tail*tail));
         ans += (std::sin(t*(mean-0.5))-std::sin(t*mean))*product/t;
     }
     return ans;
