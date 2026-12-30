@@ -11,18 +11,20 @@ class Solver {
             Map<Long, Long> next = new HashMap<>();
             for (var entry : states.entrySet()) {
                 long key = entry.getKey(), count = entry.getValue();
+                int best = (int)(key & 63);
+                long data = key >> 6;
+                for (int i = 0; i < w; ++i) {
+                    labels[i] = (int)(data & 7);
+                    data >>= 3;
+                }
+                for (int i = 1; i <= 5; ++i) {
+                    size[i] = (int)(data & 63);
+                    data >>= 6;
+                }
+                int up = labels[col], left = col == 0 ? 0 : labels[col-1];
+                // On the last row the previous cell has no future neighbor.
+                if (cell >= w*(h-1) && col > 0) labels[col-1] = 0;
                 for (int black = 0; black <= 1; ++black) {
-                    int best = (int)(key & 63);
-                    long data = key >> 6;
-                    for (int i = 0; i < w; ++i) {
-                        labels[i] = (int)(data & 7);
-                        data >>= 3;
-                    }
-                    for (int i = 1; i <= 5; ++i) {
-                        size[i] = (int)(data & 63);
-                        data >>= 6;
-                    }
-                    int up = labels[col], left = col == 0 ? 0 : labels[col-1];
                     labels[col] = 0;
                     if (black != 0) {
                         int a = up != 0 ? up : (left != 0 ? left : 8);
@@ -36,6 +38,7 @@ class Solver {
                         best = Math.max(best, ++size[a]);
                     }
 
+                    if (cell+1 == w*h) labels[col] = 0;
                     // Canonicalize component IDs before merging equal states.
                     Arrays.fill(rename, 0);
                     int used = 0;

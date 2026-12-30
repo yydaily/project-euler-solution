@@ -14,18 +14,20 @@ double solve(int w, int h) {
         std::unordered_map<long long, long long> next;
         for (auto [key, count] : states) {
 
+            int best = (int)(key & 63);
+            long long data = key >> 6;
+            for (int i = 0; i < w; ++i) {
+                labels[i] = (int)(data & 7);
+                data >>= 3;
+            }
+            for (int i = 1; i <= 5; ++i) {
+                size[i] = (int)(data & 63);
+                data >>= 6;
+            }
+            int up = labels[col], left = col == 0 ? 0 : labels[col-1];
+            // On the last row the previous cell has no future neighbor.
+            if (cell >= w*(h-1) && col > 0) labels[col-1] = 0;
             for (int black = 0; black <= 1; ++black) {
-                int best = (int)(key & 63);
-                long long data = key >> 6;
-                for (int i = 0; i < w; ++i) {
-                    labels[i] = (int)(data & 7);
-                    data >>= 3;
-                }
-                for (int i = 1; i <= 5; ++i) {
-                    size[i] = (int)(data & 63);
-                    data >>= 6;
-                }
-                int up = labels[col], left = col == 0 ? 0 : labels[col-1];
                 labels[col] = 0;
                 if (black != 0) {
                     int a = up != 0 ? up : (left != 0 ? left : 8);
@@ -39,6 +41,7 @@ double solve(int w, int h) {
                     best = std::max(best, ++size[a]);
                 }
 
+                if (cell+1 == w*h) labels[col] = 0;
                 // Canonicalize component IDs before merging equal states.
                 std::fill(rename, rename+9, 0);
                 int used = 0;

@@ -12,20 +12,24 @@ func solve(w, h int) float64 {
 		col := cell % w
 		next := make(map[int64]int64)
 		for key, count := range states {
+			best, data := int(key&63), key>>6
+			for i := 0; i < w; i++ {
+				labels[i] = int(data & 7)
+				data >>= 3
+			}
+			for i := 1; i <= 5; i++ {
+				size[i] = int(data & 63)
+				data >>= 6
+			}
+			up, left := labels[col], 0
+			if col > 0 {
+				left = labels[col-1]
+			}
+			// On the last row the previous cell has no future neighbor.
+			if cell >= w*(h-1) && col > 0 {
+				labels[col-1] = 0
+			}
 			for black := 0; black <= 1; black++ {
-				best, data := int(key&63), key>>6
-				for i := 0; i < w; i++ {
-					labels[i] = int(data & 7)
-					data >>= 3
-				}
-				for i := 1; i <= 5; i++ {
-					size[i] = int(data & 63)
-					data >>= 6
-				}
-				up, left := labels[col], 0
-				if col > 0 {
-					left = labels[col-1]
-				}
 				labels[col] = 0
 				if black != 0 {
 					a := up
@@ -47,6 +51,9 @@ func solve(w, h int) float64 {
 					labels[col] = a
 					size[a]++
 					best = max(best, size[a])
+				}
+				if cell+1 == w*h {
+					labels[col] = 0
 				}
 				// Canonical IDs depend only on the current frontier.
 				var rename [9]int

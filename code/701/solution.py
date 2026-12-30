@@ -13,17 +13,20 @@ def solve(w, h):
         col = cell % w
         new = {0: 0}
         for key, count in states.items():
+            best = key & 63
+            data = key >> 6
+            for i in range(w):
+                labels[i] = data & 7
+                data >>= 3
+            for i in range(1, 6):
+                size[i] = data & 63
+                data >>= 6
+            up = labels[col]
+            left = labels[col-1] if col else 0
+            # On the last row the previous cell has no future neighbor.
+            if cell >= w*(h-1) and col:
+                labels[col-1] = 0
             for black in range(2):
-                best = key & 63
-                data = key >> 6
-                for i in range(w):
-                    labels[i] = data & 7
-                    data >>= 3
-                for i in range(1, 6):
-                    size[i] = data & 63
-                    data >>= 6
-                up = labels[col]
-                left = labels[col-1] if col else 0
                 labels[col] = 0
                 if black:
                     a = up or left or 8
@@ -38,6 +41,8 @@ def solve(w, h):
                     size[a] += 1
                     best = max(best, size[a])
 
+                if cell+1 == w*h:
+                    labels[col] = 0
                 # Assign labels in order of first appearance.
                 rename[:] = 0
                 used = 0
