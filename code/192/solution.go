@@ -18,8 +18,15 @@ func denominator(n, root int64) int64 {
 		a = (root + m) / d
 	}
 
-	// Compare bound^2 with n*q^2 using the high and low words of each product.
 	t := (limit - previous) / q
+	// The tail is strictly between a and a + 1, and previous / q <= 1.
+	if 2*t < a {
+		return q
+	}
+	if 2*t > a {
+		return t*q + previous
+	}
+	// Compare bound^2 with n*q^2 using the high and low words of each product.
 	bound := (2*t*d-m)*q + d*previous
 	if bound > 0 {
 		hi, lo := bits.Mul64(uint64(bound), uint64(bound))
