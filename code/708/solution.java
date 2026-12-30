@@ -17,6 +17,10 @@ class Solver {
             // At exponent e >= 2 the local convolution weight is 2^(e-2).
             long weight = 1;
             for (long q = bound/(p*p); q > 0; q /= p) {
+                if (q < p) {
+                    result += weight*small[(int)q];
+                    break;
+                }
                 result += weight*visit(q, i+1, primes, small);
                 weight *= 2;
             }
@@ -27,20 +31,25 @@ class Solver {
     static long solve(long n) {
         int root = (int)Math.sqrt(n);
         boolean[] composite = new boolean[root+1];
-        int[] primes = new int[root+1];
         int count = 0;
         for (int p = 2; p <= root; ++p) {
             if (composite[p]) continue;
-            primes[count++] = p;
+            ++count;
             if (p <= root/p)
                 for (int j = p*p; j <= root; j += p) composite[j] = true;
         }
+        int[] primes = new int[count];
+        int pos = 0;
+        for (int p = 2; p <= root; ++p)
+            if (!composite[p]) primes[pos++] = p;
         int size = Math.min(root, 1000000);
         long[] small = new long[size+1];
-        for (int i = 1; i <= size; ++i)
-            for (int j = i; j <= size; j += i) ++small[j];
+        for (int i = 1; i*i <= size; ++i) {
+            ++small[i*i];
+            for (int j = i*i+i; j <= size; j += i) small[j] += 2;
+        }
         for (int i = 1; i <= size; ++i) small[i] += small[i-1];
-        return visit(n, 0, java.util.Arrays.copyOf(primes, count), small);
+        return visit(n, 0, primes, small);
     }
 
     public static void main(String[] args) {

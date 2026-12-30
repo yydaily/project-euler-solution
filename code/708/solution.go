@@ -31,6 +31,10 @@ func visit(bound int64, start int, primes, small []int64) int64 {
 		}
 		weight := int64(1)
 		for q := bound / (p * p); q > 0; q /= p {
+			if q < p {
+				result += weight * small[q]
+				break
+			}
 			result += weight * visit(q, i+1, primes, small)
 			weight *= 2
 		}
@@ -52,9 +56,10 @@ func solve(n int64) int64 {
 	}
 	size := min(root, 1000000)
 	small := make([]int64, size+1)
-	for i := int64(1); i <= size; i++ {
-		for j := i; j <= size; j += i {
-			small[j]++
+	for i := int64(1); i*i <= size; i++ {
+		small[i*i]++
+		for j := i*i + i; j <= size; j += i {
+			small[j] += 2
 		}
 	}
 	for i := int64(1); i <= size; i++ {
