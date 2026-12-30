@@ -2,14 +2,19 @@ from math import gcd, isqrt
 
 
 def primes(limit):
-    sieve = bytearray(b'\x01') * (limit + 1)
-    for i in range(2, isqrt(limit) + 1):
-        if sieve[i]:
-            sieve[i*i::i] = bytes((limit - i*i) // i + 1)
-    p = sieve.find(1, 2)
-    while p >= 0:
-        yield p
-        p = sieve.find(1, p + 1)
+    if limit < 2:
+        return
+    yield 2
+    # Index i represents the odd number 2*i + 1.
+    sieve = bytearray(b'\x01') * ((limit + 1) // 2)
+    for p in range(3, isqrt(limit) + 1, 2):
+        if sieve[p // 2]:
+            start = p * p // 2
+            sieve[start::p] = bytes((len(sieve) - 1 - start) // p + 1)
+    i = sieve.find(1, 1)
+    while i >= 0:
+        yield 2*i + 1
+        i = sieve.find(1, i + 1)
 
 
 def contribution(p, n):
