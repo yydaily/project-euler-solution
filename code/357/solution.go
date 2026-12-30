@@ -19,6 +19,10 @@ func valid(n int, composite []bool, small []int) bool {
 		for _, d := range divisors {
 			divisors = append(divisors, d*p)
 		}
+		// The odd sieve can recognize the last prime factor immediately.
+		if !composite[rest/2] {
+			break
+		}
 	}
 	if rest > 1 {
 		for _, d := range divisors {
@@ -51,7 +55,8 @@ func solve(limit int) int64 {
 		if composite[m] || composite[m/2+1] {
 			continue
 		}
-		if valid(2*m, composite, small) {
+		// For prime m, divisors 1 and 2 cover both factor pairs.
+		if m == 1 || !composite[m/2] || valid(2*m, composite, small) {
 			total += int64(2 * m)
 		}
 	}

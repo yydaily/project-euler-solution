@@ -24,13 +24,18 @@ def solve(limit):
             if rest % p == 0 or not prime[(p + n // p) // 2]:
                 return False
             divisors += [d * p for d in divisors]
+            # The odd sieve can recognize the last prime factor immediately.
+            if prime[rest // 2]:
+                break
         if rest > 1:
             divisors += [d * rest for d in divisors]
         # Every divisor pair has exactly one odd member.
         return all(prime[(d + n // d) // 2] for d in divisors)
 
+    # For prime m, the checks at divisors 1 and 2 cover both factor pairs.
     return 1 + sum(2*m for m in range(1, limit // 2 + 1, 2)
-                   if prime[m] and prime[m // 2 + 1] and valid(2*m))
+                   if prime[m] and prime[m // 2 + 1]
+                   and (m == 1 or prime[m // 2] or valid(2*m)))
 
 
 if __name__ == "__main__":
