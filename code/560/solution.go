@@ -17,43 +17,80 @@ func power(x int64, k int) int64 {
 	}
 	return result
 }
+func walsh(values []int64) {
+	for step := 1; step < len(values); step *= 2 {
+		for i := 0; i < len(values); i += 2 * step {
+			for j := i; j < i+step; j++ {
+				x, y := values[j], values[j+step]
+				values[j], values[j+step] = x+y, x-y
+			}
+		}
+	}
+}
+
 func solve(n, k int) int64 {
-	sg := make([]int32, n/2)
+	width := 2
+	for width*width < n {
+		width *= 2
+	}
+	first := make([]int64, width)
+	first[0] = int64((n - 1) / 2)
+	composite := make([]bool, n/2)
 	index := 1
 	for p := 3; p < n; p += 2 {
-		if sg[p/2] != 0 {
+		if composite[p/2] {
 			continue
 		}
 		index++
-		for i := p / 2; i < n/2; i += p {
-			if sg[i] == 0 {
-				sg[i] = int32(index)
+		if int64(p)*int64(p) >= int64(n) {
+			continue
+		}
+		// A composite odd pile always belongs to the first row.
+		for i := p * p / 2; i < len(composite); i += p {
+			if !composite[i] {
+				composite[i] = true
+				first[index]++
 			}
 		}
 	}
-	size := 1
-	for size <= index {
-		size *= 2
+	for j := 1; j < width && j <= index; j++ {
+		first[j]++
+	} // pile 1 and the odd primes
+
+	rows := 1
+	for rows*width <= index {
+		rows *= 2
 	}
-	counts := make([]int64, size)
-	counts[0] = int64((n - 1) / 2)
-	sg[0] = 1
-	for _, g := range sg {
-		counts[g]++
-	}
-	// Only the mean of transformed powers is needed.
-	for step := 1; step < size; step *= 2 {
-		for i := 0; i < size; i += 2 * step {
-			for j := i; j < i+step; j++ {
-				x, y := counts[j], counts[j+step]
-				counts[j], counts[j+step] = x+y, x-y
-			}
-		}
-	}
+	walsh(first)
 	var total int64
-	for _, x := range counts {
-		total += power(x, k)
+	if rows == 1 {
+		for _, x := range first {
+			total += power(x, k)
+		}
+	} else {
+		last, used := index/width, index%width+1
+		column := make([]int64, rows)
+		column[0] = first[0]
+		for i := 1; i < last; i++ {
+			column[i] = int64(width)
+		}
+		column[last] = int64(used)
+		walsh(column)
+		for _, x := range column {
+			total += power(x, k)
+		}
+
+		// In every other column only the first and last occupied rows contribute.
+		tail := make([]int64, width)
+		for i := 0; i < used; i++ {
+			tail[i] = 1
+		}
+		walsh(tail)
+		for j := 1; j < width; j++ {
+			total += int64(rows/2) * (power(first[j]+tail[j], k) + power(first[j]-tail[j], k))
+		}
 	}
-	return total % mod * power(int64(size), int(mod)-2) % mod
+	return total % mod * power(int64(rows*width), int(mod)-2) % mod
 }
+
 func main() { fmt.Println(solve(10000000, 10000000)) }
