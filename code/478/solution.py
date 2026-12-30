@@ -29,17 +29,46 @@ def solve(n):
         for j in range(p*p, n+1, p*p):
             mu[j] = 0
 
+    # Group Mobius weights by the distinct quotients n // d.
+    capacity = 2*int(np.sqrt(n)) + 2
+    quot = np.empty(capacity, dtype=np.int64)
+    coeff = np.empty(capacity, dtype=np.int64)
+    blocks = 0
+    d = 1
+    while d <= n:
+        m = n//d
+        end = n//m
+        w = 0
+        while d <= end:
+            w += mu[d]
+            d += 1
+        if w:
+            quot[blocks] = m
+            coeff[blocks] = w
+            blocks += 1
+
     half = bad = 0
-    for q in range(1, n+1):
-        # Primitive directions of span q have the same number of mixtures.
-        size = 0
-        limit = n//q
-        for d in range(1, limit+1):
-            if mu[d]:
-                t = limit//d
-                size += mu[d]*((n//d+1)*t-q*t*(t+1)//2)
-        half = (half+3*phi[q]*(size % PERIOD)) % PERIOD
-        bad = (bad+6*phi[q]*(1-power(PERIOD-size % PERIOD))) % MOD
+    lo = 1
+    while lo <= n:
+        hi = n//(n//lo)
+        # Within this block size decreases by a constant at every step.
+        size = drop = 0
+        for i in range(blocks):
+            m = quot[i]
+            if m < lo:
+                break
+            t = m//lo
+            tri = t*(t+1)//2
+            size += coeff[i]*((m+1)*t-lo*tri)
+            drop += coeff[i]*tri
+        inv = power(PERIOD-size % PERIOD)
+        ratio = power(drop % PERIOD)
+        for q in range(lo, hi+1):
+            half = (half+3*phi[q]*(size % PERIOD)) % PERIOD
+            bad = (bad+6*phi[q]*(1-inv)) % MOD
+            size -= drop
+            inv = inv*ratio % MOD
+        lo = hi+1
 
     choices = power(half)
     return (2*choices*choices-1-bad*choices) % MOD
