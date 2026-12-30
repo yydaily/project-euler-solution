@@ -26,14 +26,24 @@ def moves(state):
 
 
 def expected(turns):
-    dp = {((), 0): 1}
+    paths = 10**turns
+    width = paths.bit_length()
+    # At turn t, field t + diff counts the paths with this score difference.
+    dp = {(): 1}
     for _ in range(turns):
         nxt = defaultdict(int)
-        for (state, diff), ways in dp.items():
+        for state, packed in dp.items():
             for new, delta, count in moves(state):
-                nxt[new, diff + delta] += ways * count
+                nxt[new] += (packed * count) << ((1 + delta) * width)
         dp = nxt
-    return sum(abs(diff) * w for (_, diff), w in dp.items()) / 10**turns
+
+    packed = sum(dp.values())
+    mask = (1 << width) - 1
+    total = 0
+    for diff in range(-turns, turns + 1):
+        total += abs(diff) * (packed & mask)
+        packed >>= width
+    return total / paths
 
 
 if __name__ == "__main__":
