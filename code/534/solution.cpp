@@ -35,6 +35,30 @@ long long visit(int n, int reach, int row, int cols, int left, int right, long l
     return total;
 }
 
+long long split(int n, int reach, int row, int cols, int left, int right,
+                long long history, int upLeft, int upRight, long long reverse) {
+    if (row == reach) {
+        // Rows on opposite sides of this strip cannot attack each other.
+        int top = (n-reach)/2, bottom = n-reach-top;
+        long long ways = visit(n, reach, n-top, cols, upLeft, upRight, reverse);
+        if (ways == 0) return 0;
+        return ways*visit(n, reach, n-bottom, cols, left, right, history);
+    }
+
+    int free = ((1 << n)-1) & ~(cols | left | right);
+    long long total = 0;
+    while (free != 0) {
+        int bit = free & -free;
+        free -= bit;
+        int col = __builtin_ctz(bit);
+        total += split(n, reach, row+1, cols | bit, (left | bit) << 1,
+                       (right | bit) >> 1, (history << 4) | col,
+                       upLeft | (bit << (row+1)), upRight | (bit >> (row+1)),
+                       reverse | ((long long)col << (4*row)));
+    }
+    return total;
+}
+
 long long solve(int n) {
     long long total = 1;
     for (int i = 0; i < n; ++i) total *= n; // reach zero
@@ -42,7 +66,11 @@ long long solve(int n) {
         memo.clear();
         for (int col = 0; col < (n+1)/2; ++col) {
             int bit = 1 << col, copies = 2*col == n-1 ? 1 : 2;
-            total += copies*visit(n, reach, 1, bit, bit << 1, bit >> 1, col);
+            if (n-reach >= 2)
+                total += copies*split(n, reach, 1, bit, bit << 1, bit >> 1, col,
+                                      bit << 1, bit >> 1, col);
+            else
+                total += copies*visit(n, reach, 1, bit, bit << 1, bit >> 1, col);
         }
     }
     return total;
