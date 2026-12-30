@@ -50,9 +50,22 @@ func solve(n int) int64 {
 		}
 	}
 	generate(n, 1, 0, 1, nil)
+	powers := make([]int64, n*n+2*n+1)
+	powers[0] = 1
+	for i := 1; i < len(powers); i++ {
+		powers[i] = 2 * powers[i-1] % mod
+	}
 	var total int64
-	for _, a := range types {
-		for _, b := range types {
+	for i, a := range types {
+		cells := make([]int, n+1)
+		for y := 1; y <= n; y++ {
+			for _, x := range a.parts {
+				cells[y] += gcd(x, y)
+			}
+		}
+
+		// Swapping row and column types preserves the contribution.
+		for j, b := range types[:i+1] {
 			exponent := 0
 			if a.low == b.low {
 				exponent++
@@ -61,16 +74,18 @@ func solve(n int) int64 {
 				if x&-x < b.low {
 					exponent++
 				}
-				for _, y := range b.parts {
-					exponent += gcd(x, y)
-				}
 			}
 			for _, y := range b.parts {
+				exponent += cells[y]
 				if y&-y < a.low {
 					exponent++
 				}
 			}
-			total += a.weight * b.weight % mod * power(2, exponent) % mod
+			term := a.weight * b.weight % mod * powers[exponent] % mod
+			if i != j {
+				term *= 2
+			}
+			total += term
 		}
 	}
 	return total % mod
