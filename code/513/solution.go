@@ -27,20 +27,32 @@ func solve(n int64) int64 {
 				if d&1 != 0 && (p+q)&1 != 0 {
 					stride = 2
 				}
-				for r := stride; r <= bound/q; r += stride {
-					end := (limit + p*r) / q
-					// The first denominator is the smaller one (including ties).
-					lo := max(q, (q*r+p-1)/p, ((3*p-q)*r+q-p-1)/(q-p))
-					lo += (r - lo) & (step - 1)
-					if lo <= end {
-						ways += (end-lo)/step + 1
+				// Write each lower bound as s >= max(base, u*r/v).
+				small := 3*p*p <= q*q
+				for swap := int64(0); swap <= 1; swap++ {
+					base := q + swap
+					u, v, start := 3*p-q, q-p, int64(1)
+					if swap == 1 {
+						if !small {
+							break
+						}
+						u, v, start = 3*p+q, q+p, p+1
+					} else if small {
+						u, v = q, p
 					}
-					// Swapped denominators flip the side difference.
-					lo = max(q+1, ((3*p+q)*r+q+p-1)/(q+p))
-					lo += (r - lo) & (step - 1)
-					hi := min(end, q*r/p)
-					if lo <= hi {
-						ways += (hi-lo)/step + 1
+					first := max(start, (q*base-limit+p-1)/p)
+					first += (-first) & (stride - 1)
+					last := limit * v / (q*u - p*v)
+					for r := first; r <= last; r += stride {
+						end := (limit + p*r) / q
+						if swap == 1 {
+							end = min(end, q*r/p)
+						}
+						lo := max(base, (u*r+v-1)/v)
+						lo += (r - lo) & (step - 1)
+						if lo <= end {
+							ways += (end-lo)/step + 1
+						}
 					}
 				}
 			}
