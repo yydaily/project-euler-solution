@@ -3,7 +3,10 @@ from numba import njit
 
 
 @njit
-def search(d, slots, power, total, digits, code, limit):
+def search(d, slots, power, total, digits, code, limit, units=0):
+    # The selected digits are all at least d+1.
+    if total + slots*power[d] + 1 < (d+1)*units:
+        return 0
     if d == 1:
         delta = (total - digits) % 9
         if delta != 1 and delta != 8:
@@ -28,7 +31,8 @@ def search(d, slots, power, total, digits, code, limit):
     for used in range(slots + 1):
         if total > limit:
             break
-        answer += search(d-1, slots-used, power, total, digits, code, limit)
+        answer += search(d-1, slots-used, power, total, digits, code, limit, units)
+        units = 10*units+1
         total += power[d]
         digits += d
         code += 1 << (5*d)

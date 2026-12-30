@@ -3,7 +3,10 @@
 #include <algorithm>
 
 long long search(int d, int slots, const std::vector<long long>& power,
-                   long long total, int digits, long long code, long long limit) {
+                   long long total, int digits, long long code, long long limit,
+                   long long units = 0) {
+    // The selected digits are all at least d+1.
+    if (total + slots*power[d] + 1 < (d+1)*units) return 0;
     long long answer = 0;
     if (d == 1) {
         long long delta = (total - digits) % 9;
@@ -22,7 +25,8 @@ long long search(int d, int slots, const std::vector<long long>& power,
         return answer;
     }
     for (int used = 0; used <= slots && total <= limit; ++used) {
-        answer += search(d - 1, slots - used, power, total, digits, code, limit);
+        answer += search(d - 1, slots - used, power, total, digits, code, limit, units);
+        units = 10*units+1;
         total += power[d];
         digits += d;
         code += 1LL << (5 * d);
