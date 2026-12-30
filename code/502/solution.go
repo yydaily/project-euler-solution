@@ -27,14 +27,14 @@ func small(width int, height int) int64 {
 	}
 	var signedCount int64 = (mod - int64(height%2)) % mod
 	for column := 1; column < width; column++ {
-		var suffix int64 = signedCount
-		var value int64 = signedCount
+		// Only earlier heights of opposite parity change sign.
+		cur, other := signedCount, signedCount
 		signedCount = 0
 		for j := 0; j < height; j++ {
-			suffix = (suffix - row[j] + mod) % mod
-			row[j] = value
-			signedCount += value
-			value = (2*suffix - value + mod) % mod
+			next := other + 2*(mod-row[j])
+			row[j] = cur % mod
+			signedCount += row[j]
+			cur, other = next, cur
 		}
 		signedCount = signedCount % mod
 	}
@@ -51,7 +51,13 @@ func multiply(a [][]int64, b [][]int64, size int) [][]int64 {
 			var factor int64 = a[i][k]
 			if factor != 0 {
 				for j := 0; j < size; j++ {
-					result[i][j] = (result[i][j] + factor*b[k][j]) % mod
+					result[i][j] += factor * b[k][j]
+				}
+			}
+			// Eight products and a reduced residue fit in signed 64 bits.
+			if k%8 == 7 || k+1 == size {
+				for j := 0; j < size; j++ {
+					result[i][j] %= mod
 				}
 			}
 		}
