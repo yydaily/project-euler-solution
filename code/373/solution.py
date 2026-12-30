@@ -1,36 +1,35 @@
 from math import isqrt
 
-import numpy as np
-
 
 def solve(n):
-    prime = np.ones(n + 1, dtype=bool)
-    prime[:2] = False
+    composite = bytearray(n + 1)
     for p in range(2, isqrt(n) + 1):
-        if prime[p]:
-            prime[p*p::p] = False
+        if not composite[p]:
+            composite[p*p::p] = bytes([1]) * ((n - p*p) // p + 1)
+    primes = [p for p in range(5, n + 1, 4) if not composite[p]]
 
-    # Local counts for a pair of angles, one angle, and two equal angles.
-    pairs, single, equal = np.ones((3, n + 1), dtype=np.int32)
-    for p in 4 * np.flatnonzero(prime[1::4]) + 1:
-        p = int(p)
-        pairs[p::p] *= 7
-        single[p::p] *= 3
-        power, e = p*p, 2
-        while power <= n:
-            section = slice(power, None, power)
-            pairs[section] //= 3*e*(e-1) + 1
-            pairs[section] *= 3*e*(e+1) + 1
-            single[section] //= 2*e - 1
-            single[section] *= 2*e + 1
-            if e % 2 == 0:
-                equal[section] //= e - 1
-                equal[section] *= e + 1
-            power *= p
-            e += 1
+    def visit(start, d, pairs, single, equal):
+        total = 0
+        for i in range(start, len(primes)):
+            p = primes[i]
+            value = d * p
+            if value > n:
+                break
+            e = 1
+            while value <= n:
+                # Local differences from exponent e-1 to e.
+                h, g = pairs * 6 * e, single * 2
+                u = 0 if e % 2 else equal * 2
+                count = (2*h - 3*g + 3*u) // 6
+                q = n // value
+                total += count * value * (q * (q + 1) // 2)
+                if q > p:
+                    total += visit(i + 1, value, h, g, u)
+                value *= p
+                e += 1
+        return total
 
-    triangles = (2*pairs - 3*single + 3*equal - 2) // 6
-    return int(np.dot(triangles.astype(np.int64), np.arange(n+1)))
+    return visit(0, 1, 1, 1, 1)
 
 
 if __name__ == "__main__":
