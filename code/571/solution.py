@@ -12,8 +12,24 @@ def mask(x, base):
 
 
 @njit
-def search(n, x, unused, table, result):
+def search(n, x, unused, table, result, left=0):
     if unused:
+        if 3 <= left <= 5 and n % 2 == 0:
+            # The low base-(n-1) digits include a forced zero.
+            b = n-1
+            lo = x*n**left // b**left
+            hi = ((x+1)*n**left-1) // b**left
+            for h in range(lo, hi+1):
+                missing = (1 << b) - 2
+                while h:
+                    missing &= ~table[h % len(table)]
+                    h //= len(table)
+                for _ in range(left-1):
+                    missing &= missing-1
+                if not missing:
+                    break
+            else:
+                return
         choices = unused
         while choices and result[0]:
             bit = choices & -choices
@@ -21,7 +37,7 @@ def search(n, x, unused, table, result):
             digit = 0
             while (1 << digit) != bit:
                 digit += 1
-            search(n, x*n + digit, unused ^ bit, table, result)
+            search(n, x*n + digit, unused ^ bit, table, result, left-1)
         return
     # For even n the units digit in base n-1 is zero.
     b = n-1
@@ -46,7 +62,7 @@ def solve(n, count):
         table[i] = mask(i, n-1)
     result = np.array([count, 0], dtype=np.int64)
     for first in range(1, n):
-        search(n, first, ((1 << n)-1) ^ (1 << first), table, result)
+        search(n, first, ((1 << n)-1) ^ (1 << first), table, result, n-1)
     assert result[0] == 0
     return result[1]
 

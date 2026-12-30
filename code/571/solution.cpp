@@ -13,6 +13,27 @@ int mask(long long x, int base) {
 
 void search(int n, long long x, int unused, const std::vector<int>& table, long long result[]) {
     if (unused != 0) {
+        int left = __builtin_popcount(unused);
+        if (n%2 == 0 && 3 <= left && left <= 5) {
+            // The low base-(n-1) digits include a forced zero.
+            long long width = 1, unit = 1;
+            for (int i = 0; i < left; i++) {
+                width *= n;
+                unit *= n-1;
+            }
+            long long hi = ((x+1)*width-1)/unit;
+            bool possible = false;
+            for (long long h = x*width/unit; h <= hi; h++) {
+                int missing = (1 << (n-1))-2;
+                for (long long q = h; q; q /= table.size())
+                    missing &= ~table[q%table.size()];
+                if (__builtin_popcount(missing) < left) {
+                    possible = true;
+                    break;
+                }
+            }
+            if (!possible) return;
+        }
         for (int choices = unused; choices != 0 && result[0] > 0; choices &= choices-1) {
             int digit = __builtin_ctz(choices);
             search(n, x*n + digit, unused ^ (1 << digit), table, result);
