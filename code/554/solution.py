@@ -26,7 +26,7 @@ def solve(last):
             x, digit = divmod(x, MOD)
             if 2*digit >= MOD:
                 break
-            wanted.update((digit, 2*digit))
+            wanted.update((digit, min(2*digit, MOD-1-2*digit)))
     indices = sorted(wanted)
     fact = dict(zip(indices, map(int, factorials(np.array(indices)))))
 
@@ -37,7 +37,13 @@ def solve(last):
             if 2*digit >= MOD:
                 central = 0
                 break
-            central = central*fact[2*digit]*pow(fact[digit], -2, MOD) % MOD
+            den = fact[digit]**2 % MOD
+            if 4*digit < MOD:
+                central = central*fact[2*digit]*pow(den, -1, MOD) % MOD
+            else:
+                # Wilson: (2d)! * (MOD-1-2d)! = -1 modulo MOD.
+                den = den*fact[MOD-1-2*digit] % MOD
+                central = -central*pow(den, -1, MOD) % MOD
         return (8*central-3*n*n-2*n-7) % MOD
 
     return sum(map(count, fib[1:])) % MOD

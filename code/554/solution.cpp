@@ -22,8 +22,8 @@ long long solve() {
         for (long long x = fib[i]; x > 0; x /= MOD) {
             int d = (int)(x%MOD);
             if (2*d >= MOD) break;
-            fact[d] = fact[2*d] = 0;
-
+            int index = 4*d < MOD ? 2*d : (int)(MOD-1-2*d);
+            fact[d] = fact[index] = 0;
         }
     }
     // Compute only the requested factorials in one increasing scan.
@@ -42,8 +42,14 @@ long long solve() {
                 central = 0;
                 break;
             }
-            long long inv = inverse(fact[d]);
-            central = central*fact[2*d]%MOD*inv%MOD*inv%MOD;
+            long long den = fact[d]*fact[d]%MOD;
+            if (4*d < MOD) {
+                central = central*fact[2*d]%MOD*inverse(den)%MOD;
+            } else {
+                // Wilson: (2d)! * (MOD-1-2d)! = -1 modulo MOD.
+                den = den*fact[(int)(MOD-1-2*d)]%MOD;
+                central = central*(MOD-inverse(den))%MOD;
+            }
         }
         long long n = fib[i]%MOD;
         total = (total+8*central-3*n*n-2*n-7)%MOD;
