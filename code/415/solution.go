@@ -1,6 +1,9 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"math"
+)
 
 const mod = 100_000_000
 
@@ -79,14 +82,28 @@ func solve(n int64) int64 {
 		}
 		for k := cutoff; k > 0; k-- {
 			x := n / k
-			sum, previous := weighted(x, j), int64(1)
-			for l := int64(2); l <= x; {
-				q := x / l
-				r := x / q
-				current := sums(r, j)
-				sum = (sum - (current-previous)*prefix(q)) % mod
-				previous = current
-				l = r + 1
+			sum := weighted(x, j)
+			root := int64(math.Sqrt(float64(x)))
+			atRoot := sums(root, j)
+			// Pair the two sides of i*d <= x, sharing one quotient per index.
+			for i := int64(1); i <= root; i++ {
+				q := x / i
+				if i > 1 {
+					var value int64
+					if k*i <= cutoff {
+						value = large[k*i]
+					} else {
+						value = small[q]
+					}
+					coeff := int64(1)
+					if j == 1 {
+						coeff = i
+					} else if j == 2 {
+						coeff = i * i % mod
+					}
+					sum -= coeff * value
+				}
+				sum = (sum - h[i]*(sums(q, j)-atRoot)) % mod
 			}
 			large[k] = sum
 		}
