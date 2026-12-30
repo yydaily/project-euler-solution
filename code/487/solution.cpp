@@ -14,9 +14,24 @@ long long evaluate(int k, long long n, long long p) {
     int d = k+2;
     long long x = n%p, running = 0, fact = 1;
     std::vector<long long> sample(d+1), prefix(d+1), invfact(d+1);
+    // Compute i^k once per prime, then generate composites by their least prime.
+    std::vector<int> primes;
+    sample[1] = 1;
+    for (int i = 2; i <= d; i++) {
+        if (sample[i] == 0) {
+            primes.push_back(i);
+            sample[i] = power(i,k,p);
+        }
+        for (int q : primes) {
+            if (i*q > d) break;
+            sample[i*q] = sample[i]*sample[q]%p;
+            if (i%q == 0) break;
+        }
+    }
+
     prefix[0] = 1;
     for (int i = 1; i <= d; i++) {
-        running = (running+power(i,k,p))%p;
+        running = (running+sample[i])%p;
         sample[i] = (sample[i-1]+running)%p;
         prefix[i] = prefix[i-1]*(x-i+1)%p;
         fact = fact*i%p;

@@ -16,9 +16,28 @@ func evaluate(k, n, p int64) int64 {
 	d, x := k+2, n%p
 	sample, prefix, invfact := make([]int64, d+1), make([]int64, d+1), make([]int64, d+1)
 	var running, fact int64 = 0, 1
+	// Compute i^k once per prime, then generate composites by their least prime.
+	var primes []int64
+	sample[1] = 1
+	for i := int64(2); i <= d; i++ {
+		if sample[i] == 0 {
+			primes = append(primes, i)
+			sample[i] = power(i, k, p)
+		}
+		for _, q := range primes {
+			if i*q > d {
+				break
+			}
+			sample[i*q] = sample[i] * sample[q] % p
+			if i%q == 0 {
+				break
+			}
+		}
+	}
+
 	prefix[0] = 1
 	for i := int64(1); i <= d; i++ {
-		running = (running + power(i, k, p)) % p
+		running = (running + sample[i]) % p
 		sample[i] = (sample[i-1] + running) % p
 		prefix[i] = prefix[i-1] * (x - i + 1) % p
 		fact = fact * i % p
