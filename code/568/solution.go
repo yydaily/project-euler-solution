@@ -24,10 +24,13 @@ func leading(n int) int {
 			num, den = num*i+den, den*i
 		}
 		den <<= n
-		for num < 1000000*den {
+		digits := 0
+		for digits < 1000000 {
 			num *= 10
+			digits = 10*digits + int(num/den)
+			num %= den
 		}
-		return int(num / den)
+		return digits
 	}
 	part := float64(int64(n)*301029995%1000000000)/1e9 + float64(n)*6.639811952137389e-10
 	exponent := math.Log10(harmonic(n)) - part
