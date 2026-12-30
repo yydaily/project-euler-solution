@@ -1,23 +1,58 @@
 package main
 
 import (
+	"container/heap"
 	"fmt"
 	"math/big"
-	"sort"
 )
 
 const base int64 = 1000000000000
 const scale int64 = 1000000000000000000
-
-type event struct{ position, change int64 }
 
 func point(hi, lo, k int64) int64 {
 	q, r := k*lo/base, k*lo%base
 	return (k*hi+q)%base*1000000 + r/1000000
 }
 
+type stream struct {
+	hi, lo, a, b, k, position, change int64
+}
+
+func (s *stream) advance(gap int64) bool {
+	if s.k == s.b {
+		return false
+	}
+	previous := s.position
+	if s.k > s.b {
+		s.k -= s.b
+		s.position = point(s.hi, s.lo, s.k) - gap
+		s.change = -s.b * s.hi
+	} else {
+		s.position = point(s.hi, s.lo, s.k)
+		s.k += s.a
+		s.change = s.a * s.hi
+	}
+	if s.position <= previous+2 || s.position >= scale-gap-2 {
+		panic("order")
+	}
+	return true
+}
+
+type events []*stream
+
+func (h events) Len() int           { return len(h) }
+func (h events) Less(i, j int) bool { return h[i].position < h[j].position }
+func (h events) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
+func (h *events) Push(x any)        { *h = append(*h, x.(*stream)) }
+func (h *events) Pop() any {
+	i := len(*h) - 1
+	s := (*h)[i]
+	*h = (*h)[:i]
+	return s
+}
+
 func solve(n, gap int64) float64 {
-	var events []event
+	var queue events
 	var total int64
 	for p := int64(2); p <= n; p++ {
 		d := int64(2)
@@ -48,35 +83,25 @@ func solve(n, gap int64) float64 {
 			panic("range")
 		}
 		total += a * hi
-		k := a
-		var previous int64
-		for k != b {
-			var position, change int64
-			if k > b {
-				k -= b
-				position = point(hi, lo, k) - gap
-				change = -b * hi
-			} else {
-				position = point(hi, lo, k)
-				k += a
-				change = a * hi
-			}
-			if position <= previous+2 || position >= scale-gap-2 {
-				panic("order")
-			}
-			previous = position
-			events = append(events, event{position, change})
+		s := &stream{hi: hi, lo: lo, a: a, b: b, k: a}
+		if s.advance(gap) {
+			heap.Push(&queue, s)
 		}
 	}
-	sort.Slice(events, func(i, j int) bool { return events[i].position < events[j].position })
 	best, last := total, int64(0)
-	for _, e := range events {
+	for len(queue) > 0 {
+		e := queue[0]
 		if e.position-last <= 2 {
 			panic("precision")
 		}
 		last = e.position
 		total += e.change
 		best = max(best, total)
+		if e.advance(gap) {
+			heap.Fix(&queue, 0)
+		} else {
+			heap.Pop(&queue)
+		}
 	}
 	return float64(best) / float64(base)
 }
