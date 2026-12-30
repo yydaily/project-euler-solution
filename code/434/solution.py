@@ -1,25 +1,38 @@
-from math import comb
-
-
 def solve(n):
     mod = 1_000_000_033
-    choose = [[comb(i, j) % mod for j in range(i+1)] for i in range(n+1)]
-    pow2 = [1]
-    for _ in range(n*n):
-        pow2.append(2 * pow2[-1] % mod)
-    connected = [[0]*(n+1) for _ in range(n+1)]
-    connected[1][0] = 1
-    for m in range(1, n+1):
-        for k in range(1, m+1):
-            value = pow2[m*k]
-            for i in range(1, m+1):
-                # When i == m, the term j == k is the unknown itself.
-                row = connected[i]
-                subtotal = sum(choose[k][j] * row[j] * pow2[(m-i)*(k-j)]
-                               for j in range(k + (i < m)))
-                value -= choose[m-1][i-1] * subtotal
-            connected[m][k] = connected[k][m] = value % mod
-    return sum(sum(row[1:]) for row in connected[1:]) % mod
+    # Divide out factorials so the binomial sums become convolutions.
+    fact = [1]
+    for k in range(1, n + 1):
+        fact.append(fact[-1] * k % mod)
+    inv = [pow(f, -1, mod) for f in fact]
+
+    # Up to n(n+1) products of two residues can reach any coefficient.
+    bits = (n * (n + 1) * mod**2).bit_length()
+    mask = (1 << bits) - 1
+
+    def pack(row):
+        value = 0
+        for x in reversed(row):
+            value = (value << bits) + x
+        return value
+
+    all_rows, connected = [0], [0]
+    answer = 0
+    for m in range(1, n + 1):
+        # Each column has at least one edge, so all rows in the
+        # first component force all columns to be in it as well.
+        choices = (pow(2, m, mod) - 1) % mod
+        row = [pow(choices, k, mod) * inv[k] * inv[m] % mod
+               for k in range(n + 1)]
+        all_rows.append(pack(row))
+        bad = sum(connected[i] * all_rows[m-i] for i in range(1, m))
+        for k in range(n + 1):
+            row[k] = (m * row[k] - (bad & mask)) % mod
+            bad >>= bits
+            if k:
+                answer += row[k] * fact[m-1] * fact[k]
+        connected.append(pack(row))
+    return answer % mod
 
 
 if __name__ == "__main__":
