@@ -11,6 +11,15 @@ bool possible(int a, int b) {
     return b <= blocks * (a + 1) + slack;
 }
 
+bool enoughRooms(int size, int tau) {
+    // Every divisor a with a^3 <= 2*size gives a tileable room.
+    int spare = (tau + 1) / 2 - 200;
+    for (int a = 1; a * a * a <= 2 * size; ++a) {
+        if (size % a == 0 && --spare < 0) return false;
+    }
+    return true;
+}
+
 int freeRooms(int size) {
     int rooms = 0;
     for (int a = 3; a * a <= size; ++a) {
@@ -20,7 +29,7 @@ int freeRooms(int size) {
 }
 
 void search(int start, int size, int tau) {
-    if (tau >= 399 && freeRooms(size) == 200) {
+    if (tau >= 399 && enoughRooms(size, tau) && freeRooms(size) == 200) {
         best = size;
         return;
     }
