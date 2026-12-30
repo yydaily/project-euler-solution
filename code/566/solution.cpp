@@ -54,7 +54,7 @@ void partition(int a, int b, int c, int count[]) {
         throw std::runtime_error("precision");
 }
 
-int firstShift(const std::vector<int>& sign, const std::vector<int>& block,
+int firstShift(const std::vector<unsigned char>& sign, const std::vector<unsigned char>& block,
                       const std::vector<int>& prefix, int size, int r) {
     int j = 0;
     for (int i = r == 0 ? 1 : 0; i < 2*size; ++i) {
@@ -72,7 +72,8 @@ long long flips(int a, int b, int c) {
     int x = count[0], y = x + count[1], z = y + count[2], rest = count[3];
     int n = z + rest;
     std::vector<bool> seen(n);
-    std::vector<int> sign(2*n), block(2*n), prefix(2*n);
+    std::vector<unsigned char> sign(2*n), block(2*n);
+    std::vector<int> prefix(2*n);
     long long step = 1;
     long long times[] = {0, 0, 0};
     for (int start = 0; start < n; ++start) {
@@ -103,11 +104,17 @@ long long flips(int a, int b, int c) {
             while (j > 0 && sign[i] != sign[j]) j = prefix[j-1];
             prefix[i] = j + (sign[i] == sign[j] ? 1 : 0);
         }
-        int period = firstShift(sign, block, prefix, size, 0);
+        // A cyclic period must tile the whole word.
+        int period = size-prefix[size-1];
+        if (size%period != 0) period = size;
         long long next = step/gcd(step, period)*period;
         for (int r = 1; r <= 2; ++r) {
             if (times[r] < 0) continue;
             int shift = firstShift(sign, block, prefix, size, r);
+            if (shift < 0) {
+                times[r] = -1;
+                continue;
+            }
             long long k = times[r];
             while (k < next && k%period != shift) k += step;
             times[r] = k < next ? k : -1;

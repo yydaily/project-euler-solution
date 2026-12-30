@@ -54,7 +54,7 @@ func partition(a, b, c int64) [4]int {
 	return count
 }
 
-func firstShift(sign, block, prefix []int, r int) int64 {
+func firstShift(sign, block []byte, prefix []int, r int) int64 {
 	n := len(sign)
 	start, j := 0, 0
 	if r == 0 {
@@ -62,7 +62,7 @@ func firstShift(sign, block, prefix []int, r int) int64 {
 	}
 	for i := start; i < 2*n; i++ {
 		bit := sign[i%n]
-		if block[i%n] < r {
+		if int(block[i%n]) < r {
 			bit ^= 1
 		}
 		for j > 0 && sign[j] != bit {
@@ -85,7 +85,7 @@ func flips(a, b, c int64) int64 {
 	z, rest := y+count[2], count[3]
 	n := z + rest
 	seen := make([]bool, n)
-	sign, block, prefix := make([]int, 2*n), make([]int, 2*n), make([]int, 2*n)
+	sign, block, prefix := make([]byte, 2*n), make([]byte, 2*n), make([]int, 2*n)
 	step := int64(1)
 	var times [3]int64
 	for start := 0; start < n; start++ {
@@ -95,7 +95,7 @@ func flips(a, b, c int64) int64 {
 		i, parity, size := start, 0, 0
 		for {
 			seen[i] = true
-			sign[size] = parity
+			sign[size] = byte(parity)
 			if i < z {
 				parity ^= 1
 			}
@@ -128,13 +128,21 @@ func flips(a, b, c int64) int64 {
 			}
 			prefix[i] = j
 		}
-		period := firstShift(sign[:size], block, prefix, 0)
+		// A cyclic period must tile the whole word.
+		period := int64(size - prefix[size-1])
+		if int64(size)%period != 0 {
+			period = int64(size)
+		}
 		next := step / gcd(step, period) * period
 		for r := 1; r <= 2; r++ {
 			if times[r] < 0 {
 				continue
 			}
 			shift := firstShift(sign[:size], block, prefix, r)
+			if shift < 0 {
+				times[r] = -1
+				continue
+			}
 			k := times[r]
 			for k < next && k%period != shift {
 				k += step

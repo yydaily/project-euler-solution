@@ -50,7 +50,7 @@ class Solver {
             throw new ArithmeticException("precision");
     }
 
-    static int firstShift(int[] sign, int[] block,
+    static int firstShift(byte[] sign, byte[] block,
                           int[] prefix, int size, int r) {
         int j = 0;
         for (int i = r == 0 ? 1 : 0; i < 2*size; ++i) {
@@ -68,7 +68,8 @@ class Solver {
         int x = count[0], y = x + count[1], z = y + count[2], rest = count[3];
         int n = z + rest;
         boolean[] seen = new boolean[n];
-        int[] sign = new int[2*n], block = new int[2*n], prefix = new int[2*n];
+        byte[] sign = new byte[2*n], block = new byte[2*n];
+        int[] prefix = new int[2*n];
         long step = 1;
         long[] times = {0, 0, 0};
         for (int start = 0; start < n; ++start) {
@@ -76,7 +77,7 @@ class Solver {
             int i = start, parity = 0, size = 0;
             do {
                 seen[i] = true;
-                sign[size] = parity;
+                sign[size] = (byte)parity;
                 if (i < z) parity ^= 1;
                 if (i < x) {
                     block[size] = 0;
@@ -99,11 +100,17 @@ class Solver {
                 while (j > 0 && sign[i] != sign[j]) j = prefix[j-1];
                 prefix[i] = j + (sign[i] == sign[j] ? 1 : 0);
             }
-            int period = firstShift(sign, block, prefix, size, 0);
+            // A cyclic period must tile the whole word.
+            int period = size-prefix[size-1];
+            if (size%period != 0) period = size;
             long next = step/gcd(step, period)*period;
             for (int r = 1; r <= 2; ++r) {
                 if (times[r] < 0) continue;
                 int shift = firstShift(sign, block, prefix, size, r);
+                if (shift < 0) {
+                    times[r] = -1;
+                    continue;
+                }
                 long k = times[r];
                 while (k < next && k%period != shift) k += step;
                 times[r] = k < next ? k : -1;
