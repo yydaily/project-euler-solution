@@ -24,12 +24,22 @@ def add_game(faces, sums):
 
 def solve(n):
     sums = [[0]*(n+1) for _ in range(n+1)]
+    recent = [[0]*(n+1) for _ in range(n+1)]
     total = Fraction(0)
     for d in range(1, n+1):
-        # Update only subsets with maximum d. Earlier subsets remain valid.
+        # Shift the subsets with maximum d-1 up one. Only entries 0 and 1 change.
+        for k in range(1, d):
+            count = comb(d-2, k-1)
+            recent[k][0] += count
+            recent[k][1] += count*(d-1)*(k+1)//2
+        if d == 1:
+            add_game((1,), recent[1])
+        for k in range(2, d+1):
+            for rest in combinations(range(2, d), k-2):
+                add_game((1,)+rest+(d,), recent[k])
         for k in range(1, d+1):
-            for rest in combinations(range(1, d), k-1):
-                add_game(rest+(d,), sums[k])
+            for t in range(n+1):
+                sums[k][t] += recent[k][t]
         if d < 4:
             continue
         visits = Fraction(0)
