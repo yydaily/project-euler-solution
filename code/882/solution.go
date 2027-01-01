@@ -4,32 +4,27 @@ import (
 	"fmt"
 )
 
+func weighted(x, v, unit, n int) int64 {
+	total := int64(x) * int64(v)
+	if x <= n/2 {
+		// Append a zero or a one to the binary representation of x.
+		total += weighted(2*x, max(v/2, v-unit), unit, n)
+		if 2*x < n {
+			total += weighted(2*x+1, v+unit, unit, n)
+		}
+	}
+	return total
+}
+
 func solve(n int) int64 {
+	if n == 0 {
+		return 0
+	}
 	unit := 1
 	for unit <= n {
 		unit *= 2
 	}
-	value := make([]int, n+1)
-	var total int64
-	for x := 1; x <= n; x++ {
-		low, high := 0, 1<<31-1
-		for bit := 1; bit <= x; bit *= 2 {
-			y := x/(bit*2)*bit + x%bit
-			if x&bit != 0 {
-				if value[y] > low {
-					low = value[y]
-				}
-			} else if value[y] < high {
-				high = value[y]
-			}
-		}
-		step := unit
-		for (low/step+1)*step >= high {
-			step /= 2
-		}
-		value[x] = (low/step + 1) * step
-		total += int64(x) * int64(value[x])
-	}
+	total := weighted(1, unit, unit, n)
 	return (total + int64(unit) - 1) / int64(unit)
 }
 

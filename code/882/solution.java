@@ -1,21 +1,19 @@
 class Solver {
+    static long weighted(int x, int v, int unit, int n) {
+        long total = (long)x*v;
+        if (x <= n/2) {
+            // Append a zero or a one to the binary representation of x.
+            total += weighted(2*x, Math.max(v/2, v-unit), unit, n);
+            if (2*x < n) total += weighted(2*x+1, v+unit, unit, n);
+        }
+        return total;
+    }
+
     static long solve(int n) {
+        if (n == 0) return 0;
         int unit = 1;
         while (unit <= n) unit *= 2;
-        int[] value = new int[n+1];
-        long total = 0;
-        for (int x = 1; x <= n; ++x) {
-            int low = 0, high = Integer.MAX_VALUE;
-            for (int bit = 1; bit <= x; bit *= 2) {
-                int y = x / (2*bit) * bit + x % bit;
-                if ((x & bit) != 0) low = Math.max(low, value[y]);
-                else high = Math.min(high, value[y]);
-            }
-            int step = unit;
-            while ((low / step + 1) * step >= high) step /= 2;
-            value[x] = (low / step + 1) * step;
-            total += (long)x * value[x];
-        }
+        long total = weighted(1, unit, unit, n);
         return (total + unit - 1) / unit;
     }
 
