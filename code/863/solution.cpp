@@ -2,15 +2,21 @@
 #include <algorithm>
 #include <iomanip>
 #include <sstream>
-#include <vector>
 double rolls(int n) {
-    std::vector<double> cost(n), next(n);
-    for (int t = 0; t < 32; ++t) {
-        for (int x = 1; x < n; ++x)
-            next[x] = x + std::min(cost[5*x%n]/5, cost[6*x%n]/6);
-        cost.swap(next);
+    long long five[32], six[32];
+    five[0] = six[0] = 1;
+    for (int i = 1; i < 32; ++i) {
+        five[i] = five[i-1]*5 % n;
+        six[i] = six[i-1]*6 % n;
     }
-    return cost[1];
+    double cost[33]{};
+    for (int t = 31; t >= 0; --t) {
+        for (int i = 0; i <= t; ++i) {
+            long long x = five[i]*six[t-i] % n;
+            cost[i] = x + std::min(cost[i+1]/5, cost[i]/6);
+        }
+    }
+    return cost[0];
 }
 
 std::string solve(int limit) {

@@ -1,15 +1,20 @@
 import java.util.Locale;
 class Solver {
     static double rolls(int n) {
-        double[] cost = new double[n], next = new double[n];
-        for (int t = 0; t < 32; ++t) {
-            for (int x = 1; x < n; ++x)
-                next[x] = x + Math.min(cost[5*x%n]/5, cost[6*x%n]/6);
-            double[] tmp = cost;
-            cost = next;
-            next = tmp;
+        long[] five = new long[32], six = new long[32];
+        five[0] = six[0] = 1;
+        for (int i = 1; i < 32; ++i) {
+            five[i] = five[i-1]*5 % n;
+            six[i] = six[i-1]*6 % n;
         }
-        return cost[1];
+        double[] cost = new double[33];
+        for (int t = 31; t >= 0; --t) {
+            for (int i = 0; i <= t; ++i) {
+                long x = five[i]*six[t-i] % n;
+                cost[i] = x + Math.min(cost[i+1]/5, cost[i]/6);
+            }
+        }
+        return cost[0];
     }
 
     static String solve(int limit) {
