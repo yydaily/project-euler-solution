@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"sort"
 )
 
 type paths struct{ count, inside int64 }
@@ -39,15 +40,23 @@ func solve(n int64) int64 {
 			}
 		}
 	}
-	root := make([]int64, n+1)
+	triangles := make(map[int64][2]int64)
 	for u := int64(1); u*u <= n; u++ {
 		for w := int64(1); w < u && u*u+w*w <= n; w++ {
 			v := u*u + w*w
-			if allowed[v] {
-				r := w * inverse(u, v) % v
-				if r != 0 {
-					root[v] = r
-				}
+			if !allowed[v] {
+				continue
+			}
+			r := w * inverse(u, v) % v
+			if r == 0 {
+				continue
+			}
+			if r > v-r {
+				r = v - r
+			}
+			a, b := (r*r+1)/v, ((v-r)*(v-r)+1)/v
+			if allowed[a] && allowed[b] {
+				triangles[v] = [2]int64{a, b}
 			}
 		}
 	}
@@ -58,19 +67,15 @@ func solve(n int64) int64 {
 		}
 		return paths{1, 0}
 	}
+	vertices := make([]int64, 0, len(triangles))
+	for v := range triangles {
+		vertices = append(vertices, v)
+	}
+	sort.Slice(vertices, func(i, j int) bool { return vertices[i] > vertices[j] })
 	var total int64
-	for v := n; v >= 3; v-- {
-		r := root[v]
-		if r == 0 {
-			continue
-		}
-		if r > v-r {
-			r = v - r
-		}
-		a, b := (r*r+1)/v, ((v-r)*(v-r)+1)/v
-		if !allowed[a] || !allowed[b] {
-			continue
-		}
+	for _, v := range vertices {
+		pair := triangles[v]
+		a, b := pair[0], pair[1]
 		x, y, z := get(a*n+v), get(b*n+v), get(a*n+b)
 		count := x.count * y.count
 		inside := x.count*y.inside + y.count*x.inside + v*count
