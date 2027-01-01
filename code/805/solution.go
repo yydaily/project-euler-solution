@@ -67,7 +67,10 @@ func smallest(a, b int64) int64 {
 	}
 	best, digit := mod, int64(0)
 	for d := int64(1); d <= 9; d++ {
-		m := den / gcd(d, den)
+		if den%d != 0 {
+			continue
+		}
+		m := den / d
 		if gcd(m, 10) != 1 {
 			continue
 		}

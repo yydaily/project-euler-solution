@@ -36,7 +36,9 @@ def smallest(a, b):
         min_len += 1
     best, digit = MOD, 0
     for d in range(1, 10):
-        m = den//gcd(d, den)
+        if den % d:
+            continue
+        m = den//d
         if gcd(m, 10) != 1:
             continue
         step = order(m)
