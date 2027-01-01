@@ -13,20 +13,29 @@ def solve(m):
         fact[i] = fact[i-1] * i % MOD
         if i > 1:
             inv[i] = MOD - MOD // i * inv[MOD % i] % MOD
-    cycles = [pos[a*(a-1)//2:a*(a+1)//2] for a in range(1, m+1)]
+    cycles = [sorted((pos[a*(a-1)//2+i], i) for i in range(a))
+              for a in range(1, m+1)]
     total = fact[m]
     for a, left in enumerate(cycles, 1):
         for b, right in enumerate(cycles, 1):
             g = gcd(a, b)
-            wins = [0] * g
-            for i, x in enumerate(left):
-                for j, y in enumerate(right):
-                    if x > y:
-                        wins[(i-j) % g] += 1
-            subtotal = 0
-            for i, x in enumerate(left):
-                count = sum(wins[(i-j) % g] for j, y in enumerate(right) if x < y)
-                subtotal += fact[n-x-1] * count
+            seen = [0]*g
+            wins = [0]*g
+            weights = [0]*g
+            j = 0
+            for x, i in left:
+                # Count strictly smaller labels in each right index class.
+                while j < b and right[j][0] < x:
+                    seen[right[j][1] % g] += 1
+                    j += 1
+                weight = fact[n-x-1]
+                for r, less in enumerate(seen):
+                    d = (i-r) % g
+                    if a == b and d == 0:
+                        continue
+                    wins[d] += less
+                    weights[d] += (b//g-less)*weight
+            subtotal = sum(x*y for x, y in zip(wins, weights))
             total += subtotal % MOD * inv[a] * inv[b] * g * fact[m]
     return total % MOD
 
