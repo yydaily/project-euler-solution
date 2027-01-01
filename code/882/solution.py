@@ -1,22 +1,18 @@
 def solve(n):
+    if n == 0:
+        return 0
     unit = 1 << n.bit_length()
-    value = [0] * (n + 1)
-    total = 0
-    for x in range(1, n + 1):
-        low, high = 0, (n.bit_length() + 1) * unit
-        bit = 1
-        while bit <= x:
-            y = (x // (bit * 2)) * bit + x % bit
-            if x & bit:
-                low = max(low, value[y])
-            else:
-                high = min(high, value[y])
-            bit *= 2
-        step = unit
-        while (low // step + 1) * step >= high:
-            step //= 2
-        value[x] = (low // step + 1) * step
-        total += x * value[x]
+
+    def weighted(x, v):
+        total = x*v
+        if x <= n//2:
+            # Append a zero or a one to the binary representation of x.
+            total += weighted(2*x, max(v//2, v-unit))
+            if 2*x < n:
+                total += weighted(2*x+1, v+unit)
+        return total
+
+    total = weighted(1, unit)
     return (total + unit - 1) // unit
 
 

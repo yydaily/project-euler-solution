@@ -1,24 +1,21 @@
-#include <iostream>
 #include <algorithm>
-#include <climits>
-#include <vector>
+#include <iostream>
+
+long long weighted(int x, int v, int unit, int n) {
+    long long total = (long long)x*v;
+    if (x <= n/2) {
+        // Append a zero or a one to the binary representation of x.
+        total += weighted(2*x, std::max(v/2, v-unit), unit, n);
+        if (2*x < n) total += weighted(2*x+1, v+unit, unit, n);
+    }
+    return total;
+}
+
 long long solve(int n) {
+    if (n == 0) return 0;
     int unit = 1;
     while (unit <= n) unit *= 2;
-    std::vector<int> value(n+1);
-    long long total = 0;
-    for (int x = 1; x <= n; ++x) {
-        int low = 0, high = INT_MAX;
-        for (int bit = 1; bit <= x; bit *= 2) {
-            int y = x / (2*bit) * bit + x % bit;
-            if ((x & bit) != 0) low = std::max(low, value[y]);
-            else high = std::min(high, value[y]);
-        }
-        int step = unit;
-        while ((low / step + 1) * step >= high) step /= 2;
-        value[x] = (low / step + 1) * step;
-        total += (long long)x * value[x];
-    }
+    long long total = weighted(1, unit, unit, n);
     return (total + unit - 1) / unit;
 }
 
