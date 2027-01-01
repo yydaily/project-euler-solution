@@ -44,7 +44,8 @@ class Solver {
         for (long scale = 1; a*scale < b; scale *= 10) ++minLen;
         long best = MOD, digit = 0;
         for (long d = 1; d <= 9; ++d) {
-            long m = den/gcd(d, den);
+            if (den%d != 0) continue;
+            long m = den/d;
             if (gcd(m, 10) != 1) continue;
             long step = order(m);
             long len = (minLen+step-1)/step*step;

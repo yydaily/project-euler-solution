@@ -45,7 +45,8 @@ long long smallest(long long a, long long b) {
     for (long long scale = 1; a*scale < b; scale *= 10) ++minLen;
     long long best = MOD, digit = 0;
     for (long long d = 1; d <= 9; ++d) {
-        long long m = den/gcd(d, den);
+        if (den%d != 0) continue;
+        long long m = den/d;
         if (gcd(m, 10) != 1) continue;
         long long step = order(m);
         long long len = (minLen+step-1)/step*step;
