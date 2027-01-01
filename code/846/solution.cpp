@@ -30,23 +30,27 @@ Int solve(int n) {
             if (2*v <= n) allowed[2*v] = true;
         }
     }
-    std::vector<Int> root(n+1);
+    std::map<Int, std::pair<Int,Int>> triangles;
     for (Int u = 1; u*u <= n; ++u) {
         for (Int w = 1; w < u && u*u+w*w <= n; ++w) {
             Int v = u*u+w*w;
-            if (allowed[v] && std::gcd(u,w) == 1) root[v] = w*inverse(u,v)%v;
+            if (!allowed[v] || std::gcd(u,w) != 1) continue;
+            Int r = w*inverse(u,v)%v;
+            if (r > v-r) r = v-r;
+            Int a = (r*r+1)/v, b = ((v-r)*(v-r)+1)/v;
+            if (allowed[a] && allowed[b]) triangles[v] = {a,b};
         }
     }
     std::map<Int,Paths> paths;
+    auto get = [&](Int key) {
+        auto it = paths.find(key);
+        return it == paths.end() ? Paths{} : it->second;
+    };
     Int total = 0;
-    for (Int v = n; v >= 3; --v) {
-        Int r = root[v];
-        if (!r) continue;
-        if (r > v-r) r = v-r;
-        Int a = (r*r+1)/v, b = ((v-r)*(v-r)+1)/v;
-        if (!allowed[a] || !allowed[b]) continue;
+    for (auto it = triangles.rbegin(); it != triangles.rend(); ++it) {
+        Int v = it->first, a = it->second.first, b = it->second.second;
         // Each key encodes an edge with its smaller endpoint first.
-        Paths x = paths[a*n+v], y = paths[b*n+v];
+        Paths x = get(a*n+v), y = get(b*n+v);
         Paths& z = paths[a*n+b];
         Int count = x.count*y.count;
         Int inside = x.count*y.inside+y.count*x.inside+v*count;
