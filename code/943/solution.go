@@ -45,10 +45,24 @@ func prefix(a, b int, n int64) int64 {
 		if state&flag != 0 {
 			child = 1
 		}
-		for i := 0; i < count; i++ {
+		start := state
+		for done := 1; done <= count; done++ {
 			emit(depth-1, child)
 			if left == 0 {
 				return
+			}
+			if state == start && done < count {
+				length := before - left
+				copies := int64(count / done)
+				if copies > before/length {
+					copies = before / length
+				}
+				done *= int(copies)
+				left = before - length*copies
+				total = old + (total-old)*copies
+				if left == 0 {
+					return
+				}
 			}
 		}
 		state ^= flag
