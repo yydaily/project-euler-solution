@@ -6,22 +6,22 @@ import (
 
 func solve(n int) int64 {
 	const mod = 998244353
-	size := n / 3
-	inner, square, all := make([]int64, size+1), make([]int64, size+1), make([]int64, size+1)
-	inner[0], all[0] = 1, 1
-	var answer int64
-	for k := 1; k <= size; k++ {
-		for j := 0; j < k; j++ {
-			square[k-1] = (square[k-1] + inner[j]*inner[k-1-j]) % mod
+	var inner, all, den, total int64 = 1, 1, 1, 0
+	for k := int64(1); k <= int64(n/3); k++ {
+		// Keep a_k, b_k and the partial sum of b_k over a common denominator.
+		scale := 2 * k * (2*k + 1) % mod
+		correction := 180 * (13*k - 2) * (2*k + 1) % mod
+		all = (1000*scale%mod*all - correction*inner%mod + mod) % mod
+		inner = 27 * (3*k - 2) * (3*k - 1) % mod * inner % mod
+		total = (scale*total + all) % mod
+		den = scale * den % mod
+	}
+	answer, base := 9*total%mod, 10*den%mod
+	for e := mod - 2; e > 0; e /= 2 {
+		if e%2 == 1 {
+			answer = answer * base % mod
 		}
-		var a, b int64
-		for j := 0; j < k; j++ {
-			a = (a + square[j]*inner[k-1-j]) % mod
-			b = (b + square[j]*all[k-1-j]) % mod
-		}
-		inner[k] = 9 * a % mod
-		all[k] = 10 * b % mod
-		answer = (answer + 9*b) % mod // No leading zero.
+		base = base * base % mod
 	}
 	return answer
 }

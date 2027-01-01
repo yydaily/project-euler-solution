@@ -1,15 +1,16 @@
 def solve(n):
     mod = 998244353
-    inner, square, all_words = [1], [], [1]
-    answer = 0
+    inner = all_words = den = 1
+    total = 0
     for k in range(1, n//3+1):
-        square.append(sum(a*b for a, b in zip(inner, reversed(inner))) % mod)
-        a = sum(x*y for x, y in zip(square, reversed(inner)))
-        b = sum(x*y for x, y in zip(square, reversed(all_words)))
-        inner.append(9*a % mod)
-        all_words.append(10*b % mod)
-        answer = (answer+9*b) % mod  # No leading zero.
-    return answer
+        # Keep a_k, b_k and the partial sum of b_k over a common denominator.
+        scale = 2*k*(2*k+1) % mod
+        correction = 180*(13*k-2)*(2*k+1) % mod
+        all_words = (1000*scale*all_words - correction*inner) % mod
+        inner = 27*(3*k-2)*(3*k-1)*inner % mod
+        total = (scale*total + all_words) % mod
+        den = scale*den % mod
+    return 9*total*pow(10*den, -1, mod) % mod
 
 
 if __name__ == "__main__":
