@@ -17,6 +17,8 @@ class Solver {
 
         List<int[]> roots = new ArrayList<>();
         for (int x = 2; x < p; ++x) {
+            // Inverse roots give the same grouping of chords.
+            if (x >= inv[x]) continue;
             int[] z = new int[n];
             z[0] = 1;
             int order = 1, v = x;

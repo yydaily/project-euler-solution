@@ -15,9 +15,10 @@ def field(n):
 
 def intersections(n):
     p, powers = field(n)
+    # Inverse roots give the same grouping of chords.
+    powers = [z for z in powers if z[1] < z[-1]]
     incidence = Counter()
     for d in range(2, n//2+1):
-        # Evaluate each endpoint factor at every primitive n-th root.
         factor = [[(1-z[i])*pow(z[d]-z[i], -1, p) % p for z in powers]
                   if i != d else [] for i in range(n)]
         groups = Counter(tuple(a*b % p for a, b in zip(factor[i], factor[j]))

@@ -19,6 +19,8 @@ Int total(int n) {
 
     std::vector<std::vector<int>> roots;
     for (int x = 2; x < p; ++x) {
+        // Inverse roots give the same grouping of chords.
+        if (x >= inv[x]) continue;
         std::vector<int> z(n);
         z[0] = 1;
         int order = 1, v = x;
