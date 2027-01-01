@@ -12,19 +12,28 @@ def solve(n):
         for j in range(2, min(i, n // i) + 1):
             product[i*j] = min(product[i*j], product[i] + product[j] + 2)
 
-    order = np.argsort(product)
-    best = product.copy()
+    largest = int(product.max())
+    start = np.zeros(largest+2, np.int32)
+    for i in range(1, n+1):
+        c = product[i]
+        if 2*c+2 < largest:
+            start[c+1] += 1
+    for i in range(1, len(start)):
+        start[i] += start[i-1]
+    order = np.empty(start[-1], np.int32)
+    end = start.copy()
     total = 0
-    for i in range(1, n + 1):
-        value = product[i]
-        for k in range(1, n + 1):
-            a = order[k]
-            cost = product[a]
-            if 2*cost + 2 >= value:
-                break
-            if a < i:
-                value = min(value, cost + 2 + best[i-a])
-        best[i] = value
+    for i in range(1, n+1):
+        value = int(product[i])
+        c = 2
+        while 2*c+2 < value:
+            for k in range(start[c], end[c]):
+                value = min(value, c+2+product[i-order[k]])
+            c += 1
+        if value == product[i] and 2*value+2 < largest:
+            order[end[value]] = i
+            end[value] += 1
+        product[i] = value
         total += value
     return total
 
