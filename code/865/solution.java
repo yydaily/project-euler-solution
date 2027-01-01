@@ -1,21 +1,20 @@
 class Solver {
     static long solve(int n) {
         final long mod = 998244353;
-        int size = n/3;
-        long[] inner = new long[size+1], square = new long[size+1], all = new long[size+1];
-        inner[0] = all[0] = 1;
-        long answer = 0;
-        for (int k = 1; k <= size; ++k) {
-            for (int j = 0; j < k; ++j)
-                square[k-1] = (square[k-1]+inner[j]*inner[k-1-j])%mod;
-            long a = 0, b = 0;
-            for (int j = 0; j < k; ++j) {
-                a = (a+square[j]*inner[k-1-j])%mod;
-                b = (b+square[j]*all[k-1-j])%mod;
-            }
-            inner[k] = 9*a%mod;
-            all[k] = 10*b%mod;
-            answer = (answer+9*b)%mod;  // No leading zero.
+        long inner = 1, all = 1, den = 1, total = 0;
+        for (long k = 1; k <= n/3; ++k) {
+            // Keep a_k, b_k and the partial sum of b_k over a common denominator.
+            long scale = 2*k*(2*k+1)%mod;
+            long correction = 180*(13*k-2)*(2*k+1)%mod;
+            all = (1000*scale%mod*all - correction*inner%mod + mod)%mod;
+            inner = 27*(3*k-2)*(3*k-1)%mod*inner%mod;
+            total = (scale*total + all)%mod;
+            den = scale*den%mod;
+        }
+        long answer = 9*total%mod, base = 10*den%mod;
+        for (long e = mod-2; e > 0; e /= 2) {
+            if (e%2 == 1) answer = answer*base%mod;
+            base = base*base%mod;
         }
         return answer;
     }
