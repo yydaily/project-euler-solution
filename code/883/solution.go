@@ -20,53 +20,25 @@ func sector(limit int64) int64 {
 }
 
 func solve(n int) int64 {
-	factor := make([]int, n+1)
+	weights := make([]int32, n+1)
+	for i := range weights {
+		weights[i] = 1
+	}
 	for p := 2; p <= n; p++ {
-		if factor[p] == 0 {
+		if weights[p] == 1 {
 			for j := p; j <= n; j += p {
-				factor[j] = p
+				weights[j] *= 2
 			}
 		}
 	}
-	w, v := make([]int64, n+1), make([]int64, n+1)
-	for i := 1; i <= n; i++ {
-		t, power := i, 1
-		for t%3 == 0 {
-			t /= 3
-			power += 2
+	square := int64(n) * int64(n)
+	total := sector(square)
+	for i := 2; i <= n; i++ {
+		limit := square / (int64(i) * int64(i))
+		if i%3 != 1 {
+			limit /= 3
 		}
-		delta := 1
-		if t%3 == 2 {
-			delta = -1
-		}
-		tau := 1
-		for t > 1 {
-			p, e := factor[t], 1
-			for t%p == 0 {
-				t /= p
-				e += 2
-			}
-			tau *= e
-			if p%3 == 1 {
-				delta *= e
-			}
-		}
-		w[i] = int64(3*((tau+delta)/2) - 2)
-		v[i] = int64(3*tau*power-2) - w[i]
-	}
-	var total int64
-	for i := 1; i <= n; i++ {
-		for j := 2 * i; j <= n; j += i {
-			w[j] -= w[i]
-			v[j] -= v[i]
-		}
-		limit := int64(n) * int64(n) / (int64(i) * int64(i))
-		if w[i] != 0 {
-			total += w[i] * sector(limit)
-		}
-		if v[i] != 0 {
-			total += v[i] * sector(limit/3)
-		}
+		total += 3 * int64(weights[i]) * sector(limit)
 	}
 	return 2 * total
 }
