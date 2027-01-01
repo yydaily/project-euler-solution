@@ -16,13 +16,6 @@ func divisorSum(n int64) int64 {
 	}
 	return 2*sum - (i-1)*(i-1)
 }
-func gcd(a, b int64) int64 {
-	for b != 0 {
-		a, b = b, a%b
-	}
-	return a
-}
-
 // Sum floor(p*c*i/q) over 1 <= i <= n.
 func floors(n, c int64) int64 {
 	n++
@@ -73,10 +66,27 @@ func correction(x int64) int64 {
 	for i := int64(1); i <= small; i++ {
 		cache[i] = divisorSum(i)
 	}
+	blocked := make([]int64, small+1)
 	total := divisorSum(x)
 	for v := int64(1); 3*v*v < x; v++ {
+		// Mark all numbers sharing a prime with this row, using v as the stamp.
+		w := v
+		for d := int64(2); w > 1; d++ {
+			if d*d > w {
+				d = w
+			}
+			if w%d != 0 {
+				continue
+			}
+			for j := v + d; j <= small; j += d {
+				blocked[j] = v
+			}
+			for w%d == 0 {
+				w /= d
+			}
+		}
 		for u := v + 1; u*u+u*v+v*v <= x; u++ {
-			if (u-v)%3 == 0 || gcd(u, v) != 1 {
+			if (u-v)%3 == 0 || blocked[u] == v {
 				continue
 			}
 			k := x / (u*u + u*v + v*v)

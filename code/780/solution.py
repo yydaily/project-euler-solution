@@ -1,5 +1,3 @@
-from math import gcd
-
 import numpy as np
 from numba import njit
 
@@ -65,12 +63,24 @@ def correction(x):
     cache = np.zeros(small+1, dtype=np.int64)
     for i in range(1, small+1):
         cache[i] = divisor_sum(i)
+    blocked = np.zeros(small+1, dtype=np.int32)
     total = divisor_sum(x)
     v = 1
     while 3*v*v < x:
+        # Mark all numbers sharing a prime with this row, using v as the stamp.
+        w, d = v, 2
+        while w > 1:
+            if d*d > w:
+                d = w
+            if w % d == 0:
+                for j in range(v+d, small+1, d):
+                    blocked[j] = v
+                while w % d == 0:
+                    w //= d
+            d += 1
         u = v+1
         while u*u+u*v+v*v <= x:
-            if (u-v) % 3 and gcd(u, v) == 1:
+            if (u-v) % 3 and blocked[u] != v:
                 k = x//(u*u+u*v+v*v)
                 total += 2*(cache[k] if k <= small else divisor_sum(k))
             u += 1
