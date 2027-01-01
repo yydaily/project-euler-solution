@@ -45,13 +45,14 @@ func solve(n, suits int) int64 {
 		for i := 0; i < size; i += 2 * h {
 			for j := i; j < i+h; j++ {
 				a, b := f[j], f[j+h]
-				f[j], f[j+h] = a+b, a-b
-				if f[j] >= mod {
-					f[j] -= mod
+				plus, minus := a+b, a-b
+				if plus >= mod {
+					plus -= mod
 				}
-				if f[j+h] < 0 {
-					f[j+h] += mod
+				if minus < 0 {
+					minus += mod
 				}
+				f[j], f[j+h] = plus, minus
 			}
 		}
 	}
