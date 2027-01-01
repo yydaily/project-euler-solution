@@ -40,28 +40,33 @@ func solve(n int64) int64 {
 	side := n/cut + 1
 	bound := side * side
 	size := max(cut, bound)
-	mu := make([]int8, cut+1)
+	// Odd numbers only. 2 means unvisited, -2 means a prime factor 3 mod 4.
+	slots := (size + 1) / 2
+	mu := make([]int8, slots)
 	for i := range mu {
-		mu[i] = 1
+		mu[i] = 2
 	}
-	composite, skip := make([]bool, size+1), make([]bool, bound+1)
+	mu[0] = 1
 	for p := int64(3); p <= size; p += 2 {
-		if composite[p] {
+		if mu[p/2] != 2 {
 			continue
 		}
-		for j := p * p; j <= size; j += 2 * p {
-			composite[j] = true
-		}
-		for j := p * p; j <= cut; j += 2 * p * p {
-			mu[j] = 0
-		}
 		if p%4 == 3 {
-			for j := p; j <= bound; j += p {
-				skip[j] = true
+			for i := p / 2; i < slots; i += p {
+				mu[i] = -2
 			}
 		} else {
-			for j := p; j <= cut; j += 2 * p {
-				mu[j] = -mu[j]
+			for i := p / 2; i < slots; i += p {
+				if mu[i] == 2 {
+					mu[i] = -1
+				} else if mu[i] != -2 {
+					mu[i] = -mu[i]
+				}
+			}
+			for i := p * p / 2; i < slots; i += p * p {
+				if mu[i] != -2 {
+					mu[i] = 0
+				}
 			}
 		}
 	}
@@ -72,7 +77,7 @@ func solve(n int64) int64 {
 			if d > cut {
 				break
 			}
-			if mu[d] == 0 {
+			if mu[d/2] == 0 || mu[d/2] == -2 {
 				continue
 			}
 			r := v * inverse(u, d) % d
@@ -85,12 +90,16 @@ func solve(n int64) int64 {
 			if d*d-root <= rem {
 				hits++
 			}
-			total += int64(mu[d]) * hits
+			total += int64(mu[d/2]) * hits
 		}
 	}
 	// Convergents of sqrt(m) with norm -1.
 	for m := int64(2); m <= bound; m++ {
-		if skip[m] || m%4 == 0 {
+		odd := m
+		if m%2 == 0 {
+			odd = m / 2
+		}
+		if m%4 == 0 || mu[odd/2] == -2 {
 			continue
 		}
 		s := int64(math.Sqrt(float64(m)))

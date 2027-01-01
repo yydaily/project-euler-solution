@@ -30,22 +30,22 @@ def mobius(x):
 def count(n, cut):
     bound = (n//cut+1)**2
     size = max(cut, bound)
-    mu = np.ones(size+1, dtype=np.int8)
-    composite = np.zeros(size+1, dtype=np.bool_)
-    possible = np.ones(bound+1, dtype=np.bool_)
+    # Odd numbers only. 2 means unvisited, -2 means a prime factor 3 mod 4.
+    mu = np.full((size+1)//2, 2, dtype=np.int8)
+    mu[0] = 1
     for p in range(3, size+1, 2):
-        if composite[p]:
+        if mu[p//2] != 2:
             continue
-        for j in range(p*p, size+1, 2*p):
-            composite[j] = True
         if p % 4 == 3:
-            for j in range(p, bound+1, p):
-                possible[j] = False
+            for i in range(p//2, len(mu), p):
+                mu[i] = -2
         else:
-            for j in range(p, cut+1, 2*p):
-                mu[j] = -mu[j]
-        for j in range(p*p, cut+1, 2*p*p):
-            mu[j] = 0
+            for i in range(p//2, len(mu), p):
+                if mu[i] != -2:
+                    mu[i] = -1 if mu[i] == 2 else -mu[i]
+            for i in range(p*p//2, len(mu), p*p):
+                if mu[i] != -2:
+                    mu[i] = 0
 
     total = n
     u = 2
@@ -54,17 +54,17 @@ def count(n, cut):
             d = u*u+v*v
             if d > cut:
                 break
-            if not mu[d]:
+            if mu[d//2] == 0 or mu[d//2] == -2:
                 continue
             r = v*inverse(u, d) % d
             h = (r*r+1)//d*r % d
             root = r+d*((h+(h % 2)*d)//2)
             q, rem = divmod(n, d*d)
-            total += mu[d]*(2*q + int(root <= rem) + int(d*d-root <= rem))
+            total += mu[d//2]*(2*q + int(root <= rem) + int(d*d-root <= rem))
         u += 1
 
     for m in range(2, bound+1):
-        if not possible[m] or m % 4 == 0:
+        if m % 4 == 0 or mu[m//2 if m % 2 else m//4] == -2:
             continue
         s = int(m**0.5)
         if s*s == m:
