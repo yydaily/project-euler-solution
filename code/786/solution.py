@@ -34,10 +34,22 @@ def sector(t, bound, small, large):
 def compute(bound, r):
     small = np.zeros(r+1, dtype=np.int64)
     large = np.zeros(r+1, dtype=np.int64)
+    # Sieve exact values of 9*x + 5*y, then form prefix counts.
+    previous = 0
     for t in range(14, r+1):
-        small[t] = sector(t, bound, small, large)
+        if t % 3 == 0:
+            continue
+        count = triangle(t, 5) - triangle(t, 15)
+        small[t] += count - previous
+        previous = count
+        for d in range(2, r//t+1):
+            if d % 3:
+                small[d*t] -= small[t]
+    for t in range(14, r+1):
+        small[t] += small[t-1]
     for i in range(r, 0, -1):
-        large[i] = sector(bound//i, bound, small, large)
+        if i % 3:
+            large[i] = sector(bound//i, bound, small, large)
     return 4*large[1]+2
 
 
