@@ -7,6 +7,10 @@ MOD = 10**9+7
 def independent(rows):
     if not rows:
         return 1
+    # Mirror the two halves around their common middle row.
+    symmetric = len(rows) % 2 == 1 and rows == rows[::-1]
+    if symmetric:
+        rows = rows[:len(rows)//2+1]
     width = rows[0]
     mask = np.arange(1 << width)
     dp = ((mask & (mask << 1)) == 0).astype(np.int64)
@@ -20,6 +24,8 @@ def independent(rows):
         dp = dp[(~blocked) & ((1 << width)-1)] % MOD
         dp[mask & (mask << 1) != 0] = 0
         width = new
+    if symmetric:
+        dp = dp*dp % MOD
     return int(dp.sum() % MOD)
 
 
