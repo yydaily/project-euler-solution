@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"sort"
 )
 
 const mod int64 = 1000000007
@@ -26,28 +27,44 @@ func solve(m int) int64 {
 			inv[i] = mod - mod/x*inv[mod%x]%mod
 		}
 	}
+	order := make([][]int, m+1)
+	for a := 1; a <= m; a++ {
+		u := a * (a - 1) / 2
+		order[a] = make([]int, a)
+		for i := range order[a] {
+			order[a][i] = i
+		}
+		sort.Slice(order[a], func(i, j int) bool {
+			return pos[u+order[a][i]] < pos[u+order[a][j]]
+		})
+	}
 	total := fact[m]
 	for a := 1; a <= m; a++ {
 		u := a * (a - 1) / 2
 		for b := 1; b <= m; b++ {
 			v, g := b*(b-1)/2, gcd(a, b)
-			wins := make([]int, g)
-			for i := 0; i < a; i++ {
-				for j := 0; j < b; j++ {
-					if pos[u+i] > pos[v+j] {
-						wins[(i+b-j)%g]++
+			seen, wins := make([]int, g), make([]int, g)
+			weights := make([]int64, g)
+			j := 0
+			for _, i := range order[a] {
+				x := pos[u+i]
+				// Count strictly smaller labels in each right index class.
+				for j < b && pos[v+order[b][j]] < x {
+					seen[order[b][j]%g]++
+					j++
+				}
+				for r, less := range seen {
+					d := (i + g - r) % g
+					if a == b && d == 0 {
+						continue
 					}
+					wins[d] += less
+					weights[d] += int64(b/g-less) * fact[n-1-x]
 				}
 			}
 			var subtotal int64
-			for i := 0; i < a; i++ {
-				count := 0
-				for j := 0; j < b; j++ {
-					if pos[u+i] < pos[v+j] {
-						count += wins[(i+b-j)%g]
-					}
-				}
-				subtotal += fact[n-1-pos[u+i]] * int64(count)
+			for d, count := range wins {
+				subtotal += int64(count) * weights[d]
 			}
 			times := fact[m] * int64(g) % mod * inv[a] % mod * inv[b] % mod
 			total = (total + subtotal%mod*times) % mod

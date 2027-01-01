@@ -15,23 +15,37 @@ class Solver {
             fact[i] = fact[i-1]*i % mod;
             if (i > 1) inv[i] = mod - mod/i * inv[(int)(mod%i)] % mod;
         }
+        Integer[][] order = new Integer[m+1][];
+        for (int a = 1; a <= m; ++a) {
+            int u = a*(a-1)/2;
+            order[a] = new Integer[a];
+            for (int i = 0; i < a; ++i) order[a][i] = i;
+            java.util.Arrays.sort(order[a], (i, j) -> Integer.compare(pos[u+i], pos[u+j]));
+        }
         long total = fact[m];
         for (int a = 1; a <= m; ++a) {
             int u = a*(a-1)/2;
             for (int b = 1; b <= m; ++b) {
                 int v = b*(b-1)/2, g = gcd(a,b);
-                int[] wins = new int[g];
-                for (int i = 0; i < a; ++i)
-                    for (int j = 0; j < b; ++j)
-                        if (pos[u+i] > pos[v+j]) ++wins[(i+b-j)%g];
-
-                long subtotal = 0;
-                for (int i = 0; i < a; ++i) {
-                    int count = 0;
-                    for (int j = 0; j < b; ++j)
-                        if (pos[u+i] < pos[v+j]) count += wins[(i+b-j)%g];
-                    subtotal += fact[n-1-pos[u+i]]*count;
+                int[] seen = new int[g], wins = new int[g];
+                long[] weights = new long[g];
+                int j = 0;
+                for (int i : order[a]) {
+                    int x = pos[u+i];
+                    // Count strictly smaller labels in each right index class.
+                    while (j < b && pos[v+order[b][j]] < x) {
+                        ++seen[order[b][j]%g];
+                        ++j;
+                    }
+                    for (int r = 0; r < g; ++r) {
+                        int d = (i+g-r)%g;
+                        if (a == b && d == 0) continue;
+                        wins[d] += seen[r];
+                        weights[d] += (b/g-seen[r])*fact[n-1-x];
+                    }
                 }
+                long subtotal = 0;
+                for (int d = 0; d < g; ++d) subtotal += wins[d]*weights[d];
                 long times = fact[m]*g % mod * inv[a] % mod * inv[b] % mod;
                 total = (total + subtotal % mod * times) % mod;
             }
