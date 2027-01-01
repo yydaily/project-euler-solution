@@ -8,15 +8,6 @@ class Solver {
         return 2*sum - (i-1)*(i-1);
     }
 
-    static long gcd(long a, long b) {
-        while (b != 0) {
-            long t = a%b;
-            a = b;
-            b = t;
-        }
-        return a;
-    }
-
     // Sum floor(P*c*i/Q) over 1 <= i <= n.
     static long floors(long n, long c) {
         ++n;
@@ -62,10 +53,19 @@ class Solver {
         int small = (int)Math.sqrt((double)x);
         long[] cache = new long[small+1];
         for (int i = 1; i <= small; ++i) cache[i] = divisorSum(i);
+        int[] blocked = new int[small+1];
         long total = divisorSum(x);
-        for (long v = 1; 3*v*v < x; ++v) {
+        for (int v = 1; 3L*v*v < x; ++v) {
+            // Mark all numbers sharing a prime with this row, using v as the stamp.
+            int w = v;
+            for (int d = 2; w > 1; ++d) {
+                if (d*d > w) d = w;
+                if (w%d != 0) continue;
+                for (int j = v+d; j <= small; j += d) blocked[j] = v;
+                while (w%d == 0) w /= d;
+            }
             for (long u = v+1; u*u+u*v+v*v <= x; ++u) {
-                if ((u-v)%3 == 0 || gcd(u,v) != 1) continue;
+                if ((u-v)%3 == 0 || blocked[(int)u] == v) continue;
                 long k = x/(u*u+u*v+v*v);
                 total += 2*(k <= small ? cache[(int)k] : divisorSum(k));
             }

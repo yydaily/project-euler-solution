@@ -12,15 +12,6 @@ long long divisorSum(long long n) {
     return 2*sum - (i-1)*(i-1);
 }
 
-long long gcd(long long a, long long b) {
-    while (b != 0) {
-        long long t = a%b;
-        a = b;
-        b = t;
-    }
-    return a;
-}
-
 // Sum floor(P*c*i/Q) over 1 <= i <= n.
 long long floors(long long n, long long c) {
     ++n;
@@ -66,10 +57,19 @@ long long correction(long long x) {
     int small = (int)std::sqrt((double)x);
     std::vector<long long> cache(small+1);
     for (int i = 1; i <= small; ++i) cache[i] = divisorSum(i);
+    std::vector<int> blocked(small+1);
     long long total = divisorSum(x);
-    for (long long v = 1; 3*v*v < x; ++v) {
+    for (int v = 1; 3LL*v*v < x; ++v) {
+        // Mark all numbers sharing a prime with this row, using v as the stamp.
+        int w = v;
+        for (int d = 2; w > 1; ++d) {
+            if (d*d > w) d = w;
+            if (w%d != 0) continue;
+            for (int j = v+d; j <= small; j += d) blocked[j] = v;
+            while (w%d == 0) w /= d;
+        }
         for (long long u = v+1; u*u+u*v+v*v <= x; ++u) {
-            if ((u-v)%3 == 0 || gcd(u,v) != 1) continue;
+            if ((u-v)%3 == 0 || blocked[(int)u] == v) continue;
             long long k = x/(u*u+u*v+v*v);
             total += 2*(k <= small ? cache[(int)k] : divisorSum(k));
         }
