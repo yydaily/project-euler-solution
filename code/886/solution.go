@@ -48,7 +48,7 @@ func solve() int {
 	}
 	dp := []int32{1}
 	rows, cols, width := 1, 1, 1
-	for step := 0; step < 33; step++ {
+	for step := 0; step < 17; step++ {
 		s := sets[step%2]
 		codes := s.layer[step/2+1]
 		size := len(s.count)
@@ -67,17 +67,37 @@ func solve() int {
 							ways += int64(dp[(j*cols+prev)*width+h])
 						}
 					}
-					next[(i*rows+j)*size+g] = int32(ways * int64(c-used+1) % mod)
+					next[(i*rows+j)*size+g] = int32(ways % mod)
 				}
 			}
 		}
 		cols, rows, width, dp = rows, len(codes), size, next
 	}
-	sum := 0
-	for _, x := range dp {
-		sum = (sum + int(x)) % mod
+	// Both halves include the same central even group.
+	var total int64
+	even := sets[0]
+	for i, code := range even.layer[9] {
+		for g, c := range even.count {
+			if code/even.stride[g]%(c+1) == 0 {
+				continue
+			}
+			other := even.rank[len(even.rank)-1-code+even.stride[g]]
+			for j := 0; j < cols; j++ {
+				x := int64(dp[(i*cols+j)*width+g])
+				y := int64(dp[(other*cols+cols-1-j)*width+g])
+				total += x * y % mod
+			}
+		}
 	}
-	return sum
+	total %= mod
+	for _, side := range sets {
+		for _, c := range side.count {
+			for j := 2; j <= c; j++ {
+				total = total * int64(j) % mod
+			}
+		}
+	}
+	return int(total)
 }
 
 func main() {
