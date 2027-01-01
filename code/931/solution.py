@@ -19,22 +19,34 @@ def solve(n):
     for i in range(1, r + h + 1):
         x = i if i <= r else n // (i-r)
         counts[i] = x - 1
-        sums[i] = triangle(x) - 1
+        sums[i] = (x*(x+1)//2 if x < 1 << 31 else triangle(x)) - 1
 
+    large = n >> 31
     answer = 0
     for p in range(2, r + 1):
         if counts[p] == counts[p-1]:
             continue
         c, s = counts[p-1], sums[p-1]
         # Large quotients n//i in descending order, then the small arguments.
-        for i in range(1, min(h, n // (p*p)) + 1):
+        end = min(h, n // (p*p))
+        for i in range(1, min(large, end) + 1):
             j = i*p
             k = r+j if j <= h else n // j
             counts[r+i] -= counts[k] - c
-            sums[r+i] = (sums[r+i] - p*(sums[k]-s)) % MOD
-        for i in range(r, p*p - 1, -1):
-            counts[i] -= counts[i//p] - c
-            sums[i] = (sums[i] - p*(sums[i//p]-s)) % MOD
+            sums[r+i] = (sums[r+i] - p*((sums[k]-s) % MOD)) % MOD
+        for i in range(large+1, end+1):
+            j = i*p
+            k = r+j if j <= h else n // j
+            counts[r+i] -= counts[k] - c
+            sums[r+i] -= p*(sums[k]-s)
+        top = r
+        for q in range(r//p, p-1, -1):
+            dc = counts[q]-c
+            ds = p*(sums[q]-s)
+            for i in range(top, q*p-1, -1):
+                counts[i] -= dc
+                sums[i] -= ds
+            top = q*p-1
 
         x = n // p
         answer += (p-2)*triangle(x)
