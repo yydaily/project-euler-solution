@@ -15,11 +15,12 @@ func valuation(n uint64) uint64 {
 		}
 		shift := j + bits.OnesCount64(k)
 		sum += numerator << shift
+		// Every later summand is divisible by 2^(j+2).
+		if zeros := bits.TrailingZeros64(sum); sum != 0 && zeros <= j+1 {
+			return m + uint64(zeros)
+		}
 	}
-	if sum == 0 {
-		panic("Increase precision")
-	}
-	return m + uint64(bits.TrailingZeros64(sum))
+	panic("Increase precision")
 }
 
 func solve(limit uint64) uint64 {

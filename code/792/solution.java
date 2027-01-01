@@ -9,9 +9,11 @@ class Solver {
             }
             int shift = j + Long.bitCount(k);
             if (shift < 64) sum += numerator << shift;
+            // Every later summand is divisible by 2^(j+2).
+            int zeros = Long.numberOfTrailingZeros(sum);
+            if (sum != 0 && zeros <= j+1) return m + zeros;
         }
-        if (sum == 0) throw new ArithmeticException("Increase precision");
-        return m + Long.numberOfTrailingZeros(sum);
+        throw new ArithmeticException("Increase precision");
     }
 
     static long solve(int limit) {
