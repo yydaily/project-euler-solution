@@ -51,7 +51,20 @@ def solve(n):
         a[i] = (x << 26) | s
         s = s*s % 50515093
     a.sort()
-    return sqrt(closest(a, np.empty_like(a), 0, n))
+    # Try a bounded x sweep before allocating the divide-and-conquer buffer.
+    best, budget = 1 << 60, 8*n
+    for i in range(1, n):
+        x, y = a[i] >> 26, a[i] & MASK
+        for j in range(i-1, -1, -1):
+            dx = x - (a[j] >> 26)
+            if dx*dx >= best:
+                break
+            if budget == 0:
+                return sqrt(closest(a, np.empty_like(a), 0, n))
+            budget -= 1
+            dy = y - (a[j] & MASK)
+            best = min(best, dx*dx + dy*dy)
+    return sqrt(best)
 
 
 if __name__ == "__main__":

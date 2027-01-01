@@ -53,7 +53,7 @@ func closest(a, buf []int64, l, r int) int64 {
 }
 
 func solve(n int) float64 {
-	a, buf := make([]int64, n), make([]int64, n)
+	a := make([]int64, n)
 	s := int64(290797)
 	for i := range a {
 		x := s
@@ -62,7 +62,26 @@ func solve(n int) float64 {
 		s = s * s % 50515093
 	}
 	sort.Slice(a, func(i, j int) bool { return a[i] < a[j] })
-	return math.Sqrt(float64(closest(a, buf, 0, n)))
+	// Try a bounded x sweep before allocating the divide-and-conquer buffer.
+	best, budget := int64(1<<60), 8*n
+	for i := 1; i < n; i++ {
+		x, y := a[i]>>26, a[i]&mask
+		for j := i - 1; j >= 0; j-- {
+			dx := x - (a[j] >> 26)
+			if dx*dx >= best {
+				break
+			}
+			if budget == 0 {
+				return math.Sqrt(float64(closest(a, make([]int64, n), 0, n)))
+			}
+			budget--
+			dy := y - (a[j] & mask)
+			if d := dx*dx + dy*dy; d < best {
+				best = d
+			}
+		}
+	}
+	return math.Sqrt(float64(best))
 }
 
 func main() {
