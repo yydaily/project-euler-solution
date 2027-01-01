@@ -21,30 +21,40 @@ func search(k int) {
 		return
 	}
 	width := unit / int64(k)
-	for pos := 0; pos < k; pos++ {
-		i := 0
-		for ; i < k; i++ {
-			left, right := int64(i)*width, int64(i+1)*width
-			if i != pos {
-				j := i
-				if i > pos {
-					j--
-				}
-				if lo[k-1][j] > left {
-					left = lo[k-1][j]
-				}
-				if hi[k-1][j] < right {
-					right = hi[k-1][j]
-				}
-			}
-			if left >= right {
-				break
-			}
-			lo[k][i], hi[k][i] = left, right
+	first, last := 0, k-1
+	for j := 0; j < k-1; j++ {
+		cut := int64(j+1) * width
+		if hi[k-1][j] <= cut {
+			first = j + 1
+		} else if lo[k-1][j] >= cut && j < last {
+			last = j
 		}
-		if i == k {
-			search(k + 1)
+		if first > last {
+			return
 		}
+	}
+	for j := 0; j < first; j++ {
+		lo[k][j] = lo[k-1][j]
+		hi[k][j] = hi[k-1][j]
+		if cut := int64(j+1) * width; hi[k][j] > cut {
+			hi[k][j] = cut
+		}
+	}
+	lo[k][first], hi[k][first] = int64(first)*width, int64(first+1)*width
+	for j := first; j < k-1; j++ {
+		lo[k][j+1] = lo[k-1][j]
+		if cut := int64(j+1) * width; lo[k][j+1] < cut {
+			lo[k][j+1] = cut
+		}
+		hi[k][j+1] = hi[k-1][j]
+	}
+	search(k + 1)
+	// Moving the insertion one slot only changes two intervals.
+	for pos := first; pos < last; pos++ {
+		cut := int64(pos+1) * width
+		lo[k][pos], hi[k][pos] = lo[k-1][pos], cut
+		lo[k][pos+1], hi[k][pos+1] = cut, cut+width
+		search(k + 1)
 	}
 }
 
