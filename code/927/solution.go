@@ -33,17 +33,17 @@ func hits(q, p int) bool {
 }
 
 func solve(limit int) int64 {
-	factor := make([]int32, limit+1)
+	composite := make([]bool, limit/2+1)
+	var primes []int
 	products := []int{1}
 	for q := 2; q <= limit; q++ {
-		if factor[q] != 0 {
+		if q > 2 && (q%2 == 0 || composite[q/2]) {
 			continue
 		}
-		if q <= limit/q {
-			for i := q * q; i <= limit; i += q {
-				if factor[i] == 0 {
-					factor[i] = int32(q)
-				}
+		if q > 2 && q <= limit/q {
+			primes = append(primes, q)
+			for i := q * q; i <= limit; i += 2*q {
+				composite[i/2] = true
 			}
 		}
 		if q > 2 && (q%4 != 1 || !hits(q, 2)) {
@@ -53,19 +53,22 @@ func solve(limit int) int64 {
 		for n%2 == 0 {
 			n /= 2
 		}
-		for n > 1 {
-			p := int(factor[n])
-			if p == 0 {
-				p = n
+		for _, p := range primes {
+			if p*p > n {
+				break
+			}
+			if n%p != 0 {
+				continue
 			}
 			if !hits(q, p) {
+				n = 0
 				break
 			}
 			for n%p == 0 {
 				n /= p
 			}
 		}
-		if n != 1 {
+		if n == 0 || (n > 1 && !hits(q, n)) {
 			continue
 		}
 		if q <= limit/q && hits(q*q, 2) {

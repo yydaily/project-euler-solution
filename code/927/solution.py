@@ -28,27 +28,32 @@ def hits(q, p):
 
 @njit
 def solve(limit):
-    factor = np.zeros(limit + 1, dtype=np.int32)
+    composite = np.zeros(limit // 2 + 1, dtype=np.bool_)
+    primes = []
     products = [1]
     for q in range(2, limit + 1):
-        if factor[q]:
+        if q > 2 and (q % 2 == 0 or composite[q // 2]):
             continue
-        if q*q <= limit:
-            for i in range(q*q, limit + 1, q):
-                if not factor[i]:
-                    factor[i] = q
+        if q > 2 and q*q <= limit:
+            primes.append(q)
+            for i in range(q*q, limit + 1, 2*q):
+                composite[i // 2] = True
         if q > 2 and (q % 4 != 1 or not hits(q, 2)):
             continue
         n = q - 1
         while n % 2 == 0:
             n //= 2
-        while n > 1:
-            p = int(factor[n]) or n
+        for p in primes:
+            if p*p > n:
+                break
+            if n % p != 0:
+                continue
             if not hits(q, p):
+                n = 0
                 break
             while n % p == 0:
                 n //= p
-        if n != 1:
+        if n == 0 or (n > 1 and not hits(q, n)):
             continue
         if q*q <= limit:
             assert not hits(q*q, 2)
