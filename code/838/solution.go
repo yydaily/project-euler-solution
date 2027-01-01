@@ -14,18 +14,23 @@ func solve(n int) string {
 			}
 		}
 	}
-	nine := make([]float64, n+1)
 	fixed := 0.0
-	for p := 2; p <= n; p++ {
-		nine[p] = nine[p-1]
-		if composite[p] {
-			continue
-		}
-		if p%10 == 3 {
+	for p := 3; p <= n; p += 10 {
+		if !composite[p] {
 			fixed += math.Log(float64(p))
 		}
-		if p%10 == 9 {
-			nine[p] += math.Log(float64(p))
+	}
+	lower := 1
+	for lower <= n/lower/lower {
+		lower++
+	}
+	blocks := (n/lower + 1) / 10
+	nine := make([]float64, blocks+1)
+	for i := 1; i <= blocks; i++ {
+		q := 10*i - 1
+		nine[i] = nine[i-1]
+		if !composite[q] {
+			nine[i] += math.Log(float64(q))
 		}
 	}
 	prefix, best := 0.0, float64(n)
@@ -34,8 +39,11 @@ func solve(n int) string {
 			continue
 		}
 		// Try p as the smallest omitted prime ending in 7.
-		if p > n/p/p {
-			best = math.Min(best, prefix+nine[n/p])
+		if p >= lower {
+			best = math.Min(best, prefix+nine[(n/p+1)/10])
+		}
+		if prefix >= best {
+			break
 		}
 		prefix += math.Log(float64(p))
 	}
