@@ -20,14 +20,24 @@ func visit(p, end int, score, x, y float64) float64 {
 			visit(p+1, end, score, x*2*a*b, y*2*a*b)
 	}
 	if end == 37 {
-		left = append(left, state{score, x, y})
+		if score < 0 {
+			left = append(left, state{score, x, y})
+		}
+		return 0
+	}
+	if score < 0 {
 		return 0
 	}
 	i := sort.Search(len(left), func(i int) bool { return left[i].score >= -score })
-	return x*suffix[i] + y*prefix[i]
+	v := x*suffix[i] + y*prefix[i]
+	if score == 0 {
+		return v
+	}
+	return 2 * v
 }
 
 func solve() float64 {
+	left = left[:0]
 	visit(25, 37, 0, 1, 1)
 	sort.Slice(left, func(i, j int) bool { return left[i].score < left[j].score })
 	n := len(left)
@@ -35,8 +45,9 @@ func solve() float64 {
 	for i := 0; i < n; i++ {
 		prefix[i+1] = prefix[i] + left[i].tails
 	}
-	for i := n - 1; i >= 0; i-- {
-		suffix[i] = suffix[i+1] + left[i].heads
+	suffix[0] = 1
+	for i := 0; i < n; i++ {
+		suffix[i+1] = suffix[i] - left[i].heads
 	}
 	return visit(37, 50, 0, 1, 1) / 2
 }

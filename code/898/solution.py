@@ -14,20 +14,22 @@ def groups(p, end, x=1, y=1):
 
 def solve():
     # Distinct ratios are separated by more than 2**-350.
-    rows = sorted(((x << 350) // y, x, y) for x, y in groups(25, 37))
+    rows = sorted(((x << 350) // y, x, y) for x, y in groups(25, 37) if x < y)
     keys = [key for key, _, _ in rows]
     prefix = [0]
-    for _, _, y in rows:
+    suffix = [10000**12]
+    for _, x, y in rows:
         prefix.append(prefix[-1] + y)
-    suffix = [0] * (len(rows) + 1)
-    for i in range(len(rows) - 1, -1, -1):
-        suffix[i] = suffix[i+1] + rows[i][1]
+        suffix.append(suffix[-1] - x)
     del rows
 
     total = 0
     for x, y in groups(37, 50):
+        if x < y:
+            continue
         i = bisect_left(keys, (y << 350) // x)
-        total += x * suffix[i] + y * prefix[i]
+        mult = 1 if x == y else 2
+        total += mult * (x * suffix[i] + y * prefix[i])
     return Decimal(total) / Decimal(2 * 10000**25)
 
 

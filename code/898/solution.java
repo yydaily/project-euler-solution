@@ -22,26 +22,29 @@ class Solver {
                  + visit(p+1, end, score, x*2*a*b, y*2*a*b);
         }
         if (end == 37) {
-            left.add(new State(score, x, y));
+            if (score < 0) left.add(new State(score, x, y));
             return 0;
         }
+        if (score < 0) return 0;
         int lo = 0, hi = left.size();
         while (lo < hi) {
             int mid = (lo+hi)/2;
             if (left.get(mid).score < -score) lo = mid+1;
             else hi = mid;
         }
-        return x*suffix[lo] + y*prefix[lo];
+        return (score == 0 ? 1 : 2) * (x*suffix[lo] + y*prefix[lo]);
     }
 
     static double solve() {
+        left.clear();
         visit(25, 37, 0, 1, 1);
         left.sort((a,b) -> Double.compare(a.score, b.score));
         int n = left.size();
         prefix = new double[n+1];
         suffix = new double[n+1];
         for (int i = 0; i < n; ++i) prefix[i+1] = prefix[i] + left.get(i).tails;
-        for (int i = n-1; i >= 0; --i) suffix[i] = suffix[i+1] + left.get(i).heads;
+        suffix[0] = 1;
+        for (int i = 0; i < n; ++i) suffix[i+1] = suffix[i] - left.get(i).heads;
         return visit(37, 50, 0, 1, 1) / 2;
     }
 
