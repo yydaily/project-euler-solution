@@ -18,19 +18,21 @@ double visit(int p, int end, double score, double x, double y) {
              + visit(p+1, end, score, x*2*a*b, y*2*a*b);
     }
     if (end == 37) {
-        left.push_back({score, x, y});
+        if (score < 0) left.push_back({score, x, y});
         return 0;
     }
+    if (score < 0) return 0;
     int lo = 0, hi = left.size();
     while (lo < hi) {
         int mid = (lo+hi)/2;
         if (left[mid].score < -score) lo = mid+1;
         else hi = mid;
     }
-    return x*suffix[lo] + y*prefix[lo];
+    return (score == 0 ? 1 : 2) * (x*suffix[lo] + y*prefix[lo]);
 }
 
 double solve() {
+    left.clear();
     visit(25, 37, 0, 1, 1);
     std::sort(left.begin(), left.end(), [](const State& a, const State& b) {
         return a.score < b.score;
@@ -39,7 +41,8 @@ double solve() {
     prefix.resize(n+1);
     suffix.resize(n+1);
     for (int i = 0; i < n; ++i) prefix[i+1] = prefix[i] + left[i].tails;
-    for (int i = n-1; i >= 0; --i) suffix[i] = suffix[i+1] + left[i].heads;
+    suffix[0] = 1;
+    for (int i = 0; i < n; ++i) suffix[i+1] = suffix[i] - left[i].heads;
     return visit(37, 50, 0, 1, 1) / 2;
 }
 
