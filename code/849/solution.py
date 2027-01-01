@@ -6,16 +6,24 @@ from numba import njit
 def solve(n):
     mod = 1_000_000_007
     mean = 2*(n-1)
-    dp = np.zeros((n+1, n*mean+1), dtype=np.int32)
+    cap = n*n//2
+    dp = np.zeros((n+1, cap+1), dtype=np.int32)
     dp[0, 0] = 1
-    for v in range(2*mean+1):
-        for k in range(1, n+1):
-            low = max(2*k*(k-1), v+2*(k-1)*(k-2))
-            high = min(k*v, k*mean, v+(k-1)*mean, n*mean-(n-k)*v)
-            for s in range(low, high+1):
-                count = dp[k, s]+dp[k-1, s-v]
-                dp[k, s] = count-mod if count >= mod else count
-    return dp[n, n*mean]
+    # Count the positive deficits on either side of the mean.
+    for gap in range(mean, 0, -1):
+        for k in range(1, n-(gap+1)//2+1):
+            high = min(2*k*(n-k), gap+2*(k-1)*(n-k+1))
+            for d in range(k*gap, high+1):
+                count = dp[k, d]+dp[k-1, d-gap]
+                dp[k, d] = count-mod if count >= mod else count
+
+    answer = 0
+    for d in range(cap+1):
+        prefix = 0
+        for k in range(n+1):
+            prefix = (prefix+dp[k, d]) % mod
+            answer = (answer+prefix*dp[n-k, d]) % mod
+    return answer
 
 
 if __name__ == "__main__":
