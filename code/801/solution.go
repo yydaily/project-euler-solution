@@ -9,38 +9,67 @@ const mod int64 = 993353399
 
 func solve(lo, hi int64) int64 {
 	size, limit := int(hi-lo+1), int(math.Sqrt(float64(hi)))
-	composite, skip := make([]bool, limit+1), make([]bool, size)
+	skip := make([]bool, size)
 	rest, f := make([]int64, size), make([]int64, size)
 	for i := range rest {
 		rest[i], f[i] = lo+int64(i)-1, 1
 	}
-	for p := 2; p <= limit; p++ {
-		if composite[p] {
-			continue
-		}
-		if p <= limit/p {
-			for j := p * p; j <= limit; j += p {
-				composite[j] = true
+	root := int(math.Sqrt(float64(limit)))
+	block := 32768
+	if root > block {
+		block = root
+	}
+	base, composite := make([]bool, root+1), make([]bool, block)
+	for p := 2; p*p <= root; p++ {
+		if !base[p] {
+			for j := p * p; j <= root; j += p {
+				base[j] = true
 			}
 		}
-		q := int64(p)
-		offset := int((q - lo%q) % q)
-		for i := offset; i < size; i += p {
-			if lo+int64(i) > q {
-				skip[i] = true
-			}
+	}
+	for left := 2; left <= limit; left += block {
+		right := left + block - 1
+		if right > limit {
+			right = limit
 		}
-		for i := (offset + 1) % p; i < size; i += p {
-			if skip[i] || rest[i] == 0 {
+		for i := range composite {
+			composite[i] = false
+		}
+		for q := 2; q*q <= right; q++ {
+			if base[q] {
 				continue
 			}
-			phi, term := q-1, int64(1)
-			for rest[i]%q == 0 {
-				rest[i] /= q
-				term = (term*q%mod*q + phi) % mod
-				phi = phi * q % mod
+			first := (left + q - 1) / q * q
+			if first < q*q {
+				first = q * q
 			}
-			f[i] = f[i] * term % mod
+			for j := first; j <= right; j += q {
+				composite[j-left] = true
+			}
+		}
+		for p := left; p <= right; p++ {
+			if composite[p-left] {
+				continue
+			}
+			q := int64(p)
+			offset := int((q - lo%q) % q)
+			for i := offset; i < size; i += p {
+				if lo+int64(i) > q {
+					skip[i] = true
+				}
+			}
+			for i := (offset + 1) % p; i < size; i += p {
+				if skip[i] || rest[i] == 0 {
+					continue
+				}
+				phi, term := q-1, int64(1)
+				for rest[i]%q == 0 {
+					rest[i] /= q
+					term = (term*q%mod*q + phi) % mod
+					phi = phi * q % mod
+				}
+				f[i] = f[i] * term % mod
+			}
 		}
 	}
 	var total int64
