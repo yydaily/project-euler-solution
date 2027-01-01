@@ -8,16 +8,40 @@ def append_vertex(hull, i, x):
     hull.append((i, x))
 
 
+def lower_hull(prefix, suffix):
+    # The first and last global minima can coincide.
+    hull = []
+    for i, v in prefix:
+        append_vertex(hull, i, v)
+    for i, v in suffix:
+        if i > hull[-1][0]:
+            append_vertex(hull, i, v)
+    return hull
+
+
 def solve(n):
-    rows, cols = [], []
+    row_prefix, col_prefix = [], []
+    row_suffix, col_suffix = [], []
     s, total = 102022661, 0
     for k in range(n):
         a = s
         b = a * a % 998388889
         s = b * b % 998388889
         total += a + b
-        append_vertex(rows, k, a)
-        append_vertex(cols, k, b)
+        # Only strict prefix or suffix minima can be lower hull vertices.
+        if not row_prefix or a < row_prefix[-1][1]:
+            row_prefix.append((k, a))
+        if not col_prefix or b < col_prefix[-1][1]:
+            col_prefix.append((k, b))
+        while row_suffix and a <= row_suffix[-1][1]:
+            row_suffix.pop()
+        while col_suffix and b <= col_suffix[-1][1]:
+            col_suffix.pop()
+        row_suffix.append((k, a))
+        col_suffix.append((k, b))
+
+    rows = lower_hull(row_prefix, row_suffix)
+    cols = lower_hull(col_prefix, col_suffix)
 
     # Merge the two lists of edges in order of increasing slope.
     i = j = 0
