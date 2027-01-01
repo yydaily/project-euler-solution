@@ -1,27 +1,39 @@
 #include <iostream>
 #include <vector>
+#include <utility>
 #include <sstream>
 #include <iomanip>
 std::string solve(int index) {
-    std::vector<long long> losing;
+    std::vector<long long> losing(128);
+    // Strict prefix minima, stored as numerator and denominator indices.
+    std::vector<std::pair<int,int>> records;
+    losing[0] = 1;
     long long a = 1, b = 1;
+    int i = 0, j = 0;
     for (int t = 2; t <= index; ++t) {
-        losing.clear();
-        losing.push_back(1);
         long long num = 0, den = 1;
-        int j = 0, first = 0;
-        for (int i = 0; ; ++i) {
-            long long x = losing[i];
-            if (x*b > a*losing[j]) ++j;
-            else first = i;
-            if (j > 0 && (num == 0 || x*den < num*losing[j-1])) {
-                num = x;
-                den = losing[j-1];
-            }
-            // Later candidate ratios are weighted averages of earlier ones.
-            if (j > first) break;
-            losing.push_back(x+losing[j]);
+        if (!records.empty()) {
+            num = losing[records.back().first];
+            den = losing[records.back().second];
         }
+        int first = i;
+        for (;; ++i) {
+            long long x = losing[i];
+            if (x*b > a*losing[j]) {
+                if (num == 0 || x*den < num*losing[j]) {
+                    records.emplace_back(i, j);
+                    num = x;
+                    den = losing[j];
+                }
+                if (++j > first) break;
+            } else first = i;
+            if (i+1 == losing.size()) losing.resize(2*losing.size());
+            losing[i+1] = x+losing[j];
+        }
+        // At equality the previous step size still suffices. Resume here.
+        i = records.back().first;
+        j = records.back().second;
+        records.pop_back();
         a = num;
         b = den;
     }
