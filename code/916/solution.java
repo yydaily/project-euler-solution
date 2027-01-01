@@ -1,19 +1,23 @@
 class Solver {
     static final long mod = 1000000007;
 
-    static long inverse(long x) {
+    static long power(long x, long e) {
         long result = 1;
-        for (long e = mod-2; e > 0; e /= 2) {
+        for (; e > 0; e /= 2) {
             if (e % 2 == 1) result = result*x % mod;
             x = x*x % mod;
         }
         return result;
     }
 
+    static long inverse(long x) {
+        return power(x, mod-2);
+    }
+
     static long solve(long n) {
-        long top = 1, bottom = 1;
-        for (long i = 1; i <= n; ++i) {
-            top = top*(n+i) % mod;
+        long top = power(2, (n+1)/2), bottom = 1;
+        for (long i = 1; i <= n/2; ++i) {
+            top = top*(2*n+1-2*i) % mod;
             bottom = bottom*i % mod;
         }
         long equal = top*inverse(bottom*(n+1) % mod) % mod;

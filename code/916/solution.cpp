@@ -3,19 +3,23 @@
 using Int = long long;
 constexpr Int mod = 1000000007;
 
-Int inverse(Int x) {
+Int power(Int x, Int e) {
     Int result = 1;
-    for (Int e = mod-2; e > 0; e /= 2) {
+    for (; e > 0; e /= 2) {
         if (e % 2 == 1) result = result*x % mod;
         x = x*x % mod;
     }
     return result;
 }
 
+Int inverse(Int x) {
+    return power(x, mod-2);
+}
+
 Int solve(Int n) {
-    Int top = 1, bottom = 1;
-    for (Int i = 1; i <= n; ++i) {
-        top = top*(n+i) % mod;
+    Int top = power(2, (n+1)/2), bottom = 1;
+    for (Int i = 1; i <= n/2; ++i) {
+        top = top*(2*n+1-2*i) % mod;
         bottom = bottom*i % mod;
     }
     Int equal = top*inverse(bottom*(n+1) % mod) % mod;

@@ -6,9 +6,9 @@ import (
 
 const mod int64 = 1000000007
 
-func inverse(x int64) int64 {
+func power(x, e int64) int64 {
 	result := int64(1)
-	for e := mod - 2; e > 0; e /= 2 {
+	for ; e > 0; e /= 2 {
 		if e%2 == 1 {
 			result = result * x % mod
 		}
@@ -17,10 +17,12 @@ func inverse(x int64) int64 {
 	return result
 }
 
+func inverse(x int64) int64 { return power(x, mod-2) }
+
 func solve(n int64) int64 {
-	var top, bottom int64 = 1, 1
-	for i := int64(1); i <= n; i++ {
-		top = top * (n + i) % mod
+	var top, bottom int64 = power(2, (n+1)/2), 1
+	for i := int64(1); i <= n/2; i++ {
+		top = top * (2*n + 1 - 2*i) % mod
 		bottom = bottom * i % mod
 	}
 	equal := top * inverse(bottom*(n+1)%mod) % mod
