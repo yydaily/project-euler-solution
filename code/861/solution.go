@@ -11,6 +11,7 @@ var small, large [r + 1]int64
 var primes []int64
 
 func tables() {
+	primes = primes[:0]
 	for i := int64(1); i <= r; i++ {
 		small[i] = i - 1
 		large[i] = n/i - 1
@@ -54,6 +55,22 @@ func count(left int64, start, ways int) int64 {
 			break
 		}
 		q := left / p
+		// For p^3 > left only p^2 and p times one larger prime remain.
+		if q < p*p {
+			if 4 <= ways*2 && ways*2 <= 20 {
+				total++
+			}
+			if 4 <= ways*4 && ways*4 <= 20 {
+				var pi int64
+				if q <= r {
+					pi = small[q]
+				} else {
+					pi = large[n/q]
+				}
+				total += pi - int64(i) - 1
+			}
+			continue
+		}
 		for e := 1; q > 0; e, q = e+1, q/p {
 			w := ways * (e + e%2)
 			if w > 20 {

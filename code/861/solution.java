@@ -6,6 +6,7 @@ class Solver {
     static int size;
 
     static void tables() {
+        size = 0;
         for (int i = 1; i <= r; ++i) {
             small[i] = i-1;
             large[i] = n/i-1;
@@ -34,6 +35,15 @@ class Solver {
             int p = primes[i];
             if ((long)p*p > left) break;
             long q = left/p;
+            // For p^3 > left only p^2 and p times one larger prime remain.
+            if (q < (long)p*p) {
+                if (4 <= ways*2 && ways*2 <= 20) ++total;
+                if (4 <= ways*4 && ways*4 <= 20) {
+                    long pi = q <= r ? small[(int)q] : large[(int)(n/q)];
+                    total += pi-i-1;
+                }
+                continue;
+            }
             for (int e = 1; q > 0; ++e, q /= p) {
                 int w = ways*(e+e%2);
                 if (w > 20) break;

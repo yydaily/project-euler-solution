@@ -8,6 +8,7 @@ Int small[r+1], large[r+1];
 std::vector<int> primes;
 
 void tables() {
+    primes.clear();
     for (int i = 1; i <= r; ++i) {
         small[i] = i-1;
         large[i] = n/i-1;
@@ -36,6 +37,15 @@ Int count(Int left, int start, int ways) {
         Int p = primes[i];
         if (p*p > left) break;
         Int q = left/p;
+        // For p^3 > left only p^2 and p times one larger prime remain.
+        if (q < p*p) {
+            if (4 <= ways*2 && ways*2 <= 20) ++total;
+            if (4 <= ways*4 && ways*4 <= 20) {
+                Int pi = q <= r ? small[q] : large[n/q];
+                total += pi-i-1;
+            }
+            continue;
+        }
         for (int e = 1; q > 0; ++e, q /= p) {
             int w = ways*(e+e%2);
             if (w > 20) break;

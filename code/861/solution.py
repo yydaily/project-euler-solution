@@ -40,6 +40,14 @@ def count(n, left, start, ways, low, high, small, large, primes):
         if p*p > left:
             break
         q, e = left//p, 1
+        # For p^3 > left only p^2 and p times one larger prime remain.
+        if q < p*p:
+            if low <= ways*2 <= high:
+                total += 1
+            if low <= ways*4 <= high:
+                pi = small[q] if q < len(small) else large[n//q]
+                total += pi-i-1
+            continue
         while q:
             w = ways*(e+e%2)
             if w > high:
@@ -54,7 +62,9 @@ def count(n, left, start, ways, low, high, small, large, primes):
 
 
 def solve(n, low=4, high=20):
-    return count(n, n, 0, 1, low, high, *tables(n, isqrt(n)))
+    small, large, primes = tables(n, isqrt(n))
+    return count(n, n, 0, 1, low, high, small, large,
+                 np.asarray(primes, dtype=np.int64))
 
 
 if __name__ == "__main__":
