@@ -1,4 +1,6 @@
 def score(target, numbers):
+    if target <= 0:
+        return 0
     values = [set() for _ in range(64)]
     for i, v in enumerate(numbers):
         values[1 << i].add(v)
@@ -9,7 +11,17 @@ def score(target, numbers):
         a = (m-1) & m
         while a:
             b = m ^ a
-            if a < b:
+            if a < b and m == 63:
+                small, other = values[a], values[b]
+                if len(small) > len(other):
+                    small, other = other, small
+                for x in small:
+                    if (target-x in other or x-target in other or target+x in other
+                            or target % x == 0 and target//x in other
+                            or x % target == 0 and x//target in other
+                            or x*target in other):
+                        return cost[m]
+            elif a < b:
                 for x in values[a]:
                     for y in values[b]:
                         hi, lo = (x, y) if x >= y else (y, x)

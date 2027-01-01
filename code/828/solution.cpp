@@ -1,10 +1,12 @@
 #include <iostream>
+#include <climits>
 #include <algorithm>
 #include <fstream>
 #include <stdexcept>
 #include <unordered_set>
 #include <vector>
 int score(int target, const int numbers[6]) {
+    if (target <= 0) return 0;
     int cost[64]{};
     std::vector<int> order;
     std::unordered_set<int> values[64];
@@ -20,6 +22,19 @@ int score(int target, const int numbers[6]) {
         for (int a = (m-1)&m; a; a = (a-1)&m) {
             int b = m ^ a;
             if (a > b) continue;
+            if (m == 63) {
+                int left = values[a].size() <= values[b].size() ? a : b;
+                const auto& small = values[left];
+                const auto& other = values[m ^ left];
+                for (int x : small) {
+                    if (other.count(target-x) || other.count(x-target) || other.count(target+x)
+                            || (target%x == 0 && other.count(target/x))
+                            || (x%target == 0 && other.count(x/target))
+                            || (x <= INT_MAX/target && other.count(x*target)))
+                        return cost[m];
+                }
+                continue;
+            }
             for (int x : values[a]) for (int y : values[b]) {
                 int hi = std::max(x,y), lo = std::min(x,y);
                 out.insert(x+y);
