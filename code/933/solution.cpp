@@ -21,7 +21,7 @@ long long solve(int width, int height) {
         }
 
         std::vector<int> g(bound+1), seen(w*bound+1);
-        long long wins = 0;
+        long long wins = 0, fixedWins = 0;
         for (int h = 2; h <= bound; ++h) {
             wins = 0;
             for (int i = 1; i <= w/2; ++i) {
@@ -29,17 +29,24 @@ long long solve(int width, int height) {
                 int mult = (2*i == w) ? 1 : 2;
                 int t = start[i];
                 if (h >= 2*t) {
-                    seen[0] = h;
-                    wins += mult * (h-2*t+1);
+                    seen[0] = bound;
+                    fixedWins += mult;
+                    continue;
                 }
-                int end = std::min(h/2, t-1);
-                for (int j = 1; j <= end; ++j) {
+                int first = std::max(1, h-t+1);
+                if (h > t) {
+                    int x = row[h-t] ^ row[t];
+                    if (x < int(seen.size())) seen[x] = bound;
+                    if (x == 0) fixedWins += 2*mult;
+                }
+                for (int j = first; j <= h/2; ++j) {
                     int x = row[j] ^ row[h-j];
-                    if (x < int(seen.size())) seen[x] = h;
+                    if (x < int(seen.size())) seen[x] = std::max(seen[x], h);
                     if (x == 0) wins += mult * (2*j == h ? 1 : 2);
                 }
             }
-            while (seen[g[h]] == h) ++g[h];
+            wins += fixedWins;
+            while (seen[g[h]] >= h) ++g[h];
             total += wins;
         }
         long long rest = height - bound;
