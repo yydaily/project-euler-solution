@@ -3,20 +3,29 @@
 #include <vector>
 int solve(int n) {
     const int mod = 1000000007, mean = 2*(n-1);
-    std::vector<std::vector<int>> dp(n+1, std::vector<int>(n*mean+1));
+    int cap = n*n/2;
+    std::vector<std::vector<int>> dp(n+1, std::vector<int>(cap+1));
     dp[0][0] = 1;
-    for (int v = 0; v <= 2*mean; ++v) {
-        for (int k = 1; k <= n; ++k) {
-            int low = std::max(2*k*(k-1), v+2*(k-1)*(k-2));
-            int high = std::min(std::min(k*v, k*mean),
-                                std::min(v+(k-1)*mean, n*mean-(n-k)*v));
-            for (int s = low; s <= high; ++s) {
-                int count = dp[k][s]+dp[k-1][s-v];
-                dp[k][s] = count >= mod ? count-mod : count;
+    // Count the positive deficits on either side of the mean.
+    for (int gap = mean; gap > 0; --gap) {
+        for (int k = 1; k <= n-(gap+1)/2; ++k) {
+            int high = std::min(2*k*(n-k), gap+2*(k-1)*(n-k+1));
+            for (int d = k*gap; d <= high; ++d) {
+                int count = dp[k][d]+dp[k-1][d-gap];
+                dp[k][d] = count >= mod ? count-mod : count;
             }
         }
     }
-    return dp[n][n*mean];
+
+    long long answer = 0;
+    for (int d = 0; d <= cap; ++d) {
+        long long prefix = 0;
+        for (int k = 0; k <= n; ++k) {
+            prefix = (prefix+dp[k][d]) % mod;
+            answer = (answer+prefix*dp[n-k][d]) % mod;
+        }
+    }
+    return (int)answer;
 }
 
 int main() {
