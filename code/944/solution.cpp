@@ -1,4 +1,5 @@
 #include <iostream>
+#include <cmath>
 
 const long long mod = 1234567891;
 long long table[3][65536];
@@ -19,16 +20,23 @@ long long solve(long long n) {
         step = v;
     }
 
-    long long ans = 0, before = pow2(n-1);
-    for (long long left = 2; left <= n; ) {
-        long long q = n/left, right = n/q;
-        long long after = pow2(n-right);
-        long long x = q % mod;
-        long long triangle = x*(x+1)/2 % mod;
-        ans = (ans + (before-after)*triangle) % mod;
-        before = after;
-        left = right+1;
+    long long root = (long long)std::sqrt(n);
+    while ((root+1)*(root+1) <= n) ++root;
+    while (root*root > n) --root;
+
+    // Consecutive exponents for the small indices.
+    long long first = pow2(n-root), bit = first, ans = 0;
+    for (long long i = root; i >= 2; --i) {
+        long long x = n/i % mod, triangle = x*(x+1)/2 % mod;
+        ans = (ans + bit*triangle) % mod;
+        bit = (bit+bit) % mod;
     }
+
+    // Combine the two contributions at each shared block boundary.
+    long long top = n/(root+1);
+    ans = (ans + first*(top*(top+1)/2 % mod)) % mod;
+    for (long long q = 1; q <= top; ++q)
+        ans = (ans - q*pow2(n-n/q)) % mod;
     return (ans+mod) % mod;
 }
 

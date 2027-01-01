@@ -16,17 +16,27 @@ def solve(n):
             v = v * step % MOD
         step = v
 
-    ans, left = 0, 2
-    before = pow2(n-1, table)
-    while left <= n:
-        q = n // left
-        right = n // q
-        after = pow2(n-right, table)
-        x = q % MOD
+    root = int(np.sqrt(n))
+    while (root+1)**2 <= n:
+        root += 1
+    while root*root > n:
+        root -= 1
+
+    # Consecutive exponents for the small indices.
+    first = pow2(n-root, table)
+    bit = first
+    ans = 0
+    for i in range(root, 1, -1):
+        x = n//i % MOD
         triangle = x*(x+1)//2 % MOD
-        ans = (ans + (before-after)*triangle) % MOD
-        before = after
-        left = right+1
+        ans = (ans + bit*triangle) % MOD
+        bit = (bit+bit) % MOD
+
+    # Combine the two contributions at each shared block boundary.
+    top = n//(root+1)
+    ans = (ans + first*(top*(top+1)//2 % MOD)) % MOD
+    for q in range(1, top+1):
+        ans = (ans - q*pow2(n-n//q, table)) % MOD
     return ans
 
 

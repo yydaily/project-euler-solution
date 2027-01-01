@@ -18,16 +18,23 @@ class Solver {
             step = v;
         }
 
-        long ans = 0, before = pow2(n-1);
-        for (long left = 2; left <= n; ) {
-            long q = n/left, right = n/q;
-            long after = pow2(n-right);
-            long x = q % mod;
-            long triangle = x*(x+1)/2 % mod;
-            ans = (ans + (before-after)*triangle) % mod;
-            before = after;
-            left = right+1;
+        long root = (long)Math.sqrt(n);
+        while ((root+1)*(root+1) <= n) ++root;
+        while (root*root > n) --root;
+
+        // Consecutive exponents for the small indices.
+        long first = pow2(n-root), bit = first, ans = 0;
+        for (long i = root; i >= 2; --i) {
+            long x = n/i % mod, triangle = x*(x+1)/2 % mod;
+            ans = (ans + bit*triangle) % mod;
+            bit = (bit+bit) % mod;
         }
+
+        // Combine the two contributions at each shared block boundary.
+        long top = n/(root+1);
+        ans = (ans + first*(top*(top+1)/2 % mod)) % mod;
+        for (long q = 1; q <= top; ++q)
+            ans = (ans - q*pow2(n-n/q)) % mod;
         return (ans+mod) % mod;
     }
 
