@@ -50,18 +50,37 @@ class Solver {
         if (n <= 5) return total;
         n -= 5;
         total += residues((x*x + 2) % mod, n);
-        long start = x, block = 0, partial = 0;
-        int rem = (int)(n % period);
-        for (int i = 1; i <= period; ++i) {
-            // The square of the high part is divisible by 10^12.
-            long low = x % 1000000;
-            x = (low*(2*x - low) + 2) % 100000000000L;
-            long diff = delta(x, 11);
-            if (diff < 0) throw new AssertionError("unresolved pivot");
-            block += diff;
-            if (i == rem) partial = block;
+        final int span = 5000;
+        final long base = 1000000, highMod = 100000;
+        int rem = (int)(n % period), blocks = rem/span, extra = rem%span;
+        long high = x/base, low = x%base, a = 1, b = 0;
+        long fixed = 0, partial = 0;
+        List<long[]> pending = new ArrayList<>();
+        for (int i = 1; i <= span; ++i) {
+            // The high digits are a*initial_high+b modulo highMod.
+            long square = low*low+2;
+            a = 2*low*a % highMod;
+            b = (2*low*b + square/base) % highMod;
+            low = square%base;
+            long diff = delta(low, 6);
+            if (diff < 0) pending.add(new long[]{i, low, a, b});
+            else fixed += diff;
+            if (i == extra) partial = fixed;
         }
-        if (x != start) throw new AssertionError("invalid period");
+        if (low != x%base) throw new AssertionError("invalid low period");
+        long block = fixed*(period/span);
+        partial += fixed*blocks;
+        for (int j = 0; j < period/span; ++j) {
+            for (long[] row : pending) {
+                long h = (row[2]*high + row[3]) % highMod;
+                long diff = delta(h*base+row[1], 11);
+                if (diff < 0) throw new AssertionError("unresolved pivot");
+                block += diff;
+                if (j < blocks || (j == blocks && row[0] <= extra)) partial += diff;
+            }
+            high = (a*high+b) % highMod;
+        }
+        if (high != x/base) throw new AssertionError("invalid period");
         return (total + mod + (n / period) % mod * (block % mod) + partial) % mod;
     }
 
