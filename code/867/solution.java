@@ -7,7 +7,9 @@ class Solver {
         long[] dp = new long[1 << width];
         for (int m = 0; m < (1 << width); ++m)
             if ((m & (m << 1)) == 0) dp[m] = 1;
-        for (int step = 1; step <= 2*peak-first-last; ++step) {
+        // Mirror the two halves around their common middle row.
+        int steps = first == last ? peak-first : 2*peak-first-last;
+        for (int step = 1; step <= steps; ++step) {
             // Sum dp over every subset of each available mask.
             for (int bit = 1; bit < (1 << width); bit *= 2)
                 for (int m = 0; m < (1 << width); ++m)
@@ -23,7 +25,7 @@ class Solver {
             width = next;
         }
         long sum = 0;
-        for (long v : dp) sum += v;
+        for (long v : dp) sum += first == last ? v*v%mod : v;
         return sum%mod;
     }
 

@@ -17,7 +17,12 @@ func independent(first, peak, last int) int64 {
 			dp[m] = 1
 		}
 	}
-	for step := 1; step <= 2*peak-first-last; step++ {
+	// Mirror the two halves around their common middle row.
+	steps := 2*peak - first - last
+	if first == last {
+		steps = peak - first
+	}
+	for step := 1; step <= steps; step++ {
 		// Sum dp over every subset of each available mask.
 		for bit := 1; bit < len(dp); bit *= 2 {
 			for m := range dp {
@@ -45,6 +50,9 @@ func independent(first, peak, last int) int64 {
 	}
 	var sum int64
 	for _, v := range dp {
+		if first == last {
+			v = v * v % mod
+		}
 		sum += v
 	}
 	return sum % mod
