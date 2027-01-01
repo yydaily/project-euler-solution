@@ -9,9 +9,10 @@ def valuation(n):
             numerator = numerator * (1-2*k) & mask
         shift = j + bin(k).count("1")
         total = (total + (numerator << shift)) & mask
-    if not total:
-        raise ArithmeticError("Increase precision")
-    return m + (total & -total).bit_length()-1
+        # Every later summand is divisible by 2^(j+2).
+        if total & ((1 << (j+2))-1):
+            return m + (total & -total).bit_length()-1
+    raise ArithmeticError("Increase precision")
 
 
 def solve(limit):
