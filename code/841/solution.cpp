@@ -2,8 +2,20 @@
 #include <cmath>
 #include <iomanip>
 #include <sstream>
+double endpoint(double y, double h) {
+    // y = tan(x)^2, h = (pi/p)^2.
+    double third = 2+y*(8+6*y);
+    double fifth = 16+y*(136+y*(240+120*y));
+    return 1+y-h*(third/12-h*fifth/120);
+}
+
 double area(int p, int q) {
     double t = std::acos(-1.0)/p;
+    if (p >= 100000 && 5L*q <= 2L*p) {
+        double z = std::tan(q*t);
+        double start = endpoint(0, t*t);
+        return (p*t/2)*(endpoint(z*z, t*t) + (q%2 == 1 ? start : -start));
+    }
     double scale = 2*std::sin(t)*std::sin(t);
     double sum = q%2 ? std::tan(t) : 0, error = 0;
     for (int k = q; k >= 2; k -= 2) {

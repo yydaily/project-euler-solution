@@ -5,8 +5,23 @@ import (
 	"math"
 )
 
+func endpoint(y, h float64) float64 {
+	// y = tan(x)^2, h = (pi/p)^2.
+	third := 2 + y*(8+6*y)
+	fifth := 16 + y*(136+y*(240+120*y))
+	return 1 + y - h*(third/12-h*fifth/120)
+}
+
 func area(p, q int) float64 {
 	t := math.Pi / float64(p)
+	if p >= 100000 && 5*q <= 2*p {
+		z := math.Tan(float64(q) * t)
+		start := endpoint(0, t*t)
+		if q%2 == 0 {
+			start = -start
+		}
+		return math.Pi / 2 * (endpoint(z*z, t*t) + start)
+	}
 	scale := 2 * math.Sin(t) * math.Sin(t)
 	sum, err := 0.0, 0.0
 	if q%2 == 1 {
