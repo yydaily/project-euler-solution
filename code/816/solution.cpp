@@ -36,7 +36,7 @@ long long closest(std::vector<long long>& a, std::vector<long long>& buf, int l,
 }
 
 double solve(int n) {
-    std::vector<long long> a(n), buf(n);
+    std::vector<long long> a(n);
     long long s = 290797;
     for (int i = 0; i < n; ++i) {
         long long x = s;
@@ -45,7 +45,22 @@ double solve(int n) {
         s = s*s%50515093;
     }
     std::sort(a.begin(), a.end());
-    return std::sqrt(closest(a,buf,0,n));
+    // Try a bounded x sweep before allocating the divide-and-conquer buffer.
+    long long best = 1LL << 60, budget = 8LL*n;
+    for (int i = 1; i < n; ++i) {
+        long long x = a[i] >> 26, y = a[i]&MASK;
+        for (int j = i-1; j >= 0; --j) {
+            long long dx = x-(a[j] >> 26);
+            if (dx*dx >= best) break;
+            if (budget-- == 0) {
+                std::vector<long long> buf(n);
+                return std::sqrt(closest(a,buf,0,n));
+            }
+            long long dy = y-(a[j]&MASK);
+            best = std::min(best, dx*dx+dy*dy);
+        }
+    }
+    return std::sqrt(best);
 }
 
 int main() {

@@ -31,7 +31,7 @@ class Solver {
     }
 
     static double solve(int n) {
-        long[] a = new long[n], buf = new long[n];
+        long[] a = new long[n];
         long s = 290797;
         for (int i = 0; i < n; ++i) {
             long x = s;
@@ -40,7 +40,22 @@ class Solver {
             s = s*s%50515093;
         }
         java.util.Arrays.sort(a);
-        return Math.sqrt(closest(a,buf,0,n));
+        // Try a bounded x sweep before allocating the divide-and-conquer buffer.
+        long best = 1L << 60, budget = 8L*n;
+        for (int i = 1; i < n; ++i) {
+            long x = a[i] >> 26, y = a[i]&MASK;
+            for (int j = i-1; j >= 0; --j) {
+                long dx = x-(a[j] >> 26);
+                if (dx*dx >= best) break;
+                if (budget-- == 0) {
+                    long[] buf = new long[n];
+                    return Math.sqrt(closest(a,buf,0,n));
+                }
+                long dy = y-(a[j]&MASK);
+                best = Math.min(best, dx*dx+dy*dy);
+            }
+        }
+        return Math.sqrt(best);
     }
 
     public static void main(String[] args) {
