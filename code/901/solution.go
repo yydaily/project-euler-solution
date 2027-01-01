@@ -7,7 +7,7 @@ import (
 
 func solve(scale int) float64 {
 	n := 36 * scale
-	slope, cost := make([]float64, n+1), make([]float64, n+1)
+	slope, cost := make([]float64, 1024), make([]float64, 1024)
 	head, tail := 0, 0
 	slope[0] = 1
 	for i := 1; i <= n; i++ {
@@ -24,6 +24,17 @@ func solve(scale int) float64 {
 				break
 			}
 			tail--
+		}
+		if tail+1 == len(slope) {
+			if head >= len(slope)/2 {
+				copy(slope, slope[head:])
+				copy(cost, cost[head:])
+				tail -= head
+				head = 0
+			} else {
+				slope = append(slope, make([]float64, len(slope))...)
+				cost = append(cost, make([]float64, len(cost))...)
+			}
 		}
 		tail++
 		slope[tail], cost[tail] = s, value

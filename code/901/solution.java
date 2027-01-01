@@ -1,7 +1,7 @@
 class Solver {
     static double solve(int scale) {
         int n = 36 * scale;
-        double[] slope = new double[n+1], cost = new double[n+1];
+        double[] slope = new double[1024], cost = new double[1024];
         int head = 0, tail = 0;
         slope[0] = 1;
         for (int i = 1; i <= n; ++i) {
@@ -15,6 +15,19 @@ class Solver {
                 double b = (cost[tail]-cost[tail-1]) * (slope[tail]-s);
                 if (a > b) break;
                 --tail;
+            }
+            if (tail+1 == slope.length) {
+                if (head >= (tail+1)/2) {
+                    for (int j = head; j <= tail; ++j) {
+                        slope[j-head] = slope[j];
+                        cost[j-head] = cost[j];
+                    }
+                    tail -= head;
+                    head = 0;
+                } else {
+                    slope = java.util.Arrays.copyOf(slope, 2*slope.length);
+                    cost = java.util.Arrays.copyOf(cost, 2*cost.length);
+                }
             }
             ++tail;
             slope[tail] = s;
