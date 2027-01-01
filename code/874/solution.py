@@ -2,11 +2,17 @@ def score(primes, k, n):
     best = primes[k - 1]
     r = -n % k
     loss = [0] * (r + 1)
+    parts = []
     for i in range(1, r + 1):
-        v = best - primes[k - 1 - i]
-        for j in range(1, i // 2 + 1):
-            v = min(v, loss[j] + loss[i - j])
-        loss[i] = v
+        single = best - primes[k - 1 - i]
+        split = single + 1
+        for j in parts:
+            if 2*j > i:
+                break
+            split = min(split, loss[j] + loss[i-j])
+        if single < split:
+            parts.append(i)
+        loss[i] = min(single, split)
     return n * best - loss[r]
 
 

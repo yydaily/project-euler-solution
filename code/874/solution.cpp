@@ -16,10 +16,16 @@ long long solve(int k) {
     }
     int n = primes[k], best = primes[k-1], r = (k - n % k) % k;
     std::vector<int> loss(r+1);
+    std::vector<int> parts;
     for (int i = 1; i <= r; ++i) {
-        loss[i] = best - primes[k-1-i];
-        for (int j = 1; j <= i/2; ++j)
-            loss[i] = std::min(loss[i], loss[j] + loss[i-j]);
+        int single = best - primes[k-1-i];
+        int split = single+1;
+        for (int j : parts) {
+            if (2*j > i) break;
+            split = std::min(split, loss[j]+loss[i-j]);
+        }
+        if (single < split) parts.push_back(i);
+        loss[i] = std::min(single, split);
     }
     return (long long)n * best - loss[r];
 }

@@ -16,10 +16,17 @@ class Solver {
         }
         int n = primes[k], best = primes[k-1], r = (k - n % k) % k;
         int[] loss = new int[r+1];
+        int[] parts = new int[r];
+        int used = 0;
         for (int i = 1; i <= r; ++i) {
-            loss[i] = best - primes[k-1-i];
-            for (int j = 1; j <= i/2; ++j)
-                loss[i] = Math.min(loss[i], loss[j] + loss[i-j]);
+            int single = best - primes[k-1-i];
+            int split = single+1;
+            for (int t = 0; t < used && 2*parts[t] <= i; ++t) {
+                int j = parts[t];
+                split = Math.min(split, loss[j]+loss[i-j]);
+            }
+            if (single < split) parts[used++] = i;
+            loss[i] = Math.min(single, split);
         }
         return (long)n * best - loss[r];
     }
