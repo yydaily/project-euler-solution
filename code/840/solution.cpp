@@ -10,17 +10,16 @@ Int solve(int n) {
             for (int j = p*p; j <= n; j += p)
                 if (!spf[j]) spf[j] = p;
 
-    std::vector<Int> d(n+1), dp(n+1);
-    dp[0] = 1;
+    std::vector<Int> d(n+1), prefix(n, 1);
+    Int total = 0;
     for (int k = 1; k <= n; ++k) {
         int p = spf[k];
         d[k] = p == 0 ? 1 : k/p + p*d[k/p];
-        // Increasing order permits repeated parts.
-        for (int j = k; j <= n; ++j)
-            dp[j] = (dp[j] + d[k]*dp[j-k])%mod;
+        // Remove one largest part k. Only prefix sums through n-k are needed.
+        for (int j = k; j <= n-k; ++j)
+            prefix[j] = (prefix[j] + d[k]*prefix[j-k])%mod;
+        total += d[k]*prefix[n-k]%mod;
     }
-    Int total = 0;
-    for (int j = 1; j <= n; ++j) total += dp[j];
     return total%mod;
 }
 
