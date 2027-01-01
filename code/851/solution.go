@@ -27,8 +27,22 @@ func power(x int64, e int) int64 {
 
 func solve(n int) int64 {
 	tau := make([]int64, n+1)
+	factor := make([]int, n+1)
 	tau[1] = 1
 	for r := 1; r < n; r++ {
+		k := r + 1
+		if p := factor[k]; p != 0 {
+			m := k / p
+			value := tau[p] * tau[m]
+			if m%p == 0 {
+				value -= power(int64(p), 11) * tau[m/p]
+			}
+			tau[k] = (value%mod + mod) % mod
+			continue
+		}
+		for j := k * k; j <= n; j += k {
+			factor[j] = k
+		}
 		var total int64
 		for j, t := 1, 1; t <= r; j, t = j+1, t+j+1 {
 			term := int64((9*t-r)*(2*j+1)) * tau[r+1-t]
@@ -41,14 +55,11 @@ func solve(n int) int64 {
 		tau[r+1] = (total%mod + mod) % mod * power(int64(r), 1000000005) % mod
 	}
 	sigma := []int64{1, 1, 1, 1, 1, 1}
-	composite := make([]bool, n+1)
+
 	m, delta := int64(1), int64(1)
 	for p := 2; p <= n; p++ {
-		if composite[p] {
+		if factor[p] != 0 {
 			continue
-		}
-		for j := p * p; j <= n; j += p {
-			composite[j] = true
 		}
 		e := 0
 		for q := n / p; q > 0; q /= p {
