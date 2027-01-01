@@ -9,15 +9,22 @@ def solve(limit):
             factor = 2 if q % 2 == 0 else 1
             start = (-s * q) // 4 + 1
             end = isqrt((4 - s) * q * q // 2) - q
-            end = min(end, 15 * factor * limit // ((4 + s) * q) - q)
-            for p in range(start, end + 1):
-                g = factor * gcd(4 * p + s * q, 15)
-                perimeter = (4 + s) * q * (q + p)
-                if perimeter > limit * g or gcd(p, q) != 1:
+            step = (4+s)*q
+            for divisor in (1, 3, 5, 15):
+                if gcd(q, divisor) != 1:
                     continue
-                perimeter //= g
-                k = limit // perimeter
-                total += perimeter * k * (k + 1) // 2
+                g = factor*divisor
+                last = min(end, g*limit//step-q)
+                # 4 is its own inverse modulo every divisor of 15.
+                first = start + (-4*s*q-start) % divisor
+                if factor == 2 and first % 2 == 0:
+                    first += divisor
+                for p in range(first, last+1, g):
+                    if gcd(4*p+s*q, 15) != divisor or gcd(p, q) != 1:
+                        continue
+                    perimeter = step*(q+p)//g
+                    k = limit//perimeter
+                    total += perimeter*k*(k+1)//2
     return total
 
 
