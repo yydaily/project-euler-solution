@@ -39,7 +39,7 @@ class Solver {
         Stream left, right;
         List<Long> values = new ArrayList<>();
         PriorityQueue<Entry> heap = new PriorityQueue<>(Comparator.comparingLong(e -> e.product));
-        int rows;
+        int rows, first;
 
         Stream(Stream left, Stream right) {
             this.left = left;
@@ -70,14 +70,18 @@ class Solver {
                 // Unopened rows have products at least x squared.
                 long x = left.get(rows);
                 while (heap.isEmpty() || x <= heap.peek().product/x) {
-                    int j = 0;
-                    while (right.get(j) < x) ++j;
-                    heap.add(new Entry(x, right.get(j), j));
+                    while (right.get(first) < x) ++first;
+                    heap.add(new Entry(x, right.get(first), first));
                     x = left.get(++rows);
                 }
-                Entry e = heap.remove();
-                heap.add(new Entry(e.x, right.get(e.j+1), e.j+1));
-                if (split(e.product) == e.x) return e.product;
+                long n = heap.peek().product, best = split(n);
+                boolean found = false;
+                while (heap.peek().product == n) {
+                    Entry e = heap.remove();
+                    found |= best == e.x;
+                    heap.add(new Entry(e.x, right.get(e.j+1), e.j+1));
+                }
+                if (found) return n;
             }
         }
     }

@@ -35,6 +35,7 @@ class Stream:
         self.key = key
         self.heap = []
         self.rows = 0
+        self.first = 0
         if key:
             self.left, self.right = map(stream, key)
 
@@ -59,14 +60,18 @@ class Stream:
             # Every unused row starts at a product of at least x squared.
             while not self.heap or self.left.get(self.rows)**2 <= self.heap[0][0]:
                 x = self.left.get(self.rows)
-                j = 0
-                while self.right.get(j) < x:
-                    j += 1
-                heappush(self.heap, (x*self.right.get(j), x, j))
+                while self.right.get(self.first) < x:
+                    self.first += 1
+                heappush(self.heap, (x*self.right.get(self.first), x, self.first))
                 self.rows += 1
-            n, x, j = heappop(self.heap)
-            heappush(self.heap, (x*self.right.get(j+1), x, j+1))
-            if split(n) == x:
+            n = self.heap[0][0]
+            best = split(n)
+            found = False
+            while self.heap[0][0] == n:
+                _, x, j = heappop(self.heap)
+                found |= best == x
+                heappush(self.heap, (x*self.right.get(j+1), x, j+1))
+            if found:
                 return n
 
 
