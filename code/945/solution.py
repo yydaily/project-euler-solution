@@ -30,10 +30,11 @@ def solve(n):
                 bad[v//2] = 1
 
     total = n+1
+    degree = 0
     for u in range(1, n//2+1, 2):
         if bad[u//2]:
             continue
-        degree = 0
+        # The degree never decreases as u increases.
         while (2 << degree) <= u:
             degree += 1
         v = left = right = 0
