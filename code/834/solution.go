@@ -16,33 +16,39 @@ func solve(limit int) int64 {
 			}
 		}
 	}
-	odd := []int64{1}
+	odd, prev := []int64{1}, []int64{1}
+	prevScale := int64(2)
 	var total int64
 	for n := 3; n <= limit; n++ {
 		odd = odd[:1]
-		for side := 0; side < 2; side++ {
-			x := n - side
-			for x%2 == 0 {
-				x /= 2
-			}
-			for x > 1 {
-				p, power, size := spf[x], int64(1), len(odd)
-				for x%p == 0 {
-					x /= p
-					power *= int64(p)
-					for _, d := range odd[:size] {
-						odd = append(odd, d*power)
-					}
+		x, scale := n, int64(1)
+		for x%2 == 0 {
+			x /= 2
+			scale *= 2
+		}
+		for x > 1 {
+			p, power, size := spf[x], int64(1), len(odd)
+			for x%p == 0 {
+				x /= p
+				power *= int64(p)
+				for _, d := range odd[:size] {
+					odd = append(odd, d*power)
 				}
 			}
 		}
-		product := int64(n) * int64(n-1)
-		for _, d := range odd {
-			if other := product / d; other > d {
-				d = other
+		// Reversing each divisor list complements every prime exponent.
+		for i, a := range prev {
+			b := prev[len(prev)-1-i] * scale * prevScale
+			for j, d := range odd {
+				value := a * d
+				if other := b * odd[len(odd)-1-j]; other > value {
+					value = other
+				}
+				total += value - int64(n)
 			}
-			total += d - int64(n)
 		}
+		prev, odd = odd, prev
+		prevScale = scale
 	}
 	return total
 }

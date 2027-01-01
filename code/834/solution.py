@@ -11,29 +11,35 @@ def solve(limit):
                 if spf[j] == 0:
                     spf[j] = p
 
-    odd = np.empty(256, dtype=np.int64)
-    odd[0] = 1
+    prev = np.empty(256, dtype=np.int64)
+    odd = np.empty_like(prev)
+    prev[0] = odd[0] = 1
+    count, prev_scale = 1, 2
     total = 0
     for n in range(3, limit+1):
-        used = 1
-        for side in range(2):
-            x = n-side
-            while x % 2 == 0:
-                x //= 2
-            while x > 1:
-                p, power, size = spf[x], 1, used
-                while x % p == 0:
-                    x //= p
-                    power *= p
-                    if used+size > len(odd):
-                        odd = np.concatenate((odd, odd))
-                    for i in range(size):
-                        odd[used] = odd[i]*power
-                        used += 1
-        product = n*(n-1)
-        for i in range(used):
-            d = odd[i]
-            total += max(d, product//d)-n
+        x, scale, used = n, 1, 1
+        while x % 2 == 0:
+            x //= 2
+            scale *= 2
+        while x > 1:
+            p, power, size = spf[x], 1, used
+            while x % p == 0:
+                x //= p
+                power *= p
+                if used+size > len(odd):
+                    odd = np.concatenate((odd, odd))
+                for i in range(size):
+                    odd[used] = odd[i]*power
+                    used += 1
+
+        # Reversing each divisor list complements every prime exponent.
+        for i in range(count):
+            a = prev[i]
+            b = prev[count-1-i]*scale*prev_scale
+            for j in range(used):
+                total += max(a*odd[j], b*odd[used-1-j])-n
+        prev, odd = odd, prev
+        count, prev_scale = used, scale
     return total
 
 
