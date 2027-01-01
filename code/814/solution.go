@@ -7,41 +7,29 @@ import (
 const mod = 998244353
 
 func solve(n int) int32 {
-	var answer int32
-	for start := 0; start < 4; start++ {
-		dp, next := make([][4]int32, n+1), make([][4]int32, n+1)
-		dp[0][start] = 1
+	var answer int64
+	for _, start := range []int{0, 1, 3} {
+		dp := make([][4]int64, n+3)
+		dp[2][start] = 1
 		for col := 0; col < 2*n; col++ {
-			for i := range next {
-				next[i] = [4]int32{}
+			// Row k represents k-2 pairs, with two zero rows for padding.
+			for k := n + 2; k >= 2; k-- {
+				a, b, c, d := dp[k][0], dp[k][1], dp[k][2], dp[k][3]
+				x, y, z, w := dp[k-1][0], dp[k-1][1], dp[k-1][2], dp[k-1][3]
+				sum := a + b + c + d
+				dp[k][0] = (3*a + b + c + x + 3*(y+z+w) + dp[k-2][3]) % mod
+				dp[k][1] = (sum + a + b + z + w) % mod
+				dp[k][2] = (sum + a + c + y + w) % mod
+				dp[k][3] = sum % mod
 			}
-			for mask := 0; mask < 4; mask++ {
-				for left := 0; left < 4; left++ {
-					for right := 0; right < 4; right++ {
-						if left&right != 0 {
-							continue
-						}
-						match := mask & left
-						gain := (match & 1) + (match >> 1)
-						if left|right == 0 {
-							gain++
-						}
-						for k := gain; k <= n; k++ {
-							sum := next[k][right] + dp[k-gain][mask]
-							if sum >= mod {
-								sum -= mod
-							}
-							next[k][right] = sum
-						}
-					}
-				}
-			}
-			dp, next = next, dp
 		}
-		end := (start >> 1) | ((start & 1) << 1)
-		answer = (answer + dp[n][end]) % mod
+		if start == 1 {
+			answer += 2 * dp[n+2][2]
+		} else {
+			answer += dp[n+2][start]
+		}
 	}
-	return answer
+	return int32(answer % mod)
 }
 
 func main() {
