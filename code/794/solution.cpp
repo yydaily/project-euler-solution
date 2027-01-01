@@ -14,21 +14,37 @@ void search(int k) {
         return;
     }
     long long width = unit/k;
-    for (int pos = 0; pos < k; ++pos) {
-        int i = 0;
-        for (; i < k; ++i) {
-            int j = i < pos ? i : i-1;
-            long long left = i == pos ? 0 : lo[k-1][j];
-            long long right = i == pos ? unit : hi[k-1][j];
-            lo[k][i] = std::max(left, i*width);
-            hi[k][i] = std::min(right, (i+1)*width);
-            if (lo[k][i] >= hi[k][i]) break;
-        }
-        if (i == k) search(k+1);
+    int first = 0, last = k-1;
+    for (int j = 0; j < k-1; ++j) {
+        long long cut = (j+1)*width;
+        if (hi[k-1][j] <= cut) first = j+1;
+        else if (lo[k-1][j] >= cut) last = std::min(last, j);
+        if (first > last) return;
+    }
+    for (int j = 0; j < first; ++j) {
+        lo[k][j] = lo[k-1][j];
+        hi[k][j] = std::min(hi[k-1][j], (j+1)*width);
+    }
+    lo[k][first] = first*width;
+    hi[k][first] = (first+1)*width;
+    for (int j = first; j < k-1; ++j) {
+        lo[k][j+1] = std::max(lo[k-1][j], (j+1)*width);
+        hi[k][j+1] = hi[k-1][j];
+    }
+    search(k+1);
+    // Moving the insertion one slot only changes two intervals.
+    for (int pos = first; pos < last; ++pos) {
+        long long cut = (pos+1)*width;
+        lo[k][pos] = lo[k-1][pos];
+        hi[k][pos] = cut;
+        lo[k][pos+1] = cut;
+        hi[k][pos+1] = cut+width;
+        search(k+1);
     }
 }
 
 double solve() {
+    unit = 1;
     for (int k = 1; k <= N; ++k) unit *= k;
     best = N*unit;
     search(1);
