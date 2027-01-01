@@ -1,3 +1,5 @@
+from functools import lru_cache
+
 MOD = 1000000007
 
 
@@ -15,8 +17,12 @@ def solve(n):
     def coeff(a, b, c):
         if min(a, b, c) < 0 or not (a%2 == b%2 == c%2):
             return 0
+        return sorted_coeff(*sorted((a, b, c)))
+
+    @lru_cache(maxsize=512)
+    def sorted_coeff(a, b, c):
         total = 0
-        for k in range(a%2, min(a, b, c)+1, 2):
+        for k in range(a%2, a+1, 2):
             x, y, z = (a-k)//2, (b-k)//2, (c-k)//2
             total += fac[x+y+z+k]*two[k]*inv[k]*inv[x]*inv[y]*inv[z]
         return total % MOD
