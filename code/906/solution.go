@@ -5,17 +5,10 @@ import (
 )
 
 func solve(n int) float64 {
-	total := 0.0
-	for a := 0; a < n; a++ {
-		disjoint, row := 1.0, 0.0
-		for b := 0; b < n-a; b++ {
-			row += disjoint / float64(a+b+1)
-			if disjoint < 1e-22 || b+1 == n-a {
-				break
-			}
-			disjoint *= float64(n-1-a-b) / float64(n-1-b)
-		}
-		total += row
+	diagonal, total := 1.0, 1.0
+	for s := 1; s < n; s++ {
+		diagonal = (2*float64(n-s)*diagonal + 2*float64(n)) / float64(2*n-s)
+		total += diagonal / float64(s+1)
 	}
 	return total / float64(n)
 }
