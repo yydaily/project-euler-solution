@@ -32,7 +32,7 @@ int solve() {
         for (int h = 0; h < 10; ++h) ok[g][h] = std::gcd(key[g],key[h]) == 1;
     std::vector<int> dp{1};
     int rows = 1, cols = 1, width = 1;
-    for (int step = 0; step < 33; ++step) {
+    for (int step = 0; step < 17; ++step) {
         const Groups& s = step % 2 == 0 ? even : odd;
         const auto& codes = s.layer[step/2+1];
         int groups = s.count.size();
@@ -47,7 +47,7 @@ int solve() {
                     long long ways = 0;
                     for (int h = 0; h < width; ++h)
                         if (ok[g][h]) ways += dp[(j*cols+prev)*width+h];
-                    next[(i*rows+j)*groups+g] = ways * (s.count[g]-used+1) % mod;
+                    next[(i*rows+j)*groups+g] = ways % mod;
                 }
             }
         }
@@ -56,9 +56,26 @@ int solve() {
         width = groups;
         dp.swap(next);
     }
-    int sum = 0;
-    for (int x : dp) sum = (sum+x) % mod;
-    return sum;
+    // Both halves include the same central even group.
+    long long total = 0;
+    for (int i = 0; i < rows; ++i) {
+        int code = even.layer[9][i];
+        for (int g = 0; g < width; ++g) {
+            if (code / even.stride[g] % (even.count[g]+1) == 0) continue;
+            int other = even.rank[(int)even.rank.size()-1-code+even.stride[g]];
+            for (int j = 0; j < cols; ++j) {
+                long long x = dp[(i*cols+j)*width+g];
+                long long y = dp[(other*cols+cols-1-j)*width+g];
+                total += x*y%mod;
+            }
+        }
+    }
+    total %= mod;
+    for (int c : even.count)
+        for (int j = 2; j <= c; ++j) total = total*j%mod;
+    for (int c : odd.count)
+        for (int j = 2; j <= c; ++j) total = total*j%mod;
+    return (int)total;
 }
 
 int main() {
