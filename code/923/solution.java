@@ -5,7 +5,7 @@ class Solver {
 
     static void catalog(int w) {
         for (int a = 1; a < w; ++a) {
-            for (int b = 1; b < w-a; ++b) {
+            for (int b = a; b < w-a; ++b) {
                 int[] low = new int[a*b], high = new int[a*b];
                 for (int k = 1; k <= w-a-b; ++k) {
                     for (int i = 0; i < a; ++i) {
@@ -21,10 +21,12 @@ class Solver {
                                 // Index zero denotes integers. Other indices are width + 1.
                                 if (lo == hi) {
                                     ++freq[0][W+lo];
+                                    if (a != b) ++freq[0][W-lo];
                                 } else {
                                     if (low[r] != high[r] || low[d] != high[d] || hi < lo+2)
                                         throw new AssertionError("unexpected switch");
                                     ++freq[hi-lo-1][W+lo+1];
+                                    if (a != b) ++freq[hi-lo-1][W-hi+1];
                                 }
                             }
                             low[z] = lo;

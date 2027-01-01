@@ -7,7 +7,7 @@ MOD = 10**9 + 7
 def catalog(w):
     groups = defaultdict(Counter)
     for a in range(1, w):
-        for b in range(1, w - a):
+        for b in range(a, w - a):
             prev = None
             for k in range(1, w - a - b + 1):
                 layer = []
@@ -24,10 +24,14 @@ def catalog(w):
                 prev = layer
                 if lo == hi:
                     groups[-1][lo] += 1
+                    if a != b:
+                        groups[-1][-lo] += 1
                 else:
                     # At the starting square both options must be integers.
                     assert right[0] == right[1] and down[0] == down[1] and hi >= lo + 2
                     groups[hi-lo-2][lo+1] += 1
+                    if a != b:
+                        groups[hi-lo-2][1-hi] += 1
     return groups
 
 

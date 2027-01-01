@@ -10,7 +10,7 @@ const W = 64
 func catalog(w int) [W + 2][2*W + 1]int64 {
 	var freq [W + 2][2*W + 1]int64
 	for a := 1; a < w; a++ {
-		for b := 1; b < w-a; b++ {
+		for b := a; b < w-a; b++ {
 			low, high := make([]int, a*b), make([]int, a*b)
 			for k := 1; k <= w-a-b; k++ {
 				for i := 0; i < a; i++ {
@@ -42,11 +42,17 @@ func catalog(w int) [W + 2][2*W + 1]int64 {
 						if i == a-1 && j == b-1 {
 							if hi == lo {
 								freq[0][W+lo]++
+								if a != b {
+									freq[0][W-lo]++
+								}
 							} else {
 								if low[r] != high[r] || low[d] != high[d] || hi < lo+2 {
 									panic("unexpected switch")
 								}
 								freq[hi-lo-1][W+lo+1]++
+								if a != b {
+									freq[hi-lo-1][W-hi+1]++
+								}
 							}
 						}
 						low[z], high[z] = lo, hi
