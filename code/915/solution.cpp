@@ -1,5 +1,6 @@
 #include <iostream>
 #include <unordered_map>
+#include <vector>
 #include <stdexcept>
 using Int = long long;
 constexpr Int mod = 123456789;
@@ -31,8 +32,26 @@ Int prefix(Int n) {
     return (sums[4+(int)((n-4)%420)] + cycles*(sums[424]-sums[4])) % mod;
 }
 
+std::vector<Int> small;
+
+void prepareCounts(Int n) {
+    Int split = 1;
+    while (split*split*split < n) ++split;
+    int bound = (int)(n/split);
+    small.resize(bound+1);
+    for (int k = 1; k <= bound; ++k) small[k] = k;
+    for (int p = 2; p <= bound; ++p) {
+        if (small[p] != p) continue;
+        for (int k = p; k <= bound; k += p) small[k] -= small[k]/p;
+    }
+    // Extending the square to side k adds two copies of phi(k).
+    for (int k = 2; k <= bound; ++k) small[k] = small[k-1] + 2*small[k];
+}
+
 Int coprime(Int n) {
-    if (memo.count(n)) return memo[n];
+    if (n < (Int)small.size()) return small[n];
+    auto it = memo.find(n);
+    if (it != memo.end()) return it->second;
     Int count = n*n;
     for (Int i = 2; i <= n; ) {
         Int q = n/i, j = n/q;
@@ -45,6 +64,7 @@ Int coprime(Int n) {
 
 Int solve(Int n) {
     prepare();
+    prepareCounts(n);
     Int total = 0;
     for (Int i = 1; i <= n; ) {
         Int q = n/i, j = n/q;
