@@ -14,22 +14,30 @@ def layer(w, height, pairs):
 
     g = np.zeros(bound+1, dtype=np.int32)
     seen = np.zeros(w*bound+1, dtype=np.int32)
-    subtotal = wins = 0
+    subtotal = wins = fixed_wins = 0
     for h in range(2, bound+1):
         wins = 0
         for i in range(1, w//2+1):
             mult = 1 if 2*i == w else 2
             t = start[i]
             if h >= 2*t:
-                seen[0] = h
-                wins += mult * (h-2*t+1)
-            for j in range(1, min(h//2, t-1)+1):
+                seen[0] = bound
+                fixed_wins += mult
+                continue
+            if h > t:
+                x = pairs[i, h-t] ^ pairs[i, t]
+                if x < len(seen):
+                    seen[x] = bound
+                if x == 0:
+                    fixed_wins += 2*mult
+            for j in range(max(1, h-t+1), h//2+1):
                 x = pairs[i, j] ^ pairs[i, h-j]
                 if x < len(seen):
-                    seen[x] = h
+                    seen[x] = max(seen[x], h)
                 if x == 0:
                     wins += mult * (1 if 2*j == h else 2)
-        while seen[g[h]] == h:
+        wins += fixed_wins
+        while seen[g[h]] >= h:
             g[h] += 1
         subtotal += wins
     rest = height - bound

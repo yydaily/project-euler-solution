@@ -35,7 +35,7 @@ func solve(width, height int) int64 {
 			start[i] = t
 		}
 		g, seen := make([]int, bound+1), make([]int, w*bound+1)
-		wins := 0
+		wins, fixedWins := 0, 0
 		for h := 2; h <= bound; h++ {
 			wins = 0
 			for i := 1; i <= w/2; i++ {
@@ -44,16 +44,24 @@ func solve(width, height int) int64 {
 					mult = 1
 				}
 				if h >= 2*t {
-					seen[0] = h
-					wins += mult * (h - 2*t + 1)
+					seen[0] = bound
+					fixedWins += mult
+					continue
 				}
-				end := h / 2
-				if end >= t {
-					end = t - 1
-				}
-				for j := 1; j <= end; j++ {
-					x := row[j] ^ row[h-j]
+				first := 1
+				if h > t {
+					x := row[h-t] ^ row[t]
 					if x < len(seen) {
+						seen[x] = bound
+					}
+					if x == 0 {
+						fixedWins += 2 * mult
+					}
+					first = h - t + 1
+				}
+				for j := first; j <= h/2; j++ {
+					x := row[j] ^ row[h-j]
+					if x < len(seen) && seen[x] < h {
 						seen[x] = h
 					}
 					if x == 0 {
@@ -64,7 +72,8 @@ func solve(width, height int) int64 {
 					}
 				}
 			}
-			for seen[g[h]] == h {
+			wins += fixedWins
+			for seen[g[h]] >= h {
 				g[h]++
 			}
 			total += int64(wins)
