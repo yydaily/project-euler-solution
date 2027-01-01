@@ -31,10 +31,19 @@ long long solve(long long n) {
     long long bound = 3*(n+2)/2;
     int r = (int)std::sqrt((double)bound);
     std::vector<long long> small(r+1), large(r+1);
-    for (int t = 14; t <= r; ++t)
-        small[t] = sector(t,bound,small,large);
+    // Sieve exact values of 9*x + 5*y, then form prefix counts.
+    long long previous = 0;
+    for (int t = 14; t <= r; ++t) {
+        if (t % 3 == 0) continue;
+        long long count = triangle(t,5) - triangle(t,15);
+        small[t] += count - previous;
+        previous = count;
+        for (int d = 2; d*t <= r; ++d)
+            if (d % 3 != 0) small[d*t] -= small[t];
+    }
+    for (int t = 14; t <= r; ++t) small[t] += small[t-1];
     for (int i = r; i >= 1; --i)
-        large[i] = sector(bound/i,bound,small,large);
+        if (i % 3 != 0) large[i] = sector(bound/i,bound,small,large);
     return 4*large[1]+2;
 }
 
