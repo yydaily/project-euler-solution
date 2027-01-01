@@ -14,17 +14,19 @@ def mul(a, b):
 @njit
 def tables():
     fac = np.empty(P, dtype=np.int64)
-    inv = np.empty_like(fac)
     h = np.zeros(P, dtype=np.int32)
     fac[0] = 1
     for i in range(1, P):
         fac[i] = mul(fac[i-1], i)
-    # Wilson's theorem gives fac[-1] = -1 mod P.
-    inv[P-1] = MOD-2-fac[P-1]
-    for i in range(P-1, 0, -1):
-        inv[i-1] = mul(inv[i], i)
-    for i in range(1, P):
-        h[i] = (h[i-1]+(fac[i-1] % P)*(inv[i] % P)) % P
+    # Mirrored factorials supply the inverse factors up to sign and a correction.
+    inv = fac[::-1]
+    wilson = (fac[P-1]+1)//P
+    for i in range(1, (P+1)//2):
+        pair = mul(fac[i], inv[i])
+        if i % 2:
+            pair = MOD-pair
+        h[i] = (wilson - (pair+1)//P) % P
+        h[P-1-i] = h[i]
     return fac, inv, h
 
 
@@ -33,6 +35,7 @@ def choose(n, k, fac, inv, h):
     if k < 0 or n < k:
         return 0
     r = n-k
+    wilson = (fac[P-1]+1)//P
     value, correction, carries = 1, 0, 0
     while n:
         a, b, c = n % P, k % P, r % P
@@ -41,7 +44,9 @@ def choose(n, k, fac, inv, h):
         if carries >= 2:
             return 0
         value = mul(value, mul(fac[a], mul(inv[b], inv[c])))
-        correction += (n % P)*h[a] - (k % P)*h[b] - (r % P)*h[c]
+        if (b+c) % 2:
+            value = MOD-value
+        correction += (n % P)*h[a] - (k % P+1)*h[b] - (r % P+1)*h[c] + 2*wilson
     if carries:
         return (-value % P)*P
     return mul(value, 1+(correction % P)*P)

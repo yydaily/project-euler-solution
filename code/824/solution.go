@@ -7,7 +7,7 @@ import (
 const p int64 = 10000019
 const mod = p * p
 
-var fac, inv = make([]int64, p), make([]int64, p)
+var fac = make([]int64, p)
 var h = make([]int32, p)
 
 func mul(a, b int64) int64 {
@@ -20,13 +20,15 @@ func tables() {
 	for i := int64(1); i < p; i++ {
 		fac[i] = mul(fac[i-1], i)
 	}
-	// Wilson's theorem gives fac[p-1] = -1 mod p.
-	inv[p-1] = mod - 2 - fac[p-1]
-	for i := p - 1; i > 0; i-- {
-		inv[i-1] = mul(inv[i], i)
-	}
-	for i := int64(1); i < p; i++ {
-		h[i] = int32((int64(h[i-1]) + fac[i-1]%p*(inv[i]%p)) % p)
+	// Reflected factorials give both H[i] and H[p-1-i].
+	wilson := (fac[p-1] + 1) / p
+	for i := int64(1); i <= (p-1)/2; i++ {
+		pair := mul(fac[i], fac[p-1-i])
+		if i%2 == 1 {
+			pair = mod - pair
+		}
+		h[i] = int32((wilson + p - (pair+1)/p) % p)
+		h[p-1-i] = h[i]
 	}
 }
 
@@ -36,6 +38,7 @@ func choose(n, k int64) int64 {
 	}
 	r, value := n-k, int64(1)
 	var correction, carries int64
+	wilson := (fac[p-1] + 1) / p
 	for n > 0 {
 		a, b, c := n%p, k%p, r%p
 		n, k, r = n/p, k/p, r/p
@@ -43,8 +46,11 @@ func choose(n, k int64) int64 {
 		if carries >= 2 {
 			return 0
 		}
-		value = mul(value, mul(fac[a], mul(inv[b], inv[c])))
-		correction += n%p*int64(h[a]) - k%p*int64(h[b]) - r%p*int64(h[c])
+		value = mul(value, mul(fac[a], mul(fac[p-1-b], fac[p-1-c])))
+		if (b+c)%2 == 1 {
+			value = mod - value
+		}
+		correction += n%p*int64(h[a]) - (k%p+1)*int64(h[b]) - (r%p+1)*int64(h[c]) + 2*wilson
 	}
 	if carries == 1 {
 		return (p - value%p) * p
