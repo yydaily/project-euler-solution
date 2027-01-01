@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"math"
 )
 
 const mod int64 = 1000000007
@@ -19,16 +20,31 @@ func power(x int64, e int) int64 {
 }
 
 func solve(n int) int64 {
-	composite := make([]bool, n+1)
+	if n < 2 {
+		return 0
+	}
+	r := int(math.Sqrt(float64(n)))
+	small, large := make([]int, r+1), make([]int, r+1)
 	var exps, counts []int
-	for p := 2; p <= n; p++ {
-		if composite[p] {
+	for i := 1; i <= r; i++ {
+		small[i] = i - 1
+		large[i] = n/i - 1
+	}
+	for p := 2; p <= r; p++ {
+		if small[p] == small[p-1] {
 			continue
 		}
-		if p <= n/p {
-			for j := p * p; j <= n; j += p {
-				composite[j] = true
+		prev := small[p-1]
+		for i := 1; i <= r && i <= n/(p*p); i++ {
+			q := i * p
+			if q <= r {
+				large[i] -= large[q] - prev
+			} else {
+				large[i] -= small[n/q] - prev
 			}
+		}
+		for i := r; i >= p*p; i-- {
+			small[i] -= small[i/p] - prev
 		}
 		e := 0
 		for x := n / p; x > 0; x /= p {
@@ -39,6 +55,16 @@ func solve(n int) int64 {
 			counts = append(counts, 0)
 		}
 		counts[len(counts)-1]++
+	}
+	// For p > r, the exponent in n! is exactly floor(n/p).
+	last := small[r]
+	for e := r; e >= 1; e-- {
+		if large[e] == last {
+			continue
+		}
+		exps = append(exps, e)
+		counts = append(counts, large[e]-last)
+		last = large[e]
 	}
 	var total int64
 	for start := 1; start <= exps[0]; {
