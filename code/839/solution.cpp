@@ -10,31 +10,23 @@ Int solve(int n) {
         if (!stack.empty() && stack.back().height == height) stack.back().count += count;
         else stack.push_back({height, count});
     };
-    Int seed = 290797;
+    Int seed = 290797, twice = 0;
     for (int i = 0; i < n; ++i) {
         Int sum = seed, size = 1;
-        while (!stack.empty() && stack.back().height > sum/size) {
+        while (!stack.empty() && stack.back().height*size > sum) {
             auto run = stack.back();
             stack.pop_back();
+            twice += run.count*(run.height*size-sum);
             sum += run.height*run.count;
             size += run.count;
         }
-        push(sum/size, size-sum%size);
-        push(sum/size+1, sum%size);
+        Int q = sum/size, rem = sum%size;
+        twice += rem*(size-rem);
+        push(q, size-rem);
+        push(q+1, rem);
         seed = seed*seed%50515093;
     }
-
-    // Replay the input. Each prefix surplus crosses its right boundary.
-    seed = 290797;
-    Int surplus = 0, moves = 0;
-    for (auto [height, count] : stack) {
-        for (Int i = 0; i < count; ++i) {
-            surplus += seed-height;
-            moves += surplus;
-            seed = seed*seed%50515093;
-        }
-    }
-    return moves;
+    return twice/2;
 }
 
 int main() {

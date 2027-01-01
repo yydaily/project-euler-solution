@@ -18,29 +18,22 @@ class Solver {
 
     static long solve(int n) {
         Deque<Run> stack = new ArrayDeque<>();
-        long seed = 290797;
+        long seed = 290797, twice = 0;
         for (int i = 0; i < n; ++i) {
             long sum = seed, size = 1;
-            while (!stack.isEmpty() && stack.getLast().height > sum/size) {
+            while (!stack.isEmpty() && stack.getLast().height*size > sum) {
                 Run run = stack.removeLast();
+                twice += run.count*(run.height*size-sum);
                 sum += run.height*run.count;
                 size += run.count;
             }
-            push(stack, sum/size, size-sum%size);
-            push(stack, sum/size+1, sum%size);
+            long q = sum/size, rem = sum%size;
+            twice += rem*(size-rem);
+            push(stack, q, size-rem);
+            push(stack, q+1, rem);
             seed = seed*seed%50515093;
         }
-
-        seed = 290797;
-        long surplus = 0, moves = 0;
-        for (Run run : stack) {
-            for (long i = 0; i < run.count; ++i) {
-                surplus += seed-run.height;
-                moves += surplus;
-                seed = seed*seed%50515093;
-            }
-        }
-        return moves;
+        return twice/2;
     }
 
     public static void main(String[] args) {
