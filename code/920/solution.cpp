@@ -40,8 +40,14 @@ long long minimum(int count, int k, long long limit) {
 }
 
 void visit(int depth, int cap, long long bound, int k, long long limit) {
-    long long x = minimum(depth, k, limit);
-    if (x > 0 && (!best.count(k) || x < best[k])) best[k] = x;
+    auto it = best.find(k);
+    long long upper = it == best.end() ? limit : it->second - 1;
+    if (bound <= upper) {
+        long long x = minimum(depth, k, upper);
+        if (x > 0) best[k] = x;
+    }
+
+    // Children have different divisor counts, so keep the original limit.
 
     for (int e = 1; e <= cap && bound <= limit / primes[depth]; ++e) {
         bound *= primes[depth];

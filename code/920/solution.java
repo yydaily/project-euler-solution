@@ -40,8 +40,14 @@ class Solver {
     }
 
     static void visit(int depth, int cap, long bound, int k, long limit) {
-        long x = minimum(depth, k, limit);
-        if (x > 0) best.merge(k, x, Math::min);
+        Long current = best.get(k);
+        long upper = current == null ? limit : current - 1;
+        if (bound <= upper) {
+            long x = minimum(depth, k, upper);
+            if (x > 0) best.put(k, x);
+        }
+
+        // Children have different divisor counts, so keep the original limit.
 
         for (int e = 1; e <= cap && bound <= limit / primes[depth]; ++e) {
             bound *= primes[depth];

@@ -4,7 +4,7 @@ PRIMES = (2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53)
 def minima(limit):
     best = {}
 
-    def visit(exponents, bound, k):
+    def update(exponents, k, upper):
         # Factor k to obtain the minimum powers required by k | x.
         need = {}
         r = k
@@ -28,10 +28,17 @@ def minima(limit):
                 if i < 0:
                     break
                 x *= p ** available.pop(i)
+                if x > upper:
+                    break
             else:
-                if x <= limit and x < best.get(k, limit + 1):
-                    best[k] = x
+                best[k] = x
 
+    def visit(exponents, bound, k):
+        upper = best.get(k, limit + 1) - 1
+        if bound <= upper:
+            update(exponents, k, upper)
+
+        # Children have different divisor counts, so keep the original limit.
         p = PRIMES[len(exponents)]
         for e in range(1, (exponents[-1] if exponents else 53) + 1):
             bound *= p
