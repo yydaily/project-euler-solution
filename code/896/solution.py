@@ -25,9 +25,11 @@ def solve():
         divisors = [d for d in range(n, 0, -1)
                     if modulus*factor % d == 0 and n % d != 0]
         accepted = []
-        for base in starts:
-            group = groups[base % n]
-            for a in range(base, modulus*factor+1, modulus):
+        # Increasing shifts preserve the order of the representatives.
+        for shift in range(factor):
+            for base in starts:
+                a = base + shift*modulus
+                group = groups[base % n]
                 masks = []
                 for d in divisors:
                     options = support[d-1][a % d] & group[d-1]
@@ -37,9 +39,11 @@ def solve():
                 else:
                     if match(0, 0):
                         accepted.append(a)
+                        if len(divisors) == 27 and len(accepted) == n:
+                            return a
         starts = accepted
         modulus *= factor
-    return sorted(starts)[35]
+    return starts[35]
 
 
 if __name__ == "__main__":
