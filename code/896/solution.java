@@ -36,22 +36,26 @@ class Solver {
                 if (modulus*factor % d == 0 && 36 % d != 0) divisors[size++] = d;
             ArrayList<Long> accepted = new ArrayList<>();
             long[] masks = new long[36];
-            for (long base : starts) {
-                int r = (int)(base % 36);
-                for (long a = base; a <= modulus*factor; a += modulus) {
+            // Increasing shifts preserve the order of the representatives.
+            for (int shift = 0; shift < factor; ++shift) {
+                for (long base : starts) {
+                    long a = base + shift*modulus;
+                    int r = (int)(base % 36);
                     int i = 0;
                     for (; i < size; ++i) {
                         int d = divisors[i];
                         masks[i] = options[d][(int)(a % d)] & group[r][d];
                         if (masks[i] == 0) break;
                     }
-                    if (i == size && match(masks, 0, size, 0)) accepted.add(a);
+                    if (i == size && match(masks, 0, size, 0)) {
+                        accepted.add(a);
+                        if (size == 27 && accepted.size() == 36) return a;
+                    }
                 }
             }
             starts = accepted;
             modulus *= factor;
         }
-        starts.sort(null);
         return starts.get(35);
     }
 

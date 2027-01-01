@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-	"sort"
 )
 
 func gcd(a, b int) int {
@@ -53,9 +52,11 @@ func solve() int64 {
 		}
 		var accepted []int64
 		masks := make([]int64, len(divisors))
-		for _, base := range starts {
-			r := base % 36
-			for a := base; a <= modulus*factor; a += modulus {
+		// Increasing shifts preserve the order of the representatives.
+		for shift := int64(0); shift < factor; shift++ {
+			for _, base := range starts {
+				a := base + shift*modulus
+				r := base % 36
 				ok := true
 				for i, d := range divisors {
 					masks[i] = options[d][a%int64(d)] & group[r][d]
@@ -66,13 +67,15 @@ func solve() int64 {
 				}
 				if ok && match(masks, 0) {
 					accepted = append(accepted, a)
+					if len(divisors) == 27 && len(accepted) == 36 {
+						return a
+					}
 				}
 			}
 		}
 		starts = accepted
 		modulus *= factor
 	}
-	sort.Slice(starts, func(i, j int) bool { return starts[i] < starts[j] })
 	return starts[35]
 }
 
