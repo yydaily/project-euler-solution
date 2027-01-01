@@ -20,8 +20,8 @@ def distribution(n):
     size = 1
     while size < n:
         size *= 2
-    f = np.zeros(size, dtype=np.int64)
-    inv = np.zeros(n+1, dtype=np.int64)
+    f = np.zeros(size, dtype=np.int32)
+    inv = np.zeros(n+1, dtype=np.int32)
     inv[1] = 1
     for i in range(2, n+1):
         inv[i] = MOD - MOD//i*inv[MOD%i] % MOD
@@ -35,7 +35,7 @@ def distribution(n):
         if 2*m+1 < n:
             f[2*m+1] = (odd-next_even+next_x) % MOD
         even, x = next_even, next_x
-    f[0] += 1
+    f[0] = (f[0]+1) % MOD
     return f
 
 
@@ -47,12 +47,13 @@ def solve(n, suits):
         for i in range(0, len(f), 2*h):
             for j in range(i, i+h):
                 a, b = f[j], f[j+h]
-                f[j] = (a+b) % MOD
-                f[j+h] = (a-b) % MOD
+                plus, minus = a+b, a-b
+                f[j] = plus-MOD if plus >= MOD else plus
+                f[j+h] = minus+MOD if minus < 0 else minus
         h *= 2
     total = 0
     for v in f:
-        total += power(v, suits)
+        total += power(np.int64(v), suits)
     return total % MOD * power(len(f), MOD-2) % MOD
 
 
