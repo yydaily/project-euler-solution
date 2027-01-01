@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"math"
 	"os"
 	"sort"
 	"strconv"
@@ -9,6 +10,9 @@ import (
 )
 
 func score(target int, numbers []int) int {
+	if target <= 0 {
+		return 0
+	}
 	var cost [64]int
 	var values [64]map[int]bool
 	var order []int
@@ -30,6 +34,21 @@ func score(target int, numbers []int) int {
 		for a := (m - 1) & m; a > 0; a = (a - 1) & m {
 			b := m ^ a
 			if a > b {
+				continue
+			}
+			if m == 63 {
+				small, other := values[a], values[b]
+				if len(small) > len(other) {
+					small, other = other, small
+				}
+				for x := range small {
+					if other[target-x] || other[x-target] || other[target+x] ||
+						target%x == 0 && other[target/x] ||
+						x%target == 0 && other[x/target] ||
+						x <= math.MaxInt/target && other[x*target] {
+						return cost[m]
+					}
+				}
 				continue
 			}
 			for x := range values[a] {

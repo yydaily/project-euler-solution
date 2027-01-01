@@ -3,6 +3,7 @@ import java.nio.file.*;
 import java.util.*;
 class Solver {
     static int score(int[] row) {
+        if (row[0] <= 0) return 0;
         int[] cost = new int[64];
         List<Set<Integer>> values = new ArrayList<>();
         List<Integer> order = new ArrayList<>();
@@ -21,6 +22,19 @@ class Solver {
             for (int a = (m-1)&m; a > 0; a = (a-1)&m) {
                 int b = m ^ a;
                 if (a > b) continue;
+                if (m == 63) {
+                    int left = values.get(a).size() <= values.get(b).size() ? a : b;
+                    Set<Integer> other = values.get(m ^ left);
+                    int target = row[0];
+                    for (int x : values.get(left)) {
+                        if (other.contains(target-x) || other.contains(x-target) || other.contains(target+x)
+                                || (target%x == 0 && other.contains(target/x))
+                                || (x%target == 0 && other.contains(x/target))
+                                || (x <= Integer.MAX_VALUE/target && other.contains(x*target)))
+                            return cost[m];
+                    }
+                    continue;
+                }
                 for (int x : values.get(a)) for (int y : values.get(b)) {
                     int hi = Math.max(x,y), lo = Math.min(x,y);
                     out.add(x+y);
