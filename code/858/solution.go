@@ -14,6 +14,8 @@ func solve(n int) int64 {
 		smooth[i] = 1
 	}
 	var large []int
+	positions := make([]int, n+1)
+	strides := []int{1}
 	bit := int64(1)
 	for p := 2; p <= n; p++ {
 		if composite[p] {
@@ -33,6 +35,7 @@ func solve(n int) int64 {
 		for power := p; power <= n; power *= p {
 			for j := power; j <= n; j += power {
 				need[j] |= bit
+				positions[j] += size
 			}
 			for i := start; i < start+size; i++ {
 				masks = append(masks, masks[i]|bit)
@@ -42,25 +45,53 @@ func solve(n int) int64 {
 			start += size
 			bit *= 2
 		}
+		strides = append(strides, len(masks))
 	}
 	two := make([]int64, n+1)
 	two[0] = 1
 	for i := 1; i <= n; i++ {
 		two[i] = two[i-1] * 2 % mod
 	}
-	prefix := make([]int, n+1)
-	var total int64
-	for t, mask := range masks {
-		for i := 1; i <= n; i++ {
-			prefix[i] = prefix[i-1]
-			if need[i]&^mask == 0 {
-				prefix[i] += smooth[i]
+	// Prefix sums over exponent vectors give the smooth counts.
+	counts := make([]int, len(masks))
+	for i := 1; i <= n; i++ {
+		counts[positions[i]] += smooth[i]
+	}
+	for j := 1; j < len(strides); j++ {
+		step, block := strides[j-1], strides[j]
+		for base := 0; base < len(masks); base += block {
+			for i := base + step; i < base+block; i++ {
+				counts[i] += counts[i-step]
 			}
 		}
-		value := weights[t] * two[prefix[n]] % mod
-		for _, p := range large {
-			factor := (1 + int64(p)*(two[prefix[n/p]]-1)) % mod
-			value = value * factor % mod
+	}
+	limit := 0
+	if len(large) > 0 {
+		limit = n / large[0]
+	}
+	factors := make([][]int64, limit+1)
+	for q := range factors {
+		factors[q] = make([]int64, limit+1)
+		for k := range factors[q] {
+			factors[q][k] = 1
+		}
+	}
+	for _, p := range large {
+		q := n / p
+		for k := 1; k <= q; k++ {
+			factor := (1 + int64(p)*(two[k]-1)) % mod
+			factors[q][k] = factors[q][k] * factor % mod
+		}
+	}
+	var total int64
+	for t, mask := range masks {
+		value := weights[t] * two[counts[t]] % mod
+		seen := 0
+		for q := 1; q <= limit; q++ {
+			if need[q]&^mask == 0 {
+				seen++
+			}
+			value = value * factors[q][seen] % mod
 		}
 		total = (total + value) % mod
 	}
