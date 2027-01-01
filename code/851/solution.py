@@ -10,10 +10,22 @@ COEFF = (
 )
 
 
-def tau_table(n):
+def tables(n):
+    factor = [0]*(n+1)
     tau = [0]*(n+1)
     tau[1] = 1
     for r in range(1, n):
+        k = r+1
+        p = factor[k]
+        if p:
+            m = k//p
+            value = tau[p]*tau[m]
+            if m % p == 0:
+                value -= pow(p, 11, MOD)*tau[m//p]
+            tau[k] = value % MOD
+            continue
+        for j in range(k*k, n+1, k):
+            factor[j] = k
         j, t, total = 1, 1, 0
         while t <= r:
             term = (9*t-r)*(2*j+1)*tau[r+1-t]
@@ -21,19 +33,20 @@ def tau_table(n):
             j += 1
             t += j
         tau[r+1] = total*pow(r, -1, MOD) % MOD
-    return tau
+    return tau, factor
+
+
+def tau_table(n):
+    return tables(n)[0]
 
 
 def solve(n):
-    tau = tau_table(n)
+    tau, factor = tables(n)
     sigma = [1]*6
-    composite = bytearray(n+1)
     m = delta = 1
     for p in range(2, n+1):
-        if composite[p]:
+        if factor[p]:
             continue
-        for j in range(p*p, n+1, p):
-            composite[j] = 1
         e, q = 0, n//p
         while q:
             e += q

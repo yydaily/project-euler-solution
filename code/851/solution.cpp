@@ -24,8 +24,18 @@ Int power(Int x, int e) {
 
 Int solve(int n) {
     std::vector<Int> tau(n+1);
+    std::vector<int> factor(n+1);
     tau[1] = 1;
     for (int r = 1; r < n; ++r) {
+        int k = r+1, p = factor[k];
+        if (p != 0) {
+            int m = k/p;
+            Int value = tau[p]*tau[m];
+            if (m%p == 0) value -= power(p,11)*tau[m/p];
+            tau[k] = (value%mod+mod)%mod;
+            continue;
+        }
+        for (int j = k*k; j <= n; j += k) factor[j] = k;
         Int total = 0;
         for (int j = 1, t = 1; t <= r; ++j, t += j) {
             Int term = (9*t-r)*(2*j+1)*tau[r+1-t];
@@ -34,11 +44,9 @@ Int solve(int n) {
         tau[r+1] = (total%mod+mod)%mod*power(r,1000000005)%mod;
     }
     Int sigma[] = {1,1,1,1,1,1};
-    std::vector<bool> composite(n+1);
     Int m = 1, delta = 1;
     for (int p = 2; p <= n; ++p) {
-        if (composite[p]) continue;
-        for (int j = p*p; j <= n; j += p) composite[j] = true;
+        if (factor[p] != 0) continue;
         int e = 0;
         for (int q = n/p; q > 0; q /= p) e += q;
         m = m*power(p,e)%mod;
