@@ -9,24 +9,22 @@ def solve(n):
     if n % 2:
         return 0
     m = n//2
-    a = np.zeros(m+1, dtype=np.int64)
-    f = np.zeros_like(a)
-    inv = np.ones_like(a)
-    a[0] = f[0] = 1
-    even, odd, scale = 1, 0, 1
-    for i in range(1, m+1):
-        if i > 1:
-            inv[i] = MOD - MOD//i * inv[MOD % i] % MOD
-        even = (2*i-1)*(even+odd) % MOD
-        odd = 2*i*(even+odd) % MOD
-        scale = scale*inv[i] % MOD * ((MOD+1)//2) % MOD
-        a[i] = even*scale % MOD
-        total = 0
-        for j in range(1, i+1):
-            total += a[j]*f[i-j]
+    if m == 0:
+        return 1
+    f = np.zeros(m+1, dtype=np.int64)
+    f[1] = 1
+    previous = 0
+    for k in range(1, m):
+        half = 0
+        for j in range(1, (k+1)//2):
+            half += f[j]*f[k-j]
             if j % 8 == 0:
-                total %= MOD
-        f[i] = ((even+odd)*scale - total) % MOD
+                half %= MOD
+        square = 2*(half % MOD)
+        if k % 2 == 0:
+            square += f[k//2]*f[k//2]
+        f[k+1] = ((2*k+3)*f[k] + square - previous) % MOD
+        previous = (f[k] + square) % MOD
     return f[m]
 
 
