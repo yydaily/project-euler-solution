@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <iostream>
 #include <vector>
 struct Block {
@@ -27,9 +28,18 @@ void emit(int a, int b, int depth, int symbol) {
     long long before = leftCount, old = total;
     int child = (state & flag) == 0 ? 0 : 1;
     int count = symbol == 0 ? a : b;
-    for (int i = 0; i < count; ++i) {
+    long long start = state;
+    for (int done = 1; done <= count; ++done) {
         emit(a, b, depth-1, child);
         if (leftCount == 0) return;
+        if (state == start && done < count) {
+            long long length = before-leftCount;
+            long long copies = std::min<long long>(count/done, before/length);
+            done *= (int)copies;
+            leftCount = before-length*copies;
+            total = old+(total-old)*copies;
+            if (leftCount == 0) return;
+        }
     }
     state ^= flag;
     if (key < (long long)cache.size())

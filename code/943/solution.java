@@ -22,9 +22,18 @@ class Solver {
         long before = leftCount, old = total;
         int child = (state & flag) == 0 ? 0 : 1;
         int count = symbol == 0 ? a : b;
-        for (int i = 0; i < count; ++i) {
+        long start = state;
+        for (int done = 1; done <= count; ++done) {
             emit(a, b, depth-1, child);
             if (leftCount == 0) return;
+            if (state == start && done < count) {
+                long length = before-leftCount;
+                long copies = Math.min(count/done, before/length);
+                done *= (int)copies;
+                leftCount = before-length*copies;
+                total = old+(total-old)*copies;
+                if (leftCount == 0) return;
+            }
         }
         state ^= flag;
         if (index >= 0) {

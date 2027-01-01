@@ -14,12 +14,23 @@ def emit(a, b, depth, mask, symbol, left, cache):
     child = 1 if mask & flag else 0
     state = mask & (flag-1)
     length = total = 0
-    for _ in range(a if symbol == 0 else b):
+    start = state
+    count = a if symbol == 0 else b
+    done = 0
+    while done < count:
         size, value, state = emit(a, b, depth-1, state, child, left-length, cache)
         length += size
         total += value
         if length == left:
             return length, total, 0
+        done += 1
+        if state == start and done < count:
+            copies = min(count // done, left // length)
+            done *= copies
+            length *= copies
+            total *= copies
+            if length == left:
+                return length, total, 0
     state |= (1-child)*flag
     if key < len(cache):
         cache[key, 0] = length
