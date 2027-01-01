@@ -1,3 +1,4 @@
+from itertools import combinations
 from math import comb
 
 
@@ -7,9 +8,11 @@ def third(a, b):
 
 def histogram():
     lines = []
+    completion = [[0]*81 for _ in range(81)]
     for a in range(81):
         for b in range(a+1, 81):
             c = third(a, b)
+            completion[a][b] = c
             if c > b:
                 lines.append({a, b, c})
 
@@ -21,8 +24,17 @@ def histogram():
         prefix = first | second
         for line in lines:
             used = prefix | line
-            for last in lines:
-                freq[len(used | last)] += weight
+            k = len(used)
+            three = 0
+            for a, b in combinations(sorted(used), 2):
+                c = completion[a][b]
+                if c > b and c in used:
+                    three += 1
+            two = comb(k, 2) - 3*three
+            one = 40*k - 2*two - 3*three
+            zero = len(lines) - one - two - three
+            for overlap, count in enumerate((zero, one, two, three)):
+                freq[k+3-overlap] += weight*count
     return freq
 
 

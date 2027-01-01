@@ -24,9 +24,11 @@ long long choose(int n, int k) {
 
 long long solve(int n) {
     std::vector<Line> lines;
+    int completion[81][81]{};
     for (int a = 0; a < 81; ++a) {
         for (int b = a+1; b < 81; ++b) {
             int c = third(a,b);
+            completion[a][b] = c;
             if (c > b) lines.push_back(line(a,b,c));
         }
     }
@@ -39,7 +41,22 @@ long long solve(int n) {
         Line prefix = second[0] | second[t];
         for (Line next : lines) {
             Line used = prefix | next;
-            for (Line last : lines) freq[(used | last).count()] += weights[t];
+            int cards[9], k = 0, three = 0;
+            for (int b = 0; b < 81; ++b) {
+                if (!used[b]) continue;
+                for (int j = 0; j < k; ++j) {
+                    int c = completion[cards[j]][b];
+                    if (c > b && used[c]) ++three;
+                }
+                cards[k++] = b;
+            }
+            int two = k*(k-1)/2 - 3*three;
+            int one = 40*k - 2*two - 3*three;
+            int zero = int(lines.size()) - one - two - three;
+            freq[k] += weights[t]*three;
+            freq[k+1] += weights[t]*two;
+            freq[k+2] += weights[t]*one;
+            freq[k+3] += weights[t]*zero;
         }
     }
     long long ans = 0;

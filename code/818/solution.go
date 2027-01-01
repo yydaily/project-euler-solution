@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-	"math/bits"
 )
 
 type line [2]uint64
@@ -33,9 +32,11 @@ func choose(n, k int) int64 {
 
 func solve(n int) int64 {
 	var lines []line
+	var completion [81][81]int
 	for a := 0; a < 81; a++ {
 		for b := a + 1; b < 81; b++ {
 			c := third(a, b)
+			completion[a][b] = c
 			if c > b {
 				lines = append(lines, makeLine(a, b, c))
 			}
@@ -47,11 +48,29 @@ func solve(n int) int64 {
 	for t, weight := range []int64{1, 117, 26, 936} {
 		lo, hi := second[0][0]|second[t][0], second[0][1]|second[t][1]
 		for _, next := range lines {
-			x, y := lo|next[0], hi|next[1]
-			for _, last := range lines {
-				k := bits.OnesCount64(x|last[0]) + bits.OnesCount64(y|last[1])
-				freq[k] += weight
+			used := line{lo | next[0], hi | next[1]}
+			var cards [9]int
+			k, three := 0, 0
+			for b := 0; b < 81; b++ {
+				if used[b/64]&(1<<(b%64)) == 0 {
+					continue
+				}
+				for _, a := range cards[:k] {
+					c := completion[a][b]
+					if c > b && used[c/64]&(1<<(c%64)) != 0 {
+						three++
+					}
+				}
+				cards[k] = b
+				k++
 			}
+			two := k*(k-1)/2 - 3*three
+			one := 40*k - 2*two - 3*three
+			zero := len(lines) - one - two - three
+			freq[k] += weight * int64(three)
+			freq[k+1] += weight * int64(two)
+			freq[k+2] += weight * int64(one)
+			freq[k+3] += weight * int64(zero)
 		}
 	}
 	var ans int64
