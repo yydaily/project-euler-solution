@@ -12,16 +12,23 @@ def solve(m, w):
                     for g in range(w - 2 - abs(d)))
                 for d in range(-radius, radius + 1)]
         dp = [1]
-        for _ in range(m):
+        for t in range((m+1)//2):
+            if t == m//2:
+                left = dp
             nxt = [0] * (len(dp) + 2 * radius)
             for j, c in enumerate(poly):
                 if c:
                     for i, x in enumerate(dp):
                         nxt[i+j] += c * x
             dp = [x % MOD for x in nxt]
+        # Align the two symmetric powers at their centers.
+        if m % 2 == 0:
+            left = dp
+        offset = (m % 2)*radius
+        center = sum(x*dp[i+offset] for i, x in enumerate(left)) % MOD
         if mask == 0:
-            ties = dp[m * radius]
-        zero_xor += dp[m * radius]
+            ties = center
+        zero_xor += center
     return ((pow(total, m, MOD) + ties) * pow(2, -1, MOD)
             - zero_xor * pow(size, -1, MOD)) % MOD
 

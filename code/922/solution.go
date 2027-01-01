@@ -28,7 +28,11 @@ func solve(m, w int) int64 {
 			poly[r-d] = poly[r+d]
 		}
 		dp := []int64{1}
-		for t := 0; t < m; t++ {
+		left := dp
+		for t := 0; t < (m+1)/2; t++ {
+			if t == m/2 {
+				left = dp
+			}
 			next := make([]int64, len(dp)+2*r)
 			for j, c := range poly {
 				if c == 0 {
@@ -43,10 +47,18 @@ func solve(m, w int) int64 {
 			}
 			dp = next
 		}
-		if mask == 0 {
-			ties = dp[m*r]
+		// Align the two symmetric powers at their centers.
+		if m%2 == 0 {
+			left = dp
 		}
-		both = (both + dp[m*r]) % mod
+		var center int64
+		for i, x := range left {
+			center = (center + x*dp[i+(m%2)*r]) % mod
+		}
+		if mask == 0 {
+			ties = center
+		}
+		both = (both + center) % mod
 	}
 	for n := size; n > 1; n /= 2 {
 		both = half(both)
