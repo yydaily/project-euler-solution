@@ -1,6 +1,7 @@
 #include <iostream>
 #include <vector>
 #include <algorithm>
+#include <cmath>
 const long long mod = 1000000007;
 
 long long power(long long x, int e) {
@@ -14,12 +15,21 @@ long long power(long long x, int e) {
 }
 
 long long solve(int n) {
-    std::vector<bool> composite(n+1);
-    std::vector<int> exps, counts;
-    for (int p = 2; p <= n; ++p) {
-        if (composite[p]) continue;
-        if (p <= n/p)
-            for (int j = p*p; j <= n; j += p) composite[j] = true;
+    if (n < 2) return 0;
+    int r = (int)std::sqrt(n);
+    std::vector<int> small(r+1), large(r+1), exps, counts;
+    for (int i = 1; i <= r; ++i) {
+        small[i] = i-1;
+        large[i] = n/i-1;
+    }
+    for (int p = 2; p <= r; ++p) {
+        if (small[p] == small[p-1]) continue;
+        int prev = small[p-1], end = std::min(r, n/(p*p));
+        for (int i = 1; i <= end; ++i) {
+            int q = i*p;
+            large[i] -= (q <= r ? large[q] : small[n/q]) - prev;
+        }
+        for (int i = r; i >= p*p; --i) small[i] -= small[i/p]-prev;
         int e = 0;
         for (int x = n/p; x > 0; x /= p) e += x;
         if (exps.empty() || exps.back() != e) {
@@ -27,6 +37,15 @@ long long solve(int n) {
             counts.push_back(0);
         }
         ++counts.back();
+    }
+
+    // For p > r, the exponent in n! is exactly floor(n/p).
+    int last = small[r];
+    for (int e = r; e >= 1; --e) {
+        if (large[e] == last) continue;
+        exps.push_back(e);
+        counts.push_back(large[e]-last);
+        last = large[e];
     }
 
     long long total = 0;

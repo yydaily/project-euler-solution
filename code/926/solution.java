@@ -12,20 +12,38 @@ class Solver {
     }
 
     static long solve(int n) {
-        boolean[] composite = new boolean[n+1];
-        int[] exps = new int[2*(int)Math.sqrt(n)+2];
-        int[] counts = new int[exps.length];
+        if (n < 2) return 0;
+        int r = (int)Math.sqrt(n);
+        int[] small = new int[r+1], large = new int[r+1];
+        int[] exps = new int[2*r], counts = new int[2*r];
         int size = 0;
-        for (int p = 2; p <= n; ++p) {
-            if (composite[p]) continue;
-            if (p <= n/p)
-                for (int j = p*p; j <= n; j += p) composite[j] = true;
+        for (int i = 1; i <= r; ++i) {
+            small[i] = i-1;
+            large[i] = n/i-1;
+        }
+        for (int p = 2; p <= r; ++p) {
+            if (small[p] == small[p-1]) continue;
+            int prev = small[p-1], end = Math.min(r, n/(p*p));
+            for (int i = 1; i <= end; ++i) {
+                int q = i*p;
+                large[i] -= (q <= r ? large[q] : small[n/q]) - prev;
+            }
+            for (int i = r; i >= p*p; --i) small[i] -= small[i/p]-prev;
             int e = 0;
             for (int x = n/p; x > 0; x /= p) e += x;
             if (size == 0 || exps[size-1] != e) {
                 exps[size++] = e;
             }
             ++counts[size-1];
+        }
+
+        // For p > r, the exponent in n! is exactly floor(n/p).
+        int last = small[r];
+        for (int e = r; e >= 1; --e) {
+            if (large[e] == last) continue;
+            exps[size] = e;
+            counts[size++] = large[e]-last;
+            last = large[e];
         }
 
         long total = 0;
