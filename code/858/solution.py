@@ -10,6 +10,8 @@ def solve(n):
     smooth = np.ones(n+1, dtype=np.int64)
     composite = np.zeros(n+1, dtype=np.bool_)
     large = []
+    positions = np.zeros(n+1, dtype=np.int64)
+    strides = [1]
     masks = [0]
     weights = [1]
     bit = 1
@@ -30,25 +32,44 @@ def solve(n):
             power *= p
             for j in range(power, n+1, power):
                 need[j] |= bit
+                positions[j] += size
             for i in range(start, start+size):
                 masks.append(masks[i] | bit)
                 weights.append(weights[i]*p % MOD)
                 weights[i] = weights[i]*(1-p) % MOD
             start += size
             bit *= 2
+        strides.append(len(masks))
 
     two = np.ones(n+1, dtype=np.int64)
     for i in range(1, n+1):
         two[i] = two[i-1]*2 % MOD
-    prefix = np.zeros(n+1, dtype=np.int64)
+    # Prefix sums over exponent vectors give the smooth counts.
+    counts = np.zeros(len(masks), dtype=np.int64)
+    for i in range(1, n+1):
+        counts[positions[i]] += smooth[i]
+    for j in range(1, len(strides)):
+        step, block = strides[j-1], strides[j]
+        for base in range(0, len(masks), block):
+            for i in range(base+step, base+block):
+                counts[i] += counts[i-step]
+
+    limit = n//large[0] if len(large) else 0
+    factors = np.ones((limit+1, limit+1), dtype=np.int64)
+    for p in large:
+        q = n//p
+        for k in range(1, q+1):
+            factor = (1+p*(two[k]-1)) % MOD
+            factors[q, k] = factors[q, k]*factor % MOD
+
     total = 0
-    for mask, weight in zip(masks, weights):
-        for i in range(1, n+1):
-            prefix[i] = prefix[i-1] + (smooth[i] if need[i] & ~mask == 0 else 0)
-        value = weight*two[prefix[n]] % MOD
-        for p in large:
-            factor = (1+p*(two[prefix[n//p]]-1)) % MOD
-            value = value*factor % MOD
+    for t in range(len(masks)):
+        value = weights[t]*two[counts[t]] % MOD
+        seen = 0
+        for q in range(1, limit+1):
+            if need[q] & ~masks[t] == 0:
+                seen += 1
+            value = value*factors[q, seen] % MOD
         total = (total+value) % MOD
     return total
 

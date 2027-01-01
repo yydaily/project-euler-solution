@@ -7,6 +7,7 @@ Int solve(int n) {
     std::vector<Int> need(n+1), masks{0}, weights{1};
     std::vector<int> smooth(n+1,1), large;
     std::vector<bool> composite(n+1);
+    std::vector<int> positions(n+1), strides{1};
     Int bit = 1;
     for (int p = 2; p <= n; ++p) {
         if (composite[p]) continue;
@@ -18,7 +19,10 @@ Int solve(int n) {
         }
         int size = masks.size(), start = 0;
         for (int power = p; power <= n; power *= p) {
-            for (int j = power; j <= n; j += power) need[j] |= bit;
+            for (int j = power; j <= n; j += power) {
+                need[j] |= bit;
+                positions[j] += size;
+            }
             for (int i = start; i < start+size; ++i) {
                 masks.push_back(masks[i] | bit);
                 weights.push_back(weights[i]*p%mod);
@@ -27,19 +31,39 @@ Int solve(int n) {
             start += size;
             bit *= 2;
         }
+        strides.push_back(masks.size());
     }
 
     std::vector<Int> two(n+1,1);
-    std::vector<int> prefix(n+1);
     for (int i = 1; i <= n; ++i) two[i] = two[i-1]*2%mod;
+
+    // Prefix sums over exponent vectors give the smooth counts.
+    int size = masks.size();
+    std::vector<int> counts(size);
+    for (int i = 1; i <= n; ++i) counts[positions[i]] += smooth[i];
+    for (int j = 1; j < (int)strides.size(); ++j) {
+        int step = strides[j-1], block = strides[j];
+        for (int base = 0; base < size; base += block)
+            for (int i = base+step; i < base+block; ++i)
+                counts[i] += counts[i-step];
+    }
+
+    int limit = large.empty() ? 0 : n/large[0];
+    std::vector<std::vector<Int>> factors(limit+1, std::vector<Int>(limit+1, 1));
+    for (int p : large) {
+        int q = n/p;
+        for (int k = 1; k <= q; ++k) {
+            Int factor = (1+p*(two[k]-1))%mod;
+            factors[q][k] = factors[q][k]*factor%mod;
+        }
+    }
     Int total = 0;
-    for (int t = 0; t < (int)masks.size(); ++t) {
-        for (int i = 1; i <= n; ++i)
-            prefix[i] = prefix[i-1] + ((need[i] & ~masks[t]) == 0 ? smooth[i] : 0);
-        Int value = weights[t]*two[prefix[n]]%mod;
-        for (int p : large) {
-            Int factor = (1+p*(two[prefix[n/p]]-1))%mod;
-            value = value*factor%mod;
+    for (int t = 0; t < size; ++t) {
+        Int value = weights[t]*two[counts[t]]%mod;
+        int seen = 0;
+        for (int q = 1; q <= limit; ++q) {
+            if ((need[q] & ~masks[t]) == 0) ++seen;
+            value = value*factors[q][seen]%mod;
         }
         total = (total+value)%mod;
     }
