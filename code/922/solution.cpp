@@ -19,17 +19,24 @@ long long solve(int m, int w) {
             }
         }
         std::vector<long long> dp(1, 1);
-        for (int t = 0; t < m; ++t) {
+        std::vector<long long> left;
+        for (int t = 0; t < (m+1)/2; ++t) {
+            if (t == m/2) left = dp;
             std::vector<long long> next(2*r*(t+1) + 1);
             for (int j = 0; j <= 2*r; ++j) {
                 if (poly[j] == 0) continue;
                 for (int i = 0; i <= 2*r*t; ++i) next[i+j] += dp[i] * poly[j];
             }
             for (int i = 0; i <= 2*r*(t+1); ++i) next[i] = (next[i] % mod + mod) % mod;
-            dp = next;
+            dp.swap(next);
         }
-        if (mask == 0) ties = dp[m*r];
-        both = (both + dp[m*r]) % mod;
+        // Align the two symmetric powers at their centers.
+        const auto& small = m%2 ? left : dp;
+        long long center = 0;
+        for (int i = 0; i < (int)small.size(); ++i)
+            center = (center + small[i]*dp[i+(m%2)*r]) % mod;
+        if (mask == 0) ties = center;
+        both = (both + center) % mod;
     }
     // Average over all xor characters.
     for (int n = size; n > 1; n /= 2) both = half(both);
