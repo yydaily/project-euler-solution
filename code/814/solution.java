@@ -2,34 +2,26 @@ class Solver {
     static final int MOD = 998244353;
 
     static int solve(int n) {
-        int answer = 0;
+        long answer = 0;
         for (int start = 0; start < 4; ++start) {
-            int[][] dp = new int[4][n+1], next = new int[4][n+1];
-            dp[start][0] = 1;
+            if (start == 2) continue; // Same contribution as start 1.
+            long[][] dp = new long[n+3][4];
+            dp[2][start] = 1;
             for (int col = 0; col < 2*n; ++col) {
-                for (int[] row : next) java.util.Arrays.fill(row, 0);
-                for (int mask = 0; mask < 4; ++mask) {
-                    for (int left = 0; left < 4; ++left) {
-                        for (int right = 0; right < 4; ++right) {
-                            if ((left & right) != 0) continue;
-                            int match = mask & left;
-                            int gain = (match & 1) + (match >> 1);
-                            if ((left | right) == 0) ++gain;
-                            for (int k = gain; k <= n; ++k) {
-                                int sum = next[right][k] + dp[mask][k-gain];
-                                next[right][k] = sum >= MOD ? sum-MOD : sum;
-                            }
-                        }
-                    }
+                // Row k represents k-2 pairs, with two zero rows for padding.
+                for (int k = n+2; k >= 2; --k) {
+                    long a = dp[k][0], b = dp[k][1], c = dp[k][2], d = dp[k][3];
+                    long x = dp[k-1][0], y = dp[k-1][1], z = dp[k-1][2], w = dp[k-1][3];
+                    long sum = a+b+c+d;
+                    dp[k][0] = (3*a+b+c+x+3*(y+z+w)+dp[k-2][3]) % MOD;
+                    dp[k][1] = (sum+a+b+z+w) % MOD;
+                    dp[k][2] = (sum+a+c+y+w) % MOD;
+                    dp[k][3] = sum % MOD;
                 }
-                int[][] tmp = dp;
-                dp = next;
-                next = tmp;
             }
-            int end = (start >> 1) | ((start & 1) << 1);
-            answer = (answer+dp[end][n])%MOD;
+            answer += start == 1 ? 2*dp[n+2][2] : dp[n+2][start];
         }
-        return answer;
+        return (int)(answer % MOD);
     }
 
     public static void main(String[] args) {
