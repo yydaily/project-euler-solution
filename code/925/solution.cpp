@@ -27,20 +27,24 @@ i64 delta(std::string digits) {
 }
 
 i64 visit(i64 r, i64 place, i64 count, int width, int leading, const std::string& zeros) {
-    if (count == 1) return delta(square(r) + zeros);
+    std::string s = square(r);
+    if (count == 1) return delta(s + zeros);
+    int pos = int(s.size()) - width - 1;
+    int high = pos < 0 ? 0 : s[pos]-'0';
+    int step = 2*(r % 5), period = step == 0 ? 1 : 5;
+    std::string suffix = s.substr(pos+1) + zeros;
     i64 total = 0;
-    for (i64 y = r; y < 10*place; y += place) {
-        std::string s = square(y);
-        int pos = int(s.size()) - width - 1;
-        int high = pos < 0 ? 0 : s[pos]-'0';
+    for (int d = 0; d < period; ++d) {
         if (high >= leading) {
-            total += visit(y, place*10, count/10, width+1, high, zeros);
+            // Equal next digits may give different higher digits.
+            for (i64 y = r + d*place; y < 10*place; y += period*place)
+                total += visit(y, place*10, count/10, width+1, high, zeros);
         } else {
-            std::string tail = (pos < 0 ? "0" + s : s.substr(pos)) + zeros;
-            i64 diff = delta(tail);
-            total += (count/10 % mod)*diff % mod;
-            if (pos < 0) total += delta(s + zeros) - diff;
+            i64 diff = delta(char('0'+high) + suffix);
+            total += (count/period % mod)*diff % mod;
+            if (d == 0 && pos < 0) total += delta(suffix) - diff;
         }
+        high = (high + step) % 10;
     }
     return total % mod;
 }

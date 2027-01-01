@@ -43,32 +43,36 @@ func delta(s string) int64 {
 }
 
 func visit(r, place, count int64, width, leading int, zeros string) int64 {
+	s := square(r)
 	if count == 1 {
-		return delta(square(r) + zeros)
+		return delta(s + zeros)
 	}
+	pos := len(s) - width - 1
+	high := 0
+	if pos >= 0 {
+		high = int(s[pos] - '0')
+	}
+	step := 2 * int(r%5)
+	period := int64(5)
+	if step == 0 {
+		period = 1
+	}
+	suffix := s[pos+1:] + zeros
 	var total int64
-	for y := r; y < 10*place; y += place {
-		s := square(y)
-		pos := len(s) - width - 1
-		high := 0
-		if pos >= 0 {
-			high = int(s[pos] - '0')
-		}
+	for d := int64(0); d < period; d++ {
 		if high >= leading {
-			total += visit(y, place*10, count/10, width+1, high, zeros)
-		} else {
-			var tail string
-			if pos < 0 {
-				tail = "0" + s
-			} else {
-				tail = s[pos:]
+			// Equal next digits may give different higher digits.
+			for y := r + d*place; y < 10*place; y += period * place {
+				total += visit(y, place*10, count/10, width+1, high, zeros)
 			}
-			diff := delta(tail + zeros)
-			total += count / 10 % mod * diff % mod
-			if pos < 0 {
-				total += delta(s+zeros) - diff
+		} else {
+			diff := delta(string(byte('0'+high)) + suffix)
+			total += count / period % mod * diff % mod
+			if d == 0 && pos < 0 {
+				total += delta(suffix) - diff
 			}
 		}
+		high = (high + step) % 10
 	}
 	return total % mod
 }
