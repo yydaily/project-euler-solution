@@ -58,10 +58,16 @@ func solve(limit int64) int64 {
 	best := map[int64]int64{}
 	var visit func([]int, int, int64, int64)
 	visit = func(powers []int, maxPower int, bound, k int64) {
-		x := minimum(powers, k, limit)
-		if x > 0 && (best[k] == 0 || x < best[k]) {
-			best[k] = x
+		upper := limit
+		if current, ok := best[k]; ok {
+			upper = current - 1
 		}
+		if bound <= upper {
+			if x := minimum(powers, k, upper); x > 0 {
+				best[k] = x
+			}
+		}
+		// Children have different divisor counts, so keep the original limit.
 		p := primes[len(powers)]
 		for e := 1; e <= maxPower && bound <= limit/p; e++ {
 			bound *= p
