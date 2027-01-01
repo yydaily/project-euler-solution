@@ -15,16 +15,24 @@ class Solver {
 
     static long solve() {
         long n = 100000000000000000L;
+        long root = 0;
+        while ((root+1)*(root+1)*(root+1) <= n) ++root;
+        long maxGap = 3*root*(root+1)+1, total = 0;
         int size = 1;
-        while ((long)size * size * size <= n) ++size;
+        while ((long)size*size*size <= maxGap) ++size;
         long[] cube = new long[size], sums = new long[size];
-        cube[1] = 1;
-        for (int i = 2; i < size; ++i) {
-            cube[i] = (long)i*i*i;
-            long length = cube[i] - cube[i-1];
-            sums[i] = sums[i-1] + length + prefix(length, cube, sums, i-1);
+        int last = 0;
+        for (long k = 1; k <= root; ++k) {
+            long value = k*k*k;
+            // Prefix queries use only block lengths, never the full upper bound.
+            if (value <= maxGap) {
+                cube[++last] = value;
+                sums[last] = total;
+            }
+            long length = Math.min(n-value, 3*k*(k+1)+1);
+            total += length + prefix(length, cube, sums, last);
         }
-        return prefix(n, cube, sums, size-1);
+        return total;
     }
 
     public static void main(String[] args) {

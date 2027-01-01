@@ -15,14 +15,21 @@ Int prefix(Int n, const std::vector<Int>& cube, const std::vector<Int>& sums) {
 
 Int solve() {
     const Int n = 100000000000000000LL;
-    std::vector<Int> cube{0, 1}, sums{0, 0};
-    for (Int i = 2; i*i*i <= n; ++i) {
-        Int length = i*i*i - cube.back();
-        Int block = length + prefix(length, cube, sums);
-        sums.push_back(sums.back() + block);
-        cube.push_back(i*i*i);
+    Int root = 0;
+    while ((root+1)*(root+1)*(root+1) <= n) ++root;
+    Int maxGap = 3*root*(root+1)+1, total = 0;
+    std::vector<Int> cube{0}, sums{0};
+    for (Int k = 1; k <= root; ++k) {
+        Int value = k*k*k;
+        // Prefix queries use only block lengths, never the full upper bound.
+        if (value <= maxGap) {
+            cube.push_back(value);
+            sums.push_back(total);
+        }
+        Int length = std::min(n-value, 3*k*(k+1)+1);
+        total += length + prefix(length, cube, sums);
     }
-    return prefix(n, cube, sums);
+    return total;
 }
 
 int main() {

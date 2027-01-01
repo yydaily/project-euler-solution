@@ -18,14 +18,23 @@ func prefix(n int64, cube, sums []int64) int64 {
 
 func solve() int64 {
 	const n int64 = 100000000000000000
-	cube, sums := []int64{0, 1}, []int64{0, 0}
-	for i := int64(2); i*i*i <= n; i++ {
-		length := i*i*i - cube[len(cube)-1]
-		block := length + prefix(length, cube, sums)
-		sums = append(sums, sums[len(sums)-1]+block)
-		cube = append(cube, i*i*i)
+	var root, total int64
+	for (root+1)*(root+1)*(root+1) <= n {
+		root++
 	}
-	return prefix(n, cube, sums)
+	maxGap := 3*root*(root+1) + 1
+	cube, sums := []int64{0}, []int64{0}
+	for k := int64(1); k <= root; k++ {
+		value := k * k * k
+		// Prefix queries use only block lengths, never the full upper bound.
+		if value <= maxGap {
+			cube = append(cube, value)
+			sums = append(sums, total)
+		}
+		length := min(n-value, 3*k*(k+1)+1)
+		total += length + prefix(length, cube, sums)
+	}
+	return total
 }
 
 func main() {
