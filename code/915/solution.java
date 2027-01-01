@@ -31,8 +31,26 @@ class Solver {
         return (sums[4+(int)((n-4)%420)] + cycles*(sums[424]-sums[4])) % mod;
     }
 
+    static long[] small = new long[0];
+
+    static void prepareCounts(long n) {
+        long split = 1;
+        while (split*split*split < n) ++split;
+        int bound = (int)(n/split);
+        small = new long[bound+1];
+        for (int k = 1; k <= bound; ++k) small[k] = k;
+        for (int p = 2; p <= bound; ++p) {
+            if (small[p] != p) continue;
+            for (int k = p; k <= bound; k += p) small[k] -= small[k]/p;
+        }
+        // Extending the square to side k adds two copies of phi(k).
+        for (int k = 2; k <= bound; ++k) small[k] = small[k-1] + 2*small[k];
+    }
+
     static long coprime(long n) {
-        if (memo.containsKey(n)) return memo.get(n);
+        if (n < small.length) return small[(int)n];
+        Long cached = memo.get(n);
+        if (cached != null) return cached;
         long count = n*n;
         for (long i = 2; i <= n; ) {
             long q = n/i, j = n/q;
@@ -45,6 +63,7 @@ class Solver {
 
     static long solve(long n) {
         prepare();
+        prepareCounts(n);
         long total = 0;
         for (long i = 1; i <= n; ) {
             long q = n/i, j = n/q;

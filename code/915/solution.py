@@ -35,19 +35,41 @@ def prefix_table():
     return sums, cutoff - 1, length
 
 
+small = [0]
+
+
+def prepare_counts(n):
+    split = 1
+    while split**3 < n:
+        split += 1
+    bound = n // split
+    small[:] = range(bound + 1)
+    for p in range(2, bound + 1):
+        if small[p] == p:
+            for k in range(p, bound + 1, p):
+                small[k] -= small[k] // p
+    # Extending the square to side k adds two copies of phi(k).
+    for k in range(2, bound + 1):
+        small[k] = small[k-1] + 2*small[k]
+
+
 @lru_cache(None)
 def coprime(n):
+    bound = len(small) - 1
+    if n <= bound:
+        return small[n]
     count = n*n
     i = 2
     while i <= n:
         q = n // i
         j = n // q
-        count -= (j - i + 1) * coprime(q)
+        count -= (j - i + 1) * (small[q] if q <= bound else coprime(q))
         i = j + 1
     return count
 
 
 def solve(n):
+    prepare_counts(n)
     sums, offset, length = prefix_table()
 
     def prefix(x):
@@ -61,7 +83,8 @@ def solve(n):
     while i <= n:
         q = n // i
         j = n // q
-        total += coprime(q) * (prefix(j) - prefix(i - 1))
+        count = small[q] if q < len(small) else coprime(q)
+        total += count * (prefix(j) - prefix(i - 1))
         i = j + 1
     return total % MOD
 
