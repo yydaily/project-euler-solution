@@ -27,6 +27,10 @@ func total(n int) int64 {
 	}
 	var roots [][]int
 	for x := 2; x < p; x++ {
+		// Inverse roots give the same grouping of chords.
+		if x >= inv[x] {
+			continue
+		}
 		z := make([]int, n)
 		z[0] = 1
 		order, v := 1, x
