@@ -2,28 +2,35 @@ import java.util.*;
 class Solver {
     static String solve(int n) {
         int size = (n+1)/2;
-        boolean[] prime = new boolean[size];
-        Arrays.fill(prime,true);
-        prime[0] = false;
+        byte[] prime = new byte[size];
+        Arrays.fill(prime, (byte)1);
+        int[] wide = null;
+        prime[0] = 0;
         for (int p = 3; p*p <= n; p += 2)
-            if (prime[p/2])
-                for (int j = p*p/2; j < size; j += p) prime[j] = false;
+            if (prime[p/2] != 0)
+                for (int j = p*p/2; j < size; j += p) prime[j] = 0;
 
-        int[] freq = new int[size];
-        for (int i = 0; i < size; ++i) freq[i] = prime[i] ? 1 : 0;
+        // Store 2*frequency - original prime flag, initially the flag itself.
         int half = 1;
         while (2*half < size) half *= 2;
         long score = 1;  // The final bit of 2 is certain.
-        for (; half > 0; half /= 2) {
+        for (int level = 0; half > 0; ++level, half /= 2) {
+            if (level == 5) {
+                wide = new int[2*half];
+                for (int i = 0; i < 2*half; ++i) wide[i] = prime[i];
+            }
             for (int i = 0; i < half; ++i) {
-                int ones = i+half < size ? freq[i+half] : 0;
-                int zeros = freq[i]-(prime[i] ? 1 : 0);  // Exclude already finished primes.
-                score += Math.max(zeros, ones);
-                freq[i] += ones;
+                int left = level < 5 ? prime[i] : wide[i];
+                int right = i+half >= size ? 0 : (level < 5 ? prime[i+half] : wide[i+half]);
+                int ones = (right+1)/2;
+                score += Math.max(left/2, ones);
+                if (level < 5) prime[i] += 2*ones;
+                else wide[i] += 2*ones;
             }
         }
-        score += freq[0];  // The first guess is odd.
-        return String.format(Locale.ROOT, "%.8f", (double)score/(freq[0]+1));
+        int odd = (wide == null ? prime[0] : wide[0])/2;
+        score += odd;  // The first guess is odd.
+        return String.format(Locale.ROOT, "%.8f", (double)score/(odd+1));
     }
 
     public static void main(String[] args) {
