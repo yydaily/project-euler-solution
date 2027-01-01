@@ -1,5 +1,3 @@
-from functools import lru_cache
-
 MOD = 10**9 + 7
 
 
@@ -22,33 +20,37 @@ def solve(k):
     limit = 10**k
     total = limit * (limit - 1) * (2 * limit - 1) // 6
 
-    @lru_cache(None)
-    def change(suffix, width):
-        return delta(suffix, width) % MOD
-
-    def visit(r, place, left, zeros, scale, leading):
+    def visit(r, place, left, reverse, scale, leading):
+        square = r*r
         if left == 0:
-            x = r * r * scale
+            x = square * scale
             return delta(x, len(str(x))) % MOD
-        count = 10**(left - 1)
+        step = 2 * (r % 5)
+        period = 1 if step == 0 else 5
+        count = 10**(left - 1) * (10 // period)
+        high, suffix = divmod(square, place)
+        high %= 10
         subtotal = 0
-        for y in range(r, 10 * place, place):
-            square = y*y
-            high = square // place % 10
+        for d in range(period):
             if high >= leading:
-                subtotal += visit(y, place * 10, left - 1, zeros, scale, high)
+                for y in range(r + d*place, 10*place, period*place):
+                    subtotal += visit(y, place * 10, left - 1, reverse*10 + high, scale, high)
             else:
-                tail = square % (10 * place) * scale
-                diff = change(tail, k - left + 1 + zeros)
+                # Locate the replacement digit and its place in the reversed suffix.
+                z, offset = suffix, place // 10
+                while z % 10 <= high:
+                    z //= 10
+                    offset //= 10
+                diff = (z % 10 - high) * (place*scale - offset) + reverse - suffix*scale
                 subtotal += count * diff
-                if square < place:
-                    # One completion has no actual digit at the padded pivot.
-                    subtotal -= diff + tail
+                if d == 0 and square < place:
+                    subtotal -= diff + suffix*scale
+            high = (high + step) % 10
         return subtotal % MOD
 
     for t in range(k):
         for r in range(1, 10):
-            total += visit(r, 10, k - t - 1, t, 10**(2*t), r*r % 10)
+            total += visit(r, 10, k - t - 1, r*r % 10, 10**(2*t), r*r % 10)
     return total % MOD
 
 

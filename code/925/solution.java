@@ -33,20 +33,24 @@ class Solver {
     }
 
     static long visit(long r, long place, long count, int width, int leading, String zeros) {
-        if (count == 1) return delta(square(r) + zeros);
+        String s = square(r);
+        if (count == 1) return delta(s + zeros);
+        int pos = s.length() - width - 1;
+        int high = pos < 0 ? 0 : s.charAt(pos)-'0';
+        int step = 2*(int)(r % 5), period = step == 0 ? 1 : 5;
+        String suffix = s.substring(pos+1) + zeros;
         long total = 0;
-        for (long y = r; y < 10*place; y += place) {
-            String s = square(y);
-            int pos = s.length() - width - 1;
-            int high = pos < 0 ? 0 : s.charAt(pos)-'0';
+        for (int d = 0; d < period; ++d) {
             if (high >= leading) {
-                total += visit(y, place*10, count/10, width+1, high, zeros);
+                // Equal next digits may give different higher digits.
+                for (long y = r + d*place; y < 10*place; y += period*place)
+                    total += visit(y, place*10, count/10, width+1, high, zeros);
             } else {
-                String tail = (pos < 0 ? "0" + s : s.substring(pos)) + zeros;
-                long diff = delta(tail);
-                total += (count/10 % mod)*diff % mod;
-                if (pos < 0) total += delta(s + zeros) - diff;
+                long diff = delta((char)('0'+high) + suffix);
+                total += (count/period % mod)*diff % mod;
+                if (d == 0 && pos < 0) total += delta(suffix) - diff;
             }
+            high = (high + step) % 10;
         }
         return total % mod;
     }
