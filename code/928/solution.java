@@ -5,11 +5,15 @@ class Solver {
         return length >= 3 ? length*copies : 0;
     }
 
+    static int saving(int v) {
+        return Math.max(0, v) + Math.max(0, v-2) + Math.max(0, v-4) + Math.max(0, v-6);
+    }
+
     // From rank ten onward, each additional card makes exactly f[5] new fifteens.
     static long finish(int ranks, int gap, int length, int copies, int cost) {
         int points = run(length, copies);
         if (ranks == 0) return gap + points == 0 ? 1 : 0;
-        if (gap + points > 4*ranks*Math.max(0, -cost)) return 0;
+        if (gap + points > ranks*saving(-cost)) return 0;
         long total = finish(ranks-1, gap+points, 0, 1, cost);
         for (int x = 1; x <= 4; ++x)
             total += choose[x] * finish(ranks-1, gap+x*(x-1+cost), length+1, copies*x, cost);
@@ -19,7 +23,9 @@ class Solver {
     static long visit(int r, int gap, int length, int copies, int[] f) {
         if (r == 10) return finish(4, gap+2*f[15], length, copies, 2*f[5]-10);
         int points = run(length, copies);
-        if (gap + points + 2*f[15] > 160 + 2*(r+9)*(10-r)) return 0;
+        int remaining = 4*saving(10-2*f[5]);
+        for (int j = r; j <= 9; ++j) remaining += saving(j);
+        if (gap + points + 2*f[15] > remaining) return 0;
 
         long total = visit(r+1, gap+points, 0, 1, f);
         int[] next = f.clone();

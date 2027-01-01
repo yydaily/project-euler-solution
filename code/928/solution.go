@@ -13,6 +13,10 @@ func run(length, copies int) int {
 	return 0
 }
 
+func saving(v int) int {
+	return max(0, v) + max(0, v-2) + max(0, v-4) + max(0, v-6)
+}
+
 func finish(ranks, gap, length, copies, cost int) int64 {
 	points := run(length, copies)
 	if ranks == 0 {
@@ -21,7 +25,7 @@ func finish(ranks, gap, length, copies, cost int) int64 {
 		}
 		return 0
 	}
-	if gap+points > 0 && gap+points > -4*ranks*cost {
+	if gap+points > ranks*saving(-cost) {
 		return 0
 	}
 	total := finish(ranks-1, gap+points, 0, 1, cost)
@@ -36,7 +40,11 @@ func visit(r, gap, length, copies int, f [16]int) int64 {
 		return finish(4, gap+2*f[15], length, copies, 2*f[5]-10)
 	}
 	points := run(length, copies)
-	if gap+points+2*f[15] > 160+2*(r+9)*(10-r) {
+	remaining := 4 * saving(10-2*f[5])
+	for j := r; j <= 9; j++ {
+		remaining += saving(j)
+	}
+	if gap+points+2*f[15] > remaining {
 		return 0
 	}
 	total := visit(r+1, gap+points, 0, 1, f)
