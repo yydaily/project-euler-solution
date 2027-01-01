@@ -12,16 +12,17 @@ def solve(n):
                 if spf[j] == 0:
                     spf[j] = p
     d = np.ones(n+1, dtype=np.int64)
-    dp = np.zeros(n+1, dtype=np.int64)
-    dp[0] = 1
+    prefix = np.ones(n, dtype=np.int64)
+    total = 0
     for k in range(1, n+1):
         p = spf[k]
         if p:
             d[k] = k//p + p*d[k//p]
-        # Increasing order permits repeated parts.
-        for j in range(k, n+1):
-            dp[j] = (dp[j] + d[k]*dp[j-k]) % mod
-    return dp[1:].sum() % mod
+        # Remove one largest part k. Only prefix sums through n-k are needed.
+        for j in range(k, n-k+1):
+            prefix[j] = (prefix[j] + d[k]*prefix[j-k]) % mod
+        total += d[k]*prefix[n-k] % mod
+    return total % mod
 
 
 if __name__ == "__main__":
