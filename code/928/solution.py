@@ -32,8 +32,9 @@ def completions(length, copies):
 
 
 def solve():
+    loss = [max(x*(v+1-x) for x in range(5)) for v in range(11)]
     def visit(r, diff, length, copies, freq):
-        if diff + run(length, copies) + 2*freq[15] > remaining[r]:
+        if diff + run(length, copies) + 2*freq[15] > remaining[r] + 4*loss[max(0, 10-2*freq[5])]:
             return 0
         if r == 10:
             table = completions(length, copies)
@@ -49,7 +50,7 @@ def solve():
             total += CHOOSE[x] * visit(r+1, gap, length+1, copies*x, new)
         return total
 
-    remaining = [160 + 4 * sum(range(i, 10)) for i in range(11)]
+    remaining = [sum(loss[j] for j in range(i, 10)) for i in range(11)]
     return visit(1, 0, 0, 1, [1] + [0]*15) - 1
 
 
