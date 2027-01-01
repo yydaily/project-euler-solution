@@ -50,7 +50,7 @@ func (q *queue) Pop() any {
 type stream struct {
 	left, right *stream
 	values      []int64
-	rows        int
+	rows, first int
 	q           queue
 }
 
@@ -87,18 +87,23 @@ func (s *stream) next() int64 {
 		// Each unopened row has products at least x squared.
 		x := s.left.get(s.rows)
 		for len(s.q) == 0 || x <= s.q[0].product/x {
-			j := 0
-			for s.right.get(j) < x {
-				j++
+			for s.right.get(s.first) < x {
+				s.first++
 			}
-			heap.Push(&s.q, entry{x * s.right.get(j), x, j})
+			heap.Push(&s.q, entry{x * s.right.get(s.first), x, s.first})
 			s.rows++
 			x = s.left.get(s.rows)
 		}
-		a := heap.Pop(&s.q).(entry)
-		heap.Push(&s.q, entry{a.x * s.right.get(a.j+1), a.x, a.j + 1})
-		if split(a.product) == a.x {
-			return a.product
+		n := s.q[0].product
+		best := split(n)
+		found := false
+		for s.q[0].product == n {
+			a := heap.Pop(&s.q).(entry)
+			found = found || a.x == best
+			heap.Push(&s.q, entry{a.x * s.right.get(a.j+1), a.x, a.j + 1})
+		}
+		if found {
+			return n
 		}
 	}
 }

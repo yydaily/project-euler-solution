@@ -33,7 +33,7 @@ struct Stream {
     Stream *left = nullptr, *right = nullptr;
     std::vector<Int> values;
     std::priority_queue<Entry, std::vector<Entry>, std::greater<Entry>> heap;
-    size_t rows = 0;
+    size_t rows = 0, first = 0;
 
     Int get(size_t i) {
         while (values.size() <= i) values.push_back(next());
@@ -58,15 +58,19 @@ struct Stream {
             // Unopened rows have products at least x squared.
             Int x = left->get(rows);
             while (heap.empty() || x <= std::get<0>(heap.top())/x) {
-                size_t j = 0;
-                while (right->get(j) < x) ++j;
-                heap.emplace(x*right->get(j), x, j);
+                while (right->get(first) < x) ++first;
+                heap.emplace(x*right->get(first), x, first);
                 x = left->get(++rows);
             }
-            auto [n, a, j] = heap.top();
-            heap.pop();
-            heap.emplace(a*right->get(j+1), a, j+1);
-            if (split(n) == a) return n;
+            Int n = std::get<0>(heap.top()), best = split(n);
+            bool found = false;
+            while (std::get<0>(heap.top()) == n) {
+                auto [product, a, j] = heap.top();
+                heap.pop();
+                found |= best == a;
+                heap.emplace(a*right->get(j+1), a, j+1);
+            }
+            if (found) return n;
         }
     }
 };
