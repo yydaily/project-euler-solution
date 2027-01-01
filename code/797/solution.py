@@ -6,15 +6,17 @@ MOD = 1000000007
 
 @njit
 def solve(n):
-    f = np.zeros(n+1, dtype=np.int64)
-    inv = np.empty_like(f)
+    half = n//2
+    f = np.zeros(n+1, dtype=np.int32)
+    inv = np.empty(half+1, dtype=np.int32)
     composite = np.zeros(n+1, dtype=np.bool_)
     power = product = 1
     for i in range(1, n+1):
         power = power*2 % MOD
         f[i] = power-1
-        inv[i] = product
-        product = product*f[i] % MOD
+        if i <= half:
+            inv[i] = product
+            product = product*f[i] % MOD
     if not product:
         raise ArithmeticError("Non-invertible value")
     back, e = 1, MOD-2
@@ -23,7 +25,7 @@ def solve(n):
             back = back*product % MOD
         product = product*product % MOD
         e //= 2
-    for i in range(n, 0, -1):
+    for i in range(half, 0, -1):
         inv[i] = inv[i]*back % MOD
         back = back*f[i] % MOD
 
@@ -35,14 +37,15 @@ def solve(n):
             j = i*p
             if i > 1:
                 composite[j] = True
-            f[j] = f[j]*inv[i] % MOD
-            inv[j] = inv[j]*f[i] % MOD
+            f[j] = np.int64(f[j])*inv[i] % MOD
+            if j <= half:
+                inv[j] = np.int64(inv[j])*f[i] % MOD
     for i in range(1, n+1):
         f[i] += 1
     for p in range(2, n+1):
         if not composite[p]:
             for i in range(1, n//p+1):
-                f[i*p] = f[i*p]*f[i] % MOD
+                f[i*p] = np.int64(f[i*p])*f[i] % MOD
     for p in range(2, n+1):
         if not composite[p]:
             for i in range(n//p, 0, -1):
