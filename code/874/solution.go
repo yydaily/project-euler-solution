@@ -24,12 +24,23 @@ func solve(k int) int64 {
 	n, best := primes[k], primes[k-1]
 	r := (k - n%k) % k
 	loss := make([]int, r+1)
+	var parts []int
 	for i := 1; i <= r; i++ {
-		loss[i] = best - primes[k-1-i]
-		for j := 1; j <= i/2; j++ {
-			if v := loss[j] + loss[i-j]; v < loss[i] {
-				loss[i] = v
+		single := best - primes[k-1-i]
+		split := single + 1
+		for _, j := range parts {
+			if 2*j > i {
+				break
 			}
+			if v := loss[j] + loss[i-j]; v < split {
+				split = v
+			}
+		}
+		if single < split {
+			parts = append(parts, i)
+			loss[i] = single
+		} else {
+			loss[i] = split
 		}
 	}
 	return int64(n)*int64(best) - int64(loss[r])
