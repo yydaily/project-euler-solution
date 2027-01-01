@@ -1,22 +1,25 @@
 package main
 
-import (
-	"fmt"
-)
+import "fmt"
 
 func solve(n int) int64 {
-	const mod int64 = 900497239
+	const mod, inv21 int64 = 900497239, 471689030
 	if n < 2 {
 		return 0
 	}
-	var older, last, sum, power int64 = 0, 2, 2, 2
-	for m := 3; m <= n; m++ {
-		block := (8*older + power*(2*power+4)) % mod
-		sum = (sum + block) % mod
-		older, last = last, block
-		power = 2 * power % mod
+	x, base := int64(1), int64(2)
+	for k := n / 2; k > 0; k >>= 1 {
+		if k&1 != 0 {
+			x = x * base % mod
+		}
+		base = base * base % mod
 	}
-	return sum
+	// y = 2^n and z = 8^floor(n/2).
+	odd := int64(n % 2)
+	square := x * x % mod
+	y, z := square*(1+odd)%mod, square*x%mod
+	scaled := 7*(y*y%mod-1) - 42*(y-1) + 9*(z-1) + 21*odd*z
+	return (scaled%mod + mod) * inv21 % mod
 }
 
 func main() {
