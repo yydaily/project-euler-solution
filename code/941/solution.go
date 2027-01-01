@@ -2,7 +2,6 @@ package main
 
 import (
 	"fmt"
-	"sort"
 )
 
 const limit int64 = 1000000000000
@@ -80,18 +79,69 @@ func key(x int64) int64 {
 	return best*12 + int64(offset)
 }
 
-type item struct{ order, value int64 }
-
 func solve(n int) int64 {
-	items := make([]item, n)
-	var x, total int64
-	for i := range items {
+	high := make([]int16, n)
+	data := make([]int64, n)
+	var ends, pos [4096]int
+	var x int64
+	for i := range data {
 		x = (920461*x + 800217387569) % limit
-		items[i] = item{key(x), x % mod}
+		order := key(x)
+		high[i] = int16(order >> 32)
+		data[i] = (order&0xffffffff)<<31 | (x % mod)
+		ends[high[i]]++
 	}
-	sort.Slice(items, func(i, j int) bool { return items[i].order < items[j].order })
-	for i, v := range items {
-		total = (total + int64(i+1)*v.value) % mod
+
+	// Partition by the top 12 bits in place.
+	start, largest := 0, 0
+	for b, size := range ends {
+		if size > largest {
+			largest = size
+		}
+		pos[b] = start
+		start += size
+		ends[b] = start
+	}
+	for b, end := range ends {
+		for pos[b] < end {
+			i := pos[b]
+			j := pos[high[i]]
+			pos[high[i]]++
+			high[i], high[j] = high[j], high[i]
+			data[i], data[j] = data[j], data[i]
+		}
+	}
+
+	// Reuse a buffer as large as the largest bucket for four stable byte passes.
+	tmp := make([]int64, largest)
+	start = 0
+	for _, end := range ends {
+		if end == start {
+			continue
+		}
+		src, dst := data[start:end], tmp[:end-start]
+		for shift := 31; shift < 63; shift += 8 {
+			var freq [256]int
+			for _, v := range src {
+				freq[v>>shift&255]++
+			}
+			offset := 0
+			for j, size := range freq {
+				freq[j] = offset
+				offset += size
+			}
+			for _, v := range src {
+				j := v >> shift & 255
+				dst[freq[j]] = v
+				freq[j]++
+			}
+			src, dst = dst, src
+		}
+		start = end
+	}
+	var total int64
+	for i, v := range data {
+		total = (total + int64(i+1)*(v&0x7fffffff)) % mod
 	}
 	return total
 }

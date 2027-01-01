@@ -62,16 +62,59 @@ def key(x, n, base):
 
 @njit
 def solve(count):
-    values = np.empty(count, dtype=np.int64)
-    keys = np.empty(count, dtype=np.int64)
+    mod = 1234567891
+    high = np.empty(count, dtype=np.int16)
+    data = np.empty(count, dtype=np.int64)
+    ends = np.zeros(4096, dtype=np.int64)
     x = 0
     for i in range(count):
         x = (920461*x + 800217387569) % 10**12
-        keys[i] = key(x, 12, 10)
-        values[i] = x % 1234567891
-    answer = 0
-    for rank, i in enumerate(np.argsort(keys)):
-        answer = (answer + (rank+1)*values[i]) % 1234567891
+        order = key(x, 12, 10)
+        high[i] = order >> 32
+        data[i] = ((order & 0xffffffff) << 31) | (x % mod)
+        ends[high[i]] += 1
+
+    # Partition by the top 12 bits in place.
+    tmp = np.empty(ends.max(), dtype=np.int64)
+    pos = np.empty_like(ends)
+    start = 0
+    for b in range(len(ends)):
+        pos[b] = start
+        start += ends[b]
+        ends[b] = start
+    for b in range(len(ends)):
+        while pos[b] < ends[b]:
+            i = pos[b]
+            dest = high[i]
+            j = pos[dest]
+            pos[dest] += 1
+            high[i], high[j] = high[j], high[i]
+            data[i], data[j] = data[j], data[i]
+
+    # Sort each bucket by the other 32 bits, preserving the value in the low bits.
+    freq = np.empty(256, dtype=np.int64)
+    answer = start = 0
+    for end in ends:
+        if end == start:
+            continue
+        src, dst = data[start:end], tmp[:end-start]
+        for shift in range(31, 63, 8):
+            freq.fill(0)
+            for v in src:
+                freq[(v >> shift) & 255] += 1
+            offset = 0
+            for j in range(256):
+                size = freq[j]
+                freq[j] = offset
+                offset += size
+            for v in src:
+                j = (v >> shift) & 255
+                dst[freq[j]] = v
+                freq[j] += 1
+            src, dst = dst, src
+        for i in range(start, end):
+            answer = (answer + (i+1)*(data[i] & 0x7fffffff)) % mod
+        start = end
     return answer
 
 

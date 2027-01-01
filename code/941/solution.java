@@ -59,35 +59,66 @@ class Solver {
     }
 
     static long solve(int n) {
-        long[] keys = new long[n], tmpKeys = new long[n];
-        int[] values = new int[n], tmpValues = new int[n];
+        short[] high = new short[n];
+        long[] data = new long[n];
+        int[] ends = new int[4096], pos = new int[4096];
         long x = 0;
         for (int i = 0; i < n; ++i) {
             x = (920461*x + 800217387569L) % limit;
-            keys[i] = key(x);
-            values[i] = (int)(x%mod);
+            long order = key(x);
+            high[i] = (short)(order >> 32);
+            data[i] = ((order & 0xffffffffL) << 31) | (x % mod);
+            ++ends[high[i]];
         }
 
-        // Three stable passes cover the 44-bit ordering keys.
-        for (int shift = 0; shift < 45; shift += 15) {
-            int[] pos = new int[32769];
-            for (long k : keys) ++pos[1 + (int)((k >> shift) & 32767)];
-            for (int j = 1; j < pos.length; ++j) pos[j] += pos[j-1];
-            for (int i = 0; i < n; ++i) {
-                int j = pos[(int)((keys[i] >> shift) & 32767)]++;
-                tmpKeys[j] = keys[i];
-                tmpValues[j] = values[i];
-            }
-            long[] a = keys;
-            keys = tmpKeys;
-            tmpKeys = a;
-            int[] b = values;
-            values = tmpValues;
-            tmpValues = b;
+        // Partition by the top 12 bits in place.
+        int start = 0, largest = 0;
+        for (int b = 0; b < 4096; ++b) {
+            largest = Math.max(largest, ends[b]);
+            pos[b] = start;
+            start += ends[b];
+            ends[b] = start;
         }
+        for (int b = 0; b < 4096; ++b) {
+            while (pos[b] < ends[b]) {
+                int i = pos[b], j = pos[high[i]]++;
+                short h = high[i]; high[i] = high[j]; high[j] = h;
+                long v = data[i]; data[i] = data[j]; data[j] = v;
+            }
+        }
+
+        // Reuse a buffer as large as the largest bucket for four stable byte passes.
+        long[] tmp = new long[largest];
+        int[] freq = new int[256];
+        start = 0;
+        for (int end : ends) {
+            if (end == start) continue;
+            long[] src = data, dst = tmp;
+            int from = start, to = 0;
+            for (int shift = 31; shift < 63; shift += 8) {
+                java.util.Arrays.fill(freq, 0);
+                for (int i = 0; i < end-start; ++i)
+                    ++freq[(int)((src[from+i] >> shift) & 255)];
+                int offset = 0;
+                for (int j = 0; j < 256; ++j) {
+                    int size = freq[j];
+                    freq[j] = offset;
+                    offset += size;
+                }
+                for (int i = 0; i < end-start; ++i) {
+                    long v = src[from+i];
+                    int j = (int)((v >> shift) & 255);
+                    dst[to+freq[j]++] = v;
+                }
+                long[] array = src; src = dst; dst = array;
+                int base = from; from = to; to = base;
+            }
+            start = end;
+        }
+
         long total = 0;
         for (int i = 0; i < n; ++i)
-            total = (total + (i+1L)*values[i]) % mod;
+            total = (total + (i+1L)*(data[i] & 0x7fffffff)) % mod;
         return total;
     }
 
