@@ -13,12 +13,12 @@ def powers(base):
 
 
 def solve(m):
-    pos, neg = powers(ROOT + 2), powers(ROOT - 2)
+    pos = powers(ROOT + 2)
     inv = pow(2 * ROOT, -1, MOD)
     prev = e = 5
     total = 0
     for _ in range(2, m + 1):
-        x, y = pos(e), neg(e)
+        x, y = pos(e), pos(MOD-1-e)
         p = (x + y) * inv % MOD
         q = (x - y) * ((MOD + 1) // 2) % MOD
         total += pow(p, 5, MOD) + pow(q, 5, MOD)

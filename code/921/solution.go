@@ -27,10 +27,10 @@ func fifth(x int64) int64 {
 }
 
 func solve(m int) int64 {
-	pos, neg := powers(root+2), powers(root-2)
+	pos := powers(root + 2)
 	var prev, e, total int64 = 5, 5, 0
 	for i := 2; i <= m; i++ {
-		x, y := pos(e), neg(e)
+		x, y := pos(e), pos(mod-1-e)
 		p := (x + y) * 271947667 % mod
 		q := (x - y + mod) * ((mod + 1) / 2) % mod
 		total += fifth(p) + fifth(q)

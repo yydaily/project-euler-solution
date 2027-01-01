@@ -23,10 +23,10 @@ class Solver {
     }
 
     static long solve(int m) {
-        Powers pos = new Powers(root + 2), neg = new Powers(root - 2);
+        Powers pos = new Powers(root + 2);
         long prev = 5, e = 5, total = 0;
         for (int i = 2; i <= m; ++i) {
-            long x = pos.get((int)e), y = neg.get((int)e);
+            long x = pos.get((int)e), y = pos.get((int)(mod-1-e));
             // 271947667 is the inverse of twice the chosen square root.
             long p = (x + y) * 271947667 % mod;
             long q = (x - y + mod) * ((mod + 1) / 2) % mod;

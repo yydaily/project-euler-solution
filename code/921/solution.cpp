@@ -24,10 +24,10 @@ long long fifth(long long x) {
 }
 
 long long solve(int m) {
-    Powers pos(root + 2), neg(root - 2);
+    Powers pos(root + 2);
     long long prev = 5, e = 5, total = 0;
     for (int i = 2; i <= m; ++i) {
-        long long x = pos.get(e), y = neg.get(e);
+        long long x = pos.get(e), y = pos.get(mod-1-e);
         // 271947667 is the inverse of twice the chosen square root.
         long long p = (x + y) * 271947667 % mod;
         long long q = (x - y + mod) * ((mod + 1) / 2) % mod;
