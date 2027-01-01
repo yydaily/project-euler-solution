@@ -17,7 +17,8 @@ def solve(n):
     start = [2, 6, 12, 16, 22, 36, 58, 82]
     acc, x = [1], [0, 1]
     e = n - 2
-    while e:
+    # One cup has two orientations, the same count as two cups.
+    while e > 0:
         if e % 2:
             acc = multiply(acc, x)
         x = multiply(x, x)
