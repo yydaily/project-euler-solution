@@ -1,4 +1,5 @@
 #include <iostream>
+#include <array>
 #include <unordered_map>
 #include <vector>
 #include <stdexcept>
@@ -51,18 +52,37 @@ long long solve(long long n) {
     if (n <= 5) return total;
     n -= 5;
     total += residues((x*x + 2) % mod, n);
-    long long start = x, block = 0, partial = 0;
-    int rem = n % period;
-    for (int i = 1; i <= period; ++i) {
-        // The square of the high part is divisible by 10^12.
-        long long low = x % 1000000;
-        x = (low*(2*x - low) + 2) % 100000000000LL;
-        long long diff = delta(x, 11);
-        if (diff < 0) throw std::logic_error("unresolved pivot");
-        block += diff;
-        if (i == rem) partial = block;
+    const int span = 5000;
+    const long long base = 1000000, highMod = 100000;
+    int rem = (int)(n % period), blocks = rem/span, extra = rem%span;
+    long long high = x/base, low = x%base, a = 1, b = 0;
+    long long fixed = 0, partial = 0;
+    std::vector<std::array<long long,4>> pending;
+    for (int i = 1; i <= span; ++i) {
+        // The high digits are a*initial_high+b modulo highMod.
+        long long square = low*low+2;
+        a = 2*low*a % highMod;
+        b = (2*low*b + square/base) % highMod;
+        low = square%base;
+        long long diff = delta(low, 6);
+        if (diff < 0) pending.push_back({i, low, a, b});
+        else fixed += diff;
+        if (i == extra) partial = fixed;
     }
-    if (x != start) throw std::logic_error("invalid period");
+    if (low != x%base) throw std::logic_error("invalid low period");
+    long long block = fixed*(period/span);
+    partial += fixed*blocks;
+    for (int j = 0; j < period/span; ++j) {
+        for (const auto& row : pending) {
+            long long h = (row[2]*high + row[3]) % highMod;
+            long long diff = delta(h*base+row[1], 11);
+            if (diff < 0) throw std::logic_error("unresolved pivot");
+            block += diff;
+            if (j < blocks || (j == blocks && row[0] <= extra)) partial += diff;
+        }
+        high = (a*high+b) % highMod;
+    }
+    if (high != x/base) throw std::logic_error("invalid period");
     return (total + mod + (n / period) % mod * (block % mod) + partial) % mod;
 }
 

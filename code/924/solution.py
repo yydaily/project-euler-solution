@@ -44,19 +44,36 @@ def solve(n):
     n -= 5
     total += residues((x*x + 2) % MOD, n)
     cycles, rem = divmod(n, PERIOD)
-    cache = [delta(i, 4) for i in range(10000)]
-    start = x
-    block = partial = 0
-    for i in range(PERIOD):
-        x = (x*x + 2) % TAIL
-        diff = cache[x % 10000]
+    base, high_mod, span = 10**6, TAIL // 10**6, 5000
+    blocks, extra = divmod(rem, span)
+    high, low = divmod(x, base)
+    a, b = 1, 0
+    fixed = partial = 0
+    pending = []
+    for i in range(1, span+1):
+        # At this offset the high digits are a*initial_high+b modulo high_mod.
+        carry, nxt = divmod(low*low+2, base)
+        a, b = 2*low*a % high_mod, (2*low*b+carry) % high_mod
+        low = nxt
+        diff = delta(low, 6)
         if diff is None:
-            diff = delta(x, 11)
+            pending.append((i, low, a, b))
+        else:
+            fixed += diff
+        if i == extra:
+            partial = fixed
+    assert low == x % base
+    block = fixed*(PERIOD//span)
+    partial += fixed*blocks
+    for j in range(PERIOD//span):
+        for i, suffix, u, v in pending:
+            diff = delta(((u*high+v) % high_mod)*base+suffix, 11)
             assert diff is not None
-        block += diff
-        if i + 1 == rem:
-            partial = block
-    assert x == start
+            block += diff
+            if j < blocks or (j == blocks and i <= extra):
+                partial += diff
+        high = (a*high+b) % high_mod
+    assert high == x//base
     return (total + cycles * block + partial) % MOD
 
 
