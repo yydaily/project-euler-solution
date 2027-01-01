@@ -29,19 +29,21 @@ class Solver {
     static long solve(long n) {
         int side = (int)(n/cut+1), bound = side*side;
         int size = Math.max(cut,bound);
-        byte[] mu = new byte[cut+1];
-        Arrays.fill(mu, (byte)1);
-        boolean[] composite = new boolean[size+1], skip = new boolean[bound+1];
+        // Odd numbers only. 2 means unvisited, -2 means a prime factor 3 mod 4.
+        int slots = (size+1)/2;
+        byte[] mu = new byte[slots];
+        Arrays.fill(mu, (byte)2);
+        mu[0] = 1;
         for (int p = 3; p <= size; p += 2) {
-            if (composite[p]) continue;
-            if (p <= size/p) {
-                for (int j = p*p; j <= size; j += 2*p) composite[j] = true;
-                for (int j = p*p; j <= cut; j += 2*p*p) mu[j] = 0;
-            }
+            if (mu[p/2] != 2) continue;
             if (p%4 == 3) {
-                for (int j = p; j <= bound; j += p) skip[j] = true;
+                for (int i = p/2; i < slots; i += p) mu[i] = -2;
             } else {
-                for (int j = p; j <= cut; j += 2*p) mu[j] = (byte)-mu[j];
+                for (int i = p/2; i < slots; i += p)
+                    if (mu[i] != -2) mu[i] = (byte)(mu[i] == 2 ? -1 : -mu[i]);
+                if (p <= size/p)
+                    for (int i = p*p/2; i < slots; i += p*p)
+                        if (mu[i] != -2) mu[i] = 0;
             }
         }
 
@@ -50,7 +52,7 @@ class Solver {
             for (int v = 1+u%2; v < u; v += 2) {
                 int d = u*u+v*v;
                 if (d > cut) break;
-                if (mu[d] == 0) continue;
+                if (mu[d/2] == 0 || mu[d/2] == -2) continue;
                 long r = v*inverse(u,d)%d;
                 long h = (r*r+1)/d*r%d;
                 long root = r+d*((h+h%2*d)/2);
@@ -58,13 +60,13 @@ class Solver {
                 long hits = 2*(n/square), rem = n%square;
                 if (root <= rem) ++hits;
                 if (square-root <= rem) ++hits;
-                total += mu[d]*hits;
+                total += mu[d/2]*hits;
             }
         }
 
         // Convergents of sqrt(m) with norm -1.
         for (int m = 2; m <= bound; ++m) {
-            if (skip[m] || m%4 == 0) continue;
+            if (m%4 == 0 || mu[m%2 == 1 ? m/2 : m/4] == -2) continue;
             int s = (int)Math.sqrt(m);
             if (s*s == m) continue;
             int a = s, b = 0, c = 1;
